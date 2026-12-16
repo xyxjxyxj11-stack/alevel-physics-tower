@@ -228,7 +228,7 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
       : 0;
   const modeMeta = getUnitModeMeta(run.unitId);
   const entry: LeaderboardEntry = {
-    id: `RUN_${Date.now()}`,
+    id: `RUN_${Date.now()}`, rank: run.rank,
     unitId: modeMeta.id,
     playerName: profile.playerName,
     score: run.score,

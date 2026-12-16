@@ -1,5 +1,6 @@
 import { createBattleState, type GameCatalog, hasRelicEffect } from './battle-engine.js';
 import { validateQuizSubmission } from './generators.js';
+import { RULES, type Rank } from './difficulty.js';
 import { generateTowerMap } from './map-gen.js';
 import { getDailyDateKey, getDailySeedString, SeededRng } from './prng.js';
 import { getCatalogForUnit } from './catalog.js';
@@ -20,6 +21,7 @@ import {
 } from './types.js';
 
 export interface CreateRunOptions {
+  rank?: Rank;
   unitId?: PhysicsUnitId;
   seedString?: string;
   isDailyChallenge?: boolean;
@@ -80,6 +82,7 @@ export function createNewRun(opts: CreateRunOptions, _catalog: GameCatalog): Run
   const mapNodes = generateTowerMap(rng);
 
   const run: RunState = {
+    rank: isDaily ? 'standard' : opts.rank ?? 'standard',
     unitId,
     seedString,
     rngState: rng.state,
@@ -349,10 +352,7 @@ export function finishRewardPhase(run: RunState, catalog?: GameCatalog): void {
 
 export function restHeal(run: RunState, catalog?: GameCatalog): number {
   if (run.phase !== 'rest' || run.restCompleted) return 0;
-  const hasRestRelic =
-    hasRelicEffect(run, catalog, 'maxhp12_rest36') ||
-    run.relicIds.includes('u4_relic_scintillator') ||
-    run.relicIds.includes('u5_relic_liquid_n2');
+  const hasRestRelic = hasRelicEffect(run, catalog ?? getCatalogForUnit(run.unitId), 'maxhp12_rest36');
   const ratio = hasRestRelic ? 0.36 : 0.3;
   const amount = Math.max(12, Math.round(run.maxHp * ratio));
   const before = run.hp;
@@ -510,12 +510,12 @@ export function computeRunScore(run: RunState): number {
     run.stats.questionsAttempted > 0
       ? run.stats.questionsCorrect / run.stats.questionsAttempted
       : 0;
-  const quizCorrectBonus = run.stats.questionsCorrect * 35;
+  const quizCorrectBonus = Math.min(run.floor * 2, run.stats.questionsCorrect) * 28;
   const accuracyTierBonus =
     run.stats.questionsAttempted >= 3 ? Math.round(accuracyRatio * 300) : 0;
-  const shieldBonus = run.stats.shieldsShattered * 60;
+  const shieldBonus = Math.min(run.stats.shieldsShattered, run.stats.elitesDefeated + 2) * 60;
 
-  return (
+  return Math.round(RULES[run.rank].score * (
     floorScore +
     bossBonus +
     eliteBonus +
@@ -523,5 +523,5 @@ export function computeRunScore(run: RunState): number {
     quizCorrectBonus +
     accuracyTierBonus +
     shieldBonus
-  );
+  ));
 }

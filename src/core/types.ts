@@ -1,3 +1,4 @@
+import type { Rank } from './difficulty.js';
 export type PhysicsBaseUnitId = 'U1' | 'U4' | 'U5';
 
 export type PhysicsUnitId =
@@ -392,7 +393,15 @@ export type EffectType =
   | 'apply_stress'
   | 'apply_turbulence'
   | 'heal'
-  | 'multiply_momentum';
+  | 'multiply_momentum'
+  | 'spend_momentum'
+  | 'voltage'
+  | 'discharge'
+  | 'flux_guard'
+  | 'phase_strike'
+  | 'phase_guard'
+  | 'shift_phase'
+  | 'decay';
 
 export interface CardEffect {
   type: EffectType;
@@ -437,7 +446,11 @@ export type RelicEffectTag =
   | 'start_enemy_damping2'
   | 'first_quiz_energy1_draw1'
   | 'maxhp12_rest36'
-  | 'win_heal5_gold12';
+  | 'win_heal5_gold12'
+  | 'hall_probe' | 'trace' | 'sync' | 'tracks' | 'starter_charge'
+  | 'inductor' | 'scatter' | 'recapture' | 'flash' | 'species'
+  | 'geiger' | 'cooling' | 'pressure' | 'tuning' | 'absorb'
+  | 'split_light' | 'orbit' | 'cycles' | 'cryo' | 'survey';
 
 export interface RelicDef {
   id: string;
@@ -464,6 +477,7 @@ export interface EnemyMove {
   id: string;
   name: string;
   intent: IntentType;
+  counter?: 'brake' | 'ground' | 'anchor';
   damage?: number;
   hits?: number;
   buffer?: number;
@@ -498,6 +512,8 @@ export interface PlayerStatuses {
   elasticStore: number;
   inertia: number;
   weakenedTurns: number;
+  voltage: number;
+  phase: 'centre' | 'edge';
 }
 
 export interface EnemyStatuses {
@@ -505,6 +521,7 @@ export interface EnemyStatuses {
   dampingTurns: number;
   stressTurns: number;
   turbulence: number;
+  decay: number;
 }
 
 export interface TopicShieldState {
@@ -554,6 +571,12 @@ export interface BattleState {
   pendingQuiz: PendingQuiz | null;
   firstAttackUsedThisTurn: boolean;
   quizAnsweredThisTurn: number;
+  chargesUsed: number;
+  damageThisTurn: number;
+  discharged: boolean;
+  playsThisTurn: number;
+  quizStreak: number;
+  quizWins: number;
   battleLog: string[];
   victory: boolean;
   defeat: boolean;
@@ -679,6 +702,7 @@ export interface RewardState {
 }
 
 export interface RunState {
+  rank: Rank;
   unitId: PhysicsUnitId;
   seedString: string;
   rngState: number;
@@ -707,6 +731,7 @@ export interface RunState {
 }
 
 export interface LeaderboardEntry {
+  rank?: Rank;
   id: string;
   unitId?: PhysicsUnitId;
   playerName: string;

@@ -1,3 +1,4 @@
+import { chargeLeft, forecast, RANKS, type Rank } from '../src/core/difficulty.js';
 import { describe, expect, it } from 'vitest';
 import {
   endPlayerTurn,
@@ -66,7 +67,7 @@ function simulateFullRunBot(
 ): RunState {
   const catalog = getCatalogForUnit(unitId);
   const botDecisionRng = new SeededRng(`BOT-DECISION-${unitId}-${seed}-${useQuizzes}`);
-  const run = createNewRun({ unitId, seedString: seed, startedAtMs: 1700000000000 }, catalog);
+  const run = createNewRun({ unitId, rank:'study', seedString: seed, startedAtMs: 1700000000000 }, catalog);
 
   let safetySteps = 0;
   while (run.phase !== 'victory' && run.phase !== 'defeat' && safetySteps++ < 400) {
@@ -116,13 +117,7 @@ function simulateFullRunBot(
         let incomingDmg = 0;
         for (const e of b.enemies) {
           if (e.hp <= 0) continue;
-          const hits = e.nextMove.hits ?? (e.nextMove.damage ? 1 : 0);
-          if (hits > 0 && e.nextMove.damage) {
-            let perHit = e.nextMove.damage + e.statuses.strength;
-            if (e.statuses.dampingTurns > 0) perHit *= 0.75;
-            if (b.playerStatuses.cushionTurns > 0) perHit *= 0.75;
-            incomingDmg += Math.round(perHit) * hits;
-          }
+          incomingDmg += forecast(run, b, e).total;
         }
 
         // Play cards greedily while energy allows
@@ -156,7 +151,7 @@ function simulateFullRunBot(
             .filter((e) => e.hp > 0)
             .sort((e1, e2) => e1.hp - e2.hp)[0];
 
-          const wantCharge = useQuizzes && def.canCharge;
+          const wantCharge = useQuizzes && def.canCharge && chargeLeft(run,b)>0;
           const res = withRunRng(run, (rng) =>
             playCard(run, chosen.uid, wantCharge, target?.uid, catalog, rng),
           );
@@ -278,7 +273,7 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
           terminalVelocity: 0,
           elasticStore: 0,
           inertia: 0,
-          weakenedTurns: 0,
+          weakenedTurns: 0, voltage: 0, phase: 'centre',
         },
         drawPile: [],
         hand: [
@@ -297,7 +292,7 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
             hp: eliteDef.maxHp,
             maxHp: eliteDef.maxHp,
             buffer: 0,
-            statuses: { strength: 0, dampingTurns: 0, stressTurns: 0, turbulence: 0 },
+            statuses: { strength: 0, dampingTurns: 0, stressTurns: 0, turbulence: 0, decay: 0 },
             moveIndex: 0,
             nextMove: eliteDef.moves[0]!,
             topicShield: {
@@ -313,7 +308,8 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
         ],
         pendingQuiz: null,
         firstAttackUsedThisTurn: true,
-        quizAnsweredThisTurn: 0,
+        quizAnsweredThisTurn: 0, chargesUsed:0, damageThisTurn:0, discharged:false,
+        playsThisTurn:0, quizStreak:0, quizWins:0,
         battleLog: [],
         victory: false,
         defeat: false,
@@ -340,7 +336,7 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
   const MODES_TO_SIMULATE: PhysicsUnitId[] = ['U1', 'U4', 'U5', 'U4+U5', 'U1+U4+U5'];
 
   for (const unitMode of MODES_TO_SIMULATE) {
-    it(`proves across 60 seeded runs for [${unitMode}] that No-Quiz can clear Floor 15 Boss, while 80%-Accuracy Quizzing is markedly stronger`, () => {
+    it(`proves in guided Study mode across 60 seeded runs for [${unitMode}] that No-Quiz can clear Floor 15 Boss, while 80%-Accuracy Quizzing is markedly stronger`, () => {
       const N = 60;
       let noQuizWins = 0;
       let quizWins = 0;

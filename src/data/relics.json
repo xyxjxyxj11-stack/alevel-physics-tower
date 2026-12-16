@@ -25,7 +25,7 @@
     "topic": "kinematics",
     "rarity": "common",
     "price": 125,
-    "description": "所有限时答题时间 +5 秒；每次答对题目额外获得 +3 缓冲层。",
+    "description": "战斗限时答题时间 +5 秒；每次答对题目额外获得 +3 缓冲层。",
     "physicsNote": "固定 0.02 s 打点周期稳定记录位移，读数从容不迫。",
     "effectTag": "quiz_time_plus5_block3"
   },
@@ -75,7 +75,7 @@
     "topic": "momentum",
     "rarity": "elite",
     "price": 185,
-    "description": "每回合首次答题正确时，立即回复 1 点能量并抽 1 张牌。",
+    "description": "每场战斗首次答题正确时，立即回复 1 点能量并抽 1 张牌。",
     "physicsNote": "等质量钢球完全弹性碰撞，动量与动能无损传递至下一拍。",
     "effectTag": "first_quiz_energy1_draw1"
   },

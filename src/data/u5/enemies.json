@@ -6,11 +6,22 @@
     "topic": "u5_thermodynamics",
     "minFloor": 1,
     "maxFloor": 6,
-    "maxHp": 36,
-    "physicsNote": "CP13 测比热容/潜热时未隔热导致的热损失，使实测比热容偏大。",
+    "maxHp": 37,
+    "physicsNote": "CP13 测比潜热时，需要考虑周围环境与样品间的能量交换。",
     "moves": [
-      { "id": "m1", "name": "热对流流失", "intent": "attack", "damage": 7 },
-      { "id": "m2", "name": "室温平衡壁", "intent": "attack_defend", "damage": 5, "buffer": 5 }
+      {
+        "id": "m1",
+        "name": "热对流流失",
+        "intent": "attack_defend",
+        "damage": 6,
+        "buffer": 2
+      },
+      {
+        "id": "m2",
+        "name": "室温平衡壁",
+        "intent": "attack",
+        "damage": 8
+      }
     ]
   },
   {
@@ -20,11 +31,22 @@
     "topic": "u5_nuclear",
     "minFloor": 1,
     "maxFloor": 6,
-    "maxHp": 32,
+    "maxHp": 33,
     "physicsNote": "来自岩石氡气与宇宙射线的随机本底计数，持续干扰精密测量。",
     "moves": [
-      { "id": "m1", "name": "随机脉冲干扰", "intent": "debuff_attack", "damage": 5, "applyPlayerDamping": 1 },
-      { "id": "m2", "name": "宇宙线穿击", "intent": "attack", "damage": 8 }
+      {
+        "id": "m1",
+        "name": "随机脉冲干扰",
+        "intent": "multi_attack",
+        "damage": 3,
+        "hits": 2
+      },
+      {
+        "id": "m2",
+        "name": "宇宙线穿击",
+        "intent": "attack",
+        "damage": 9
+      }
     ]
   },
   {
@@ -34,11 +56,22 @@
     "topic": "u5_thermodynamics",
     "minFloor": 2,
     "maxFloor": 9,
-    "maxHp": 46,
+    "maxHp": 44,
     "physicsNote": "在 pV = NkT 中忘记将 °C 加上 273.15 转为开尔文 K 引发的系统灾难。",
     "moves": [
-      { "id": "m1", "name": "零点错位盾", "intent": "attack_defend", "damage": 6, "buffer": 7 },
-      { "id": "m2", "name": "热压双连", "intent": "multi_attack", "damage": 5, "hits": 2 }
+      {
+        "id": "m1",
+        "name": "零点错位盾",
+        "intent": "debuff_attack",
+        "damage": 5,
+        "applyPlayerDamping": 1
+      },
+      {
+        "id": "m2",
+        "name": "热压双连",
+        "intent": "attack",
+        "damage": 11
+      }
     ]
   },
   {
@@ -48,11 +81,23 @@
     "topic": "u5_oscillations",
     "minFloor": 3,
     "maxFloor": 10,
-    "maxHp": 48,
+    "maxHp": 47,
     "physicsNote": "极强黏滞阻力让振子缓慢蠕动回平衡位置且振幅不断塌缩。",
     "moves": [
-      { "id": "m1", "name": "相位滞后", "intent": "defend_buff", "buffer": 6, "gainStrength": 1 },
-      { "id": "m2", "name": "黏滞撞击", "intent": "attack", "damage": 8 }
+      {
+        "id": "m1",
+        "name": "相位滞后",
+        "intent": "defend_buff",
+        "buffer": 5,
+        "gainStrength": 1
+      },
+      {
+        "id": "m2",
+        "name": "黏滞撞击",
+        "intent": "multi_attack",
+        "damage": 4,
+        "hits": 2
+      }
     ]
   },
   {
@@ -62,12 +107,28 @@
     "topic": "u5_oscillations",
     "minFloor": 4,
     "maxFloor": 12,
-    "maxHp": 58,
+    "maxHp": 59,
     "physicsNote": "受迫频率逼近固有频率 f₀ 且阻尼极轻，振幅剧增危及结构安全。",
     "moves": [
-      { "id": "m1", "name": "失谐震颤", "intent": "debuff_attack", "damage": 7, "applyPlayerDamping": 1 },
-      { "id": "m2", "name": "峰值振幅叠加", "intent": "defend_buff", "buffer": 7, "gainStrength": 1 },
-      { "id": "m3", "name": "共振破墙", "intent": "attack", "damage": 11 }
+      {
+        "id": "m1",
+        "name": "失谐震颤",
+        "intent": "attack",
+        "damage": 8
+      },
+      {
+        "id": "m2",
+        "name": "峰值振幅叠加",
+        "intent": "attack_defend",
+        "damage": 5,
+        "buffer": 4
+      },
+      {
+        "id": "m3",
+        "name": "共振破墙",
+        "intent": "attack",
+        "damage": 13
+      }
     ]
   },
   {
@@ -77,11 +138,22 @@
     "topic": "u5_nuclear",
     "minFloor": 6,
     "maxFloor": 14,
-    "maxHp": 64,
+    "maxHp": 65,
     "physicsNote": "连续 α、β 衰变级联喷射高能粒子，呈现多段随机打击。",
     "moves": [
-      { "id": "m1", "name": "三联衰变射束", "intent": "multi_attack", "damage": 4, "hits": 3 },
-      { "id": "m2", "name": "核反冲壁垒", "intent": "attack_defend", "damage": 9, "buffer": 8 }
+      {
+        "id": "m1",
+        "name": "三联衰变射束",
+        "intent": "attack",
+        "damage": 11
+      },
+      {
+        "id": "m2",
+        "name": "核反冲壁垒",
+        "intent": "multi_attack",
+        "damage": 6,
+        "hits": 2
+      }
     ]
   },
   {
@@ -91,11 +163,22 @@
     "topic": "u5_gravity",
     "minFloor": 7,
     "maxFloor": 14,
-    "maxHp": 66,
+    "maxHp": 62,
     "physicsNote": "强引力梯度撕扯轨道卫星，负引力势能深不见底。",
     "moves": [
-      { "id": "m1", "name": "势阱硬化", "intent": "defend_buff", "buffer": 10, "gainStrength": 1 },
-      { "id": "m2", "name": "逃逸重锤", "intent": "attack", "damage": 12 }
+      {
+        "id": "m1",
+        "name": "势阱硬化",
+        "intent": "attack_defend",
+        "damage": 6,
+        "buffer": 8
+      },
+      {
+        "id": "m2",
+        "name": "逃逸重锤",
+        "intent": "attack",
+        "damage": 14
+      }
     ]
   },
   {
@@ -105,11 +188,23 @@
     "topic": "u5_cosmology",
     "minFloor": 8,
     "maxFloor": 14,
-    "maxHp": 68,
+    "maxHp": 71,
     "physicsNote": "表面温度较低但半径暴增，依据 L = 4πr²σT⁴ 仍释放耀眼光度。",
     "moves": [
-      { "id": "m1", "name": "氦闪猛击", "intent": "attack", "damage": 13 },
-      { "id": "m2", "name": "红外辐射双击", "intent": "multi_attack", "damage": 6, "hits": 2 }
+      {
+        "id": "m1",
+        "name": "氦闪猛击",
+        "intent": "multi_attack",
+        "damage": 4,
+        "hits": 3
+      },
+      {
+        "id": "m2",
+        "name": "红外辐射双击",
+        "intent": "attack_defend",
+        "damage": 12,
+        "buffer": 6
+      }
     ]
   },
   {
@@ -119,7 +214,7 @@
     "topic": "u5_nuclear",
     "minFloor": 5,
     "maxFloor": 13,
-    "maxHp": 96,
+    "maxHp": 111,
     "physicsNote": "满载浓缩核燃料的临界堆芯，自带【核结合能与放射性衰变】考点护盾。",
     "topicShield": {
       "topic": "u5_nuclear",
@@ -128,9 +223,26 @@
       "shatterDamageBonus": 16
     },
     "moves": [
-      { "id": "m1", "name": "中子慢化反射", "intent": "attack_defend", "damage": 11, "buffer": 8 },
-      { "id": "m2", "name": "双束裂变喷发", "intent": "multi_attack", "damage": 7, "hits": 2 },
-      { "id": "m3", "name": "质能爆发斩", "intent": "attack", "damage": 16 }
+      {
+        "id": "m1",
+        "name": "中子慢化反射",
+        "intent": "attack",
+        "damage": 12
+      },
+      {
+        "id": "m2",
+        "name": "双束裂变喷发",
+        "intent": "multi_attack",
+        "damage": 6,
+        "hits": 2
+      },
+      {
+        "id": "m3",
+        "name": "质能爆发斩",
+        "intent": "debuff_attack",
+        "damage": 16,
+        "applyPlayerDamping": 1
+      }
     ]
   },
   {
@@ -140,7 +252,7 @@
     "topic": "u5_oscillations",
     "minFloor": 5,
     "maxFloor": 13,
-    "maxHp": 104,
+    "maxHp": 102,
     "physicsNote": "锁相驱动的超高 Q 值振荡巨像，自带【简谐振动 SHM 与共振】考点护盾。",
     "topicShield": {
       "topic": "u5_oscillations",
@@ -149,9 +261,27 @@
       "shatterDamageBonus": 18
     },
     "moves": [
-      { "id": "m1", "name": "振幅壁垒", "intent": "defend_buff", "buffer": 12, "gainStrength": 2 },
-      { "id": "m2", "name": "最大速度横扫", "intent": "attack", "damage": 15 },
-      { "id": "m3", "name": "反相阻尼震荡", "intent": "debuff_attack", "damage": 11, "applyPlayerDamping": 1 }
+      {
+        "id": "m1",
+        "name": "振幅壁垒",
+        "intent": "attack_defend",
+        "damage": 9,
+        "buffer": 4
+      },
+      {
+        "id": "m2",
+        "name": "最大速度横扫",
+        "intent": "attack",
+        "damage": 19,
+        "counter": "anchor"
+      },
+      {
+        "id": "m3",
+        "name": "反相阻尼震荡",
+        "intent": "multi_attack",
+        "damage": 6,
+        "hits": 2
+      }
     ]
   },
   {
@@ -161,19 +291,49 @@
     "topic": "u5_cosmology",
     "minFloor": 15,
     "maxFloor": 15,
-    "maxHp": 142,
-    "physicsNote": "汇聚暗物质引力与黑体极热辐射的宇宙学终极谜题，拥有双层【黑体辐射与宇宙学】考点护盾。",
+    "maxHp": 201,
+    "physicsNote": "三层宇宙学考点护盾。坍缩前叠至 10 盾，重击减半。",
     "topicShield": {
       "topic": "u5_cosmology",
-      "chargesRequired": 2,
-      "damageReductionRatio": 0.35,
-      "shatterDamageBonus": 24
+      "chargesRequired": 3,
+      "damageReductionRatio": 0.42,
+      "shatterDamageBonus": 28
     },
     "moves": [
-      { "id": "m1", "name": "黑洞吸积脉动", "intent": "attack_defend", "damage": 10, "buffer": 8 },
-      { "id": "m2", "name": "哈勃红移三连", "intent": "multi_attack", "damage": 5, "hits": 3 },
-      { "id": "m3", "name": "暗能量增幅", "intent": "defend_buff", "buffer": 10, "gainStrength": 2 },
-      { "id": "m4", "name": "视界护盾重校准", "intent": "recharge_shield", "damage": 11, "buffer": 6 }
+      {
+        "id": "m1",
+        "name": "星核收缩",
+        "intent": "attack",
+        "damage": 15
+      },
+      {
+        "id": "m2",
+        "name": "引力坍缩",
+        "intent": "attack",
+        "damage": 26,
+        "counter": "anchor"
+      },
+      {
+        "id": "m3",
+        "name": "脉冲星群",
+        "intent": "multi_attack",
+        "damage": 5,
+        "hits": 3
+      },
+      {
+        "id": "m4",
+        "name": "时空拉伸",
+        "intent": "debuff_attack",
+        "damage": 13,
+        "applyPlayerDamping": 1
+      },
+      {
+        "id": "m5",
+        "name": "奇点潮汐",
+        "intent": "attack",
+        "damage": 30,
+        "counter": "anchor"
+      }
     ]
   }
 ]

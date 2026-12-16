@@ -1,4 +1,5 @@
 import { validateQuizSubmission } from './generators.js';
+import { chargeLeft, enemyHealth, forecast, questionTime } from './difficulty.js';
 import { SeededRng } from './prng.js';
 import { drawQuestion } from './question-engine.js';
 import type {
@@ -95,28 +96,31 @@ export function createBattleState(
 ): BattleState {
   const enemies: EnemyInstance[] = enemyDefs.map((def, idx) => {
     const firstMove = def.moves[0]!;
+    const maxHp = enemyHealth(run, def);
+    const layers = (def.topicShield?.chargesRequired ?? 0) +
+      (run.rank === 'star' && def.tier === 'boss' ? 1 : 0);
     return {
       uid: `E${idx + 1}_${def.id}`,
       defId: def.id,
       name: def.name,
       tier: def.tier,
       topic: def.topic,
-      hp: def.maxHp,
-      maxHp: def.maxHp,
+      hp: maxHp,
+      maxHp,
       buffer: 0,
       statuses: {
         strength: 0,
         dampingTurns: hasRelicEffect(run, catalog, 'start_enemy_damping2') ? 2 : 0,
-        stressTurns: 0,
-        turbulence: 0,
+        stressTurns: hasRelicEffect(run, catalog, 'scatter') ? 1 : 0,
+        turbulence: 0, decay: 0,
       },
       moveIndex: 0,
       nextMove: firstMove,
       topicShield: def.topicShield
         ? {
             topic: def.topicShield.topic,
-            chargesRemaining: def.topicShield.chargesRequired,
-            maxCharges: def.topicShield.chargesRequired,
+            chargesRemaining: layers,
+            maxCharges: layers,
             damageReductionRatio: def.topicShield.damageReductionRatio,
             shatterDamageBonus: def.topicShield.shatterDamageBonus,
             shattered: false,
@@ -138,6 +142,9 @@ export function createBattleState(
       elasticStore: hasRelicEffect(run, catalog, 'start_block6_store4') ? 4 : 0,
       inertia: 0,
       weakenedTurns: 0,
+      voltage: (hasRelicEffect(run, catalog, 'hall_probe') ? 1 : 0) +
+        (hasRelicEffect(run, catalog, 'starter_charge') ? 3 : 0),
+      phase: 'centre',
     },
     drawPile: rng.shuffle(run.deck.map((c) => ({ ...c }))),
     hand: [],
@@ -147,6 +154,8 @@ export function createBattleState(
     pendingQuiz: null,
     firstAttackUsedThisTurn: false,
     quizAnsweredThisTurn: 0,
+    chargesUsed: 0, playsThisTurn: 0, damageThisTurn: 0, discharged: false,
+    quizStreak: 0, quizWins: 0,
     battleLog: ['实验遭遇开始！观察敌人意图，灵活运用蓄力答题或直接出牌。'],
     victory: false,
     defeat: false,
@@ -178,7 +187,7 @@ export function drawCards(battle: BattleState, count: number, rng: SeededRng): v
   }
 }
 
-function startPlayerTurn(
+export function startPlayerTurn(
   run: RunState,
   battle: BattleState,
   catalog: GameCatalog,
@@ -188,14 +197,23 @@ function startPlayerTurn(
   battle.turn += 1;
   battle.firstAttackUsedThisTurn = false;
   battle.quizAnsweredThisTurn = 0;
+  battle.chargesUsed = battle.playsThisTurn = battle.damageThisTurn = 0;
+  battle.discharged = false;
 
   if (!isFirstTurn) {
     const retainCap = battle.playerStatuses.inertia * 8;
     battle.playerBuffer = retainCap > 0 ? Math.min(battle.playerBuffer, retainCap) : 0;
   }
 
+  if (!isFirstTurn) {
+    battle.playerStatuses.phase = battle.playerStatuses.phase === 'centre' ? 'edge' : 'centre';
+  }
+  if (isFirstTurn && hasRelicEffect(run, catalog, 'starter_charge')) battle.playerBuffer += 3;
+  if (battle.playerStatuses.phase === 'edge' && hasRelicEffect(run, catalog, 'absorb')) battle.playerBuffer += 6;
+  if (run.hp * 2 <= run.maxHp && hasRelicEffect(run, catalog, 'cooling')) battle.playerBuffer += 4;
   battle.energy = battle.maxEnergy;
   let drawCount = 5 + battle.playerStatuses.terminalVelocity;
+  if (battle.turn % 2 === 0 && hasRelicEffect(run, catalog, 'orbit')) drawCount += 2;
 
   const turn1Relic = isFirstTurn ? getRelicByEffect(run, catalog, 'turn1_draw2_energy1') : undefined;
   if (turn1Relic) {
@@ -249,6 +267,11 @@ function applyDamageToEnemy(
     if (!battle.firstAttackUsedThisTurn && hasRelicEffect(run, catalog, 'first_attack_plus3')) {
       dmg += 3;
     }
+    if (!battle.firstAttackUsedThisTurn) {
+      if (hasRelicEffect(run, catalog, 'hall_probe')) dmg += 2;
+      if (hasRelicEffect(run, catalog, 'geiger')) enemy.statuses.decay += 2;
+      if (battle.playerStatuses.voltage && hasRelicEffect(run, catalog, 'tracks')) enemy.statuses.turbulence += 2;
+    }
     battle.firstAttackUsedThisTurn = true;
 
     if (battle.playerStatuses.weakenedTurns > 0) {
@@ -267,6 +290,7 @@ function applyDamageToEnemy(
   const absorbed = Math.min(enemy.buffer, finalDmg);
   enemy.buffer -= absorbed;
   const hpLoss = finalDmg - absorbed;
+  battle.damageThisTurn += Math.min(hpLoss, enemy.hp);
   enemy.hp = Math.max(0, enemy.hp - hpLoss);
 
   if (enemy.hp === 0) {
@@ -290,7 +314,47 @@ function executeCardEffects(
   catalog: GameCatalog,
 ): void {
   for (const ef of effects) {
+    const ps = battle.playerStatuses;
     switch (ef.type) {
+      case 'voltage':
+        ps.voltage = Math.min(4, ps.voltage + ef.value);
+        break;
+      case 'flux_guard':
+        battle.playerBuffer += ef.value + ps.voltage;
+        break;
+      case 'phase_guard':
+        battle.playerBuffer += ef.value + (ps.phase === 'edge' ? hasRelicEffect(run, catalog, 'tuning') ? 6 : 3 : 0);
+        break;
+      case 'shift_phase':
+        ps.phase = ps.phase === 'edge' ? 'centre' : 'edge';
+        if (hasRelicEffect(run, catalog, 'split_light')) ps.elasticStore += 3;
+        break;
+      case 'phase_strike':
+      case 'discharge': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        const release = ef.type === 'discharge';
+        const extra = release ? ps.voltage ** 2 : ps.phase === 'centre' ? hasRelicEffect(run, catalog, 'tuning') ? 6 : 3 : 0;
+        if (target) applyDamageToEnemy(run, battle, target, ef.value + extra, true, catalog);
+        if (release && ps.voltage) {
+          ps.voltage = hasRelicEffect(run, catalog, 'recapture') ? 1 : 0;
+          battle.discharged = true;
+          if (hasRelicEffect(run, catalog, 'trace')) drawCards(battle, 1, rng);
+          if (hasRelicEffect(run, catalog, 'inductor')) battle.playerBuffer += 5;
+        }
+        logBattle(battle, release ? `放电 · 电压平方追加 ${extra}` : `简谐冲击 · 相位追加 ${extra}`);
+        break;
+      }
+      case 'spend_momentum': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        if (target && ps.momentum) applyDamageToEnemy(run, battle, target, ps.momentum * ef.value, false, catalog);
+        ps.momentum = 0;
+        break;
+      }
+      case 'decay': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        if (target) target.statuses.decay += ef.value;
+        break;
+      }
       case 'damage': {
         const target = findTargetEnemy(battle, targetEnemyUid);
         if (target) {
@@ -330,7 +394,7 @@ function executeCardEffects(
         break;
       }
       case 'gain_momentum': {
-        battle.playerStatuses.momentum += ef.value;
+        ps.momentum = Math.min(25, ps.momentum + ef.value);
         break;
       }
       case 'multiply_momentum': {
@@ -380,13 +444,19 @@ function executeCardEffects(
   checkBattleVictory(run, battle, catalog);
 }
 
-function checkBattleVictory(run: RunState, battle: BattleState, catalog: GameCatalog): void {
+export function checkBattleVictory(run: RunState, battle: BattleState, catalog: GameCatalog): void {
   if (!battle.victory && battle.enemies.every((e) => e.hp <= 0)) {
     battle.victory = true;
     battle.pendingQuiz = null;
     if (hasRelicEffect(run, catalog, 'win_heal5_gold12')) {
       run.hp = Math.min(run.maxHp, run.hp + 5);
     }
+    if (run.hp * 2 <= run.maxHp && hasRelicEffect(run, catalog, 'cryo')) run.hp = Math.min(run.maxHp, run.hp + 9);
+    if (battle.enemies.some((e) => e.tier === 'elite') && hasRelicEffect(run, catalog, 'survey')) {
+      run.hp = Math.min(run.maxHp, run.hp + 6);
+      run.gold += 30;
+    }
+    if (hasRelicEffect(run, catalog, 'species')) run.gold += Math.min(20, 5 * battle.quizWins);
     logBattle(battle, '实验胜利！全部干扰源已清除。');
   }
 }
@@ -421,7 +491,8 @@ export function playCard(
   }
 
   if (useCharge && def.canCharge) {
-    const timeLimitSec = hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 15 : 10;
+    if (chargeLeft(run, battle) <= 0) return { startedQuiz: false, error:'本回合蓄力次数已用完，可直接出牌' };
+    battle.chargesUsed++;
     const question = drawQuestion({
       unitId: run.unitId,
       floor: run.floor,
@@ -434,7 +505,7 @@ export function playCard(
     battle.pendingQuiz = {
       purpose: 'charge_card',
       question,
-      timeLimitSec,
+      timeLimitSec: questionTime(run, question) + (hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 5 : 0),
       cardUid,
       targetEnemyUid,
     };
@@ -442,7 +513,7 @@ export function playCard(
   }
 
   // Direct play without quiz
-  consumeCardFromHand(battle, handIdx, def, stats.cost);
+  consumeCardFromHand(battle, handIdx, def, stats.cost, run, catalog);
   if (def.grantsInertia || def.id === 'card_inertia_law' || def.id === 'card_inertia_keep') {
     battle.playerStatuses.inertia += 1;
   }
@@ -464,8 +535,10 @@ function consumeCardFromHand(
   battle: BattleState,
   handIdx: number,
   def: CardDef,
-  cost: number,
+  cost: number, run: RunState, catalog: GameCatalog,
 ): CardInstance {
+  battle.playsThisTurn++;
+  if (battle.playsThisTurn === 3 && hasRelicEffect(run, catalog, 'pressure')) battle.playerBuffer += 5;
   battle.energy -= cost;
   const [removed] = battle.hand.splice(handIdx, 1);
   if (!removed) throw new Error('Failed to remove card from hand');
@@ -499,7 +572,7 @@ export function startTopicShieldQuiz(
     return { startedQuiz: false, error: '本回合已尝试破解该护盾，下回合可再次尝试' };
   }
 
-  const timeLimitSec = hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 23 : 18;
+
   const question = drawQuestion({
     unitId: run.unitId,
     floor: run.floor,
@@ -513,7 +586,7 @@ export function startTopicShieldQuiz(
   battle.pendingQuiz = {
     purpose: 'topic_shield',
     question,
-    timeLimitSec,
+    timeLimitSec: questionTime(run, question, true) + (hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 5 : 0),
     targetEnemyUid: enemy.uid,
   };
   return { startedQuiz: true };
@@ -536,6 +609,7 @@ export function resolveBattleQuiz(
 
   const result = validateQuizSubmission(pending.question, submission);
   run.stats.questionsAttempted += 1;
+  if (!result.correct) battle.quizStreak = 0;
   if (result.correct) {
     run.stats.questionsCorrect += 1;
   } else if (recordWrong) {
@@ -544,11 +618,19 @@ export function resolveBattleQuiz(
   }
 
   const applyCorrectQuizRelics = () => {
+    battle.quizWins++;
+    battle.quizStreak++;
+    if (hasRelicEffect(run, catalog, 'sync')) battle.playerStatuses.voltage = Math.min(4, battle.playerStatuses.voltage + 1);
+    if (battle.quizWins === 1 && hasRelicEffect(run, catalog, 'flash')) run.hp = Math.min(run.maxHp, run.hp + 4);
+    if (battle.quizStreak % 2 === 0 && hasRelicEffect(run, catalog, 'cycles')) {
+      battle.energy += 1;
+      drawCards(battle, 1, rng);
+    }
     if (hasRelicEffect(run, catalog, 'quiz_time_plus5_block3')) {
       battle.playerBuffer += 3;
     }
     const quizEnergyRelic =
-      battle.quizAnsweredThisTurn === 0
+      battle.quizWins === 1
         ? getRelicByEffect(run, catalog, 'first_quiz_energy1_draw1')
         : undefined;
     if (quizEnergyRelic) {
@@ -566,7 +648,7 @@ export function resolveBattleQuiz(
       const cardInst = battle.hand[handIdx]!;
       const def = getCardDef(catalog, cardInst.defId);
       const stats = getCardStats(def, cardInst.upgraded);
-      consumeCardFromHand(battle, handIdx, def, stats.cost);
+      consumeCardFromHand(battle, handIdx, def, stats.cost, run, catalog);
 
       if (def.grantsInertia || def.id === 'card_inertia_law' || def.id === 'card_inertia_keep') {
         battle.playerStatuses.inertia += 1;
@@ -619,6 +701,7 @@ export function resolveBattleQuiz(
             enemy.topicShield.shatterDamageBonus +
             (hasRelicEffect(run, catalog, 'stress_80_shatter_plus8') ? 8 : 0);
           enemy.statuses.stressTurns += 2;
+          battle.damageThisTurn += Math.min(enemy.hp, bonusDmg);
           enemy.hp = Math.max(0, enemy.hp - bonusDmg);
           logBattle(
             battle,
@@ -630,7 +713,12 @@ export function resolveBattleQuiz(
           }
           checkBattleVictory(run, battle, catalog);
         } else {
+          battle.damageThisTurn += Math.min(enemy.hp, 8);
           enemy.hp = Math.max(0, enemy.hp - 8);
+          if (enemy.hp === 0) {
+            run.stats.enemiesDefeated++;
+            if (enemy.tier === 'elite') run.stats.elitesDefeated++;
+          }
           enemy.topicShield.cooldownThisTurn = true;
           logBattle(
             battle,
@@ -662,6 +750,11 @@ export function endPlayerTurn(run: RunState, catalog: GameCatalog, rng: SeededRn
   const battle = run.battle;
   if (!battle || battle.victory || battle.defeat || battle.pendingQuiz) return;
 
+  finishHand(run, battle, catalog);
+  resolveEnemyTurn(run, battle, catalog, rng);
+}
+
+export function finishHand(run: RunState, battle: BattleState, catalog: GameCatalog): void {
   // Discard remaining hand
   while (battle.hand.length > 0) {
     const c = battle.hand.pop()!;
@@ -676,20 +769,18 @@ export function endPlayerTurn(run: RunState, catalog: GameCatalog, rng: SeededRn
     battle.playerStatuses.weakenedTurns -= 1;
   }
 
+}
+
+export function resolveEnemyTurn(run: RunState, battle: BattleState, catalog: GameCatalog, rng: SeededRng): void {
   // Enemy actions
   for (const enemy of battle.enemies) {
     if (enemy.hp <= 0) continue;
     enemy.buffer = 0;
 
     const move = enemy.nextMove;
-    const hits = move.hits ?? (move.damage ? 1 : 0);
-
+    const { hits, damage: dmg } = forecast(run, battle, enemy);
     if (hits > 0 && move.damage) {
       for (let h = 0; h < hits; h++) {
-        let raw = move.damage + enemy.statuses.strength;
-        if (enemy.statuses.dampingTurns > 0) raw *= 0.75;
-        if (battle.playerStatuses.cushionTurns > 0) raw *= 0.75;
-        const dmg = Math.max(0, Math.round(raw));
         const blocked = Math.min(battle.playerBuffer, dmg);
         battle.playerBuffer -= blocked;
         const hpLoss = dmg - blocked;
@@ -716,8 +807,11 @@ export function endPlayerTurn(run: RunState, catalog: GameCatalog, rng: SeededRn
     }
 
     // End-of-enemy-turn turbulence DoT
-    if (enemy.statuses.turbulence > 0) {
-      enemy.hp = Math.max(0, enemy.hp - enemy.statuses.turbulence);
+    if (enemy.statuses.turbulence > 0 || enemy.statuses.decay > 0) {
+      const reduction = enemy.topicShield && !enemy.topicShield.shattered ? enemy.topicShield.damageReductionRatio : 0;
+      const tick = Math.round((enemy.statuses.turbulence + enemy.statuses.decay) * (1 - reduction));
+      enemy.hp = Math.max(0, enemy.hp - tick);
+      enemy.statuses.decay = Math.floor(enemy.statuses.decay / 2);
       enemy.statuses.turbulence = Math.max(0, enemy.statuses.turbulence - 1);
       if (enemy.hp === 0) {
         run.stats.enemiesDefeated += 1;

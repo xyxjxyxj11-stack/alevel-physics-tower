@@ -6,16 +6,28 @@
     "rarity": "starter",
     "topic": "u4_magnetic_induction",
     "physicsNote": "带电粒子受垂直于速度与磁场的洛伦兹力 F = Bqv 偏转。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "造成 6 点伤害。",
-      "baseEffects": [{ "type": "damage", "value": 6 }]
+      "description": "伤害6",
+      "baseEffects": [
+        { "type": "damage", "value": 6 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 4 }
+      ],
+      "chargeHint": "答对追加 伤害4"
     },
     "upgraded": {
       "cost": 1,
-      "description": "造成 9 点伤害。",
-      "baseEffects": [{ "type": "damage", "value": 9 }]
+      "description": "伤害9",
+      "baseEffects": [
+        { "type": "damage", "value": 9 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 7 }
+      ],
+      "chargeHint": "答对追加 伤害7"
     }
   },
   {
@@ -24,17 +36,31 @@
     "category": "defense",
     "rarity": "starter",
     "topic": "u4_electric_fields",
-    "physicsNote": "静电平衡时金属空腔内部电场强度 E = 0，完美屏蔽外界静电场。",
-    "canCharge": false,
+    "physicsNote": "闭合导体处于静电平衡且空腔内没有电荷时，腔内电场强度为零。",
+    "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "获得 5 点缓冲层。",
-      "baseEffects": [{ "type": "buffer", "value": 5 }]
+      "description": "护盾+5，电压+1",
+      "baseEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 4 }
+      ],
+      "chargeHint": "答对追加 护盾+4"
     },
     "upgraded": {
       "cost": 1,
-      "description": "获得 8 点缓冲层。",
-      "baseEffects": [{ "type": "buffer", "value": 8 }]
+      "description": "护盾+8，电压+1",
+      "baseEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 7 }
+      ],
+      "chargeHint": "答对追加 护盾+7"
     }
   },
   {
@@ -43,33 +69,31 @@
     "category": "attack",
     "rarity": "starter",
     "topic": "u4_capacitance",
-    "physicsNote": "电容器极板瞬间泄放静电能 E = ½CV²，同时提升攻击动量。",
+    "physicsNote": "固定电容时 E = ½CV²。电压加倍，储能变为四倍。游戏用 0 到 4 档电压表示储能。",
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "造成 7 点伤害，获得 1 层动量。",
-      "chargeHint": "蓄力答对：再造成 7 点伤害并额外 +2 动量",
+      "description": "放电，伤害6+电压²",
       "baseEffects": [
-        { "type": "damage", "value": 7 },
-        { "type": "gain_momentum", "value": 1 }
+        { "type": "discharge", "value": 6 }
       ],
       "chargeBonusEffects": [
         { "type": "damage", "value": 7 },
-        { "type": "gain_momentum", "value": 2 }
-      ]
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害7，电压+1"
     },
     "upgraded": {
       "cost": 1,
-      "description": "造成 10 点伤害，获得 2 层动量。",
-      "chargeHint": "蓄力答对：再造成 10 点伤害并额外 +2 动量",
+      "description": "放电，伤害9+电压²",
       "baseEffects": [
-        { "type": "damage", "value": 10 },
-        { "type": "gain_momentum", "value": 2 }
+        { "type": "discharge", "value": 9 }
       ],
       "chargeBonusEffects": [
         { "type": "damage", "value": 10 },
-        { "type": "gain_momentum", "value": 2 }
-      ]
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害10，电压+1"
     }
   },
   {
@@ -82,29 +106,29 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "获得 6 点缓冲层与 1 回合延时缓冲（减伤 25%）。",
-      "chargeHint": "蓄力答对：额外 +6 缓冲层并延长 +1 回合减伤",
+      "description": "护盾+6，虚弱1回合",
       "baseEffects": [
         { "type": "buffer", "value": 6 },
-        { "type": "gain_cushion_turns", "value": 1 }
+        { "type": "apply_damping", "value": 1 }
       ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 6 },
-        { "type": "gain_cushion_turns", "value": 1 }
-      ]
+        { "type": "buffer", "value": 5 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 护盾+5，电压+2"
     },
     "upgraded": {
       "cost": 1,
-      "description": "获得 9 点缓冲层与 2 回合延时缓冲（减伤 25%）。",
-      "chargeHint": "蓄力答对：额外 +8 缓冲层并延长 +1 回合减伤",
+      "description": "护盾+9，虚弱1回合",
       "baseEffects": [
         { "type": "buffer", "value": 9 },
-        { "type": "gain_cushion_turns", "value": 2 }
+        { "type": "apply_damping", "value": 1 }
       ],
       "chargeBonusEffects": [
         { "type": "buffer", "value": 8 },
-        { "type": "gain_cushion_turns", "value": 1 }
-      ]
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 护盾+8，电压+2"
     }
   },
   {
@@ -117,23 +141,29 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "造成 8 点伤害。",
-      "chargeHint": "蓄力答对：再造成 8 点伤害并抽 1 张牌",
-      "baseEffects": [{ "type": "damage", "value": 8 }],
+      "description": "伤害7，电压+1",
+      "baseEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "voltage", "value": 1 }
+      ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 8 },
+        { "type": "damage", "value": 6 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeHint": "答对追加 伤害6，抽1"
     },
     "upgraded": {
       "cost": 1,
-      "description": "造成 11 点伤害。",
-      "chargeHint": "蓄力答对：再造成 11 点伤害并抽 1 张牌",
-      "baseEffects": [{ "type": "damage", "value": 11 }],
+      "description": "伤害10，电压+1",
+      "baseEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "voltage", "value": 1 }
+      ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 11 },
+        { "type": "damage", "value": 9 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeHint": "答对追加 伤害9，抽1"
     }
   },
   {
@@ -146,18 +176,20 @@
     "canCharge": false,
     "base": {
       "cost": 2,
-      "description": "造成 14 点伤害，对目标施加 2 回合阻尼耗散。",
+      "description": "伤害14，虚弱2回合，电压+1",
       "baseEffects": [
         { "type": "damage", "value": 14 },
-        { "type": "apply_damping", "value": 2 }
+        { "type": "apply_damping", "value": 2 },
+        { "type": "voltage", "value": 1 }
       ]
     },
     "upgraded": {
       "cost": 2,
-      "description": "造成 18 点伤害，对目标施加 3 回合阻尼耗散。",
+      "description": "伤害17，虚弱2回合，电压+1",
       "baseEffects": [
-        { "type": "damage", "value": 18 },
-        { "type": "apply_damping", "value": 3 }
+        { "type": "damage", "value": 17 },
+        { "type": "apply_damping", "value": 2 },
+        { "type": "voltage", "value": 1 }
       ]
     }
   },
@@ -171,23 +203,27 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "造成 9 点伤害。",
-      "chargeHint": "蓄力答对：再造成 9 点伤害并施加 1 回合应力集中",
-      "baseEffects": [{ "type": "damage", "value": 9 }],
+      "description": "放电，伤害8+电压²",
+      "baseEffects": [
+        { "type": "discharge", "value": 8 }
+      ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 9 },
-        { "type": "apply_stress", "value": 1 }
-      ]
+        { "type": "apply_stress", "value": 1 },
+        { "type": "damage", "value": 6 }
+      ],
+      "chargeHint": "答对追加 易伤1回合，伤害6"
     },
     "upgraded": {
       "cost": 1,
-      "description": "造成 12 点伤害。",
-      "chargeHint": "蓄力答对：再造成 12 点伤害并施加 2 回合应力集中",
-      "baseEffects": [{ "type": "damage", "value": 12 }],
+      "description": "放电，伤害11+电压²",
+      "baseEffects": [
+        { "type": "discharge", "value": 11 }
+      ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 12 },
-        { "type": "apply_stress", "value": 2 }
-      ]
+        { "type": "apply_stress", "value": 2 },
+        { "type": "damage", "value": 6 }
+      ],
+      "chargeHint": "答对追加 易伤2回合，伤害6"
     }
   },
   {
@@ -200,23 +236,27 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "获得 8 点缓冲层。",
-      "chargeHint": "蓄力答对：额外 +8 缓冲层并抽 1 张牌",
-      "baseEffects": [{ "type": "buffer", "value": 8 }],
+      "description": "护盾6+电压",
+      "baseEffects": [
+        { "type": "flux_guard", "value": 6 }
+      ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 8 },
+        { "type": "buffer", "value": 6 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeHint": "答对追加 护盾+6，抽1"
     },
     "upgraded": {
       "cost": 1,
-      "description": "获得 11 点缓冲层。",
-      "chargeHint": "蓄力答对：额外 +11 缓冲层并抽 1 张牌",
-      "baseEffects": [{ "type": "buffer", "value": 11 }],
+      "description": "护盾9+电压",
+      "baseEffects": [
+        { "type": "flux_guard", "value": 9 }
+      ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 11 },
+        { "type": "buffer", "value": 9 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeHint": "答对追加 护盾+9，抽1"
     }
   },
   {
@@ -229,29 +269,29 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "获得 6 点缓冲层与 4 点弹性储能。",
-      "chargeHint": "蓄力答对：额外 +5 缓冲层与 +5 弹性储能",
+      "description": "护盾+6，电压+2",
       "baseEffects": [
         { "type": "buffer", "value": 6 },
-        { "type": "gain_elastic_store", "value": 4 }
+        { "type": "voltage", "value": 2 }
       ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 5 },
-        { "type": "gain_elastic_store", "value": 5 }
-      ]
+        { "type": "voltage", "value": 2 },
+        { "type": "buffer", "value": 4 }
+      ],
+      "chargeHint": "答对追加 电压+2，护盾+4"
     },
     "upgraded": {
       "cost": 1,
-      "description": "获得 8 点缓冲层与 6 点弹性储能。",
-      "chargeHint": "蓄力答对：额外 +7 缓冲层与 +6 弹性储能",
+      "description": "护盾+9，电压+2",
       "baseEffects": [
-        { "type": "buffer", "value": 8 },
-        { "type": "gain_elastic_store", "value": 6 }
+        { "type": "buffer", "value": 9 },
+        { "type": "voltage", "value": 2 }
       ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 7 },
-        { "type": "gain_elastic_store", "value": 6 }
-      ]
+        { "type": "voltage", "value": 3 },
+        { "type": "buffer", "value": 4 }
+      ],
+      "chargeHint": "答对追加 电压+3，护盾+4"
     }
   },
   {
@@ -264,18 +304,20 @@
     "canCharge": false,
     "base": {
       "cost": 1,
-      "description": "获得 7 点缓冲层，对目标施加 1 回合阻尼耗散。",
+      "description": "护盾+7，虚弱1回合，电压+1",
       "baseEffects": [
         { "type": "buffer", "value": 7 },
-        { "type": "apply_damping", "value": 1 }
+        { "type": "apply_damping", "value": 1 },
+        { "type": "voltage", "value": 1 }
       ]
     },
     "upgraded": {
       "cost": 1,
-      "description": "获得 10 点缓冲层，对目标施加 2 回合阻尼耗散。",
+      "description": "护盾+10，虚弱1回合，电压+1",
       "baseEffects": [
         { "type": "buffer", "value": 10 },
-        { "type": "apply_damping", "value": 2 }
+        { "type": "apply_damping", "value": 1 },
+        { "type": "voltage", "value": 1 }
       ]
     }
   },
@@ -289,29 +331,29 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "造成 6 点伤害，抽 1 张牌。",
-      "chargeHint": "蓄力答对：额外造成 6 点伤害并 +2 动量",
+      "description": "伤害5，易伤1回合，电压+1",
       "baseEffects": [
-        { "type": "damage", "value": 6 },
-        { "type": "draw", "value": 1 }
+        { "type": "damage", "value": 5 },
+        { "type": "apply_stress", "value": 1 },
+        { "type": "voltage", "value": 1 }
       ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 6 },
-        { "type": "gain_momentum", "value": 2 }
-      ]
+        { "type": "discharge", "value": 5 }
+      ],
+      "chargeHint": "答对追加 放电，伤害5+电压²"
     },
     "upgraded": {
       "cost": 1,
-      "description": "造成 9 点伤害，抽 1 张牌。",
-      "chargeHint": "蓄力答对：额外造成 8 点伤害并 +2 动量",
+      "description": "伤害8，易伤1回合，电压+1",
       "baseEffects": [
-        { "type": "damage", "value": 9 },
-        { "type": "draw", "value": 1 }
+        { "type": "damage", "value": 8 },
+        { "type": "apply_stress", "value": 1 },
+        { "type": "voltage", "value": 1 }
       ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 8 },
-        { "type": "gain_momentum", "value": 2 }
-      ]
+        { "type": "discharge", "value": 8 }
+      ],
+      "chargeHint": "答对追加 放电，伤害8+电压²"
     }
   },
   {
@@ -324,17 +366,27 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "对所有敌人造成 6 点伤害。",
-      "chargeHint": "蓄力答对：对所有敌人再造成 6 点伤害",
-      "baseEffects": [{ "type": "damage_all", "value": 6 }],
-      "chargeBonusEffects": [{ "type": "damage_all", "value": 6 }]
+      "description": "全体伤害5，电压+1",
+      "baseEffects": [
+        { "type": "damage_all", "value": 5 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage_all", "value": 6 }
+      ],
+      "chargeHint": "答对追加 全体伤害6"
     },
     "upgraded": {
       "cost": 1,
-      "description": "对所有敌人造成 9 点伤害。",
-      "chargeHint": "蓄力答对：对所有敌人再造成 9 点伤害",
-      "baseEffects": [{ "type": "damage_all", "value": 9 }],
-      "chargeBonusEffects": [{ "type": "damage_all", "value": 9 }]
+      "description": "全体伤害8，电压+1",
+      "baseEffects": [
+        { "type": "damage_all", "value": 8 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage_all", "value": 9 }
+      ],
+      "chargeHint": "答对追加 全体伤害9"
     }
   },
   {
@@ -347,29 +399,29 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "造成 5 点伤害，施加 1 回合应力集中（易伤 +50%）。",
-      "chargeHint": "蓄力答对：再造成 5 点伤害并额外 +2 回合应力集中",
+      "description": "伤害6，湍流+2",
       "baseEffects": [
-        { "type": "damage", "value": 5 },
-        { "type": "apply_stress", "value": 1 }
-      ],
-      "chargeBonusEffects": [
-        { "type": "damage", "value": 5 },
-        { "type": "apply_stress", "value": 2 }
-      ]
-    },
-    "upgraded": {
-      "cost": 1,
-      "description": "造成 8 点伤害，施加 2 回合应力集中。",
-      "chargeHint": "蓄力答对：再造成 7 点伤害并额外 +2 回合应力集中",
-      "baseEffects": [
-        { "type": "damage", "value": 8 },
-        { "type": "apply_stress", "value": 2 }
+        { "type": "damage", "value": 6 },
+        { "type": "apply_turbulence", "value": 2 }
       ],
       "chargeBonusEffects": [
         { "type": "damage", "value": 7 },
-        { "type": "apply_stress", "value": 2 }
-      ]
+        { "type": "apply_damping", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害7，虚弱1回合"
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "伤害9，湍流+2",
+      "baseEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "apply_turbulence", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "apply_damping", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害10，虚弱1回合"
     }
   },
   {
@@ -382,18 +434,18 @@
     "canCharge": false,
     "base": {
       "cost": 0,
-      "description": "造成 4 点伤害，获得 1 层动量。",
+      "description": "伤害3，电压+1",
       "baseEffects": [
-        { "type": "damage", "value": 4 },
-        { "type": "gain_momentum", "value": 1 }
+        { "type": "damage", "value": 3 },
+        { "type": "voltage", "value": 1 }
       ]
     },
     "upgraded": {
       "cost": 0,
-      "description": "造成 7 点伤害，获得 2 层动量。",
+      "description": "伤害6，电压+1",
       "baseEffects": [
-        { "type": "damage", "value": 7 },
-        { "type": "gain_momentum", "value": 2 }
+        { "type": "damage", "value": 6 },
+        { "type": "voltage", "value": 1 }
       ]
     }
   },
@@ -407,23 +459,29 @@
     "canCharge": true,
     "base": {
       "cost": 0,
-      "description": "获得 4 点缓冲层。",
-      "chargeHint": "蓄力答对：获得 1 点能量并抽 1 张牌",
-      "baseEffects": [{ "type": "buffer", "value": 4 }],
+      "description": "护盾+3，电压+1",
+      "baseEffects": [
+        { "type": "buffer", "value": 3 },
+        { "type": "voltage", "value": 1 }
+      ],
       "chargeBonusEffects": [
         { "type": "energy", "value": 1 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeHint": "答对追加 能量+1，抽1"
     },
     "upgraded": {
       "cost": 0,
-      "description": "获得 7 点缓冲层。",
-      "chargeHint": "蓄力答对：获得 1 点能量并抽 2 张牌",
-      "baseEffects": [{ "type": "buffer", "value": 7 }],
+      "description": "护盾+6，电压+1",
+      "baseEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "voltage", "value": 1 }
+      ],
       "chargeBonusEffects": [
         { "type": "energy", "value": 1 },
-        { "type": "draw", "value": 2 }
-      ]
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeHint": "答对追加 能量+1，抽1"
     }
   },
   {
@@ -437,13 +495,19 @@
     "grantsInertia": true,
     "base": {
       "cost": 1,
-      "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 6 缓冲层。",
-      "baseEffects": [{ "type": "buffer", "value": 6 }]
+      "description": "护盾+5，电压+2，跨回合保留8盾，消耗",
+      "baseEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "voltage", "value": 2 }
+      ]
     },
     "upgraded": {
       "cost": 1,
-      "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 10 缓冲层。",
-      "baseEffects": [{ "type": "buffer", "value": 10 }]
+      "description": "护盾+8，电压+2，跨回合保留8盾，消耗",
+      "baseEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "voltage", "value": 2 }
+      ]
     }
   },
   {
@@ -456,23 +520,29 @@
     "canCharge": true,
     "base": {
       "cost": 2,
-      "description": "本场战斗每回合开始多抽 1 张牌并获得 +3 缓冲层。",
-      "chargeHint": "蓄力答对：立即获得 8 点缓冲层并抽 1 张牌",
-      "baseEffects": [{ "type": "gain_terminal_velocity", "value": 1 }],
+      "description": "每回合抽1并获3盾，电压+1，消耗",
+      "baseEffects": [
+        { "type": "gain_terminal_velocity", "value": 1 },
+        { "type": "voltage", "value": 1 }
+      ],
       "chargeBonusEffects": [
         { "type": "buffer", "value": 8 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeHint": "答对追加 护盾+8，抽1"
     },
     "upgraded": {
       "cost": 1,
-      "description": "本场战斗每回合开始多抽 1 张牌并获得 +3 缓冲层。",
-      "chargeHint": "蓄力答对：立即获得 10 点缓冲层并抽 1 张牌",
-      "baseEffects": [{ "type": "gain_terminal_velocity", "value": 1 }],
+      "description": "每回合抽1并获3盾，电压+1，消耗",
+      "baseEffects": [
+        { "type": "gain_terminal_velocity", "value": 1 },
+        { "type": "voltage", "value": 1 }
+      ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 10 },
+        { "type": "buffer", "value": 11 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeHint": "答对追加 护盾+11，抽1"
     }
   },
   {
@@ -485,29 +555,29 @@
     "canCharge": true,
     "base": {
       "cost": 2,
-      "description": "造成 14 点伤害，施加 1 回合应力集中。",
-      "chargeHint": "蓄力答对：再造成 12 点伤害并额外 +1 回合应力集中",
+      "description": "放电，伤害14+电压²，易伤1回合",
       "baseEffects": [
-        { "type": "damage", "value": 14 },
+        { "type": "discharge", "value": 14 },
         { "type": "apply_stress", "value": 1 }
       ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 12 },
-        { "type": "apply_stress", "value": 1 }
-      ]
+        { "type": "damage", "value": 11 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 伤害11，电压+2"
     },
     "upgraded": {
       "cost": 2,
-      "description": "造成 18 点伤害，施加 2 回合应力集中。",
-      "chargeHint": "蓄力答对：再造成 15 点伤害并额外 +1 回合应力集中",
+      "description": "放电，伤害17+电压²，易伤1回合",
       "baseEffects": [
-        { "type": "damage", "value": 18 },
-        { "type": "apply_stress", "value": 2 }
+        { "type": "discharge", "value": 17 },
+        { "type": "apply_stress", "value": 1 }
       ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 15 },
-        { "type": "apply_stress", "value": 1 }
-      ]
+        { "type": "damage", "value": 14 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 伤害14，电压+2"
     }
   },
   {
@@ -520,18 +590,18 @@
     "canCharge": false,
     "base": {
       "cost": 1,
-      "description": "先获得 3 点缓冲层，再造成等同于你当前缓冲层的伤害。",
+      "description": "放电，伤害7+电压²，抽1",
       "baseEffects": [
-        { "type": "buffer", "value": 3 },
-        { "type": "damage_from_buffer", "value": 1 }
+        { "type": "discharge", "value": 7 },
+        { "type": "draw", "value": 1 }
       ]
     },
     "upgraded": {
       "cost": 1,
-      "description": "先获得 7 点缓冲层，再造成等同于你当前缓冲层的伤害。",
+      "description": "放电，伤害10+电压²，抽1",
       "baseEffects": [
-        { "type": "buffer", "value": 7 },
-        { "type": "damage_from_buffer", "value": 1 }
+        { "type": "discharge", "value": 10 },
+        { "type": "draw", "value": 1 }
       ]
     }
   },
@@ -545,17 +615,29 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "对目标施加 6 层湍流涡旋（回合末持续电离掉血）。",
-      "chargeHint": "蓄力答对：再叠加 6 层持续掉血",
-      "baseEffects": [{ "type": "apply_turbulence", "value": 6 }],
-      "chargeBonusEffects": [{ "type": "apply_turbulence", "value": 6 }]
+      "description": "湍流+5，电压+1",
+      "baseEffects": [
+        { "type": "apply_turbulence", "value": 5 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "apply_turbulence", "value": 4 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 湍流+4，电压+2"
     },
     "upgraded": {
       "cost": 1,
-      "description": "对目标施加 9 层持续掉血。",
-      "chargeHint": "蓄力答对：再叠加 8 层持续掉血",
-      "baseEffects": [{ "type": "apply_turbulence", "value": 9 }],
-      "chargeBonusEffects": [{ "type": "apply_turbulence", "value": 8 }]
+      "description": "湍流+7，电压+1",
+      "baseEffects": [
+        { "type": "apply_turbulence", "value": 7 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "apply_turbulence", "value": 6 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 湍流+6，电压+2"
     }
   },
   {
@@ -568,29 +650,29 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "获得 3 层动量，抽 1 张牌。",
-      "chargeHint": "蓄力答对：额外 +3 动量并回复 1 点能量",
+      "description": "电压+3，抽1",
       "baseEffects": [
-        { "type": "gain_momentum", "value": 3 },
+        { "type": "voltage", "value": 3 },
         { "type": "draw", "value": 1 }
       ],
       "chargeBonusEffects": [
-        { "type": "gain_momentum", "value": 3 },
-        { "type": "energy", "value": 1 }
-      ]
+        { "type": "energy", "value": 1 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 能量+1，电压+1"
     },
     "upgraded": {
       "cost": 1,
-      "description": "获得 4 层动量，抽 2 张牌。",
-      "chargeHint": "蓄力答对：额外 +4 动量并回复 1 点能量",
+      "description": "电压+4，抽1",
       "baseEffects": [
-        { "type": "gain_momentum", "value": 4 },
-        { "type": "draw", "value": 2 }
+        { "type": "voltage", "value": 4 },
+        { "type": "draw", "value": 1 }
       ],
       "chargeBonusEffects": [
-        { "type": "gain_momentum", "value": 4 },
-        { "type": "energy", "value": 1 }
-      ]
+        { "type": "energy", "value": 1 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 能量+1，电压+2"
     }
   },
   {
@@ -603,29 +685,29 @@
     "canCharge": true,
     "base": {
       "cost": 2,
-      "description": "获得 14 点缓冲层与 4 点弹性储能。",
-      "chargeHint": "蓄力答对：额外 +10 缓冲层与 1 回合延时缓冲",
+      "description": "护盾12+电压，电压+1",
       "baseEffects": [
-        { "type": "buffer", "value": 14 },
-        { "type": "gain_elastic_store", "value": 4 }
+        { "type": "flux_guard", "value": 12 },
+        { "type": "voltage", "value": 1 }
       ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 10 },
-        { "type": "gain_cushion_turns", "value": 1 }
-      ]
+        { "type": "buffer", "value": 9 },
+        { "type": "apply_damping", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+9，虚弱1回合"
     },
     "upgraded": {
       "cost": 2,
-      "description": "获得 18 点缓冲层与 6 点弹性储能。",
-      "chargeHint": "蓄力答对：额外 +12 缓冲层与 1 回合延时缓冲",
+      "description": "护盾15+电压，电压+1",
       "baseEffects": [
-        { "type": "buffer", "value": 18 },
-        { "type": "gain_elastic_store", "value": 6 }
+        { "type": "flux_guard", "value": 15 },
+        { "type": "voltage", "value": 1 }
       ],
       "chargeBonusEffects": [
         { "type": "buffer", "value": 12 },
-        { "type": "gain_cushion_turns", "value": 1 }
-      ]
+        { "type": "apply_damping", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+12，虚弱1回合"
     }
   },
   {
@@ -638,23 +720,31 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "获得 5 点缓冲层，抽 2 张牌。",
-      "chargeHint": "蓄力答对：立即回复 2 点能量",
+      "description": "护盾+4，抽2，电压+1",
       "baseEffects": [
-        { "type": "buffer", "value": 5 },
-        { "type": "draw", "value": 2 }
+        { "type": "buffer", "value": 4 },
+        { "type": "draw", "value": 2 },
+        { "type": "voltage", "value": 1 }
       ],
-      "chargeBonusEffects": [{ "type": "energy", "value": 2 }]
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeHint": "答对追加 能量+1，抽1"
     },
     "upgraded": {
       "cost": 1,
-      "description": "获得 7 点缓冲层，抽 3 张牌。",
-      "chargeHint": "蓄力答对：立即回复 2 点能量",
+      "description": "护盾+7，抽2，电压+1",
       "baseEffects": [
         { "type": "buffer", "value": 7 },
-        { "type": "draw", "value": 3 }
+        { "type": "draw", "value": 2 },
+        { "type": "voltage", "value": 1 }
       ],
-      "chargeBonusEffects": [{ "type": "energy", "value": 2 }]
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeHint": "答对追加 能量+1，抽2"
     }
   },
   {
@@ -667,19 +757,19 @@
     "canCharge": false,
     "base": {
       "cost": 1,
-      "description": "造成 10 点伤害，获得 1 层动量并抽 1 张牌。",
+      "description": "伤害9，电压+1，抽1",
       "baseEffects": [
-        { "type": "damage", "value": 10 },
-        { "type": "gain_momentum", "value": 1 },
+        { "type": "damage", "value": 9 },
+        { "type": "voltage", "value": 1 },
         { "type": "draw", "value": 1 }
       ]
     },
     "upgraded": {
       "cost": 1,
-      "description": "造成 13 点伤害，获得 2 层动量并抽 1 张牌。",
+      "description": "伤害12，电压+1，抽1",
       "baseEffects": [
-        { "type": "damage", "value": 13 },
-        { "type": "gain_momentum", "value": 2 },
+        { "type": "damage", "value": 12 },
+        { "type": "voltage", "value": 1 },
         { "type": "draw", "value": 1 }
       ]
     }
@@ -694,23 +784,27 @@
     "canCharge": true,
     "base": {
       "cost": 2,
-      "description": "造成 20 点伤害。",
-      "chargeHint": "蓄力答对：再造成 18 点伤害并施加 2 回合应力集中",
-      "baseEffects": [{ "type": "damage", "value": 20 }],
+      "description": "放电，伤害18+电压²",
+      "baseEffects": [
+        { "type": "discharge", "value": 18 }
+      ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 18 },
-        { "type": "apply_stress", "value": 2 }
-      ]
+        { "type": "damage", "value": 15 },
+        { "type": "apply_stress", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害15，易伤1回合"
     },
     "upgraded": {
       "cost": 2,
-      "description": "造成 25 点伤害。",
-      "chargeHint": "蓄力答对：再造成 22 点伤害并施加 2 回合应力集中",
-      "baseEffects": [{ "type": "damage", "value": 25 }],
+      "description": "放电，伤害21+电压²",
+      "baseEffects": [
+        { "type": "discharge", "value": 21 }
+      ],
       "chargeBonusEffects": [
-        { "type": "damage", "value": 22 },
-        { "type": "apply_stress", "value": 2 }
-      ]
+        { "type": "damage", "value": 18 },
+        { "type": "apply_stress", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害18，易伤1回合"
     }
   },
   {
@@ -723,17 +817,29 @@
     "canCharge": true,
     "base": {
       "cost": 2,
-      "description": "对所有敌人造成 14 点伤害。",
-      "chargeHint": "蓄力答对：对所有敌人再造成 14 点伤害",
-      "baseEffects": [{ "type": "damage_all", "value": 14 }],
-      "chargeBonusEffects": [{ "type": "damage_all", "value": 14 }]
+      "description": "全体伤害13，电压+1",
+      "baseEffects": [
+        { "type": "damage_all", "value": 13 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage_all", "value": 12 },
+        { "type": "apply_turbulence", "value": 4 }
+      ],
+      "chargeHint": "答对追加 全体伤害12，湍流+4"
     },
     "upgraded": {
       "cost": 2,
-      "description": "对所有敌人造成 18 点伤害。",
-      "chargeHint": "蓄力答对：对所有敌人再造成 18 点伤害",
-      "baseEffects": [{ "type": "damage_all", "value": 18 }],
-      "chargeBonusEffects": [{ "type": "damage_all", "value": 18 }]
+      "description": "全体伤害16，电压+1",
+      "baseEffects": [
+        { "type": "damage_all", "value": 16 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage_all", "value": 15 },
+        { "type": "apply_turbulence", "value": 4 }
+      ],
+      "chargeHint": "答对追加 全体伤害15，湍流+4"
     }
   },
   {
@@ -746,23 +852,29 @@
     "canCharge": true,
     "base": {
       "cost": 1,
-      "description": "先获得 2 层动量，再使你当前动量层数翻倍（上限 25）。",
-      "chargeHint": "蓄力答对：立即追加一次 10 点伤害",
+      "description": "电压+2，抽2",
       "baseEffects": [
-        { "type": "gain_momentum", "value": 2 },
-        { "type": "multiply_momentum", "value": 2 }
+        { "type": "voltage", "value": 2 },
+        { "type": "draw", "value": 2 }
       ],
-      "chargeBonusEffects": [{ "type": "damage", "value": 10 }]
+      "chargeBonusEffects": [
+        { "type": "draw", "value": 1 },
+        { "type": "energy", "value": 1 }
+      ],
+      "chargeHint": "答对追加 抽1，能量+1"
     },
     "upgraded": {
       "cost": 1,
-      "description": "先获得 3 层动量，再使你当前动量层数翻倍（上限 25）。",
-      "chargeHint": "蓄力答对：立即追加一次 14 点伤害",
+      "description": "电压+3，抽2",
       "baseEffects": [
-        { "type": "gain_momentum", "value": 3 },
-        { "type": "multiply_momentum", "value": 2 }
+        { "type": "voltage", "value": 3 },
+        { "type": "draw", "value": 2 }
       ],
-      "chargeBonusEffects": [{ "type": "damage", "value": 14 }]
+      "chargeBonusEffects": [
+        { "type": "draw", "value": 2 },
+        { "type": "energy", "value": 1 }
+      ],
+      "chargeHint": "答对追加 抽2，能量+1"
     }
   },
   {
@@ -776,18 +888,18 @@
     "grantsInertia": true,
     "base": {
       "cost": 2,
-      "description": "获得 1 层惯性保持（跨回合保留缓冲）、10 点缓冲层与 8 点弹性储能。",
+      "description": "护盾+9，电压+3，跨回合保留8盾，消耗",
       "baseEffects": [
-        { "type": "buffer", "value": 10 },
-        { "type": "gain_elastic_store", "value": 8 }
+        { "type": "buffer", "value": 9 },
+        { "type": "voltage", "value": 3 }
       ]
     },
     "upgraded": {
       "cost": 2,
-      "description": "获得 1 层惯性保持、14 点缓冲层与 12 点弹性储能。",
+      "description": "护盾+12，电压+3，跨回合保留8盾，消耗",
       "baseEffects": [
-        { "type": "buffer", "value": 14 },
-        { "type": "gain_elastic_store", "value": 12 }
+        { "type": "buffer", "value": 12 },
+        { "type": "voltage", "value": 3 }
       ]
     }
   },
@@ -802,29 +914,29 @@
     "exhaustOnPlay": true,
     "base": {
       "cost": 1,
-      "description": "消耗。回复 2 点能量并抽 2 张牌。",
-      "chargeHint": "蓄力答对：再抽 2 张牌并获 +6 弹性储能",
+      "description": "能量+2，电压+2，消耗",
       "baseEffects": [
         { "type": "energy", "value": 2 },
-        { "type": "draw", "value": 2 }
+        { "type": "voltage", "value": 2 }
       ],
       "chargeBonusEffects": [
-        { "type": "draw", "value": 2 },
-        { "type": "gain_elastic_store", "value": 6 }
-      ]
+        { "type": "buffer", "value": 7 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+7，抽1"
     },
     "upgraded": {
       "cost": 0,
-      "description": "消耗。回复 2 点能量并抽 2 张牌。",
-      "chargeHint": "蓄力答对：再抽 2 张牌并获 +8 弹性储能",
+      "description": "能量+2，电压+2，消耗",
       "baseEffects": [
         { "type": "energy", "value": 2 },
-        { "type": "draw", "value": 2 }
+        { "type": "voltage", "value": 2 }
       ],
       "chargeBonusEffects": [
-        { "type": "draw", "value": 2 },
-        { "type": "gain_elastic_store", "value": 8 }
-      ]
+        { "type": "buffer", "value": 7 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+7，抽1"
     }
   },
   {
@@ -838,29 +950,29 @@
     "exhaustOnPlay": true,
     "base": {
       "cost": 2,
-      "description": "消耗。获得 16 点缓冲层并回复 5 点生命。",
-      "chargeHint": "蓄力答对：再获 12 点缓冲层与 2 回合延时缓冲",
+      "description": "护盾14+电压，回复4生命，消耗",
       "baseEffects": [
-        { "type": "buffer", "value": 16 },
-        { "type": "heal", "value": 5 }
+        { "type": "flux_guard", "value": 14 },
+        { "type": "heal", "value": 4 }
       ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 12 },
-        { "type": "gain_cushion_turns", "value": 2 }
-      ]
+        { "type": "buffer", "value": 10 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 护盾+10，电压+2"
     },
     "upgraded": {
       "cost": 2,
-      "description": "消耗。获得 20 点缓冲层并回复 7 点生命。",
-      "chargeHint": "蓄力答对：再获 14 点缓冲层与 2 回合延时缓冲",
+      "description": "护盾17+电压，回复4生命，消耗",
       "baseEffects": [
-        { "type": "buffer", "value": 20 },
-        { "type": "heal", "value": 7 }
+        { "type": "flux_guard", "value": 17 },
+        { "type": "heal", "value": 4 }
       ],
       "chargeBonusEffects": [
-        { "type": "buffer", "value": 14 },
-        { "type": "gain_cushion_turns", "value": 2 }
-      ]
+        { "type": "buffer", "value": 13 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 护盾+13，电压+2"
     }
   }
 ]

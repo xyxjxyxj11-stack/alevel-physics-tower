@@ -1,15 +1,19 @@
 {
   "name": "alevel-physics-tower-roguelike",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Edexcel IAL Physics Unit 1 (WPH11) Deckbuilder Roguelike Quiz Mini-Game (WeChat Mini Game + Web H5)",
+  "description": "星轨物理塔 · Edexcel IAL Physics U1, U4 and U5 · Solo and co-op for H5 and WeChat Mini Game",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "test": "vitest run",
+    "test:browser": "npm run build && node scripts/qa/run.mjs",
+    "classroom": "node scripts/classroom.mjs --lan",
+    "duo:balance": "tsx scripts/duo-balance.ts",
     "balance": "tsx scripts/balance.ts",
     "test:watch": "vitest",
     "build": "tsx scripts/build.ts",
+    "deploy:check": "npm run build && tsx scripts/deploy-ghpages.ts --check",
     "deploy": "npm run build && tsx scripts/deploy-ghpages.ts",
     "export:questions": "tsx scripts/export-question-audit.ts",
     "dev": "tsx scripts/dev-server.ts",
@@ -18,6 +22,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "esbuild": "^0.25.0",
+    "playwright": "1.61.1",
+    "prettier": "3.6.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
     "vitest": "^3.0.5"

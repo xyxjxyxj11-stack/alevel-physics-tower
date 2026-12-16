@@ -1,0 +1,50 @@
+const { launch, page, tap, read, shot, assert, errs, refresh, base } = require('./common.cjs');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+(async () => {
+  const b = await launch();
+  try {
+    const system = process.env.WEBKIT ? 'webkit' : 'chromium';
+    for (const [name, w, h] of [
+      ['se', 320, 568],
+      ['iphone', 393, 852],
+      ['pad', 820, 1180],
+      ['wide', 1366, 768],
+      ['offline', 375, 667],
+    ]) {
+      const url =
+        name === 'offline'
+          ? pathToFileURL(path.resolve('dist/物理刷题爬塔-U1U4U5单文件版.html')).href
+          : base + '?unit=U4-U5';
+      const p = await page(b, w, h, 'U4-U5', url);
+      const take = (n) => shot(p, system + '-' + name + '-' + n);
+      await take('home');
+      await tap(p, '设置');
+      await take('settings');
+      await tap(p, /返回/);
+      await tap(p, /双人组队/);
+      await tap(p, /同屏组队/);
+      await tap(p, /路线/);
+      await tap(p, /手牌 /);
+      await take('arena');
+      await tap(p, '答题蓄力');
+      await take('quiz');
+      await tap(p, /交给队友/);
+      assert.equal((await read(p)).answering, 1);
+      await p.reload();
+      await refresh(p);
+      await tap(p, /双人组队/);
+      await tap(p, /同屏续玩/);
+      assert.equal((await read(p)).answering, 1);
+      await take('resume');
+      console.log(system, name, w, h, 'render touch relay reload ok');
+      await p.close();
+    }
+    assert.deepEqual(errs, []);
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

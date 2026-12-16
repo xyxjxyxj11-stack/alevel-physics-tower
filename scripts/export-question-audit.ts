@@ -3,11 +3,7 @@ import path from 'node:path';
 import { BASE_UNIT_CATALOGS } from '../src/core/catalog.js';
 import { GENERATOR_METAS, runGeneratorById } from '../src/core/generators.js';
 import { SeededRng } from '../src/core/prng.js';
-import {
-  type PhysicsBaseUnitId,
-  type PhysicsTopic,
-  TOPIC_LABELS,
-} from '../src/core/types.js';
+import { type PhysicsBaseUnitId, type PhysicsTopic, TOPIC_LABELS } from '../src/core/types.js';
 
 const ROOT = process.cwd();
 
@@ -53,13 +49,7 @@ const UNIT_SPECS: UnitAuditSpec[] = [
     code: 'WPH15',
     fullTitle: 'Edexcel IAL Physics Unit 5 (WPH15) 热力学、核物理、简谐振动与宇宙学',
     constantsNote: '统一取 `0 °C = 273 K`、`1 u = 931.5 MeV/c²`、`c = 3.00 × 10⁵ km s⁻¹`',
-    topics: [
-      'u5_thermodynamics',
-      'u5_nuclear',
-      'u5_gravity',
-      'u5_oscillations',
-      'u5_cosmology',
-    ],
+    topics: ['u5_thermodynamics', 'u5_nuclear', 'u5_gravity', 'u5_oscillations', 'u5_cosmology'],
   },
 ];
 
@@ -73,9 +63,11 @@ function exportUnitAudit(spec: UnitAuditSpec): void {
   const lines: string[] = [];
   lines.push(`# ${spec.fullTitle} 题库审核清单`);
   lines.push('');
-  lines.push(`> 适用范围：A-Level 物理刷题爬塔小游戏（${spec.code}，${spec.constantsNote}；支持单刷或与其他单元自由组合混编）。`);
   lines.push(
-    `> 原创声明：全部 ${gens.length} 个参数化生成器与 ${catalog.questions.length} 道原创概念/图像/实验选择题均为依据 Pearson Edexcel IAL ${spec.code} 考纲独立编写，不含任何官方真题原文或原图。`,
+    `> 星轨物理塔 2.0 · ${spec.code}。本单元可单独复习或与其他单元混编。数值题${spec.constantsNote}，遇到不同近似值时以题干为准。`,
+  );
+  lines.push(
+    `> 收录 ${gens.length} 个数值模板和 ${catalog.questions.length} 道自编选择题，供教师审核。清单按题库原顺序显示选项，游戏中会重新排列。题库未获 Pearson 背书。`,
   );
   lines.push('');
   lines.push(
@@ -102,7 +94,7 @@ function exportUnitAudit(spec: UnitAuditSpec): void {
 
   lines.push('---');
   lines.push('');
-  lines.push(`## 二、人工原创概念 / 图像 / 实验题（共 ${catalog.questions.length} 题）`);
+  lines.push(`## 二、自编概念、图像与实验题（共 ${catalog.questions.length} 题）`);
   lines.push('');
 
   for (const topic of spec.topics) {
@@ -174,15 +166,18 @@ function exportLicenseInventory(): void {
   const md: string[] = [];
   md.push('# 第三方依赖与素材许可证清单 (Third-Party Licenses)');
   md.push('');
-  md.push('## 1. 运行时产物依赖（`dist/wxgame` 与 `dist/web`）');
+  md.push('## 1. 发布包与素材记录（`dist/wxgame` 与 `dist/web`）');
   md.push('');
+  md.push('- 游戏以 TypeScript 编写，使用 Canvas 2D 与 Web Audio。package.json 未引入第三方运行时包。');
   md.push(
-    '- **第三方运行时代码依赖**：**0 个**（`package.json` 的 `dependencies` 为空，打包产物仅含本项目自研 TypeScript 代码）。',
+    '- 封面、机器人、三位首领、战斗背景和卡牌图标在本次改版中使用图像生成工具制作。原始图集与 Pixelorama 工程存于私有库 art 目录。',
   );
   md.push(
-    '- **美术与音频素材**：角色、怪物、遗物、地图节点与卡面插画采用 **OpenGameArt.org《Dungeon Crawl 32x32 tiles》CC0 1.0 Universal（公有领域）** 精选精灵图集（打包为 63 KB PNG 图集），搭配自研 Canvas 2D 实验室草稿本边框、实验示意图与 WebAudio 实时合成音效，零版权风险。',
+    '- 旧版保留的部分敌人、地图和遗物图块取自 src/assets/cc0-atlas.ts。按该文件原有来源记录，素材为 OpenGameArt 的 Dungeon Crawl 32x32 tiles，许可标注为 CC0 1.0。',
   );
-  md.push('- **GPL / LGPL / AGPL 检查结果**：**0 个传染性许可证**。');
+  md.push(
+    '- Pixelorama、FFmpeg、pngquant 和 macOS 自带图像工具仅用于素材准备。各工具的程序文件不随游戏分发。',
+  );
   md.push('');
   md.push(
     `## 2. 开发与测试工具链依赖（\`devDependencies\` 及其子依赖，共 ${rows.length} 个包，不进入发布包）`,

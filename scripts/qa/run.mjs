@@ -1,0 +1,36 @@
+import { classroom } from '../classroom.mjs';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdirSync } from 'node:fs';
+
+if (process.env.QA_OUTPUT) mkdirSync(process.env.QA_OUTPUT, { recursive: true });
+const server = classroom('127.0.0.1', 0);
+await once(server, 'listening');
+const url = 'http://127.0.0.1:' + server.address().port + '/';
+async function check(name, args = [], full = false) {
+  const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/qa/' + name + '.cjs', ...args], {
+    env: { ...process.env, GAME_URL: url, QA_FULL: full ? 'yes' : '' },
+    stdio: 'inherit',
+  });
+  const [exitCode] = await once(child, 'exit');
+  if (exitCode !== 0) throw Error('Browser test failed ' + name + ' ' + args.join(' '));
+}
+try {
+  const selection = process.argv[2] || 'all';
+  if (!['all', 'smoke', 'room', 'play'].includes(selection)) throw Error('Invalid QA group');
+  if (['all', 'smoke'].includes(selection)) {
+    await check('web');
+    await check('wx');
+  }
+  if (['all', 'room'].includes(selection)) {
+    await check('desk');
+    await check('desk', [], true);
+  }
+  if (['all', 'play'].includes(selection)) {
+    await check('play', ['solo']);
+    await check('play', ['duo']);
+  }
+} finally {
+  server.close();
+  server.closeAllConnections();
+}

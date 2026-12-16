@@ -1,0 +1,111 @@
+const { assert, launch, page, read, tap, shot, refresh, errs } = require('./common.cjs');
+(async () => {
+  const b = await launch(),
+    c = process.env.SAME ? b : await launch();
+  try {
+    const host = await page(b, 390, 844),
+      guest = await page(c, 375, 667);
+    for (const p of [host, guest]) {
+      await tap(p, '研习');
+      await tap(p, /双人组队/);
+    }
+    await tap(host, '建房');
+    await tap(guest, '加入');
+    await host.waitForFunction(() => document.querySelector('#classroom output')?.value.match(/^\d{6}$/));
+    const code = await host.locator('#classroom output').textContent();
+    await guest.locator('#classroom input').fill('000000');
+    await guest.locator('#classroom div button').click();
+    await guest.getByText('房间不存在或已满').waitFor({ timeout: 2500 });
+    await guest.locator('#classroom input').fill(code);
+    await guest.locator('#classroom div button').click();
+    await Promise.all(
+      [host, guest].map(async (p, i) => {
+        await p
+          .waitForFunction(() => window.__WPH11_APP__.screen === 'team', null, { timeout: 10000 })
+          .catch(async (e) => {
+            console.log(
+              'conn failed',
+              i,
+              await p
+                .locator('#classroom small')
+                .textContent()
+                .catch(() => null),
+            );
+            throw e;
+          });
+      }),
+    );
+    const sync = async () => {
+      await guest.waitForFunction(() => !window.__WPH11_APP__.team.waiting, null, { timeout: 5000 });
+      const hs = await read(host);
+      await guest.waitForFunction((rev) => window.__WPH11_APP__.team.revision === rev, hs.revision);
+      await Promise.all([refresh(host), refresh(guest)]);
+      const data = (p) => p.evaluate(() => JSON.stringify(window.__WPH11_APP__.team.session));
+      const a = await data(host),
+        g = await data(guest);
+      assert.equal(a === g, true, 'Replica mismatch at ' + hs.revision);
+    };
+    await sync();
+    assert.equal((await read(guest)).room, 1);
+    assert.equal((await read(host)).room, 0);
+    assert(!(await read(guest)).zones.some((z) => z.startsWith('路线')));
+    await tap(host, /路线/);
+    await sync();
+    await shot(guest, 'desk-guest');
+    await shot(host, 'desk-host');
+    await tap(guest, /送 5 盾/);
+    await sync();
+    await tap(host, /手牌 /);
+    await tap(host, '答题蓄力');
+    await sync();
+    const initial = await host.evaluate(() => window.__WPH11_APP__.team.deadline);
+    await tap(host, /交给队友/);
+    await sync();
+    const after = await host.evaluate(() => window.__WPH11_APP__.team.deadline);
+    assert.equal(after, initial);
+    assert.equal((await read(host)).zones.length, 0);
+    await shot(guest, 'desk-relay');
+    const q = (await read(guest)).quiz;
+    if (q.kind === 'mcq') await tap(guest, '选项 ' + 'ABCD'[q.correctIndex]);
+    else {
+      await guest.keyboard.type(String(q.numericAnswer), { delay: 25 });
+      await tap(guest, q.correctUnit);
+      await tap(guest, '确定');
+    }
+    await sync();
+    await shot(host, 'desk-feedback');
+    assert.equal(await host.evaluate(() => window.__WPH11_APP__.team.session.stats[1].correct), 1);
+    await tap(guest, '继续');
+    await sync();
+    await tap(host, '交给队友');
+    await sync();
+    assert.equal((await read(guest)).active, 1);
+    await tap(guest, '全队结束');
+    await sync();
+    const now = await read(host);
+    console.log('ordered', now.revision, 'turn', now.turn, 'hp', now.ally, 'actor', now.active);
+    assert.equal(now.turn, 2);
+    if (process.env.QA_FULL) {
+      await require('./replay.cjs')(host, guest);
+      return;
+    }
+    await guest.close();
+    await host.waitForFunction(() => window.__WPH11_APP__.team.disconnected, null, { timeout: 11000 });
+    await tap(host, '转为同屏');
+    assert.equal((await read(host)).disconnect, false);
+    await tap(host, '暂存');
+    await host.reload();
+    await refresh(host);
+    await tap(host, /双人组队/);
+    await tap(host, /同屏续玩/);
+    assert.equal((await read(host)).revision, now.revision);
+    console.log('Disconnect -> hotseat -> save -> reload -> replay verified', errs);
+    assert.deepEqual(errs, []);
+  } finally {
+    await b.close();
+    if (c !== b) await c.close();
+  }
+})().catch((e) => {
+  console.error(e.message, e.stack.slice(0, 440));
+  process.exitCode = 1;
+});

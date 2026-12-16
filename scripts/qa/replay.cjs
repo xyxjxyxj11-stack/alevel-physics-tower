@@ -1,0 +1,30 @@
+const { assert, errs } = require('./common.cjs');
+
+// The first round uses real touches in desk.cjs. Then use the same client
+// controller as the UI, following the seeded bot through a real local room.
+module.exports = async function replay(host, guest) {
+  const { resumeTeam } = await import('../../src/core/team.ts');
+  const { duoBot } = await import('../duo-balance.ts');
+  const { SeededRng } = await import('../../src/core/prng.ts');
+  const players = [host, guest];
+  const t = resumeTeam(await host.evaluate(() => window.__WPH11_APP__.team.session.save));
+  const rng = new SeededRng('qa-coop');
+  while (!['victory', 'defeat'].includes(t.phase)) {
+    duoBot(t, 1, rng);
+    const { seat, action } = t.save.moves.at(-1);
+    const revision = t.save.moves.length;
+    await players[seat].evaluate((action) => window.__WPH11_APP__.team.act(action), action);
+    await Promise.all(
+      players.map(async (p) => {
+        await p.waitForFunction((n) => window.__WPH11_APP__.team.revision === n, revision, {
+          timeout: 4000,
+        });
+        const actual = await p.evaluate(() => JSON.stringify(window.__WPH11_APP__.team.session));
+        assert.equal(actual === JSON.stringify(t), true, 'Team state at move ' + revision);
+      }),
+    );
+  }
+  assert.equal(t.phase, 'victory');
+  assert.deepEqual(errs, []);
+  console.log('Entire classroom session in sync', t.stage + 1, 'stages', t.save.moves.length, 'actions');
+};

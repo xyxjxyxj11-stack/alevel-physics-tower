@@ -1,12 +1,13 @@
 # 第三方依赖与素材许可证清单 (Third-Party Licenses)
 
-## 1. 运行时产物依赖（`dist/wxgame` 与 `dist/web`）
+## 1. 发布包与素材记录（`dist/wxgame` 与 `dist/web`）
 
-- **第三方运行时代码依赖**：**0 个**（`package.json` 的 `dependencies` 为空，打包产物仅含本项目自研 TypeScript 代码）。
-- **美术与音频素材**：角色、怪物、遗物、地图节点与卡面插画采用 **OpenGameArt.org《Dungeon Crawl 32x32 tiles》CC0 1.0 Universal（公有领域）** 精选精灵图集（打包为 63 KB PNG 图集），搭配自研 Canvas 2D 实验室草稿本边框、实验示意图与 WebAudio 实时合成音效，零版权风险。
-- **GPL / LGPL / AGPL 检查结果**：**0 个传染性许可证**。
+- 游戏以 TypeScript 编写，使用 Canvas 2D 与 Web Audio。package.json 未引入第三方运行时包。
+- 封面、机器人、三位首领、战斗背景和卡牌图标在本次改版中使用图像生成工具制作。原始图集与 Pixelorama 工程存于私有库 art 目录。
+- 旧版保留的部分敌人、地图和遗物图块取自 src/assets/cc0-atlas.ts。按该文件原有来源记录，素材为 OpenGameArt 的 Dungeon Crawl 32x32 tiles，许可标注为 CC0 1.0。
+- Pixelorama、FFmpeg、pngquant 和 macOS 自带图像工具仅用于素材准备。各工具的程序文件不随游戏分发。
 
-## 2. 开发与测试工具链依赖（`devDependencies` 及其子依赖，共 55 个包，不进入发布包）
+## 2. 开发与测试工具链依赖（`devDependencies` 及其子依赖，共 58 个包，不进入发布包）
 
 | 包名 | 版本 | SPDX 许可证 |
 | :--- | :--- | :--- |
@@ -45,7 +46,10 @@
 | `pathval` | `2.0.1` | `MIT` |
 | `picocolors` | `1.1.1` | `ISC` |
 | `picomatch` | `4.0.7` | `MIT` |
+| `playwright` | `1.61.1` | `Apache-2.0` |
+| `playwright-core` | `1.61.1` | `Apache-2.0` |
 | `postcss` | `8.5.34` | `MIT` |
+| `prettier` | `3.6.2` | `MIT` |
 | `rollup` | `4.70.2` | `MIT` |
 | `siginfo` | `2.0.0` | `ISC` |
 | `source-map-js` | `1.3.0` | `BSD-3-Clause` |

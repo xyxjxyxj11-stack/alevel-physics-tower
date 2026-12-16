@@ -78,8 +78,8 @@ export function drawQuestion(opts: DrawQuestionOptions): Question {
 
   // Topic and unit are hard constraints. Relax difficulty and recency only
   // inside this pool, even after a full rotation through the questions.
-  const pool = opts.handcraftedBank.filter((q) =>
-    enabledUnits.includes(inferBaseUnitFromTopic(q.topic)) && (!topic || topic === q.topic),
+  const pool = opts.handcraftedBank.filter(
+    (q) => enabledUnits.includes(inferBaseUnitFromTopic(q.topic)) && (!topic || topic === q.topic),
   );
   const usedSet = new Set(opts.usedQuestionIds);
   const fresh = pool.filter((q) => !usedSet.has(q.id));
@@ -90,8 +90,8 @@ export function drawQuestion(opts: DrawQuestionOptions): Question {
   const nearby = available.filter((q) => Math.abs(q.difficulty - targetDiff) <= 1);
   const candidateMcqs = nearby.length ? nearby : available;
 
-  const genPool = GENERATOR_METAS.filter((g) =>
-    enabledUnits.includes(g.unitId) && (!topic || g.topic === topic),
+  const genPool = GENERATOR_METAS.filter(
+    (g) => enabledUnits.includes(g.unitId) && (!topic || g.topic === topic),
   );
   const eligible = genPool.filter((g) => purpose !== 'charge_card' || FAST_CHARGE_GENERATORS.has(g.id));
   const matched = eligible.filter((g) => Math.abs(g.difficulty - targetDiff) <= 1);
@@ -101,8 +101,7 @@ export function drawQuestion(opts: DrawQuestionOptions): Question {
   }
 
   // Parameterized primary (~55%), handcrafted secondary (~45%)
-  const preferGenerator =
-    candidateGens.length > 0 && (candidateMcqs.length === 0 || rng.next() < 0.55);
+  const preferGenerator = candidateGens.length > 0 && (candidateMcqs.length === 0 || rng.next() < 0.55);
 
   if (preferGenerator) {
     const gen = rng.pick(candidateGens);
@@ -132,8 +131,11 @@ export function shuffleMcqOptionsDeterministically(q: McqQuestion, rng: SeededRn
 /** Re-test the same concept. Numeric items get fresh data, MCQs keep
  * their stem and get a new answer order. Never mutate the stored example. */
 export function makeReviewQuestion(original: Question, rng: SeededRng): Question {
-  if (original.kind === 'numeric' && original.generatorId &&
-      GENERATOR_METAS.some((g) => g.id === original.generatorId && g.topic === original.topic)) {
+  if (
+    original.kind === 'numeric' &&
+    original.generatorId &&
+    GENERATOR_METAS.some((g) => g.id === original.generatorId && g.topic === original.topic)
+  ) {
     for (let i = 0; i < 12; i++) {
       const { question } = runGeneratorById(original.generatorId, rng, i + 1);
       if (question.prompt !== original.prompt) return question;

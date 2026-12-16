@@ -11,10 +11,26 @@ async function buildAll(): Promise<void> {
   fs.mkdirSync(DIST_WEB, { recursive: true });
   fs.mkdirSync(path.join(DIST_WX, 'openDataContext'), { recursive: true });
 
+  const images: Record<string, string> = {};
+  const wxImages: Record<string, string> = {};
+  for (const file of ['cover.jpg', 'stages.jpg', 'team.png', 'cards.jpg']) {
+    const name = file.split('.')[0]!;
+    const src = path.join(ROOT, 'src', 'assets', file);
+    images[name] =
+      'data:image/' +
+      (file.endsWith('png') ? 'png' : 'jpeg') +
+      ';base64,' +
+      fs.readFileSync(src).toString('base64');
+    wxImages[name] = file;
+    fs.copyFileSync(src, path.join(DIST_WX, file));
+  }
+  const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid release version');
   // 1. Build Web H5 bundle
   await esbuild.build({
     entryPoints: [path.join(ROOT, 'src', 'entry-web.ts')],
     outfile: path.join(DIST_WEB, 'app.js'),
+    define: { __VERSION__: JSON.stringify(version), __ART__: JSON.stringify(images) },
     bundle: true,
     format: 'iife',
     target: ['es2020'],
@@ -22,12 +38,13 @@ async function buildAll(): Promise<void> {
     sourcemap: false,
   });
 
+  const appTag = '<script src="./app.js?v=' + version + '"></script>';
   const indexHtml = `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>物理刷题爬塔：U1 / U4 / U5 实验手稿</title>
+  <title>星轨物理塔 · A-Level 物理爬塔 U1 / U4 / U5</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -35,7 +52,7 @@ async function buildAll(): Promise<void> {
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #27303F;
+      background: #050d1d;
       touch-action: none;
       -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
@@ -62,9 +79,9 @@ async function buildAll(): Promise<void> {
 </head>
 <body>
   <main id="stage-root">
-    <canvas id="game-canvas" aria-label="A-Level 物理刷题爬塔实验手稿游戏画布"></canvas>
+    <canvas id="game-canvas" aria-label="A-Level 物理刷题爬塔双人挑战游戏画布"></canvas>
   </main>
-  <script src="./app.js"></script>
+  ${appTag}
 </body>
 </html>
 `;
@@ -72,10 +89,7 @@ async function buildAll(): Promise<void> {
 
   // 1b. Also emit a 100% self-contained Single-File HTML (for AirDrop / offline / email / desktop WeChat)
   const inlinedJs = fs.readFileSync(path.join(DIST_WEB, 'app.js'), 'utf8');
-  const singleFileHtml = indexHtml.replace(
-    '<script src="./app.js"></script>',
-    () => `<script>${inlinedJs}</script>`,
-  );
+  const singleFileHtml = indexHtml.replace(appTag, () => `<script>${inlinedJs}</script>`);
   const singleHtmlPath = path.join(ROOT, 'dist', '物理刷题爬塔-U1U4U5单文件版.html');
   fs.writeFileSync(singleHtmlPath, singleFileHtml, 'utf8');
 
@@ -83,6 +97,7 @@ async function buildAll(): Promise<void> {
   await esbuild.build({
     entryPoints: [path.join(ROOT, 'src', 'entry-wxgame.ts')],
     outfile: path.join(DIST_WX, 'game.js'),
+    define: { __VERSION__: JSON.stringify(version), __ART__: JSON.stringify(wxImages) },
     bundle: true,
     format: 'iife',
     target: ['es2020'],

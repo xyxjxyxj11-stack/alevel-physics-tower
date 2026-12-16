@@ -1,3 +1,4 @@
+import { RANKS, type Rank } from '../core/difficulty.js';
 import { getCatalogForUnit } from '../core/catalog.js';
 import { getDailyDateKey } from '../core/prng.js';
 import {
@@ -150,15 +151,16 @@ export function saveActiveRun(run: RunState | null, unitIdFallback: PhysicsUnitI
 
 export function loadProfile(): PlayerProfile {
   const saved = storageGet<Partial<PlayerProfile>>(KEY_PROFILE, storageGet('wph11_tower_profile_v1', {}));
-  const selectedUnit = normalizeUnitId(saved.selectedUnit) ?? 'U1';
+  const selectedUnit =
+    normalizeUnitId(typeof saved?.selectedUnit === 'string' ? saved.selectedUnit : undefined) ?? 'U1';
   const meta = getUnitModeMeta(selectedUnit);
   return {
-    playerName: saved.playerName ?? 'IAL物理生',
-    classCode: saved.classCode ?? meta.classPresets[0]!,
+    playerName: typeof saved?.playerName === 'string' ? saved.playerName : 'IAL物理生',
+    classCode: typeof saved?.classCode === 'string' ? saved.classCode : meta.classPresets[0]!,
     selectedUnit,
-    muted: Boolean(saved.muted),
-    runsPlayed: saved.runsPlayed ?? 0,
-    victories: saved.victories ?? 0,
+    muted: Boolean(saved?.muted),
+    runsPlayed: Number(saved?.runsPlayed) || 0,
+    victories: Number(saved?.victories) || 0,
   };
 }
 
@@ -173,9 +175,9 @@ export function saveProfile(profile: PlayerProfile): void {
  */
 export function loadWrongBook(unitMode: PhysicsUnitId = 'U1'): WrongQuestionRecord[] {
   const bases = parseUnitMode(unitMode);
-  return bases.flatMap(readNotebook).sort((a, b) =>
-    Number(a.mastered) - Number(b.mastered) || b.lastTimestamp - a.lastTimestamp,
-  );
+  return bases
+    .flatMap(readNotebook)
+    .sort((a, b) => Number(a.mastered) - Number(b.mastered) || b.lastTimestamp - a.lastTimestamp);
 }
 
 function sameQuestion(a: Question, b: Question): boolean {
@@ -192,8 +194,11 @@ export function recordWrongQuestionToStorage(
   const list = readNotebook(unit);
   const prior = list.find((item) => sameQuestion(item.question, question));
   const item: WrongQuestionRecord = {
-    question, userAnswerSummary, lastTimestamp: Date.now(),
-    wrongCount: (prior?.wrongCount ?? 0) + 1, mastered: false,
+    question,
+    userAnswerSummary,
+    lastTimestamp: Date.now(),
+    wrongCount: (prior?.wrongCount ?? 0) + 1,
+    mastered: false,
   };
   storageSet(wrongBookKeyForBase(unit), [item, ...list.filter((v) => v !== prior)].slice(0, 80));
 }
@@ -211,13 +216,22 @@ export function recordReviewSuccess(question: Question, today = getDailyDateKey(
 
 export function loadLeaderboard(unitId?: PhysicsUnitId): LeaderboardEntry[] {
   const saved = storageGet<LeaderboardEntry[]>(KEY_LEADERBOARD, []);
-  return Array.isArray(saved) ? saved.filter((e) => e && !e.id.startsWith('preset_') &&
-    (!unitId || e.unitId === unitId)) : [];
+  return Array.isArray(saved)
+    ? saved.filter(
+        (e) =>
+          e &&
+          typeof e.dateKey === 'string' &&
+          typeof e.id === 'string' &&
+          !e.id.startsWith('preset_') &&
+          (!e.rank || RANKS.includes(e.rank)) &&
+          (!unitId || e.unitId === unitId),
+      )
+    : [];
 }
 
 export function inCurrentWeek(dateKey: string, now = new Date()): boolean {
   const monday = new Date(now);
-  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
   return dateKey >= getDailyDateKey(monday) && dateKey <= getDailyDateKey(now);
 }
 
@@ -228,7 +242,9 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
       : 0;
   const modeMeta = getUnitModeMeta(run.unitId);
   const entry: LeaderboardEntry = {
-    id: `RUN_${Date.now()}`, rank: run.rank,
+    id: `RUN_${Date.now()}`,
+    rank: run.rank,
+    daily: run.isDailyChallenge,
     unitId: modeMeta.id,
     playerName: profile.playerName,
     score: run.score,
@@ -242,13 +258,20 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
 
   const list = loadLeaderboard();
   list.push(entry);
+  // Keep recent results across units. An old personal best must not evict a new daily run.
+  list.sort((a, b) => b.dateKey.localeCompare(a.dateKey) || b.id.localeCompare(a.id));
+  if (list.length > 500) list.length = 500;
   list.sort((a, b) => b.score - a.score);
-  if (list.length > 100) list.length = 100;
   storageSet(KEY_LEADERBOARD, list);
 
-  if (isWeChatMiniGame()) {
+  // Separate the WeChat score namespace from v1. No class, name or answers
+  // belong in the optional friends' score payload.
+  if (
+    isWeChatMiniGame() &&
+    !list.some((e) => e !== entry && e.unitId === entry.unitId && e.score >= entry.score)
+  ) {
     try {
-      const unitKey = modeMeta.code.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const unitKey = 'v2_' + entry.unitId!.replace(/\+/g, '').toLowerCase();
       wx.setUserCloudStorage?.({
         KVDataList: [
           {
@@ -257,13 +280,13 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
               wxgame: { score: run.score, update_time: Math.floor(Date.now() / 1000) },
               floor: run.floor,
               accuracyPct,
-              classCode: entry.classCode,
             }),
           },
         ],
       });
       wx.getOpenDataContext?.()?.postMessage?.({
-        type: 'UPDATE_SCORE', key: `${unitKey}_best_score`,
+        type: 'UPDATE_SCORE',
+        key: `${unitKey}_best_score`,
         score: run.score,
         floor: run.floor,
         accuracyPct,
@@ -280,6 +303,7 @@ export function buildShareUrl(
   seedString?: string,
   classCode?: string,
   unitId?: PhysicsUnitId,
+  rank?: Rank,
 ): string | null {
   if (typeof window === 'undefined' || !window.location) return null;
   if (!window.location.protocol.startsWith('http')) return null;
@@ -288,6 +312,7 @@ export function buildShareUrl(
     url.hash = '';
     url.search = '';
     if (unitId) url.searchParams.set('unit', serializeUnitQueryParam(unitId));
+    if (rank) url.searchParams.set('rank', rank);
     if (seedString) url.searchParams.set('seed', seedString);
     if (classCode) url.searchParams.set('class', classCode);
     return url.toString();
@@ -299,15 +324,25 @@ export function buildShareUrl(
 export function readUrlChallengeParams(): {
   unitId?: PhysicsUnitId;
   seed?: string;
+  rank?: Rank;
   classCode?: string;
 } {
+  if (isWeChatMiniGame() && wx.getLaunchOptionsSync) {
+    const info = wx.getLaunchOptionsSync()?.query ?? {};
+    return {
+      unitId: normalizeUnitId(info.unit),
+      seed: info.seed,
+      classCode: info.class,
+      rank: RANKS.find((r) => r === info.rank),
+    };
+  }
   if (typeof window === 'undefined' || !window.location?.search) return {};
   try {
     const sp = new URLSearchParams(window.location.search);
     const unitId = normalizeUnitId(sp.get('unit'));
     const seed = sp.get('seed')?.trim() || undefined;
     const classCode = sp.get('class')?.trim() || undefined;
-    return { unitId, seed, classCode };
+    return { unitId, seed, classCode, rank: RANKS.find((r) => r === sp.get('rank')) };
   } catch {
     return {};
   }
@@ -315,13 +350,14 @@ export function readUrlChallengeParams(): {
 
 export async function shareChallengeText(
   text: string,
-  opts?: { seedString?: string; classCode?: string; unitId?: PhysicsUnitId },
+  opts?: { seedString?: string; classCode?: string; unitId?: PhysicsUnitId; rank?: Rank },
 ): Promise<string> {
-  const shareUrl = buildShareUrl(opts?.seedString, opts?.classCode, opts?.unitId);
+  const shareUrl = buildShareUrl(opts?.seedString, opts?.classCode, opts?.unitId, opts?.rank);
   const fullText = shareUrl ? `${text}\n微信点开直接同局应战：${shareUrl}` : text;
 
   if (isWeChatMiniGame() && typeof wx.shareAppMessage === 'function') {
     const query = [
+      opts?.rank ? `rank=${opts.rank}` : '',
       opts?.unitId ? `unit=${encodeURIComponent(serializeUnitQueryParam(opts.unitId))}` : '',
       opts?.seedString ? `seed=${encodeURIComponent(opts.seedString)}` : '',
       opts?.classCode ? `class=${encodeURIComponent(opts.classCode)}` : '',

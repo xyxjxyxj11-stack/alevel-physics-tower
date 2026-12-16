@@ -5,8 +5,7 @@ declare const wx: any;
 function bootstrapWeChatMiniGame(): void {
   const canvas = wx.createCanvas() as HTMLCanvasElement;
   const info =
-    (typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : null) ??
-    wx.getSystemInfoSync();
+    (typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : null) ?? wx.getSystemInfoSync();
 
   const winW: number = info.windowWidth || 375;
   const winH: number = info.windowHeight || 812;
@@ -35,6 +34,7 @@ function bootstrapWeChatMiniGame(): void {
     if (t) app.handlePointerUp(t.clientX, t.clientY);
   });
 
+  wx.onTouchCancel?.(() => app.cancelPointer());
   wx.onHide?.(() => app.setPaused(true));
   wx.onShow?.(() => app.setPaused(false));
 
@@ -50,7 +50,7 @@ function bootstrapWeChatMiniGame(): void {
       menus: ['shareAppMessage', 'shareTimeline'],
     });
     wx.onShareAppMessage?.(() => ({
-      title: '【WPH11物理刷题爬塔】15层肉鸽卡组挑战能量不守恒机，来比拼答对率！',
+      title: '星轨物理塔 · U1 / U4 / U5 单人爬塔与双人接力',
     }));
   } catch {
     // Ignore if share menu unavailable in simulator

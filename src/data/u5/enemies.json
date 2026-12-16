@@ -291,12 +291,12 @@
     "topic": "u5_cosmology",
     "minFloor": 15,
     "maxFloor": 15,
-    "maxHp": 201,
-    "physicsNote": "三层宇宙学考点护盾。坍缩前叠至 10 盾，重击减半。",
+    "maxHp": 205,
+    "physicsNote": "坍缩前叠至 10 盾，重击减半。奇点潮汐后每段攻击 +1。",
     "topicShield": {
       "topic": "u5_cosmology",
       "chargesRequired": 3,
-      "damageReductionRatio": 0.42,
+      "damageReductionRatio": 0.47,
       "shatterDamageBonus": 28
     },
     "moves": [
@@ -332,6 +332,7 @@
         "name": "奇点潮汐",
         "intent": "attack",
         "damage": 30,
+        "gainStrength": 1,
         "counter": "anchor"
       }
     ]

@@ -951,7 +951,8 @@ export function validateQuizSubmission(
       : Number(String(submission.numericInput ?? '').trim());
   const tol = question.tolerancePct ?? 0.02;
   const maxErr = Math.abs(question.numericAnswer) * tol + 1e-9;
-  const valueCorrect = Number.isFinite(rawNum) && Math.abs(rawNum - question.numericAnswer) <= maxErr;
+  const valueCorrect = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(String(submission.numericInput ?? '').trim()) &&
+    Number.isFinite(rawNum) && Math.abs(rawNum - question.numericAnswer) <= maxErr;
   const unitCorrect = (submission.selectedUnit ?? '').trim() === question.correctUnit;
   const correct = valueCorrect && unitCorrect;
   const expectedSummary = `${question.numericAnswer} ${question.correctUnit}（允许 ±${Math.round(tol * 100)}% 数值误差）`;

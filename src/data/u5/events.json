@@ -7,35 +7,35 @@
     "scenario": "恒功率电热丝持续加热碎冰。图像在 0 °C 处出现一段完全水平的平台，随后进入液态水斜坡上升阶段。",
     "options": [
       {
-        "label": "批注：平台期吸收的潜热只增加分子势能（打破晶格），分子平均动能与温度均不变",
-        "detail": "准确判读（升级 1 张卡牌并获得 +25 经费）",
+        "label": "用加热功率、平台持续时间和熔化的质量估算冰的比熔化潜热。",
+        "detail": "经费+25、升级一张",
         "onPass": {
           "upgradeRandomCard": true,
           "goldDelta": 25,
-          "resultText": "教科书级热力学表述！助教为你升级了 1 张手稿并发放 25 经费。"
+          "resultText": "忽略与环境的热交换时，L = PΔt/m。熔化期间温度不变，分子平均动能不变，分子势能增大。"
         }
       },
       {
-        "label": "挑战一道比热容 / 理想气体计算附加题",
-        "detail": "答对获得 1 件实验遗物；答错损耗 8 点生命",
+        "label": "挑战「热力学、潜热与理想气体」专题",
+        "detail": "答对获遗物　答错生命-8、经费+15",
         "requiresQuiz": true,
         "quizTopic": "u5_thermodynamics",
         "onPass": {
           "gainRelic": true,
-          "resultText": "热力学计算分毫不差！你解锁了一件全新热核器材（遗物）。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "hpDelta": -8,
           "goldDelta": 15,
-          "resultText": "温度单位换算稍有偏差（已收入错题本），整理装置耗费 8 点精力，得 15 经费。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       },
       {
-        "label": "关掉加热器防止干烧并稍作休息",
-        "detail": "安全规范：回复 10 点生命",
+        "label": "结束模拟实验，整理记录并休息",
+        "detail": "回复 10 点生命",
         "onPass": {
           "hpDelta": 10,
-          "resultText": "规范断电降温，平稳回复 10 点生命。"
+          "resultText": "实验记录已整理好。"
         }
       }
     ]
@@ -45,31 +45,31 @@
     "title": "CP15 辐射室：盖革管测铅板 γ 吸收",
     "topic": "u5_nuclear",
     "diagramType": "decay_curve",
-    "scenario": "辐射屏蔽柜内放着一个 γ 放射源与多片不同厚度的铅片。仪器在未放置放射源时仍每分钟记录约 24 次脉冲。",
+    "scenario": "记录不同铅片厚度 x 下的总计数率 C。无放射源时，探测器仍记录约 24 次/分。如何利用这些数据研究 γ 射线的吸收？",
     "options": [
       {
-        "label": "先长时测量本底计数率，再把每次有源计数率减去本底并做 ln C–x 线性拟合",
-        "detail": "严谨规范：最大生命 +6 并回复 8 点生命",
+        "label": "先测本底计数率 B，作 ln[(C − B)/C₀] 对铅厚 x 的图像。",
+        "detail": "上限+6、生命+8",
         "onPass": {
           "maxHpDelta": 6,
           "hpDelta": 8,
-          "resultText": "扣除本底并拉长计数时间极大压低了随机涨落误差！最大生命 +6。"
+          "resultText": "C₀ 是无铅片时的净计数率。扣除本底后，指数模型给出的斜率为 −μ。较长计数时间可减小相对随机不确定度。"
         }
       },
       {
-        "label": "完成一道半衰期 / 核结合能附加题",
-        "detail": "答对获 1 张进阶/稀有卡 + 35 经费；答错扣 10 生命但升级 1 张牌",
+        "label": "挑战「核结合能与放射性衰变」专题",
+        "detail": "答对经费+35、获卡　答错生命-10、升级一张",
         "requiresQuiz": true,
         "quizTopic": "u5_nuclear",
         "onPass": {
           "gainRandomCard": true,
           "goldDelta": 35,
-          "resultText": "λ = ln 2 / t½ 推导精准！你收获一张高阶核物理手稿与 35 经费。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "hpDelta": -10,
           "upgradeRandomCard": true,
-          "resultText": "半衰期次数算少了一轮（已收入错题本），扣 10 生命但复盘升级 1 张牌。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]
@@ -79,29 +79,29 @@
     "title": "CP16 振动台：受迫弹簧振子的共振峰",
     "topic": "u5_oscillations",
     "diagramType": "resonance_curve",
-    "scenario": "信号发生器驱动弹簧振子上下振动，你在纸上绘出两条振幅–频率曲线：轻阻尼尖峰高耸，重阻尼峰低平且峰值略微左移。",
+    "scenario": "同一振子在不同阻尼下的振幅–频率曲线如图。要测未知质量，可在轻阻尼下测量不同负载对应的共振频率。",
     "options": [
       {
-        "label": "用多组已知质量标定共振周期平方与质量的关系，再由未知物的共振周期读出质量",
-        "detail": "标定法：升级 1 张卡牌并回复 6 点生命",
+        "label": "用多组已知质量标定共振周期平方与质量的关系，再测未知质量。",
+        "detail": "生命+6、升级一张",
         "onPass": {
           "upgradeRandomCard": true,
           "hpDelta": 6,
-          "resultText": "已用同一弹簧的标定图估算未知质量。升级 1 张卡牌并回血 6。"
+          "resultText": "轻阻尼时，共振频率接近固有频率。用同一弹簧，绘制 1/f² 对质量的标定图，再插值读出未知质量。"
         }
       },
       {
-        "label": "挑战一道简谐振动 SHM 定量附加题",
-        "detail": "答对获得 +60 实验经费；答错获 +20 基础经费",
+        "label": "挑战「简谐振动 SHM 与共振」专题",
+        "detail": "答对经费+60　答错经费+20",
         "requiresQuiz": true,
         "quizTopic": "u5_oscillations",
         "onPass": {
           "goldDelta": 60,
-          "resultText": "a = −ω²x 与周期公式信手拈来！收获 +60 实验经费。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "goldDelta": 20,
-          "resultText": "振幅单位 cm 忘转 m（已收入错题本），获得 +20 基础经费。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]
@@ -114,26 +114,26 @@
     "scenario": "天文台光板上展开一张标准赫罗图：纵轴为相对光度 L/L☉（对数刻度），横轴为表面温度 T（从左向右递减！）。",
     "options": [
       {
-        "label": "沿类太阳恒星轨迹标注：主序带 → 右上方红巨星 → 左下方高温低光度白矮星",
-        "detail": "精确星图：获得 +35 经费并回复 6 点生命",
+        "label": "在赫罗图上标出类太阳恒星的主序、红巨星和白矮星阶段。",
+        "detail": "生命+6、经费+35",
         "onPass": {
           "goldDelta": 35,
           "hpDelta": 6,
-          "resultText": "谨记 HR 图横轴左热右冷！你的演化标注赢得天文台长赞赏，获 35 经费并回血 6。"
+          "resultText": "图中越往左温度越高，越往上光度越大。红巨星在右上，高温但光度低的白矮星在左下。"
         }
       },
       {
-        "label": "解答一道恒星辐射 / 哈勃定律附加题赢取遗物",
-        "detail": "答对直接获得 1 件实验遗物；答错消耗 25 经费",
+        "label": "挑战「黑体辐射、HR图与宇宙学」专题",
+        "detail": "答对获遗物　答错经费-25",
         "requiresQuiz": true,
         "quizTopic": "u5_cosmology",
         "onPass": {
           "gainRelic": true,
-          "resultText": "斯特藩-玻尔兹曼定律与标准烛光全对！赢得一件珍藏观测遗物。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "goldDelta": -25,
-          "resultText": "红巨星位于右上角而非左上角（已收入错题本），支付 25 经费校准星图。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]

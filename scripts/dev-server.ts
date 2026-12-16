@@ -19,7 +19,7 @@ const server = http.createServer((req, res) => {
   const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const filePath = path.join(WEB_DIR, relPath);
 
-  if (!filePath.startsWith(WEB_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  if (!['index.html', 'app.js'].includes(relPath) || !fs.existsSync(filePath)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');
     return;
@@ -31,5 +31,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`WPH11 Physics Tower Web Preview running at http://127.0.0.1:${PORT}`);
+  console.log(`Physics Tower Web Preview running at http://127.0.0.1:${PORT}`);
 });

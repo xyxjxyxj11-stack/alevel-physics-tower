@@ -1,0 +1,382 @@
+import {
+  createBattleState,
+  finishHand,
+  getCardDef,
+  playCard,
+  resolveBattleQuiz,
+  resolveEnemyTurn,
+  startPlayerTurn,
+  startTopicShieldQuiz,
+} from './battle-engine.js';
+import { getCatalogForUnit } from './catalog.js';
+import { RANKS, RULES, type Rank } from './difficulty.js';
+import { SeededRng } from './prng.js';
+import { addCardToDeck, createNewRun, withRunRng } from './run-engine.js';
+import {
+  parseUnitMode,
+  PHYSICS_UNITS,
+  type EnemyDef,
+  type PhysicsBaseUnitId,
+  type PhysicsUnitId,
+  type Question,
+  type QuizSubmission,
+  type QuizValidationResult,
+  type RunState,
+} from './types.js';
+
+export type Seat = 0 | 1;
+export const ROLES = ['先锋', '守望'] as const;
+export const partner = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
+export const STAGES = ['观测平台', '分岔轨道', '精英哨站', '星际走廊', '天穹之巅'];
+const FLOORS = [3, 6, 9, 12, 15];
+export type TeamConfig = { seed: string; unitId: PhysicsUnitId; rank: Rank };
+export type TeamAction =
+  | { type: 'route'; index: number }
+  | { type: 'play'; uid: string; charge: boolean }
+  | { type: 'answer'; answer: QuizSubmission }
+  | { type: 'aid'; resource: 'energy' | 'guard' }
+  | { type: 'reward'; index: number }
+  | { type: 'shield' | 'pass' | 'relay' | 'continue' };
+export type TeamMove = { seat: Seat; action: TeamAction };
+export type TeamSave = { version: 2; config: TeamConfig; moves: TeamMove[] };
+export type TeamSession = {
+  save: TeamSave;
+  players: [RunState, RunState];
+  stats: [TeamStats, TeamStats];
+  stage: number;
+  phase: 'route' | 'battle' | 'rewards' | 'victory' | 'defeat';
+  leader: Seat;
+  active: Seat;
+  synergy: number;
+  assisted: [boolean, boolean];
+  relayed: boolean;
+  answering: Seat | null;
+  feedback: {
+    seat: Seat;
+    question: Question;
+    result: QuizValidationResult;
+    answer: QuizSubmission;
+  } | null;
+  elite: boolean;
+  rewards: [string[], string[]];
+  message: string;
+};
+type TeamStats = { hits: number; attempts: number; correct: number; assists: number; cards: number };
+const emptyStats = (): TeamStats => ({ hits: 0, attempts: 0, correct: 0, assists: 0, cards: 0 });
+const bonus: Record<PhysicsBaseUnitId, [string, string]> = {
+  U1: ['card_notch_stress', 'card_hooke_coil'],
+  U4: ['u4_card_flux_cut', 'u4_card_rc_time_const'],
+  U5: ['u5_card_beta_penetrate', 'u5_card_thermal_capacity'],
+};
+
+export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
+  if (
+    typeof unitId !== 'string' ||
+    !Object.prototype.hasOwnProperty.call(PHYSICS_UNITS, unitId) ||
+    !RANKS.includes(rank) ||
+    typeof seed !== 'string' ||
+    !seed.length ||
+    seed.length > 80
+  )
+    throw Error('无效的组队信息');
+  const units = parseUnitMode(unitId);
+  const create = (seat: Seat) => {
+    const primary = units[seat ? units.length - 1 : 0]!;
+    const run = createNewRun(
+      { unitId: primary, rank, seedString: seed + '-P' + seat, startedAtMs: 0 },
+      getCatalogForUnit(primary),
+    );
+    run.unitId = unitId;
+    run.mapNodes = [];
+    run.hp = run.maxHp = 80;
+    run.gold = 0;
+    addCardToDeck(run, bonus[primary][seat]);
+    // In full IAL both teammates also get one card from the middle unit.
+    if (units.length === 3) addCardToDeck(run, bonus.U4[seat]);
+    return run;
+  };
+  return {
+    save: { version: 2, config: { unitId, seed, rank }, moves: [] },
+    players: [create(0), create(1)],
+    stats: [emptyStats(), emptyStats()],
+    stage: 0,
+    phase: 'route',
+    leader: 0,
+    active: 0,
+    synergy: 1,
+    assisted: [false, false],
+    relayed: false,
+    answering: null,
+    feedback: null,
+    elite: false,
+    rewards: [[], []],
+    message: '双人接力 · 共用生命与护盾，各自构筑牌组',
+  };
+}
+
+export function routeOptions(t: TeamSession) {
+  const { seed, unitId } = t.save.config;
+  const rng = new SeededRng(seed + '-path-' + t.stage);
+  const floor = FLOORS[t.stage]!;
+  const catalog = getCatalogForUnit(unitId);
+  const pick = (tier: EnemyDef['tier']) => {
+    const pool = catalog.enemies.filter(
+      (e) => e.tier === tier && floor >= e.minFloor && floor <= e.maxFloor,
+    );
+    return rng.pick(pool.length ? pool : catalog.enemies.filter((e) => e.tier === tier));
+  };
+  if (t.stage === 4) return [pick('boss')];
+  if (t.stage === 2) return [pick('elite')];
+  if (t.stage === 0)
+    return rng.sample(
+      catalog.enemies.filter((e) => e.tier === 'normal' && floor >= e.minFloor && floor <= e.maxFloor),
+      2,
+    );
+  return [pick('normal'), pick('elite')];
+}
+
+function enter(t: TeamSession, def: EnemyDef) {
+  const catalog = getCatalogForUnit(t.save.config.unitId);
+  t.elite = def.tier === 'elite';
+  const enemy = { ...def, maxHp: Math.round(def.maxHp * (def.tier === 'boss' ? 1.13 : 1.18)) };
+  for (const p of t.players) {
+    p.phase = 'battle';
+    p.floor = FLOORS[t.stage]!;
+    p.battle = withRunRng(p, (rng) => createBattleState(p, [enemy], catalog, rng));
+    p.battle.cooperative = true;
+    p.battle.energy = p.battle.maxEnergy = p === t.players[t.leader] ? 3 : 2;
+  }
+  t.phase = 'battle';
+  t.active = t.leader;
+  t.assisted = [false, false];
+  t.relayed = false;
+  const a = t.players[t.active].battle!,
+    b = t.players[partner(t.active)].battle!;
+  a.playerBuffer += b.playerBuffer + 3;
+  // Only one enemy list exists for the entire party.
+  b.enemies = a.enemies;
+  t.players[1].usedQuestionIds = t.players[0].usedQuestionIds;
+  t.message = `${ROLES[t.active]}先手 · 两人行动后敌人反击`;
+}
+
+function finishFight(t: TeamSession) {
+  const run = t.players[t.active];
+  if (run.battle?.defeat) {
+    t.phase = 'defeat';
+    return;
+  }
+  if (!run.battle?.victory) return;
+  if (t.stage === 4) {
+    t.phase = 'victory';
+    return;
+  }
+  t.phase = 'rewards';
+  t.active = t.leader;
+  const { seed, unitId } = t.save.config;
+  const pool = getCatalogForUnit(unitId).cards.filter((c) => c.rarity !== 'starter');
+  for (const seat of [0, 1] as const) {
+    const rng = new SeededRng(seed + '-loot-' + t.stage + '-' + seat);
+    const first = rng.pick(pool.filter((c) => c.rarity === (t.elite ? 'rare' : 'uncommon')));
+    t.rewards[seat] = [
+      first.id,
+      ...rng
+        .sample(
+          pool.filter((c) => c.id !== first.id && c.rarity !== 'rare'),
+          2,
+        )
+        .map((c) => c.id),
+    ];
+    t.players[seat].battle = null;
+  }
+  if (t.elite) t.synergy = Math.min(3, t.synergy + 1);
+  t.message = t.elite ? '击败精英 · 稀有卡保底，协作点 +1' : '突破成功 · 双方各选一项补给';
+}
+
+function endTurn(t: TeamSession) {
+  const p = t.players[t.active],
+    mate = t.players[partner(t.active)];
+  const b = p.battle!,
+    next = mate.battle!;
+  const cat = getCatalogForUnit(p.unitId);
+  finishHand(p, b, cat);
+  if (t.active === t.leader) {
+    next.playerBuffer = b.playerBuffer;
+    next.damageThisTurn = b.damageThisTurn;
+    next.discharged = b.discharged;
+    next.quizAnsweredThisTurn += b.quizAnsweredThisTurn;
+    next.playerStatuses.cushionTurns = Math.max(
+      next.playerStatuses.cushionTurns,
+      b.playerStatuses.cushionTurns,
+    );
+    // Each player can independently attempt one shield layer.
+    for (const e of b.enemies) if (e.topicShield) e.topicShield.cooldownThisTurn = false;
+    t.message = `交棒成功 · 已留给队友 ${b.playerBuffer} 点护盾`;
+  } else {
+    withRunRng(p, (rng) => resolveEnemyTurn(p, b, cat, rng));
+    mate.hp = p.hp;
+    if (b.defeat) p.stats.finishedAtMs = 0;
+    if (b.defeat || b.victory) {
+      finishFight(t);
+      return;
+    }
+    next.playerBuffer = 0;
+    next.playerStatuses.weakenedTurns = b.playerStatuses.weakenedTurns;
+    next.playerStatuses.cushionTurns = b.playerStatuses.cushionTurns;
+    withRunRng(mate, (rng) => startPlayerTurn(mate, next, cat, rng));
+    next.playerBuffer += b.playerBuffer;
+    t.assisted = [false, false];
+    t.relayed = false;
+    t.message = `第 ${b.turn} 轮 · 可由待机队友发起支援`;
+  }
+  t.active = partner(t.active);
+}
+
+export function teamActor(t: TeamSession): Seat {
+  return t.feedback?.seat ?? t.answering ?? t.active;
+}
+export function teamScore(t: TeamSession): number {
+  const [a, b] = t.stats;
+  return Math.round(
+    (t.stage * 250 +
+      (t.phase === 'victory' ? 650 : 0) +
+      t.players[0].hp * 3 +
+      Math.min(30, a.correct + b.correct) * 18 +
+      Math.min(10, a.assists + b.assists) * 15) *
+      RULES[t.save.config.rank].score,
+  );
+}
+
+export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolean {
+  if (
+    (seat !== 0 && seat !== 1) ||
+    !action ||
+    typeof action !== 'object' ||
+    t.save.moves.length >= 1600 ||
+    t.phase === 'victory' ||
+    t.phase === 'defeat'
+  )
+    return false;
+  const p = t.players[t.active],
+    mate = t.players[partner(t.active)],
+    b = p.battle;
+  const cat = getCatalogForUnit(p.unitId);
+  const stats = t.stats[seat];
+  if (action.type === 'aid') {
+    if (
+      t.phase !== 'battle' ||
+      seat === t.active ||
+      !b ||
+      t.feedback ||
+      b.pendingQuiz ||
+      t.assisted[seat]
+    )
+      return false;
+    if (action.resource !== 'energy' && action.resource !== 'guard') return false;
+    const cost = action.resource === 'energy' ? 2 : 1;
+    if (t.synergy < cost) return false;
+    t.synergy -= cost;
+    stats.assists++;
+    t.assisted[seat] = true;
+    if (cost === 2) b.energy++;
+    else b.playerBuffer += 5;
+    t.message = ROLES[seat] + (cost === 2 ? '支援 · 能量 +1' : '支援 · 护盾 +5');
+  } else if (seat !== teamActor(t)) return false;
+  else if (t.feedback) {
+    if (action.type !== 'continue') return false;
+    t.feedback = null;
+    finishFight(t);
+  } else if (t.phase === 'route') {
+    if (action.type !== 'route' || !Number.isInteger(action.index)) return false;
+    const def = routeOptions(t)[action.index];
+    if (!def) return false;
+    enter(t, def);
+  } else if (t.phase === 'rewards') {
+    if (action.type !== 'reward' || !Number.isInteger(action.index)) return false;
+    if (action.index === 3) {
+      p.hp = mate.hp = Math.min(p.maxHp, p.hp + 6);
+    } else {
+      const chosen = t.rewards[seat][action.index];
+      if (!chosen) return false;
+      addCardToDeck(p, chosen, t.elite && getCardDef(cat, chosen).rarity !== 'rare');
+    }
+    if (t.active === t.leader) t.active = partner(t.active);
+    else {
+      t.stage++;
+      t.leader = partner(t.leader);
+      t.active = t.leader;
+      t.phase = 'route';
+      t.message = ROLES[t.active] + '领队 · 由你选择下一站';
+    }
+  } else if (b) {
+    const before = b.enemies[0]!.hp;
+    if (b.pendingQuiz) {
+      if (action.type === 'relay' && !t.relayed && t.answering === t.active) {
+        t.relayed = true;
+        stats.assists++;
+        t.answering = partner(t.active);
+        t.message = ROLES[seat] + '发起答题接力';
+      } else {
+        if (action.type !== 'answer') return false;
+        const question = b.pendingQuiz.question,
+          answer = action.answer;
+        if (
+          !answer ||
+          answer.kind !== question.kind ||
+          (typeof answer.timedOut !== 'undefined' && typeof answer.timedOut !== 'boolean')
+        )
+          return false;
+        if (
+          !answer.timedOut &&
+          (answer.kind === 'mcq'
+            ? ![0, 1, 2, 3].includes(answer.selectedIndex ?? -1)
+            : !['string', 'number'].includes(typeof answer.numericInput) ||
+              String(answer.numericInput).length > 32 ||
+              question.kind !== 'numeric' ||
+              !question.unitChoices.includes(answer.selectedUnit ?? ''))
+        )
+          return false;
+        const result = withRunRng(p, (rng) => resolveBattleQuiz(p, answer, cat, rng));
+        stats.attempts++;
+        if (result.correct) {
+          stats.correct++;
+          t.synergy = Math.min(3, t.synergy + 1);
+        }
+        t.answering = null;
+        t.feedback = { seat, question, result, answer };
+        t.message = result.correct ? '答题成功 · 协作点已补充' : '已结算 · 下回合继续配合';
+      }
+    } else if (action.type === 'pass') {
+      endTurn(t);
+    } else if (action.type === 'play' || action.type === 'shield') {
+      if (
+        action.type === 'play' &&
+        (typeof action.uid !== 'string' || typeof action.charge !== 'boolean')
+      )
+        return false;
+      const target = b.enemies[0]!.uid;
+      const result = withRunRng(p, (rng) =>
+        action.type === 'play'
+          ? playCard(p, action.uid, action.charge, target, cat, rng)
+          : startTopicShieldQuiz(p, target, cat, rng),
+      );
+      if (result.error) return false;
+      if (action.type === 'play') stats.cards++;
+      if (result.startedQuiz) t.answering = t.active;
+      else finishFight(t);
+    } else return false;
+    stats.hits += Math.max(0, before - b.enemies[0]!.hp);
+    mate.hp = p.hp;
+  } else return false;
+  t.save.moves.push({ seat, action });
+  return true;
+}
+
+export function resumeTeam(save: TeamSave): TeamSession {
+  if (save?.version !== 2 || !Array.isArray(save.moves) || save.moves.length > 1600)
+    throw Error('队伍记录不兼容');
+  const t = makeTeam(save.config);
+  for (const { seat, action } of save.moves) {
+    if (!teamStep(t, seat, action)) throw Error('组队记录无法还原');
+  }
+  return t;
+}

@@ -36,31 +36,31 @@ import {
 } from '../src/core/types.js';
 
 const rank: Rank = RANKS.find((r) => process.argv[3] === r) ?? 'standard';
-let kind='none';
+let kind = 'none';
 
-let numerics=0, mcqs=0;
-function reply(q:Question, p:number, rng:SeededRng):QuizSubmission{
- let z=rng.next();
- if(q.kind==='numeric') numerics++;
- else mcqs++;
- if(kind==='longest' || kind==='shield-longest'){
-   if(q.kind==='mcq'){
-    let n=q.options.map(text=>Array.from(text).length);
-    return {kind:'mcq',selectedIndex:n.indexOf(Math.max(...n))};
-   }
-   return {kind:'numeric',timedOut:true};
- }
- if(kind==='guess'){
-   if(q.kind==='mcq')return {kind:'mcq',selectedIndex:Math.floor(z*q.options.length)};
-   return {kind:'numeric',timedOut:true};
- }
- return makeSubmission(q,z<p);
+let numerics = 0,
+  mcqs = 0;
+function reply(q: Question, p: number, rng: SeededRng): QuizSubmission {
+  let z = rng.next();
+  if (q.kind === 'numeric') numerics++;
+  else mcqs++;
+  if (kind === 'longest' || kind === 'shield-longest') {
+    if (q.kind === 'mcq') {
+      let n = q.options.map((text) => Array.from(text).length);
+      return { kind: 'mcq', selectedIndex: n.indexOf(Math.max(...n)) };
+    }
+    return { kind: 'numeric', timedOut: true };
+  }
+  if (kind === 'guess') {
+    if (q.kind === 'mcq') return { kind: 'mcq', selectedIndex: Math.floor(z * q.options.length) };
+    return { kind: 'numeric', timedOut: true };
+  }
+  return makeSubmission(q, z < p);
 }
-
 
 function makeSubmission(q: Question, shouldPass: boolean): QuizSubmission {
   if (q.kind === 'mcq') {
-    const idx = shouldPass ? q.correctIndex : ((q.correctIndex + 1) % 4);
+    const idx = shouldPass ? q.correctIndex : (q.correctIndex + 1) % 4;
     return { kind: 'mcq', selectedIndex: idx };
   }
   return {
@@ -85,8 +85,8 @@ function simulateFullRunBot(
   while (run.phase !== 'victory' && run.phase !== 'defeat' && safetySteps++ < 400) {
     if (run.phase === 'map') {
       const nexts = getAvailableNextNodes(run);
-      const weights: Record<string,number> = {shop:9,rest:8,elite:7,event:6,battle:5};
-      const sorted = [...nexts].sort((a,b) => (weights[b.type]??5)-(weights[a.type]??5));
+      const weights: Record<string, number> = { shop: 9, rest: 8, elite: 7, event: 6, battle: 5 };
+      const sorted = [...nexts].sort((a, b) => (weights[b.type] ?? 5) - (weights[a.type] ?? 5));
       enterMapNode(run, sorted[0]!.id, catalog);
     } else if (run.phase === 'battle' && run.battle) {
       let guardTurns = 0;
@@ -96,14 +96,13 @@ function simulateFullRunBot(
         // 1. If quizzing enabled, try shattering any intact Topic Shield first (0 energy!)
         if (useQuizzes) {
           const shielded = b.enemies.find(
-            (e) => e.hp > 0 && e.topicShield && !e.topicShield.shattered && !e.topicShield.cooldownThisTurn,
+            (e) =>
+              e.hp > 0 && e.topicShield && !e.topicShield.shattered && !e.topicShield.cooldownThisTurn,
           );
           if (shielded) {
-            const st = withRunRng(run, (rng) =>
-              startTopicShieldQuiz(run, shielded.uid, catalog, rng),
-            );
+            const st = withRunRng(run, (rng) => startTopicShieldQuiz(run, shielded.uid, catalog, rng));
             if (st.startedQuiz && b.pendingQuiz) {
-              const sub=reply(b.pendingQuiz.question,quizAccuracy,botDecisionRng);
+              const sub = reply(b.pendingQuiz.question, quizAccuracy, botDecisionRng);
               withRunRng(run, (rng) => resolveBattleQuiz(run, sub, catalog, rng));
             }
           }
@@ -145,16 +144,15 @@ function simulateFullRunBot(
 
           const chosen = affordable[0]!;
           const def = getCardDef(catalog, chosen.defId);
-          const target = b.enemies
-            .filter((e) => e.hp > 0)
-            .sort((e1, e2) => e1.hp - e2.hp)[0];
+          const target = b.enemies.filter((e) => e.hp > 0).sort((e1, e2) => e1.hp - e2.hp)[0];
 
-          const wantCharge = useQuizzes && kind!=='shield-longest' && def.canCharge && chargeLeft(run,b)>0;
+          const wantCharge =
+            useQuizzes && kind !== 'shield-longest' && def.canCharge && chargeLeft(run, b) > 0;
           const res = withRunRng(run, (rng) =>
             playCard(run, chosen.uid, wantCharge, target?.uid, catalog, rng),
           );
           if (res.startedQuiz && b.pendingQuiz) {
-            const sub=reply(b.pendingQuiz.question,quizAccuracy,botDecisionRng);
+            const sub = reply(b.pendingQuiz.question, quizAccuracy, botDecisionRng);
             withRunRng(run, (rng) => resolveBattleQuiz(run, sub, catalog, rng));
           }
           playedAny = !res.error;
@@ -198,8 +196,8 @@ function simulateFullRunBot(
       leaveShopPhase(run);
     } else if (run.phase === 'event' && run.activeEvent) {
       const ev = run.activeEvent.def;
-      const opt = ev.options.find(o=>!o.requiresQuiz);
-      if(!opt) throw new Error('Event has no non-quiz option');
+      const opt = ev.options.find((o) => !o.requiresQuiz);
+      if (!opt) throw new Error('Event has no non-quiz option');
       applyEventOutcome(run, opt.onPass, catalog);
       leaveEventPhase(run);
     }
@@ -212,22 +210,46 @@ function simulateFullRunBot(
 // npm run balance -- 500 standard [U4+U5]. Only answer policy differs within a seed.
 const N = Number(process.argv[2] || 500);
 console.log('rank,mode,policy,runs,wins,win_percent,attempts,correct,mcqs,numerics,score_mean');
-for(const mode of ['U4+U5','U1+U4+U5','U1','U4','U5'] as const){
- if(process.argv[4] && mode!==process.argv[4])continue;
- for(const [policy,accuracy] of [['none',0],['guess',0],['shield-longest',0],['longest',0],['both',0.50],['both',0.80]] as const){
-  kind = policy;
-  let wins=0,score=0,attempts=0,correct=0;
-  numerics=mcqs=0;
-  for(let i=1;i<=N;i++){
-   const a=simulateFullRunBot('MONTE-CARLO-'+mode+'-'+i,kind!=='none',accuracy,mode);
-   if(!['victory','defeat'].includes(a.phase)) throw new Error('incomplete');
-   if(a.phase==='victory')wins++;
-   score+=a.score;
-   attempts+=a.stats.questionsAttempted;
-   correct+=a.stats.questionsCorrect;
+for (const mode of ['U4+U5', 'U1+U4+U5', 'U1', 'U4', 'U5', 'U1+U4', 'U1+U5'] as const) {
+  if (process.argv[4] && mode !== process.argv[4]) continue;
+  for (const [policy, accuracy] of [
+    ['none', 0],
+    ['guess', 0],
+    ['shield-longest', 0],
+    ['longest', 0],
+    ['both', 0.5],
+    ['both', 0.8],
+  ] as const) {
+    kind = policy;
+    let wins = 0,
+      score = 0,
+      attempts = 0,
+      correct = 0;
+    numerics = mcqs = 0;
+    for (let i = 1; i <= N; i++) {
+      const a = simulateFullRunBot('MONTE-CARLO-' + mode + '-' + i, kind !== 'none', accuracy, mode);
+      if (!['victory', 'defeat'].includes(a.phase)) throw new Error('incomplete');
+      if (a.phase === 'victory') wins++;
+      score += a.score;
+      attempts += a.stats.questionsAttempted;
+      correct += a.stats.questionsCorrect;
+    }
+    if (mcqs + numerics !== attempts) throw new Error('question count mismatch');
+    const label = policy === 'both' ? 'accuracy-' + accuracy * 100 : policy;
+    console.log(
+      [
+        rank,
+        mode,
+        label,
+        N,
+        wins,
+        ((100 * wins) / N).toFixed(1),
+        attempts,
+        correct,
+        mcqs,
+        numerics,
+        (score / N).toFixed(2),
+      ].join(','),
+    );
   }
-  if(mcqs+numerics!==attempts)throw new Error('question count mismatch');
-  const label = policy==='both' ? 'accuracy-'+accuracy*100 : policy;
-  console.log([rank,mode,label,N,wins,(100*wins/N).toFixed(1),attempts,correct,mcqs,numerics,(score/N).toFixed(2)].join(','));
- }
 }

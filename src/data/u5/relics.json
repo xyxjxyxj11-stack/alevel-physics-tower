@@ -15,7 +15,7 @@
     "topic": "u5_thermodynamics",
     "rarity": "common",
     "price": 135,
-    "description": "若回合开始时生命不超过一半，护盾+4",
+    "description": "若回合开始时生命不超过一半，护盾+3",
     "physicsNote": "CP12 标定负温度系数曲线，开局迅速进入理想温控状态。",
     "effectTag": "cooling"
   },
@@ -25,7 +25,7 @@
     "topic": "u5_thermodynamics",
     "rarity": "common",
     "price": 125,
-    "description": "每回合第三次出牌护盾+5",
+    "description": "每回合第三次出牌护盾+3",
     "physicsNote": "CP14 缓慢压缩并待热平衡后读表，从容不迫、误差极低。",
     "effectTag": "pressure"
   },
@@ -45,7 +45,7 @@
     "topic": "u5_nuclear",
     "rarity": "common",
     "price": 130,
-    "description": "端点回合开始时护盾+6",
+    "description": "端点回合开始时护盾+4",
     "physicsNote": "CP15 吸收实验标配厚铅屏蔽壳，开局即构筑可靠防辐射壁垒。",
     "effectTag": "absorb"
   },

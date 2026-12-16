@@ -1,0 +1,241 @@
+import type { OpenRoom, PeerWire } from '../platform/peer.js';
+import { formatSubmissionSummary } from '../core/battle-engine.js';
+import {
+  makeTeam,
+  partner,
+  resumeTeam,
+  teamActor,
+  teamStep,
+  type TeamAction,
+  type TeamSession,
+  type Seat,
+  type TeamConfig,
+  type TeamSave,
+} from '../core/team.js';
+import {
+  recordWrongQuestionToStorage,
+  storageGet,
+  storageRemove,
+  storageSet,
+} from '../platform/adapter.js';
+
+const KEY = 'ial_duo_save_v2';
+export class TeamController {
+  public session: TeamSession | null = null;
+  public wire: PeerWire | null = null;
+  public seat: Seat | null = null;
+  public openRoom?: OpenRoom;
+  public deadline = 0;
+  public waiting = false;
+  public disconnected = false;
+  public onChange: (newGame: boolean, last?: TeamAction) => void = () => {};
+  public report: (msg: string) => void = () => {};
+  public saved = storageGet<TeamSave | null>(KEY, null);
+  private lastSync = 0;
+
+  start(config: TeamConfig) {
+    this.leave();
+    this.session = makeTeam(config);
+    this.update(true);
+  }
+  resume() {
+    if (!this.saved) return;
+    try {
+      this.leave();
+      this.session = resumeTeam(this.saved);
+      this.update(true);
+    } catch {
+      this.report('组队存档无法还原，单人存档不受影响');
+    }
+  }
+  leave() {
+    this.wire?.close();
+    this.wire = null;
+    this.seat = null;
+    this.session = null;
+    this.waiting = false;
+    this.disconnected = false;
+    this.deadline = 0;
+  }
+  offline() {
+    this.wire?.close();
+    this.wire = null;
+    this.seat = null;
+    this.waiting = false;
+    this.disconnected = false;
+    this.update(false);
+  }
+  connect(host: boolean, config: TeamConfig, invite?: string, resume = false) {
+    if (!this.openRoom) {
+      this.report('请用网页版在同一 Wi-Fi 组队');
+      return;
+    }
+    this.openRoom(
+      host,
+      (wire) => {
+        this.leave();
+        this.wire = wire;
+        this.seat = host ? 0 : 1;
+        const fail = () => {
+          if (this.wire !== wire) return;
+          wire.close();
+          this.waiting = false;
+          this.disconnected = true;
+          this.report(this.session ? '已断开，可在本机继续' : '连接未完成，请重新建房');
+          this.onChange(false);
+        };
+        wire.lost = fail;
+        const sendInit = () => {
+          if (!this.session) return;
+          const { config, moves } = this.session.save;
+          wire.send({ type: 'init', version: 2, config });
+          for (let i = 0; i < moves.length; i += 60)
+            wire.send({ type: 'history', at: i, moves: moves.slice(i, i + 60) });
+          wire.send({ type: 'ready', at: moves.length, remaining: this.remaining() });
+        };
+        // Host serializes commands. Both sides regenerate all gameplay from
+        // the same initial seed and log. No profiles or notebooks are shared.
+        let restoring: TeamSave | null = null;
+        wire.receive = (msg) => {
+          if (!msg || typeof msg !== 'object' || this.wire !== wire) return;
+          if (host) {
+            if (msg.type === 'hello') {
+              sendInit();
+              return;
+            }
+            if (msg.type !== 'request' || !this.session) return;
+            // A backgrounded host may receive a command before its next animation frame.
+            // Settle an expired quiz first, so relay or a late reply cannot beat the timer.
+            if (this.deadline && !this.remaining()) this.tick();
+            if (
+              msg.at !== this.revision ||
+              JSON.stringify(msg.action ?? {}).length > 400 ||
+              !this.commit(1, msg.action)
+            )
+              wire.send({ type: 'reject', at: this.revision });
+            return;
+          }
+          if (msg.type === 'init' && msg.version === 2 && !this.session) {
+            restoring = { version: 2, config: msg.config, moves: [] };
+            return;
+          }
+          if (
+            msg.type === 'history' &&
+            restoring &&
+            msg.at === restoring.moves.length &&
+            Array.isArray(msg.moves) &&
+            msg.moves.length <= 60 &&
+            restoring.moves.length + msg.moves.length <= 1600
+          ) {
+            restoring.moves.push(...msg.moves);
+            return;
+          }
+          if (msg.type === 'ready' && restoring && msg.at === restoring.moves.length) {
+            this.session = resumeTeam(restoring);
+            restoring = null;
+            this.update(true);
+            this.alignTimer(msg.remaining);
+            return;
+          }
+          if (!this.session) return;
+          if (msg.type === 'reject') {
+            this.waiting = false;
+            return;
+          }
+          if (msg.type === 'timer' && msg.at === this.revision) {
+            this.alignTimer(msg.remaining);
+            return;
+          }
+          if (msg.type !== 'commit') return;
+          if (msg.at !== this.revision || !teamStep(this.session, msg.seat, msg.action)) {
+            fail();
+            return;
+          }
+          this.waiting = false;
+          this.update(false, msg.action);
+          this.alignTimer(msg.remaining);
+        };
+        if (host) {
+          try {
+            this.session = resume && this.saved ? resumeTeam(this.saved) : makeTeam(config);
+          } catch {
+            fail();
+            return;
+          }
+          this.update(true);
+        } else wire.send({ type: 'hello' });
+      },
+      invite,
+    );
+  }
+  get revision() {
+    return this.session?.save.moves.length ?? 0;
+  }
+  canAct(seat: Seat) {
+    return !this.disconnected && !this.waiting && (this.seat === null || this.seat === seat);
+  }
+  act(action: TeamAction) {
+    const t = this.session;
+    if (!t) return;
+    const seat = action.type === 'aid' ? partner(t.active) : teamActor(t);
+    if (!this.canAct(seat)) return;
+    if (this.seat !== 1 && this.deadline && !this.remaining()) {
+      this.tick();
+      return;
+    }
+    if (this.seat === 1 && this.wire) {
+      this.waiting = true;
+      this.wire.send({ type: 'request', at: this.revision, action });
+      return;
+    }
+    if (!this.commit(seat, action)) this.report('当前行动不可用');
+  }
+  private commit(seat: Seat, action: TeamAction) {
+    if (!this.session || !teamStep(this.session, seat, action)) return false;
+    this.update(false, action);
+    this.wire?.send({ type: 'commit', seat, action, at: this.revision - 1, remaining: this.remaining() });
+    return true;
+  }
+  private update(fresh: boolean, action?: TeamAction) {
+    const t = this.session;
+    if (!t) return;
+    const pending = t.players[t.active].battle?.pendingQuiz;
+    if (!pending) this.deadline = 0;
+    else if (!this.deadline || fresh) this.deadline = Date.now() + pending.timeLimitSec * 1000;
+    if (
+      action?.type === 'answer' &&
+      t.feedback &&
+      !t.feedback.result.correct &&
+      (this.seat === null || this.seat === t.feedback.seat)
+    ) {
+      const { question, answer } = t.feedback;
+      recordWrongQuestionToStorage(question, formatSubmissionSummary(question, answer));
+    }
+    if (t.phase === 'victory' || t.phase === 'defeat') {
+      this.saved = null;
+      storageRemove(KEY);
+    } else {
+      this.saved = t.save;
+      storageSet(KEY, t.save);
+    }
+    this.onChange(fresh, action);
+  }
+  private alignTimer(ms: number) {
+    if (this.deadline && Number.isFinite(ms))
+      this.deadline = Date.now() + Math.min(90000, Math.max(0, ms));
+  }
+  remaining() {
+    return Math.max(0, this.deadline - Date.now());
+  }
+  tick() {
+    if (this.disconnected || !this.session || !this.deadline || this.seat === 1) return;
+    const q = this.session.players[this.session.active].battle?.pendingQuiz?.question;
+    if (!q) return;
+    if (this.remaining() <= 0) {
+      this.commit(teamActor(this.session), { type: 'answer', answer: { kind: q.kind, timedOut: true } });
+    } else if (this.wire && Date.now() - this.lastSync > 2000) {
+      this.lastSync = Date.now();
+      this.wire.send({ type: 'timer', remaining: this.remaining(), at: this.revision });
+    }
+  }
+}

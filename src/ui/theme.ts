@@ -269,8 +269,17 @@ export function wrapTextLines(
     for (const tok of tokens) {
       const candidate = current + tok;
       if (current && ctx.measureText(candidate).width > maxWidth) {
-        lines.push(current.trimEnd());
-        current = tok.trimStart();
+        // Keep closing punctuation with the preceding character, even at a line break.
+        const tail = current.trimEnd();
+        const last = tail.match(/[A-Za-z0-9_.+⁻¹²³]+$|.$/u)?.[0] ?? '';
+        if (last && tail !== last && /^[，。！、？：；,.?!%）】」”]/u.test(tok) &&
+            ctx.measureText(last + tok).width <= maxWidth) {
+          lines.push(tail.slice(0, -last.length).trimEnd());
+          current = last + tok;
+        } else {
+          lines.push(tail);
+          current = tok.trimStart();
+        }
       } else {
         current = candidate;
       }
@@ -450,7 +459,9 @@ export function drawEventDiagram(
   ctx.strokeStyle = PALETTE.ink;
   ctx.fillStyle = PALETTE.ink;
   ctx.lineWidth = 1.6;
-  ctx.font = `600 10px ${FONT_MONO}`;
+  ctx.font = `600 12px ${FONT_MONO}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
 
   switch (diagramType) {
     case 'vt_graph': {
@@ -616,29 +627,32 @@ export function drawEventDiagram(
       ctx.fillStyle = PALETTE.inkSoft;
       ctx.fillText('γ (无迹)', rect.x + 16, vy - 8);
 
-      // Pair production spiraling tracks (e- curving up, e+ curving down)
+      // For +x motion and B into the page, v × B is upwards (negative canvas y).
+      // Integrate a shrinking radius of curvature instead of changing the entry tangent.
       const drawSpiral = (dir: 1 | -1, color: string) => {
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.9;
         ctx.beginPath();
-        for (let i = 0; i <= 54; i++) {
-          const theta = (i / 54) * Math.PI * 3.1;
-          const rad = 26 * (1 - i / 70);
-          const px = vx + rad * Math.sin(theta) + (i * 0.9);
-          const py = vy + dir * (rad * (1 - Math.cos(theta)));
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+        let px = vx, py = vy;
+        ctx.moveTo(px, py);
+        for (let i = 0; i < 160; i++) {
+          const dTheta = Math.PI / 40;
+          const theta = (i + 0.5) * dTheta;
+          const radius = Math.min(36, rect.h * 0.24) * Math.exp(-0.14 * theta);
+          px += Math.cos(theta) * radius * dTheta;
+          py += dir * Math.sin(theta) * radius * dTheta;
+          ctx.lineTo(px, py);
         }
         ctx.stroke();
       };
       drawSpiral(-1, PALETTE.defenseAccent);
       drawSpiral(1, PALETTE.attackAccent);
       ctx.fillStyle = PALETTE.defenseAccent;
-      ctx.fillText('e⁻ (左旋缩径)', vx + 68, vy - 24);
+      ctx.fillText('e⁺ 正电子 · 先向上偏转', vx + 68, vy - 24);
       ctx.fillStyle = PALETTE.attackAccent;
-      ctx.fillText('e⁺ (右旋缩径)', vx + 68, vy + 30);
+      ctx.fillText('e⁻ 电子 · 先向下偏转', vx + 68, vy + 30);
       ctx.fillStyle = PALETTE.ink;
-      ctx.fillText('⊗ B 入纸', rect.x + rect.w - 64, rect.y + 18);
+      ctx.fillText('⊗ B 入纸', rect.x + rect.w - 74, rect.y + 18);
       break;
     }
     case 'efield_plates': {
@@ -665,6 +679,9 @@ export function drawEventDiagram(
         ctx.beginPath();
         ctx.moveTo(x, topY + 6);
         ctx.lineTo(x, botY - 6);
+        ctx.moveTo(x - 4, botY - 12);
+        ctx.lineTo(x, botY - 6);
+        ctx.lineTo(x + 4, botY - 12);
         ctx.stroke();
       }
       // Hovering charged oil droplet
@@ -678,7 +695,7 @@ export function drawEventDiagram(
       ctx.fillText('+V (上板)', px2 + 8, topY + 4);
       ctx.fillText('0V (下板)', px2 + 8, botY + 4);
       ctx.fillStyle = PALETTE.chargePurple;
-      ctx.fillText('qV/d = mg', px2 + 8, my + 4);
+      ctx.fillText('|q|V/d = mg', px2 + 8, my + 4);
       break;
     }
     case 'lenz_coil': {
@@ -701,7 +718,7 @@ export function drawEventDiagram(
       ctx.fillStyle = PALETTE.ink;
       ctx.fillText('竖直厚壁铜管', cx + 38, rect.y + 36);
       ctx.fillStyle = PALETTE.okGreen;
-      ctx.fillText('↑ 涡流磁阻 = mg', cx + 38, rect.y + 58);
+      ctx.fillText('终速时 ↑ 磁力 = mg', cx + 38, rect.y + 58);
       ctx.fillStyle = PALETTE.inkSoft;
       ctx.fillText('ε = -d(NΦ)/dt', cx + 38, rect.y + 78);
       break;
@@ -721,16 +738,15 @@ export function drawEventDiagram(
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(ox, oy - gh * 0.08);
-      ctx.lineTo(ox + gw * 0.24, oy - gh * 0.42); // Solid warming
-      ctx.lineTo(ox + gw * 0.56, oy - gh * 0.42); // Melting plateau (0 °C)
-      ctx.lineTo(ox + gw * 0.86, oy - gh * 0.85); // Liquid warming
-      ctx.lineTo(ox + gw * 0.96, oy - gh * 0.85); // Boiling
+      ctx.lineTo(ox + gw * 0.14, oy - gh * 0.42); // Solid warming
+      ctx.lineTo(ox + gw * 0.59, oy - gh * 0.42); // Melting plateau (0 °C)
+      ctx.lineTo(ox + gw * 0.95, oy - gh * 0.85); // Liquid warming
       ctx.stroke();
 
       ctx.fillStyle = PALETTE.defenseAccent;
-      ctx.fillText('熔化平台 Q=mL', ox + gw * 0.25, oy - gh * 0.48);
+      ctx.fillText('0 °C 熔化 · Q = mL', ox + gw * 0.25, oy - gh * 0.48);
       ctx.fillStyle = PALETTE.inkSoft;
-      ctx.fillText('Ek不变 · Ep增大', ox + gw * 0.25, oy - gh * 0.22);
+      ctx.fillText('平均动能不变 · 势能增大', ox + gw * 0.25, oy - gh * 0.22);
       break;
     }
     case 'decay_curve': {
@@ -739,8 +755,8 @@ export function drawEventDiagram(
       ctx.lineTo(ox, oy);
       ctx.lineTo(ox + gw, oy);
       ctx.stroke();
-      ctx.fillText('A', ox - 12, oy - gh + 6);
-      ctx.fillText('t', ox + gw - 6, oy + 12);
+      ctx.fillText('C', ox - 14, oy - gh + 6);
+      ctx.fillText('铅厚 x', ox + gw - 42, oy + 14);
 
       // Background dashed line
       const bgY = oy - gh * 0.14;
@@ -752,7 +768,7 @@ export function drawEventDiagram(
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = PALETTE.inkMuted;
-      ctx.fillText('本底计数率', ox + gw * 0.62, bgY - 4);
+      ctx.fillText('本底 B', ox + gw * 0.15, bgY - 5);
 
       ctx.strokeStyle = PALETTE.okGreen;
       ctx.lineWidth = 2.2;
@@ -766,7 +782,7 @@ export function drawEventDiagram(
       }
       ctx.stroke();
       ctx.fillStyle = PALETTE.okGreen;
-      ctx.fillText('A = A₀e^(-λt)', ox + gw * 0.46, oy - gh * 0.76);
+      ctx.fillText('C = B + C₀ exp(−μx)', ox + gw * 0.43, oy - gh * 0.76);
       break;
     }
     case 'resonance_curve': {
@@ -778,36 +794,23 @@ export function drawEventDiagram(
       ctx.fillText('A', ox - 12, oy - gh + 6);
       ctx.fillText('f', ox + gw - 6, oy + 12);
 
-      const f0X = ox + gw * 0.48;
-      // Light damping sharp peak
-      ctx.strokeStyle = PALETTE.attackAccent;
-      ctx.lineWidth = 2.1;
-      ctx.beginPath();
-      for (let i = 0; i <= 40; i++) {
-        const u = i / 40;
-        const dx = (u - 0.48) * 9;
-        const amp = 1 / Math.sqrt((1 - dx * dx * 0.08) ** 2 + 0.14 + dx * dx * 0.45);
-        const px = ox + u * gw * 0.95;
-        const py = oy - Math.min(0.92, amp * 0.36) * gh;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+      const f0X = ox + gw * 0.475;
+      // Displacement response to sinusoidal forcing at r = f/f0.
+      // Both curves have the same static displacement in the low-frequency limit.
+      for (const zeta of [0.08, 0.29]) {
+        ctx.strokeStyle = zeta < 0.1 ? PALETTE.attackAccent : PALETTE.defenseAccent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 128; i++) {
+          const r = i / 64;
+          const amplitude = 0.144 / Math.hypot(1 - r * r, 2 * zeta * r);
+          const px = ox + r * gw * 0.475;
+          const py = oy - amplitude * gh;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
       }
-      ctx.stroke();
-
-      // Heavy damping flatter, slightly left-shifted peak
-      ctx.strokeStyle = PALETTE.defenseAccent;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      for (let i = 0; i <= 40; i++) {
-        const u = i / 40;
-        const dx = (u - 0.42) * 5.2;
-        const amp = 0.42 / Math.sqrt(1 + dx * dx);
-        const px = ox + u * gw * 0.95;
-        const py = oy - amp * gh;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
 
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = PALETTE.inkMuted;
@@ -817,9 +820,9 @@ export function drawEventDiagram(
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = PALETTE.attackAccent;
-      ctx.fillText('轻阻尼(f₀)', f0X + 6, oy - gh * 0.78);
+      ctx.fillText('轻阻尼 · 虚线为 f₀', f0X + 29, oy - gh * 0.78);
       ctx.fillStyle = PALETTE.defenseAccent;
-      ctx.fillText('重阻尼(峰降左移)', f0X + 6, oy - gh * 0.32);
+      ctx.fillText('阻尼增大 · 峰左移', f0X + 36, oy - gh * 0.32);
       break;
     }
     case 'hr_diagram': {

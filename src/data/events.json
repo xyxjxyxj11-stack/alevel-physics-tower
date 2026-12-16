@@ -7,35 +7,35 @@
     "scenario": "你在实验室桌上发现一张小车运动的 v–t 草稿图：图线斜率逐渐减小但始终为正，最终趋于水平。旁边留着两份未签名的实验批注。",
     "options": [
       {
-        "label": "批注A：斜率减小代表加速度减小，但速度仍在增大，图线下方围成面积即位移",
-        "detail": "准确判读图像（强化一张卡牌，并获 +25 经费）",
+        "label": "斜率为正而且在减小，速度仍增大。曲线与时间轴之间的有向面积给出位移。",
+        "detail": "经费+25、升级一张",
         "onPass": {
           "upgradeRandomCard": true,
           "goldDelta": 25,
-          "resultText": "判读完全正确！实验助教采纳了你的批注，为你升级了一张核心手稿并奖励 25 经费。"
+          "resultText": "当图线渐近水平时，加速度趋近于零，速度趋近于终端速度。"
         }
       },
       {
-        "label": "批注B：直接挑战一道运动学读图/计算附加题",
-        "detail": "答对获得一件随机实验遗物；答错损耗 8 点生命",
+        "label": "挑战「运动学与图像 (SUVAT)」专题",
+        "detail": "答对获遗物　答错生命-8、经费+15",
         "requiresQuiz": true,
         "quizTopic": "kinematics",
         "onPass": {
           "gainRelic": true,
-          "resultText": "推导漂亮！你在抽屉夹层里解锁了一件全新的精密实验器材（遗物）。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "hpDelta": -8,
           "goldDelta": 15,
-          "resultText": "推导仓促出错（已记入错题本），整理散落纸带耗费了 8 点精力，但捡到 15 经费。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       },
       {
-        "label": "收好空白坐标纸直接离开",
-        "detail": "稳妥回复 10 点生命",
+        "label": "结束模拟实验，整理记录并休息",
+        "detail": "回复 10 点生命",
         "onPass": {
           "hpDelta": 10,
-          "resultText": "你在实验凳上稍作休整，回复了 10 点生命。"
+          "resultText": "实验记录已整理好。"
         }
       }
     ]
@@ -45,30 +45,30 @@
     "title": "材料室：超长铜丝杨氏模量装置",
     "topic": "materials",
     "diagramType": "stress_strain",
-    "scenario": "两根并排悬挂的细长铜丝分别作对照丝与测试丝，游标刻尺停在比例极限附近。继续加挂砝码有崩断风险，但能测出完整的应力-应变曲线。",
+    "scenario": "两根并排悬挂的同材质细铜丝，分别作对照丝与测试丝。实验目标是测定铜丝的杨氏模量。",
     "options": [
       {
-        "label": "戴上护目镜并校验材料力学考点，测完屈服区",
-        "detail": "答对一道材料题：获得 1 张稀有/进阶卡牌 + 35 经费；答错受崩丝划伤 -10 生命",
+        "label": "挑战「材料力学与杨氏模量」专题",
+        "detail": "答对经费+35、获卡　答错生命-10、升级一张",
         "requiresQuiz": true,
         "quizTopic": "materials",
         "onPass": {
           "gainRandomCard": true,
           "goldDelta": 35,
-          "resultText": "护目镜防护到位且数据精准！你完整记录了弹性应变能密度，收获一张高阶手稿与 35 经费。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "hpDelta": -10,
           "upgradeRandomCard": true,
-          "resultText": "铜丝越过极限突然崩断，划伤扣减 10 点生命，但你从断口颈缩现象中领悟并升级了一张牌。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       },
       {
-        "label": "只取比例极限内的多组 (F, Δx) 拟合斜率",
-        "detail": "规范操作：随机升级 1 张卡牌",
+        "label": "在比例极限内取多组数据，拟合应力与应变的关系。",
+        "detail": "升级一张",
         "onPass": {
           "upgradeRandomCard": true,
-          "resultText": "利用对照丝消除了支架下沉与热胀冷缩误差，斜率拟合优美，升级了 1 张卡牌！"
+          "resultText": "应力对应变的直线斜率等于杨氏模量。对照丝可减小共同的支架位移与温度变化造成的影响。"
         }
       }
     ]
@@ -81,26 +81,26 @@
     "scenario": "量筒内盛满高黏度甘油，两道橡皮筋标记着计时区间。若上橡皮筋贴近液面太近，小钢球尚未达到终端速度就会进入计时区。",
     "options": [
       {
-        "label": "将上标记线向下移动，确保小球匀速后再计时",
-        "detail": "消除系统误差：最大生命 +6 并回复 8 点生命",
+        "label": "下移上标记线，比较相邻等距区间的通过时间，检验小球是否达到终速。",
+        "detail": "上限+6、生命+8",
         "onPass": {
           "maxHpDelta": 6,
           "hpDelta": 8,
-          "resultText": "重力、上推力与斯托克斯阻力达到平衡（W = U + 6πηrv），数据无比稳定！最大生命 +6。"
+          "resultText": "达到终速时合力为零。在斯托克斯定律适用的条件下，重力等于浮力与黏滞阻力之和。"
         }
       },
       {
-        "label": "现场核算流体与上推力附加题",
-        "detail": "答对获 +60 实验经费；答错获 +20 安慰经费",
+        "label": "挑战「流体与斯托克斯阻力」专题",
+        "detail": "答对经费+60　答错经费+20",
         "requiresQuiz": true,
         "quizTopic": "fluids",
         "onPass": {
           "goldDelta": 60,
-          "resultText": "流体密度与雷诺层流条件对答如流！赢得实验室满分经费 +60。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "goldDelta": 20,
-          "resultText": "黏度随温度变化的细节略微混淆（已收入错题本），仍获得基础经费 +20。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]
@@ -110,29 +110,29 @@
     "title": "精密仪器柜：未归零的螺旋测微器",
     "topic": "quantities_vectors",
     "diagramType": "micrometer",
-    "scenario": "闭合测砧时，微分筒零刻度线停在主尺基准线下方第 3 格（即未测量时已显示 +0.03 mm 的正零误差）。",
+    "scenario": "测微器闭合时示数为 +0.03 mm。测量细铜丝的直径前，你需要处理这一零误差。",
     "options": [
       {
-        "label": "不强拧棘轮，每次读数统一减去 +0.03 mm 修正系统误差",
-        "detail": "标准实验素养：升级 1 张卡牌并回复 6 点生命",
+        "label": "从每次读数中减去 0.03 mm，修正正零误差。",
+        "detail": "生命+6、升级一张",
         "onPass": {
           "upgradeRandomCard": true,
           "hpDelta": 6,
-          "resultText": "真实值 = 测量读数 − (+0.03 mm)！你在实验报告上写下教科书级修正，升级 1 张牌并回血 6。"
+          "resultText": "修正读数 = 原读数 − 0.03 mm。重复读数取平均不能消除零误差。"
         }
       },
       {
-        "label": "挑战一道单位量纲与误差辨析题赢取器材",
-        "detail": "答对直接获得 1 件遗物；答错损失 25 经费赔偿校准费",
+        "label": "挑战「SI单位、矢量与误差」专题",
+        "detail": "答对获遗物　答错经费-25",
         "requiresQuiz": true,
         "quizTopic": "quantities_vectors",
         "onPass": {
           "gainRelic": true,
-          "resultText": "量纲推导丝毫不差！保管员把一件闲置的实验器材借给了你。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "goldDelta": -25,
-          "resultText": "量纲指数算漏了一位（已记入错题本），支付了 25 经费仪器校准费。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]
@@ -145,27 +145,27 @@
     "scenario": "气泵开启后，轻放的滑块在未受推力时缓缓向右加速漂移，两个光电门显示的遮光时间 t₁ > t₂。",
     "options": [
       {
-        "label": "调高右端调平螺母，直到滑块在任意位置均能保持静止或 t₁ = t₂",
-        "detail": "调平导轨：获得 +35 经费并回复 6 点生命",
+        "label": "调平导轨，用同一遮光片检查两道光电门的遮光时间是否相同。",
+        "detail": "生命+6、经费+35",
         "onPass": {
           "goldDelta": 35,
           "hpDelta": 6,
-          "resultText": "重力沿导轨分力彻底归零！导轨恢复严苛的动量守恒条件，获 35 经费并回血 6。"
+          "resultText": "调平可减小沿轨道方向的重力分量。系统所受合外力的冲量可忽略时，总动量近似守恒。"
         }
       },
       {
-        "label": "在调平后的导轨上完成一组动量碰撞实测题",
-        "detail": "答对：升级 1 张牌并获得 1 张进阶卡；答错：消耗 7 点生命",
+        "label": "挑战「动量与冲量守恒」专题",
+        "detail": "答对获卡、升级一张　答错生命-7",
         "requiresQuiz": true,
         "quizTopic": "momentum",
         "onPass": {
           "upgradeRandomCard": true,
           "gainRandomCard": true,
-          "resultText": "动量守恒与动能损耗核算完美！同时升级了旧牌并获得一张新战术手稿。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "hpDelta": -7,
-          "resultText": "矢量正负号方向取反了（记住动量是矢量！已收入错题本），复盘耗费 7 点生命。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]
@@ -175,24 +175,24 @@
     "title": "暗室频闪：平抛小球的网格照片",
     "topic": "kinematics",
     "diagramType": "projectile",
-    "scenario": "频闪仪每隔相等时间 Δt 闪光一次。照片上平抛小球相邻像点的水平间距恒为 4 格，而竖直相邻间距依次为 1 格、3 格、5 格、7 格。",
+    "scenario": "每隔相等时间 Δt 拍摄平抛小球，每格实际长度为 1 cm。水平间距恒为 4 格，竖直间距依次为 1、3、5、7 格。",
     "options": [
       {
-        "label": "利用 Δy = g(Δt)² 从相邻竖直差值反推闪光周期 Δt",
-        "detail": "逐差法精髓：升级 1 张卡牌并获得 +20 经费",
+        "label": "用相邻竖直间距之差 2 格和每格实际长度，求闪光周期。",
+        "detail": "经费+20、升级一张",
         "onPass": {
           "upgradeRandomCard": true,
           "goldDelta": 20,
-          "resultText": "水平匀速（a_x = 0）、竖直匀加速（Δy 恒差 2 格 = gΔt²）！你的逐差法推导令全班惊叹。"
+          "resultText": "忽略空气阻力，水平方向速度不变。相邻竖直间距之差为 g(Δt)²，换成米后即可求 Δt。"
         }
       },
       {
-        "label": "支付 30 经费冲洗高清放印版，换取随机实验遗物",
-        "detail": "花费 30 经费（不足则掏空现有经费）换取 1 件遗物",
+        "label": "用现有经费冲洗底片，最多花费 30",
+        "detail": "获得随机遗物",
         "onPass": {
           "goldDelta": -30,
           "gainRelic": true,
-          "resultText": "高清频闪底片冲洗完成，暗室学长顺手送了你一件珍藏实验遗物！"
+          "resultText": "你用底片换取了一件实验器材。"
         }
       }
     ]

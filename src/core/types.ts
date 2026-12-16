@@ -558,6 +558,7 @@ export interface PendingQuiz {
 }
 
 export interface BattleState {
+  cooperative?: boolean;
   turn: number;
   energy: number;
   maxEnergy: number;
@@ -731,6 +732,7 @@ export interface RunState {
 }
 
 export interface LeaderboardEntry {
+  daily?:boolean;
   rank?: Rank;
   id: string;
   unitId?: PhysicsUnitId;

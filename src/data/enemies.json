@@ -215,7 +215,7 @@
     "topic": "momentum",
     "minFloor": 5,
     "maxFloor": 13,
-    "maxHp": 103,
+    "maxHp": 109,
     "physicsNote": "外力为零的封闭碰撞场，自带【动量与冲量】考点护盾。",
     "topicShield": {
       "topic": "momentum",
@@ -253,7 +253,7 @@
     "topic": "materials",
     "minFloor": 5,
     "maxFloor": 13,
-    "maxHp": 107,
+    "maxHp": 113,
     "physicsNote": "高刚度合金构筑体，自带【材料力学】考点护盾。",
     "topicShield": {
       "topic": "materials",
@@ -291,7 +291,7 @@
     "topic": "work_energy_power",
     "minFloor": 15,
     "maxFloor": 15,
-    "maxHp": 191,
+    "maxHp": 205,
     "physicsNote": "超额做功前一回合内打掉 18 生命，飞轮重击减半。",
     "topicShield": {
       "topic": "work_energy_power",
@@ -304,14 +304,14 @@
         "id": "m1",
         "name": "飞轮回旋",
         "intent": "attack_defend",
-        "damage": 13,
+        "damage": 14,
         "buffer": 6
       },
       {
         "id": "m2",
         "name": "超额做功",
         "intent": "attack",
-        "damage": 25,
+        "damage": 26,
         "counter": "brake"
       },
       {
@@ -325,14 +325,14 @@
         "id": "m4",
         "name": "连杆三击",
         "intent": "multi_attack",
-        "damage": 7,
+        "damage": 8,
         "hits": 3
       },
       {
         "id": "m5",
         "name": "飞轮重置",
         "intent": "recharge_shield",
-        "damage": 17
+        "damage": 18
       }
     ]
   }

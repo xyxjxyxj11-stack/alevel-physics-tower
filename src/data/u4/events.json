@@ -4,38 +4,38 @@
     "title": "CP11 实验台：数据采集器的 RC 放电曲线",
     "topic": "u4_capacitance",
     "diagramType": "rc_discharge",
-    "scenario": "屏幕呈现一条平滑指数衰减的 V–t 曲线。实验室白板写着：如何以最高精度从这组数据中测出时间常数 τ = RC？",
+    "scenario": "数据采集器记录了电容器通过定值电阻放电时的电压。怎样用多组 V–t 数据估计时间常数 τ = RC？",
     "options": [
       {
-        "label": "绘制 ln V 对 t 的图像，利用直线斜率 k = −1/(RC) 精确求解 τ",
-        "detail": "教科书级线性化（升级 1 张卡牌并获得 +25 经费）",
+        "label": "绘制 ln(V/V₀) 对 t 的图像，用拟合直线的斜率求 τ。",
+        "detail": "经费+25、升级一张",
         "onPass": {
           "upgradeRandomCard": true,
           "goldDelta": 25,
-          "resultText": "完美！将指数关系线性化为 ln V = ln V₀ − t/(RC) 充分利用全部数据点，升级 1 张牌并获 +25 经费。"
+          "resultText": "ln(V/V₀) = −t/(RC)。斜率 k 为负，时间常数 τ = −1/k。"
         }
       },
       {
-        "label": "直接挑战一道电容充放电计算附加题",
-        "detail": "答对获得 1 件实验遗物；答错损耗 8 点生命",
+        "label": "挑战「电容器与 RC 充放电」专题",
+        "detail": "答对获遗物　答错生命-8、经费+15",
         "requiresQuiz": true,
         "quizTopic": "u4_capacitance",
         "onPass": {
           "gainRelic": true,
-          "resultText": "数值与单位一次通过！你在数据采集器下方发现一件精密电磁遗物。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "hpDelta": -8,
           "goldDelta": 15,
-          "resultText": "指数因子略微失算（已记入错题本），重新接线耗费 8 点精力，获 15 经费。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       },
       {
-        "label": "先给电容完全放电归零并稍作休整",
-        "detail": "安全规范：回复 10 点生命",
+        "label": "结束模拟实验，整理记录并休息",
+        "detail": "回复 10 点生命",
         "onPass": {
           "hpDelta": 10,
-          "resultText": "规范短接放电避免残压触电，平稳回复 10 点生命。"
+          "resultText": "实验记录已整理好。"
         }
       }
     ]
@@ -45,31 +45,31 @@
     "title": "粒子暗室：液氢气泡室的对称螺旋径迹",
     "topic": "u4_particle_physics",
     "diagramType": "bubble_chamber",
-    "scenario": "底片上某无迹点突然分叉出两条方向相反、半径逐渐向内收缩的精细螺旋线（已知磁场垂直纸面向内）。",
+    "scenario": "高能 γ 光子从左向右进入气泡室，磁场垂直纸面向里。底片上同一点出现两条起初向右、随后反向弯曲且半径减小的径迹。",
     "options": [
       {
-        "label": "判定为中性高能 γ 光子产生的正负电子对（e⁻ 与 e⁺），螺旋向内源于电离失能",
-        "detail": "深度物理判读：最大生命 +6 并回复 8 点生命",
+        "label": "用电子对产生解释两条反向弯曲的径迹。",
+        "detail": "上限+6、生命+8",
         "onPass": {
           "maxHpDelta": 6,
           "hpDelta": 8,
-          "resultText": "光子不带电故入射线无径迹；相反电荷偏转反向，动量随电离减小使 r = p/(Bq) 收缩！最大生命 +6。"
+          "resultText": "光子在原子核附近可产生一对正负电子。电荷异号，偏转方向相反。垂直于磁场的动量减小，r = p⊥/(B|q|) 随之减小。"
         }
       },
       {
-        "label": "加测一道夸克/加速器守恒附加题",
-        "detail": "答对获 1 张进阶/稀有卡 + 35 经费；答错扣 10 生命但升级 1 张牌",
+        "label": "挑战「核结构、加速器与粒子」专题",
+        "detail": "答对经费+35、获卡　答错生命-10、升级一张",
         "requiresQuiz": true,
         "quizTopic": "u4_particle_physics",
         "onPass": {
           "gainRandomCard": true,
           "goldDelta": 35,
-          "resultText": "重子数与轻子数核验全中！获得一张高阶粒子手稿与 35 经费。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "hpDelta": -10,
           "upgradeRandomCard": true,
-          "resultText": "左手定则电荷正负取反（记住电子带负电！已入错题本），扣 10 生命但复盘升级 1 张牌。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]
@@ -79,29 +79,29 @@
     "title": "高压电室：平行板间悬浮的带电油滴",
     "topic": "u4_electric_fields",
     "diagramType": "efield_plates",
-    "scenario": "两块水平平行板相距 d，上板接正高压、下板接地。一滴带负电的微油滴恰好悬停在两板正中不动。",
+    "scenario": "水平平行板相距 d，上板电势为 +V，下板接地。质量为 m、电荷为 q 的负电油滴静止在匀强电场中。忽略空气浮力。",
     "options": [
       {
-        "label": "写下平衡式 qV/d = mg，仅略微增大电压 V 验证油滴向上加速",
-        "detail": "精准控场：升级 1 张卡牌并回复 6 点生命",
+        "label": "写出 |q|V/d = mg，预测仅增大电压时油滴会向上加速。",
+        "detail": "生命+6、升级一张",
         "onPass": {
           "upgradeRandomCard": true,
           "hpDelta": 6,
-          "resultText": "向上的静电力 qE = qV/d 精准平衡重力 mg！你顺利升级 1 张卡牌并回复 6 点生命。"
+          "resultText": "电场向下，负电荷所受电场力向上。平衡时 |q|V/d = mg，增加电压会使电场力大于重力。"
         }
       },
       {
-        "label": "完成一道库仑/匀强电场定量挑战题",
-        "detail": "答对获得 +60 实验经费；答错获 +20 基础经费",
+        "label": "挑战「静电场与库仑定律」专题",
+        "detail": "答对经费+60　答错经费+20",
         "requiresQuiz": true,
         "quizTopic": "u4_electric_fields",
         "onPass": {
           "goldDelta": 60,
-          "resultText": "电场强度与电势差关系精准无误！收获 +60 实验经费。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "goldDelta": 20,
-          "resultText": "单位换算差了一个数量级（已记入错题本），获得 +20 基础经费。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]
@@ -111,29 +111,29 @@
     "title": "电磁走廊：穿过竖直铜管的强磁铁",
     "topic": "u4_magnetic_induction",
     "diagramType": "lenz_coil",
-    "scenario": "将强钕磁铁丢入一根无开口的竖直厚壁铜管，磁铁并非自由落体，而是极慢地匀速滑出底端。",
+    "scenario": "磁铁沿两端开口、管壁连续的竖直铜管下落。经过一段时间，磁铁以较小的恒定速度运动。忽略空气阻力。",
     "options": [
       {
-        "label": "用楞次定律解释：铜管内感应涡流磁场阻碍磁铁相对运动，重力势能转为焦耳热",
-        "detail": "概念扎实：获得 +35 经费并回复 6 点生命",
+        "label": "用楞次定律解释磁铁为何缓慢下落。",
+        "detail": "生命+6、经费+35",
         "onPass": {
           "goldDelta": 35,
           "hpDelta": 6,
-          "resultText": "磁铁上方受向上引力、下方受向上斥力，最终以终端速度下落并生热！获 35 经费并回血 6。"
+          "resultText": "感应涡流的磁场阻碍磁铁下落。达到终速后，重力与磁力平衡，减少的重力势能主要转化为内能。"
         }
       },
       {
-        "label": "现场解答一道法拉第电磁感应附加题赢取遗物",
-        "detail": "答对直接获得 1 件实验遗物；答错消耗 25 经费",
+        "label": "挑战「磁场、洛伦兹力与感应」专题",
+        "detail": "答对获遗物　答错经费-25",
         "requiresQuiz": true,
         "quizTopic": "u4_magnetic_induction",
         "onPass": {
           "gainRelic": true,
-          "resultText": "磁通链变化率推导一针见血！你获得了一件精密电磁遗物。"
+          "resultText": "实验挑战通过。"
         },
         "onFail": {
           "goldDelta": -25,
-          "resultText": "忘记乘以线圈匝数 N（已收入错题本），支付 25 经费重绕线圈。"
+          "resultText": "这道题已记入错题本，可在营地或首页重做。"
         }
       }
     ]

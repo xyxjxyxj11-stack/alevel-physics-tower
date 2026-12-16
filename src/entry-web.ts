@@ -1,3 +1,5 @@
+import { openClassroom } from './platform/classroom.js';
+import { openRoom } from './platform/peer.js';
 import { PhysicsTowerGameApp } from './ui/game-app.js';
 
 function bootstrapWeb(): void {
@@ -7,13 +9,22 @@ function bootstrapWeb(): void {
   }
 
   const app = new PhysicsTowerGameApp(canvas);
+  const invite = location.hash.startsWith('#duo=') ? location.hash.slice(5, 10005) : undefined;
+  if (invite)
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch {}
+  app.enableRooms(
+    document.querySelector('meta[name=physics-classroom]') ? openClassroom : openRoom,
+    invite,
+  );
 
   const syncSize = () => {
     app.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
   };
 
   // Prevent WeChat built-in browser rubber-band overscroll on touchmove
-  document.addEventListener(
+  canvas.addEventListener(
     'touchmove',
     (e) => {
       e.preventDefault();
@@ -29,6 +40,7 @@ function bootstrapWeb(): void {
   canvas.addEventListener('pointermove', (e) => {
     app.handlePointerMove(e.clientX, e.clientY);
   });
+  canvas.addEventListener('pointercancel', () => app.cancelPointer());
   canvas.addEventListener('pointerup', (e) => {
     app.handlePointerUp(e.clientX, e.clientY);
   });
@@ -41,7 +53,7 @@ function bootstrapWeb(): void {
     { passive: false },
   );
   window.addEventListener('keydown', (e) => {
-    app.handleKeyDown(e.key);
+    if (!e.repeat && !document.querySelector('dialog[open]')) app.handleKeyDown(e.key);
   });
 
   // Pause rendering & timers when hidden or skipped off-screen (Modern Web Guidance)
@@ -56,8 +68,12 @@ function bootstrapWeb(): void {
     }
   });
 
+  syncSize();
   app.start();
-  (window as unknown as { __WPH11_APP__?: PhysicsTowerGameApp }).__WPH11_APP__ = app;
+  // Local smoke tests can inspect the canvas state. Keep it off the public site.
+  if (['127.0.0.1', 'localhost'].includes(location.hostname) || location.protocol === 'file:') {
+    (window as unknown as { __WPH11_APP__?: PhysicsTowerGameApp }).__WPH11_APP__ = app;
+  }
 }
 
 bootstrapWeb();

@@ -48,7 +48,9 @@ export function addCardToDeck(run: RunState, defId: string, upgraded = false): C
 }
 
 export function availableRelics(run: RunState, catalog: GameCatalog) {
-  const seen = new Set(catalog.relics.filter((r) => run.relicIds.includes(r.id)).map((r) => r.effectTag ?? r.id));
+  const seen = new Set(
+    catalog.relics.filter((r) => run.relicIds.includes(r.id)).map((r) => r.effectTag ?? r.id),
+  );
   return catalog.relics.filter((r) => {
     const key = r.effectTag ?? r.id;
     if (r.rarity === 'starter' || seen.has(key)) return false;
@@ -57,10 +59,18 @@ export function availableRelics(run: RunState, catalog: GameCatalog) {
   });
 }
 
-export function addRelicToRun(run: RunState, relicId: string, catalog = getCatalogForUnit(run.unitId)): boolean {
+export function addRelicToRun(
+  run: RunState,
+  relicId: string,
+  catalog = getCatalogForUnit(run.unitId),
+): boolean {
   const def = catalog.relics.find((r) => r.id === relicId);
-  if (!def || run.relicIds.includes(relicId) ||
-      (def.effectTag && hasRelicEffect(run, catalog, def.effectTag))) return false;
+  if (
+    !def ||
+    run.relicIds.includes(relicId) ||
+    (def.effectTag && hasRelicEffect(run, catalog, def.effectTag))
+  )
+    return false;
   run.relicIds.push(relicId);
   if (def.effectTag === 'maxhp12_rest36') {
     run.maxHp += 12;
@@ -76,13 +86,13 @@ export function createNewRun(opts: CreateRunOptions, _catalog: GameCatalog): Run
   const dateKey = opts.dailyDateKey ?? getDailyDateKey();
   const seedString = isDaily
     ? getDailySeedString(dateKey, unitMeta.code)
-    : (opts.seedString?.trim() || `${unitMeta.code}-${Math.floor(Date.now() % 1000000)}`);
+    : opts.seedString?.trim() || `${unitMeta.code}-${Math.floor(Date.now() % 1000000)}`;
 
   const rng = new SeededRng(seedString);
   const mapNodes = generateTowerMap(rng);
 
   const run: RunState = {
-    rank: isDaily ? 'standard' : opts.rank ?? 'standard',
+    rank: isDaily ? 'standard' : (opts.rank ?? 'standard'),
     unitId,
     seedString,
     rngState: rng.state,
@@ -301,7 +311,7 @@ function rollRewardCards(
     if (isElite) {
       bucket = roll < 0.28 ? rares : roll < 0.72 ? uncommons : commons;
     } else {
-      bucket = roll < 0.10 + run.floor * 0.01 ? rares : roll < 0.48 ? uncommons : commons;
+      bucket = roll < 0.1 + run.floor * 0.01 ? rares : roll < 0.48 ? uncommons : commons;
     }
     const available = bucket.filter((c) => !chosenIds.has(c.id));
     const fallback = catalog.cards.filter((c) => c.rarity !== 'starter' && !chosenIds.has(c.id));
@@ -455,26 +465,20 @@ export function applyEventOutcome(
   outcome: EventChoiceOutcome,
   catalog: GameCatalog,
 ): string {
-  if (outcome.maxHpDelta) {
-    run.maxHp = Math.max(20, run.maxHp + outcome.maxHpDelta);
-    if (outcome.maxHpDelta > 0) {
-      run.hp = Math.min(run.maxHp, run.hp + outcome.maxHpDelta);
-    } else {
-      run.hp = Math.min(run.maxHp, run.hp);
-    }
-  }
-  if (outcome.hpDelta) {
-    run.hp = Math.max(1, Math.min(run.maxHp, run.hp + outcome.hpDelta));
-  }
-  if (outcome.goldDelta) {
-    run.gold = Math.max(0, run.gold + outcome.goldDelta);
-  }
+  const before = { hp: run.hp, maxHp: run.maxHp, gold: run.gold };
+  const rewards: string[] = [];
+  // A higher cap does not by itself restore health. The choice lists healing separately.
+  run.maxHp = Math.max(20, run.maxHp + (outcome.maxHpDelta ?? 0));
+  run.hp = Math.max(1, Math.min(run.maxHp, run.hp + (outcome.hpDelta ?? 0)));
+  run.gold = Math.max(0, run.gold + (outcome.goldDelta ?? 0));
   if (outcome.upgradeRandomCard) {
     withRunRng(run, (rng) => {
       const candidates = run.deck.filter((c) => !c.upgraded);
-      if (candidates.length > 0) {
-        rng.pick(candidates).upgraded = true;
-      }
+      if (candidates.length) {
+        const chosen = rng.pick(candidates);
+        chosen.upgraded = true;
+        rewards.push('升级 ' + catalog.cards.find((c) => c.id === chosen.defId)!.name);
+      } else rewards.push('卡牌均已升级');
     });
   }
   if (outcome.gainRandomCard) {
@@ -482,17 +486,28 @@ export function applyEventOutcome(
       const pool = catalog.cards.filter((c) => c.rarity === 'uncommon' || c.rarity === 'rare');
       const picked = rng.pick(pool);
       addCardToDeck(run, picked.id, false);
+      rewards.push('获得 ' + picked.name);
     });
   }
   if (outcome.gainRelic) {
     withRunRng(run, (rng) => {
       const unowned = availableRelics(run, catalog);
-      if (unowned.length > 0) {
-        addRelicToRun(run, rng.pick(unowned).id, catalog);
-      }
+      if (unowned.length) {
+        const relic = rng.pick(unowned);
+        addRelicToRun(run, relic.id, catalog);
+        rewards.push('获得 ' + relic.name);
+      } else rewards.push('遗物已集齐');
     });
   }
-  return outcome.resultText;
+  for (const [label, value] of [
+    ['上限', run.maxHp - before.maxHp],
+    ['生命', run.hp - before.hp],
+    ['经费', run.gold - before.gold],
+  ] as const) {
+    if (value) rewards.push(label + (value > 0 ? '+' : '') + value);
+  }
+  if (!rewards.length) rewards.push('资源无变化');
+  return outcome.resultText + '\n' + rewards.join(' · ');
 }
 
 export function leaveEventPhase(run: RunState): void {
@@ -507,21 +522,19 @@ export function computeRunScore(run: RunState): number {
   const eliteBonus = run.stats.elitesDefeated * 90;
   const hpBonus = Math.max(0, run.hp) * 5;
   const accuracyRatio =
-    run.stats.questionsAttempted > 0
-      ? run.stats.questionsCorrect / run.stats.questionsAttempted
-      : 0;
+    run.stats.questionsAttempted > 0 ? run.stats.questionsCorrect / run.stats.questionsAttempted : 0;
   const quizCorrectBonus = Math.min(run.floor * 2, run.stats.questionsCorrect) * 28;
-  const accuracyTierBonus =
-    run.stats.questionsAttempted >= 3 ? Math.round(accuracyRatio * 300) : 0;
+  const accuracyTierBonus = run.stats.questionsAttempted >= 3 ? Math.round(accuracyRatio * 300) : 0;
   const shieldBonus = Math.min(run.stats.shieldsShattered, run.stats.elitesDefeated + 2) * 60;
 
-  return Math.round(RULES[run.rank].score * (
-    floorScore +
-    bossBonus +
-    eliteBonus +
-    hpBonus +
-    quizCorrectBonus +
-    accuracyTierBonus +
-    shieldBonus
-  ));
+  return Math.round(
+    RULES[run.rank].score *
+      (floorScore +
+        bossBonus +
+        eliteBonus +
+        hpBonus +
+        quizCorrectBonus +
+        accuracyTierBonus +
+        shieldBonus),
+  );
 }

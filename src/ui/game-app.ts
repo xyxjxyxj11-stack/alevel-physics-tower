@@ -4,13 +4,13 @@ import {
   formatSubmissionSummary,
   getCardDef,
   getCardStats,
-  type GameCatalog,
   hasRelicEffect,
   playCard,
   resolveBattleQuiz,
   startTopicShieldQuiz,
 } from '../core/battle-engine.js';
 import { getCatalogForUnit } from '../core/catalog.js';
+import { RANKS, RULES, type Rank } from '../core/difficulty.js';
 import { GENERATOR_METAS, validateQuizSubmission } from '../core/generators.js';
 import { getDailyDateKey, getDailySeedString, SeededRng } from '../core/prng.js';
 import { drawQuestion, makeReviewQuestion } from '../core/question-engine.js';
@@ -18,8 +18,6 @@ import {
   applyEventOutcome,
   buyShopCard,
   buyShopRelic,
-  claimRewardGold,
-  claimRewardRelic,
   computeRunScore,
   createNewRun,
   drawRestReviewQuestion,
@@ -36,2612 +34,2127 @@ import {
   withRunRng,
 } from '../core/run-engine.js';
 import {
+  ROLES,
+  STAGES,
+  partner,
+  routeOptions,
+  teamActor,
+  teamScore,
+  type TeamAction,
+  type TeamSession,
+} from '../core/team.js';
+import {
   BASE_UNIT_ORDER,
-  type EnemyInstance,
   getUnitModeMeta,
-  type MapNodeType,
+  inferBaseUnitFromTopic,
   parseUnitMode,
-  type PhysicsBaseUnitId,
-  type PhysicsUnitId,
-  type QuizSubmission,
-  type Question,
-  type RunState,
   toggleBaseUnitInMode,
   TOPIC_LABELS,
+  type CardInstance,
+  type MapNodeType,
+  type PhysicsUnitId,
+  type Question,
+  type QuizSubmission,
+  type RunState,
 } from '../core/types.js';
 import {
   getSafeTopInsetPx,
+  inCurrentWeek,
   loadActiveRun,
   loadLeaderboard,
   loadProfile,
   loadWrongBook,
-  recordReviewSuccess,
-  inCurrentWeek,
-  type PlayerProfile,
   readUrlChallengeParams,
+  recordReviewSuccess,
   recordWrongQuestionToStorage,
   saveActiveRun,
   saveProfile,
   shareChallengeText,
+  storageGet,
+  storageSet,
   submitScoreToLeaderboard,
   vibrateTap,
 } from '../platform/adapter.js';
 import { sound } from '../platform/sound.js';
+import type { OpenRoom } from '../platform/peer.js';
 import {
   type ActiveQuizUiState,
   appendNumericKey,
-  type DeckModalState,
-  drawMiniCard,
-  type HitZone,
   type QuizFeedbackUiState,
-  renderDeckModal,
-  renderQuizFeedbackModal,
-  renderQuizModal,
+  renderQuiz,
+  renderFeedback,
+  submitNumber,
 } from './modals.js';
-import {
-  getCardSprite,
-  getEnemySprite,
-  getRelicSprite,
-  HERO_SPRITE,
-  MAP_NODE_SPRITES,
-} from './sprite-map.js';
-import {
-  categoryColors,
-  drawButton,
-  drawEventDiagram,
-  drawNotebookBackground,
-  drawSketchBox,
-  drawWrappedText,
-  fitSingleLineText,
-  FONT_MONO,
-  FONT_SANS,
-  PALETTE,
-  roundRectPath,
-  type Rect,
-} from './theme.js';
+import { getRelicSprite, MAP_NODE_SPRITES } from './sprite-map.js';
+import { drawEventDiagram } from './theme.js';
 import { VfxManager } from './vfx.js';
+import {
+  C,
+  Paint,
+  accent,
+  unitIndex,
+  unitName,
+  preloadArt,
+  emblem,
+  type Hotspot,
+  type Tap,
+} from './paint.js';
+import { drawArena } from './arena.js';
+import { TeamController } from './team-controller.js';
 
-type RootScreen = 'home' | 'run' | 'wrong_book' | 'leaderboard';
+type RootScreen = 'home' | 'run' | 'wrong_book' | 'leaderboard' | 'lobby' | 'team';
+type Popup = { title: string; content: string; action?: Tap; cta?: string; noCancel?: boolean };
+type Deck = { title: string; cards: CardInstance[]; mode: 'view' | 'remove' | 'upgrade'; page: number };
+const tileNames: Record<MapNodeType, string> = {
+  battle: '遭遇',
+  elite: '精英',
+  event: '实验',
+  shop: '商店',
+  rest: '营地',
+  boss: '首领',
+};
+const tileTone: Record<MapNodeType, string> = {
+  battle: C.blue,
+  elite: C.red,
+  event: C.violet,
+  shop: C.gold,
+  rest: C.teal,
+  boss: C.gold,
+};
+declare const __VERSION__: string;
+const rankKey = 'ial_tower_rank_v2';
+const progress = (right: number, all: number) => (all ? Math.round((right / all) * 100) + '%' : '—');
+const alive = (r: RunState | null): r is RunState => !!r && r.phase !== 'victory' && r.phase !== 'defeat';
 
 export class PhysicsTowerGameApp {
-  private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
-  private logicalW = 430;
   private logicalH = 840;
   private scale = 1;
   private offsetX = 0;
   private offsetY = 0;
-  private safeTop = 10;
-
+  private dpr = 1;
+  private safeTop = 12;
   private screen: RootScreen = 'home';
-  private profile: PlayerProfile;
+  private profile = loadProfile();
   private selectedUnit: PhysicsUnitId = 'U1';
+  private rank: Rank = RANKS.find((r) => r === storageGet(rankKey, 'standard')) ?? 'standard';
   private run: RunState | null = null;
   private seedPresetIdx = 0;
   private urlChallengeSeed: string | null = null;
   private leaderboardDailyOnly = false;
   private leaderboardFilterClass = false;
-
   private selectedHandCardUid: string | null = null;
   private selectedEnemyUid: string | null = null;
+  private handPage = 0;
   private mapScrollY = 0;
+  private mapLimit = 640;
   private wrongBookPage = 0;
-
+  private wrongList = loadWrongBook();
   private activeQuiz: ActiveQuizUiState | null = null;
   private quizFeedback: QuizFeedbackUiState | null = null;
-  private deckModal: DeckModalState | null = null;
-  private toastText: string | null = null;
+  private deckModal: Deck | null = null;
+  private popup: Popup | null = null;
+  private toastText = '';
   private toastUntilMs = 0;
-  private scoreSubmittedForRunSeed: string | null = null;
-
-  private hitZones: HitZone[] = [];
+  private hitZones: Hotspot[] = [];
   private vfx = new VfxManager();
-  private lastEnemyCoords = new Map<string, { x: number; y: number }>();
-  private lastHeroCoord = { x: 88, y: 185 };
-  private lastHandCoords = new Map<string, { x: number; y: number }>();
   private lastFrameMs = 0;
   private paused = false;
   private rafId: number | null = null;
   private dragStartY: number | null = null;
   private dragInitialScroll = 0;
   private dragMoved = false;
+  private startedOn = '';
+  private team = new TeamController();
+  private latestHealth: [number, number, number] | null = null;
+  private feedbackDelay = 0;
+  private pendingVictory = 0;
+  private submitted = '';
+  private page = 0;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.canvas = canvas;
+  constructor(private canvas: HTMLCanvasElement) {
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Canvas 2D context unavailable');
+    if (!context) throw Error('Canvas 2D 不可用');
     this.ctx = context;
-
-    this.profile = loadProfile();
-    getAtlasImage(); // preload OpenGameArt CC0 sprite atlas immediately
-    const urlParams = readUrlChallengeParams();
-    this.selectedUnit = urlParams.unitId ?? this.profile.selectedUnit ?? 'U1';
-    if (urlParams.unitId && urlParams.unitId !== this.profile.selectedUnit) {
-      this.profile.selectedUnit = urlParams.unitId;
-      if (!urlParams.classCode) {
-        this.profile.classCode = getUnitModeMeta(urlParams.unitId).classPresets[0]!;
-      }
-      saveProfile(this.profile);
-    }
-    if (urlParams.classCode) {
-      this.profile.classCode = urlParams.classCode;
-      saveProfile(this.profile);
-    }
-    if (urlParams.seed) {
-      this.urlChallengeSeed = urlParams.seed;
-    }
+    preloadArt();
+    getAtlasImage();
+    const params = readUrlChallengeParams();
+    this.selectedUnit = params.unitId ?? this.profile.selectedUnit;
+    if (params.unitId && params.unitId !== this.profile.selectedUnit)
+      this.profile.classCode = getUnitModeMeta(params.unitId).classPresets[0]!;
+    if (params.classCode) this.profile.classCode = params.classCode.slice(0, 32);
+    if (params.seed) this.urlChallengeSeed = params.seed.slice(0, 80);
+    if (params.rank) this.rank = params.rank;
     sound.muted = this.profile.muted;
     this.run = loadActiveRun(this.selectedUnit);
+    this.wrongList = loadWrongBook(this.selectedUnit);
+    this.team.report = (msg) => this.toast(msg);
+    this.team.onChange = (fresh, action) => this.onTeam(fresh, action);
   }
-
-  private getActiveUnitId(): PhysicsUnitId {
-    return this.screen === 'run' && this.run ? this.run.unitId : this.selectedUnit;
-  }
-
-  private getActiveCatalog(): GameCatalog {
-    return getCatalogForUnit(this.getActiveUnitId());
-  }
-
-  private applyUnitSelection(nextMode: PhysicsUnitId): void {
-    if (nextMode === this.selectedUnit) return;
-    this.selectedUnit = nextMode;
-    this.profile.selectedUnit = nextMode;
-    const meta = getUnitModeMeta(nextMode);
-    if (!meta.classPresets.includes(this.profile.classCode)) {
-      this.profile.classCode = meta.classPresets[0]!;
+  public enableRooms(open: OpenRoom, invitation?: string) {
+    this.team.openRoom = open;
+    if (invitation) {
+      this.screen = 'lobby';
+      this.team.connect(false, this.teamConfig(), invitation);
     }
-    this.seedPresetIdx = 0;
-    this.wrongBookPage = 0;
-    saveProfile(this.profile);
-    this.run = loadActiveRun(nextMode);
-
-    const cat = getCatalogForUnit(nextMode);
-    const baseUnits = parseUnitMode(nextMode);
-    const genCount = GENERATOR_METAS.filter((g) => baseUnits.includes(g.unitId)).length;
-    this.showToast(
-      `已切换【${meta.shortLabel}】：${cat.cards.length}张牌 · ${cat.questions.length}题 + ${genCount}生成器`,
-      2200,
-    );
   }
-
-  public start(): void {
-    if (typeof window !== 'undefined') this.resize(
-      typeof window !== 'undefined' ? window.innerWidth : 430,
-      typeof window !== 'undefined' ? window.innerHeight : 840,
-      typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 2,
-    );
+  public start() {
     this.lastFrameMs = performance.now();
     this.loop(this.lastFrameMs);
   }
-
-  public setPaused(paused: boolean): void {
-    if (this.paused === paused) return;
-    this.paused = paused;
-    if (!paused) {
-      this.lastFrameMs = performance.now();
-      if (this.rafId === null) {
-        this.loop(this.lastFrameMs);
-      }
-    } else if (this.rafId !== null && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(this.rafId);
+  public setPaused(value: boolean) {
+    if (this.paused === value) return;
+    this.paused = value;
+    if (value) {
+      if (this.rafId !== null && typeof cancelAnimationFrame === 'function')
+        cancelAnimationFrame(this.rafId);
       this.rafId = null;
-    }
-  }
-
-  public resize(cssW: number, cssH: number, dpr: number): void {
-    const safeDpr = Math.min(3, Math.max(1, dpr || 1));
-    this.canvas.width = Math.round(cssW * safeDpr);
-    this.canvas.height = Math.round(cssH * safeDpr);
-    if (this.canvas.style) {
-      this.canvas.style.width = `${cssW}px`;
-      this.canvas.style.height = `${cssH}px`;
-    }
-
-    // Responsive portrait notebook frame (430 logical width)
-    const targetAspect = Math.min(2.15, Math.max(1.68, cssH / Math.max(1, cssW)));
-    if (cssW > cssH * 0.72) {
-      // Desktop / Tablet wide viewport: center a crisp 430x840 lab notebook sheet
-      this.logicalW = 430;
-      this.logicalH = 840;
-      this.scale = Math.min(cssW / 446, cssH / 856);
     } else {
-      // Native Mobile / WeChat portrait screen: fill full width & dynamic height
-      this.logicalW = 430;
-      this.logicalH = Math.round(430 * targetAspect);
-      this.scale = Math.min(cssW / this.logicalW, cssH / this.logicalH);
+      this.lastFrameMs = performance.now();
+      this.loop(this.lastFrameMs);
     }
-
-    this.offsetX = Math.round((cssW - this.logicalW * this.scale) / 2);
-    this.offsetY = Math.round((cssH - this.logicalH * this.scale) / 2);
-    this.safeTop = Math.round(getSafeTopInsetPx(cssH) / Math.max(0.5, this.scale));
   }
-
-  public handlePointerDown(cssX: number, cssY: number): void {
-    const pt = this.toLogical(cssX, cssY);
-    this.dragStartY = pt.y;
+  public resize(w: number, h: number, dpr: number) {
+    this.dpr = Math.min(3, Math.max(1, dpr || 1));
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
+    if (this.canvas.style) {
+      this.canvas.style.width = w + 'px';
+      this.canvas.style.height = h + 'px';
+    }
+    this.logicalH = w > h * 0.72 ? 840 : Math.max(722, Math.min(934, Math.round((430 * h) / w)));
+    this.scale = Math.min(w / 430, h / this.logicalH);
+    this.offsetX = (w - 430 * this.scale) / 2;
+    this.offsetY = (h - this.logicalH * this.scale) / 2;
+    this.safeTop = Math.min(94, Math.round(getSafeTopInsetPx(h) / this.scale) + 4);
+    this.hitZones = [];
+  }
+  private currentZone(x: number, y: number) {
+    for (let i = this.hitZones.length - 1; i >= 0; i--) {
+      const z = this.hitZones[i]!,
+        r = z.rect;
+      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return z;
+    }
+    return null;
+  }
+  private modalId() {
+    if (this.popup) return 'dialog';
+    if (this.quizFeedback) return 'feedback';
+    if (this.activeQuiz) return 'quiz';
+    if (this.deckModal) return 'deck';
+    return this.screen + '-' + (this.run?.phase ?? '') + '-' + this.team.revision;
+  }
+  public handlePointerDown(_x: number, y: number) {
+    this.dragStartY = (y - this.offsetY) / this.scale;
     this.dragMoved = false;
-    this.dragInitialScroll = this.deckModal ? this.deckModal.scrollY : this.mapScrollY;
+    this.dragInitialScroll = this.mapScrollY;
+    this.startedOn = this.modalId();
   }
-
-  public handlePointerMove(cssX: number, cssY: number): void {
-    if (this.dragStartY === null || this.activeQuiz || this.quizFeedback) return;
-    const pt = this.toLogical(cssX, cssY);
-    const dy = this.dragStartY - pt.y;
-    if (Math.abs(dy) > 8) {
+  private canScrollMap() {
+    return (
+      this.screen === 'run' &&
+      this.run?.phase === 'map' &&
+      !this.activeQuiz &&
+      !this.deckModal &&
+      !this.quizFeedback &&
+      !this.popup
+    );
+  }
+  public handlePointerMove(_x: number, y: number) {
+    if (this.dragStartY === null) return;
+    const delta = this.dragStartY - (y - this.offsetY) / this.scale;
+    if (Math.abs(delta) > 10 && this.canScrollMap()) {
       this.dragMoved = true;
-      if (this.deckModal) {
-        this.deckModal.scrollY = Math.max(0, this.dragInitialScroll + dy);
-      } else if (this.screen === 'run' && this.run?.phase === 'map') {
-        this.mapScrollY = Math.max(0, Math.min(620, this.dragInitialScroll + dy));
-      }
+      this.mapScrollY = Math.max(0, Math.min(this.mapLimit, this.dragInitialScroll + delta));
     }
   }
-
-  public handlePointerUp(cssX: number, cssY: number): void {
-    const wasDrag = this.dragMoved;
+  public cancelPointer() {
     this.dragStartY = null;
     this.dragMoved = false;
-    if (wasDrag) return;
-
-    const pt = this.toLogical(cssX, cssY);
-    for (let i = this.hitZones.length - 1; i >= 0; i--) {
-      const z = this.hitZones[i]!;
-      if (
-        pt.x >= z.rect.x &&
-        pt.x <= z.rect.x + z.rect.w &&
-        pt.y >= z.rect.y &&
-        pt.y <= z.rect.y + z.rect.h
-      ) {
-        vibrateTap();
-        sound.playTap();
-        this.hitZones = [];
-        z.onClick();
-        return;
-      }
-    }
   }
-
-  public handleWheel(deltaY: number): void {
-    if (this.activeQuiz || this.quizFeedback) return;
-    if (this.deckModal) {
-      this.deckModal.scrollY = Math.max(0, this.deckModal.scrollY + deltaY * 0.6);
-    } else if (this.screen === 'run' && this.run?.phase === 'map') {
-      this.mapScrollY = Math.max(0, Math.min(620, this.mapScrollY + deltaY * 0.6));
-    }
+  public handlePointerUp(x: number, y: number) {
+    if (this.dragStartY === null) return;
+    this.dragStartY = null;
+    if (this.dragMoved || this.startedOn !== this.modalId()) return;
+    const zone = this.currentZone((x - this.offsetX) / this.scale, (y - this.offsetY) / this.scale);
+    if (!zone) return;
+    this.hitZones = [];
+    vibrateTap();
+    sound.playTap();
+    zone.onClick();
   }
-
-  public handleKeyDown(key: string): void {
+  public handleWheel(delta: number) {
+    if (this.canScrollMap())
+      this.mapScrollY = Math.max(0, Math.min(this.mapLimit, this.mapScrollY + delta * 0.66));
+  }
+  public handleKeyDown(key: string) {
+    if (this.popup || this.deckModal) return;
     if (this.quizFeedback) {
-      if (key === 'Enter' || key === ' ') {
+      if ((key === 'Enter' || key === ' ') && performance.now() > this.feedbackDelay) {
         this.hitZones = [];
-        this.quizFeedback.onContinue();
+        this.quizFeedback.onContinue?.();
       }
       return;
     }
-    if (!this.activeQuiz) return;
-    const q = this.activeQuiz.question;
-    if (q.kind === 'mcq') {
-      const upper = key.toUpperCase();
-      const map: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, A: 0, B: 1, C: 2, D: 3 };
-      const idx = map[upper];
-      if (idx !== undefined) {
-        this.activeQuiz.onSubmit({ kind: 'mcq', selectedIndex: idx });
-      }
-    } else {
-      if (/^[0-9.\-]$/.test(key)) {
-        appendNumericKey(this.activeQuiz, key);
-      } else if (key === 'Backspace') {
-        this.activeQuiz.numericText = this.activeQuiz.numericText.slice(0, -1);
-      } else if (key === 'Enter') {
-        if (this.activeQuiz.numericText && this.activeQuiz.selectedUnit) {
-          this.activeQuiz.onSubmit({
-            kind: 'numeric',
-            numericInput: this.activeQuiz.numericText,
-            selectedUnit: this.activeQuiz.selectedUnit,
-          });
-        }
-      }
-    }
+    const q = this.activeQuiz;
+    if (!q || q.watched) return;
+    this.hitZones = [];
+    if (q.question.kind === 'mcq') {
+      const idx = '1234'.indexOf(key),
+        i = idx >= 0 ? idx : 'abcd'.indexOf(key.toLowerCase());
+      if (i >= 0) q.onSubmit({ kind: 'mcq', selectedIndex: i });
+    } else if (key === 'Enter') submitNumber(q);
+    else appendNumericKey(q, key);
   }
-
-  private toLogical(cssX: number, cssY: number): { x: number; y: number } {
-    return {
-      x: (cssX - this.offsetX) / this.scale,
-      y: (cssY - this.offsetY) / this.scale,
-    };
-  }
-
-  private addHit(rect: Rect, onClick: () => void): void {
-    this.hitZones.push({ rect, onClick });
-  }
-
-  private showToast(msg: string, durationMs = 2600): void {
+  private toast(msg: string, ms = 2500) {
     this.toastText = msg;
-    this.toastUntilMs = performance.now() + durationMs;
+    this.toastUntilMs = performance.now() + ms;
   }
-
-  private loop = (nowMs: number): void => {
-    if (this.paused) {
-      this.rafId = null;
-      return;
-    }
-    const dtSec = Math.min(0.1, Math.max(0, (nowMs - this.lastFrameMs) / 1000));
-    this.lastFrameMs = nowMs;
-
-    this.update(dtSec);
-    this.render(nowMs / 1000);
-
-    if (typeof requestAnimationFrame === 'function') {
-      this.rafId = requestAnimationFrame(this.loop);
-    }
+  private loop = (now: number) => {
+    if (this.paused) return;
+    const dt = Math.min(0.1, Math.max(0, (now - this.lastFrameMs) / 1000));
+    this.lastFrameMs = now;
+    this.update(dt);
+    this.render(now / 1000);
+    if (typeof requestAnimationFrame === 'function') this.rafId = requestAnimationFrame(this.loop);
   };
-
-  private update(dtSec: number): void {
-    this.vfx.update(dtSec);
-    if (this.run?.battle) {
-      this.vfx.syncHpSmooth('hero', this.run.hp, dtSec);
-      for (const e of this.run.battle.enemies) {
-        this.vfx.syncHpSmooth(e.uid, e.hp, dtSec);
-      }
+  private update(dt: number) {
+    this.vfx.update(dt);
+    if (this.screen === 'team') {
+      this.team.tick();
+      if (this.activeQuiz) this.activeQuiz.remainingSec = this.team.remaining() / 1000;
+      return;
     }
     if (this.activeQuiz && !this.quizFeedback) {
-      this.activeQuiz.remainingSec -= dtSec;
-      if (this.activeQuiz.remainingSec <= 0) {
-        this.activeQuiz.remainingSec = 0;
-        const cb = this.activeQuiz.onSubmit;
-        cb({ kind: this.activeQuiz.question.kind, timedOut: true });
-      }
+      this.activeQuiz.remainingSec -= dt;
+      if (this.activeQuiz.remainingSec <= 0)
+        this.activeQuiz.onSubmit({ kind: this.activeQuiz.question.kind, timedOut: true });
     }
-  }
-
-  private startNewGame(isDaily: boolean, explicitSeed?: string): void {
-    const unitMeta = getUnitModeMeta(this.selectedUnit);
-    const preset = unitMeta.seedPresets[this.seedPresetIdx];
-    const customSeed =
-      explicitSeed ?? (!isDaily && preset && preset !== '随机种子' ? preset : undefined);
-    const catalog = getCatalogForUnit(this.selectedUnit);
-
-    this.run = createNewRun(
-      {
-        unitId: this.selectedUnit,
-        isDailyChallenge: isDaily,
-        seedString: customSeed,
-        classCode: this.profile.classCode,
-      },
-      catalog,
-    );
-    this.profile.runsPlayed += 1;
-    saveProfile(this.profile);
-    saveActiveRun(this.run);
-    this.scoreSubmittedForRunSeed = null;
-    this.selectedHandCardUid = null;
-    this.selectedEnemyUid = null;
-    this.scrollToCurrentMapFloor();
-    this.screen = 'run';
-  }
-
-  private scrollToCurrentMapFloor(): void {
-    if (!this.run) return;
-    // Floor 1 is at bottom, Floor 15 is at top
-    const floorIdx = Math.max(1, this.run.floor + 1);
-    const targetY = Math.max(0, (15 - floorIdx) * 62 - 220);
-    this.mapScrollY = Math.min(620, targetY);
-  }
-
-  private render(timeSec: number): void {
-    const ctx = this.ctx;
-    const dpr = this.canvas.width / Math.max(1, this.logicalW * this.scale + this.offsetX * 2);
-    const realDpr =
-      typeof window !== 'undefined' ? Math.min(3, Math.max(1, window.devicePixelRatio || 1)) : dpr || 2;
-
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#27303F';
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-    ctx.translate(this.offsetX * realDpr, this.offsetY * realDpr);
-    ctx.scale(this.scale * realDpr, this.scale * realDpr);
-
-    this.hitZones = [];
-    const w = this.logicalW;
-    const h = this.logicalH;
-
-    drawNotebookBackground(ctx, w, h);
-
-    const shake = this.vfx.getShakeOffset();
-    ctx.save();
-    ctx.translate(shake.ox, shake.oy);
-
-    if (this.screen === 'home') {
-      this.renderHomeScreen(ctx, w, h, timeSec);
-    } else if (this.screen === 'wrong_book') {
-      this.renderWrongBookScreen(ctx, w, h);
-    } else if (this.screen === 'leaderboard') {
-      this.renderLeaderboardScreen(ctx, w, h);
-    } else if (this.screen === 'run' && this.run) {
-      this.renderRunScreen(ctx, w, h, this.run, timeSec);
-    }
-
-    this.vfx.render(ctx, w, h);
-    ctx.restore();
-
-    if (this.deckModal) {
-      this.hitZones = [];
-      renderDeckModal(
-        ctx,
-        w,
-        h,
-        this.deckModal,
-        this.getActiveCatalog(),
-        (r, fn) => this.addHit(r, fn),
-      );
-    }
-    if (this.activeQuiz) {
-      this.hitZones = [];
-      renderQuizModal(ctx, w, h, this.activeQuiz, (r, fn) => this.addHit(r, fn));
-    }
-    if (this.quizFeedback) {
-      this.hitZones = [];
-      renderQuizFeedbackModal(ctx, w, h, this.quizFeedback, (r, fn) => this.addHit(r, fn));
-    }
-
-    if (this.toastText && performance.now() < this.toastUntilMs) {
-      const tr: Rect = { x: 24, y: this.safeTop + 56, w: w - 48, h: 46 };
-      drawSketchBox(ctx, tr, {
-        fill: '#1E293B',
-        stroke: '#FACC15',
-        lineWidth: 2,
-        radius: 10,
-      });
-      ctx.fillStyle = '#FFFDF7';
-      ctx.font = `600 12px ${FONT_SANS}`;
-      ctx.textAlign = 'center';
-      drawWrappedText(ctx, this.toastText, tr.x + tr.w / 2, tr.y + 20, tr.w - 20, 16, 2);
-    }
-
-    ctx.restore();
-  }
-
-  private renderHomeScreen(ctx: CanvasRenderingContext2D, w: number, h: number, timeSec = 0): void {
-    const top = this.safeTop + 10;
-    const unitMeta = getUnitModeMeta(this.selectedUnit);
-    const selectedBases = parseUnitMode(this.selectedUnit);
-    const unitCatalog = getCatalogForUnit(this.selectedUnit);
-    const genCount = GENERATOR_METAS.filter((g) => selectedBases.includes(g.unitId)).length;
-
-    // 1. Illustrated Dark-Lab Showcase Hero Banner (Dynamic per selected Unit/Combo!)
-    const hero: Rect = { x: 24, y: top, w: w - 42, h: 148 };
-    drawSketchBox(ctx, hero, {
-      fill: PALETTE.paperCard,
-      stroke: PALETTE.ink,
-      lineWidth: 2.3,
-      radius: 14,
-      shadowOffset: 4,
-    });
-
-    // Dark pixel-tiled stage showcase strip inside top of hero banner
-    ctx.save();
-    roundRectPath(ctx, hero.x + 2, hero.y + 2, hero.w - 4, 100, 12);
-    ctx.clip();
-    const bgGrad = ctx.createLinearGradient(hero.x, hero.y, hero.x, hero.y + 102);
-    bgGrad.addColorStop(0, unitMeta.stageBgTop);
-    bgGrad.addColorStop(1, unitMeta.stageBgBottom);
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(hero.x, hero.y, hero.w, 102);
-
-    // Subtle stone floor strip at bottom of showcase
-    for (let tx = hero.x; tx < hero.x + hero.w; tx += 32) {
-      drawSprite(ctx, 'tile_floor_a', tx, hero.y + 74, 32, 32);
-    }
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-    ctx.fillRect(hero.x, hero.y + 74, hero.w, 30);
-
-    // Drifting ambient lab sparks
-    for (let i = 0; i < 9; i++) {
-      const sx = hero.x + 25 + ((i * 47 + timeSec * 18) % (hero.w - 50));
-      const sy = hero.y + 14 + Math.sin(timeSec * 2 + i) * 22 + 20;
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(250, 204, 21, 0.55)' : 'rgba(56, 189, 248, 0.5)';
-      ctx.beginPath();
-      ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Hero on left vs Boss on right
-    const bobA = Math.sin(timeSec * 3.1) * 2.5;
-    const bobB = Math.cos(timeSec * 2.5) * 3.0;
-    drawSprite(ctx, HERO_SPRITE, hero.x + 18, hero.y + 24 + bobA, 60, 60);
-    if (selectedBases.length > 1) {
-      const glow = ctx.createRadialGradient(
-        hero.x + hero.w - 52,
-        hero.y + 52,
-        6,
-        hero.x + hero.w - 52,
-        hero.y + 52,
-        42,
-      );
-      glow.addColorStop(0, 'rgba(250, 204, 21, 0.45)');
-      glow.addColorStop(1, 'rgba(147, 51, 234, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(hero.x + hero.w - 52, hero.y + 52, 42, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    drawSprite(ctx, unitMeta.bossSprite, hero.x + hero.w - 84, hero.y + 20 + bobB, 64, 64);
-
-    // Title over dark stage
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#38BDF8';
-    ctx.font = `700 10px ${FONT_MONO}`;
-    ctx.fillText(`EDEXCEL IAL · ${unitMeta.code} LAB TOWER`, hero.x + hero.w / 2, hero.y + 20);
-
-    ctx.fillStyle = '#FFFDF7';
-    ctx.font = `900 19px ${FONT_SANS}`;
-    ctx.fillText(fitSingleLineText(ctx, unitMeta.title, hero.w - 150), hero.x + hero.w / 2, hero.y + 50);
-
-    ctx.fillStyle = '#FDE047';
-    ctx.font = `700 11px ${FONT_SANS}`;
-    ctx.fillText(
-      fitSingleLineText(ctx, `⚡ ${unitMeta.subtitle}`, hero.w - 146),
-      hero.x + hero.w / 2,
-      hero.y + 76,
-    );
-    ctx.restore();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.inkSoft;
-    ctx.font = `500 11px ${FONT_SANS}`;
-    drawWrappedText(
-      ctx,
-      '不答题也能直接出牌；点「⚡蓄力」10秒快答触发翻倍特效，答错零惩罚并自动收录错题本！',
-      hero.x + 12,
-      hero.y + 118,
-      hero.w - 24,
-      15,
-      2,
-    );
-
-    let curY = hero.y + hero.h + 10;
-
-    // 2. Multi-Unit Selector & Combo Mashup Bar (Toggle U1/U4/U5 freely + 1-tap A2/ALL presets!)
-    const selBox: Rect = { x: 24, y: curY, w: w - 42, h: 86 };
-    drawSketchBox(ctx, selBox, {
-      fill: '#FFFDF7',
-      stroke: unitMeta.accentHex,
-      lineWidth: 1.8,
-      radius: 10,
-      shadowOffset: 2,
-    });
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 11px ${FONT_SANS}`;
-    ctx.fillText('选择单元（可自由多选混编）', selBox.x + 10, selBox.y + 16);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = unitMeta.accentHex;
-    ctx.font = `700 10.5px ${FONT_MONO}`;
-    ctx.fillText(
-      `${unitCatalog.cards.length}牌·${unitCatalog.questions.length}题+${genCount}算`,
-      selBox.x + selBox.w - 10,
-      selBox.y + 16,
-    );
-
-    // Row 1: 3 base unit checkboxes (U1 / U4 / U5)
-    const baseLabels: Record<PhysicsBaseUnitId, string> = {
-      U1: 'U1 力学',
-      U4: 'U4 电磁',
-      U5: 'U5 热核',
-    };
-    const uGap = 6;
-    const uBtnW = (selBox.w - 20 - uGap * 2) / 3;
-    BASE_UNIT_ORDER.forEach((baseId, idx) => {
-      const checked = selectedBases.includes(baseId);
-      const r: Rect = {
-        x: selBox.x + 10 + idx * (uBtnW + uGap),
-        y: selBox.y + 23,
-        w: uBtnW,
-        h: 28,
-      };
-      drawButton(
-        ctx,
-        r,
-        `${checked ? '☑' : '☐'} ${baseLabels[baseId]}`,
-        checked ? 'primary' : 'secondary',
-        false,
-        11.5,
-      );
-      this.addHit(r, () => {
-        const toggled = toggleBaseUnitInMode(this.selectedUnit, baseId);
-        if (toggled === this.selectedUnit) {
-          this.showToast('至少保留 1 个物理单元！');
-        } else {
-          this.applyUnitSelection(toggled);
-        }
-      });
-    });
-
-    // Row 2: One-tap Combo Presets (A2 U4+U5 / Full IAL U1+U4+U5)
-    const cGap = 8;
-    const cBtnW = (selBox.w - 20 - cGap) / 2;
-    const comboA2Rect: Rect = { x: selBox.x + 10, y: selBox.y + 55, w: cBtnW, h: 25 };
-    const comboAllRect: Rect = { x: selBox.x + 10 + cBtnW + cGap, y: selBox.y + 55, w: cBtnW, h: 25 };
-    const isA2 = this.selectedUnit === 'U4+U5';
-    const isAll = this.selectedUnit === 'U1+U4+U5';
-
-    drawButton(
-      ctx,
-      comboA2Rect,
-      isA2 ? '★ A2联考 (U4+U5)' : '⚡ 一键 A2联考 (U4+U5)',
-      isA2 ? 'charge' : 'ghost',
-      false,
-      11,
-    );
-    this.addHit(comboA2Rect, () => this.applyUnitSelection('U4+U5'));
-
-    drawButton(
-      ctx,
-      comboAllRect,
-      isAll ? '★ 全科通刷 (U1+U4+U5)' : '🔥 一键全科 (U1+U4+U5)',
-      isAll ? 'charge' : 'ghost',
-      false,
-      11,
-    );
-    this.addHit(comboAllRect, () => this.applyUnitSelection('U1+U4+U5'));
-
-    curY += selBox.h + 10;
-
-    // If opened from a WeChat Group challenge link (?seed=...), highlight instant accept button!
-    if (this.urlChallengeSeed) {
-      const chalRect: Rect = { x: 26, y: curY, w: w - 46, h: 46 };
-      drawButton(
-        ctx,
-        chalRect,
-        `🔥 应战群友同局种子（${this.urlChallengeSeed.slice(0, 18)}）`,
-        'charge',
-        false,
-        13.5,
-      );
-      const targetSeed = this.urlChallengeSeed;
-      this.addHit(chalRect, () => this.startNewGame(false, targetSeed));
-      curY += 54;
-    }
-
-    // Continue Saved Run button if available for current unit mode
-    if (this.run && this.run.phase !== 'victory' && this.run.phase !== 'defeat') {
-      const contRect: Rect = { x: 26, y: curY, w: w - 46, h: 44 };
-      drawButton(
-        ctx,
-        contRect,
-        `▶ 继续【${unitMeta.shortLabel}】（第 ${Math.max(1, this.run.floor)}/15 层 · ♥ ${this.run.hp}/${this.run.maxHp}）`,
-        'success',
-        false,
-        13,
-      );
-      this.addHit(contRect, () => {
-        this.scrollToCurrentMapFloor();
-        this.screen = 'run';
-      });
-      curY += 52;
-    }
-
-    // New Standard Run
-    const stdRect: Rect = { x: 26, y: curY, w: w - 46, h: 48 };
-    drawButton(
-      ctx,
-      stdRect,
-      `⚔ 开启【${unitMeta.shortLabel}】爬塔（15 层 → ${unitMeta.bossName}）`,
-      'primary',
-      false,
-      13.5,
-    );
-    this.addHit(stdRect, () => this.startNewGame(false));
-    curY += 56;
-
-    // Daily Seed Challenge
-    const todayKey = getDailyDateKey();
-    const dailyRect: Rect = { x: 26, y: curY, w: w - 46, h: 46 };
-    drawButton(
-      ctx,
-      dailyRect,
-      `⚡ 每日同种挑战（${unitMeta.code} · ${todayKey}）`,
-      'charge',
-      false,
-      13,
-    );
-    this.addHit(dailyRect, () => this.startNewGame(true));
-    curY += 54;
-
-    // Seed & Class Code quick bar
-    const halfW = (w - 46 - 10) / 2;
-    const seedBtn: Rect = { x: 26, y: curY, w: halfW, h: 40 };
-    const classBtn: Rect = { x: 26 + halfW + 10, y: curY, w: halfW, h: 40 };
-    const curSeedPreset = unitMeta.seedPresets[this.seedPresetIdx] ?? '随机种子';
-    drawButton(ctx, seedBtn, `种子: ${curSeedPreset}`, 'secondary', false, 11.5);
-    this.addHit(seedBtn, () => {
-      this.seedPresetIdx = (this.seedPresetIdx + 1) % unitMeta.seedPresets.length;
-    });
-
-    drawButton(ctx, classBtn, `班级码: ${this.profile.classCode}`, 'secondary', false, 11.5);
-    this.addHit(classBtn, () => {
-      const idx = unitMeta.classPresets.indexOf(this.profile.classCode);
-      this.profile.classCode = unitMeta.classPresets[(idx + 1) % unitMeta.classPresets.length]!;
-      saveProfile(this.profile);
-    });
-    curY += 48;
-
-    // Wrong Question Notebook & Leaderboard
-    const wrongList = loadWrongBook(this.selectedUnit);
-    const unmasteredCount = wrongList.filter((x) => !x.mastered).length;
-    const wbRect: Rect = { x: 26, y: curY, w: halfW, h: 44 };
-    const lbRect: Rect = { x: 26 + halfW + 10, y: curY, w: halfW, h: 44 };
-
-    drawButton(
-      ctx,
-      wbRect,
-      `✎ 错题本 (${unmasteredCount}/${wrongList.length})`,
-      'secondary',
-      false,
-      13,
-    );
-    this.addHit(wbRect, () => {
-      this.wrongBookPage = 0;
-      this.screen = 'wrong_book';
-    });
-
-    drawButton(ctx, lbRect, '★ 班级 / 好友排行', 'secondary', false, 13);
-    this.addHit(lbRect, () => {
-      this.screen = 'leaderboard';
-    });
-    curY += 54;
-
-    // Sound toggle + Quick Guide Box
-    const guideH = Math.max(92, h - curY - 16);
-    const guideRect: Rect = { x: 26, y: curY, w: w - 46, h: guideH };
-    drawSketchBox(ctx, guideRect, {
-      fill: 'rgba(255,253,247,0.85)',
-      stroke: '#94A3B8',
-      lineWidth: 1.3,
-      dashed: true,
-      shadowOffset: 0,
-    });
-
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 12px ${FONT_SANS}`;
-    ctx.textAlign = 'left';
-    ctx.fillText('实验室操作速览（Edexcel IAL 标准常数）', guideRect.x + 12, guideRect.y + 20);
-
-    const muteBtn: Rect = { x: guideRect.x + guideRect.w - 86, y: guideRect.y + 5, w: 76, h: 24 };
-    drawButton(ctx, muteBtn, sound.muted ? '🔇 静音' : '🔊 音效', 'ghost', false, 11);
-    this.addHit(muteBtn, () => {
-      sound.muted = !sound.muted;
-      this.profile.muted = sound.muted;
-      saveProfile(this.profile);
-    });
-
-    ctx.fillStyle = PALETTE.inkSoft;
-    ctx.font = `400 11px ${FONT_SANS}`;
-    drawWrappedText(
-      ctx,
-      '• 自由多选 U1/U4/U5 可跨单元混编卡牌、遗物与题库，15层 Boss 也会随机抽选！\n• 点「⚡蓄力」快答触发翻倍特效，答错零惩罚；精英/Boss 护盾须用「⚡破盾答题」击碎。\n• 数值计算题允许 ±2% 误差，物理单位须单独选对。',
-      guideRect.x + 12,
-      guideRect.y + 40,
-      guideRect.w - 24,
-      16,
-      5,
-    );
-  }
-
-  private renderWrongBookScreen(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    const top = this.safeTop + 10;
-    const unitMeta = getUnitModeMeta(this.selectedUnit);
-    const backBtn: Rect = { x: 26, y: top, w: 84, h: 34 };
-    drawButton(ctx, backBtn, '← 返回', 'secondary', false, 13);
-    this.addHit(backBtn, () => {
-      this.screen = 'home';
-    });
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 17px ${FONT_SANS}`;
-    ctx.fillText(`${unitMeta.code} 随身错题本`, 122, top + 23);
-
-    const list = loadWrongBook(this.selectedUnit);
-    if (list.length === 0) {
-      const emptyBox: Rect = { x: 26, y: top + 60, w: w - 46, h: 180 };
-      drawSketchBox(ctx, emptyBox, { dashed: true });
-      ctx.fillStyle = PALETTE.inkSoft;
-      ctx.font = `500 14px ${FONT_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText('暂无错题记录！', emptyBox.x + emptyBox.w / 2, emptyBox.y + 76);
-      ctx.font = `400 12.5px ${FONT_SANS}`;
-      ctx.fillText('爬塔途中答错的题目会自动整理到这里供随时复盘。', emptyBox.x + emptyBox.w / 2, emptyBox.y + 104);
+    const r = this.run;
+    if (
+      this.screen !== 'run' ||
+      !r ||
+      this.activeQuiz ||
+      this.quizFeedback ||
+      this.popup ||
+      this.deckModal
+    )
       return;
-    }
-
-    const perPage = 3;
-    const maxPage = Math.max(0, Math.ceil(list.length / perPage) - 1);
-    this.wrongBookPage = Math.min(this.wrongBookPage, maxPage);
-    const slice = list.slice(this.wrongBookPage * perPage, (this.wrongBookPage + 1) * perPage);
-
-    let y = top + 46;
-    const cardH = Math.floor((h - y - 62) / 3) - 8;
-
-    for (const item of slice) {
-      const box: Rect = { x: 26, y, w: w - 46, h: cardH };
-      drawSketchBox(ctx, box, {
-        fill: PALETTE.paperCard,
-        stroke: item.mastered ? PALETTE.okGreen : PALETTE.attackAccent,
-        lineWidth: 1.8,
-        headerBandColor: item.mastered ? '#DCFCE7' : '#FEE2E2',
-        headerHeight: 28,
-      });
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = item.mastered ? '#14532D' : '#991B1B';
-      ctx.font = `700 11.5px ${FONT_SANS}`;
-      ctx.fillText(
-        `${item.mastered ? '✓ 已掌握' : item.correctedOn ? '待隔日复测' : `待复习 (错 ${item.wrongCount} 次)`} · ${TOPIC_LABELS[item.question.topic]}`,
-        box.x + 10,
-        box.y + 19,
-      );
-
-      const retryBtn: Rect = { x: box.x + box.w - 86, y: box.y + 3, w: 78, h: 22 };
-      drawButton(ctx, retryBtn, '再练一次', 'charge', false, 11);
-      this.addHit(retryBtn, () => {
-        this.openStandaloneReviewQuiz(item.question);
-      });
-
-      ctx.fillStyle = PALETTE.ink;
-      ctx.font = `600 12px ${FONT_SANS}`;
-      const ph = drawWrappedText(ctx, item.question.prompt, box.x + 10, box.y + 45, box.w - 20, 16, 4);
-
-      ctx.fillStyle = PALETTE.inkSoft;
-      ctx.font = `400 11px ${FONT_SANS}`;
-      drawWrappedText(
-        ctx,
-        item.mastered ? '已经通过隔日复测' : item.correctedOn ? '改对了，次日或以后再答对一次即可掌握。' : '独立作答后查看解析，隔日再测加深记忆。',
-        box.x + 10,
-        box.y + 50 + ph,
-        box.w - 20,
-        15,
-        4,
-      );
-
-      y += cardH + 10;
-    }
-
-    const prevRect: Rect = { x: 26, y: h - 48, w: 110, h: 36 };
-    const nextRect: Rect = { x: w - 130, y: h - 48, w: 110, h: 36 };
-    drawButton(ctx, prevRect, '上一页', 'secondary', this.wrongBookPage <= 0, 12.5);
-    drawButton(ctx, nextRect, '下一页', 'secondary', this.wrongBookPage >= maxPage, 12.5);
-    if (this.wrongBookPage > 0) {
-      this.addHit(prevRect, () => {
-        this.wrongBookPage -= 1;
-      });
-    }
-    if (this.wrongBookPage < maxPage) {
-      this.addHit(nextRect, () => {
-        this.wrongBookPage += 1;
-      });
-    }
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = PALETTE.inkSoft;
-    ctx.font = `600 12px ${FONT_MONO}`;
-    ctx.fillText(`${this.wrongBookPage + 1} / ${maxPage + 1}`, w / 2, h - 25);
-  }
-
-  private openStandaloneReviewQuiz(original: Question): void {
-    const question = makeReviewQuestion(original, new SeededRng(Date.now()));
-    this.activeQuiz = {
-      title: '错题本专项重做',
-      subtitle: '先独立作答，隔日再答对才算掌握',
-      question,
-      totalSec: 25,
-      remainingSec: 25,
-      numericText: '',
-      selectedUnit: null,
-      onSubmit: (sub: QuizSubmission) => {
-        this.activeQuiz = null;
-        const res = validateQuizSubmission(question, sub);
-        const mastered = res.correct && recordReviewSuccess(question);
-        if (res.correct) sound.playCorrect();
-        else {
-          sound.playWrong();
-          recordWrongQuestionToStorage(question, formatSubmissionSummary(question, sub));
-        }
-        this.quizFeedback = {
-          title: mastered ? '通过隔日复测 · 已掌握' : res.correct ? '已改对 · 请隔日再测' : '仍需留意关键概念',
-          topic: question.topic,
-          result: res,
-          onContinue: () => {
-            this.quizFeedback = null;
-          },
-        };
-      },
-    };
-  }
-
-  private renderLeaderboardScreen(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    const top = this.safeTop + 10;
-    const unitMeta = getUnitModeMeta(this.selectedUnit);
-    const backBtn: Rect = { x: 26, y: top, w: 84, h: 34 };
-    drawButton(ctx, backBtn, '← 返回', 'secondary', false, 13);
-    this.addHit(backBtn, () => {
-      this.screen = 'home';
-    });
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 17px ${FONT_SANS}`;
-    ctx.fillText(`${unitMeta.shortLabel} · 本机战绩`, 122, top + 23);
-
-    const tabW = (w - 46 - 8) / 2;
-    const t1: Rect = { x: 26, y: top + 44, w: tabW, h: 34 };
-    const t2: Rect = { x: 26 + tabW + 8, y: top + 44, w: tabW, h: 34 };
-    drawButton(
-      ctx,
-      t1,
-      this.leaderboardDailyOnly ? '今日 · 每日挑战' : '本周 · 本机',
-      'secondary',
-      false,
-      12,
-    );
-    this.addHit(t1, () => {
-      this.leaderboardDailyOnly = !this.leaderboardDailyOnly;
-    });
-
-    drawButton(
-      ctx,
-      t2,
-      this.leaderboardFilterClass ? `仅看 ${this.profile.classCode}` : '看全部班级',
-      'secondary',
-      false,
-      12,
-    );
-    this.addHit(t2, () => {
-      this.leaderboardFilterClass = !this.leaderboardFilterClass;
-    });
-
-    const todayKey = getDailyDateKey();
-    let entries = loadLeaderboard(this.selectedUnit).filter((e) => inCurrentWeek(e.dateKey));
-    if (this.leaderboardDailyOnly) {
-      entries = entries.filter(
-        (e) =>
-          e.dateKey === todayKey &&
-          e.seedString === getDailySeedString(todayKey, unitMeta.code),
-      );
-    }
-    if (this.leaderboardFilterClass) {
-      entries = entries.filter((e) => e.classCode === this.profile.classCode);
-    }
-
-    const listBox: Rect = { x: 26, y: top + 88, w: w - 46, h: h - top - 150 };
-    drawSketchBox(ctx, listBox, { fill: PALETTE.paperCard });
-
-    if (entries.length === 0) {
-      ctx.fillStyle = PALETTE.inkSoft;
-      ctx.font = `500 13.5px ${FONT_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText('本机还没有符合条件的战绩', listBox.x + listBox.w / 2, listBox.y + 80);
-    } else {
-      entries.slice(0, 9).forEach((e, idx) => {
-        const ry = listBox.y + 14 + idx * 48;
-        if (ry + 40 > listBox.y + listBox.h) return;
-        ctx.fillStyle = idx === 0 ? '#FEF3C7' : idx % 2 === 0 ? '#F8FAFC' : '#FFFFFF';
-        ctx.fillRect(listBox.x + 8, ry, listBox.w - 16, 42);
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = idx < 3 ? PALETTE.goldAmber : PALETTE.inkSoft;
-        ctx.font = `700 14px ${FONT_MONO}`;
-        ctx.fillText(`#${idx + 1}`, listBox.x + 16, ry + 26);
-
-        ctx.fillStyle = PALETTE.ink;
-        ctx.font = `700 13px ${FONT_SANS}`;
-        ctx.fillText(`${e.playerName} (${e.classCode})`, listBox.x + 48, ry + 18);
-
-        ctx.fillStyle = PALETTE.inkSoft;
-        ctx.font = `400 11px ${FONT_SANS}`;
-        ctx.fillText(
-          `${e.victory ? '★通关' : `第${e.floorReached}层`} · 答对率 ${e.accuracyPct}%`,
-          listBox.x + 48,
-          ry + 35,
-        );
-
-        ctx.textAlign = 'right';
-        ctx.fillStyle = PALETTE.defenseAccent;
-        ctx.font = `700 15px ${FONT_MONO}`;
-        ctx.fillText(`${e.score} 分`, listBox.x + listBox.w - 16, ry + 26);
-      });
-    }
-
-    const shareBtn: Rect = { x: 26, y: h - 52, w: w - 46, h: 40 };
-    drawButton(ctx, shareBtn, '分享班级码与今日挑战口令拉同学比拼', 'charge', false, 13);
-    this.addHit(shareBtn, () => {
-      const seed = getDailySeedString(todayKey, unitMeta.code);
-      shareChallengeText(
-        `【${unitMeta.title}】我在班级 ${this.profile.classCode} 发起今日同种挑战（种子 ${seed}），来比谁先通关！`,
-        { seedString: seed, classCode: this.profile.classCode, unitId: this.selectedUnit },
-      ).then((msg) => this.showToast(msg));
-    });
-  }
-
-  private renderRunScreen(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    run: RunState,
-    timeSec: number,
-  ): void {
-    const hudBottom = this.renderRunHud(ctx, w, run);
-
-    switch (run.phase) {
-      case 'map':
-        this.renderMapPhase(ctx, w, h, hudBottom, run, timeSec);
-        break;
-      case 'battle':
-        this.renderBattlePhase(ctx, w, h, hudBottom, run, timeSec);
-        break;
-      case 'reward':
-        this.renderRewardPhase(ctx, w, h, hudBottom, run);
-        break;
-      case 'rest':
-        this.renderRestPhase(ctx, w, h, hudBottom, run);
-        break;
-      case 'shop':
-        this.renderShopPhase(ctx, w, h, hudBottom, run);
-        break;
-      case 'event':
-        this.renderEventPhase(ctx, w, h, hudBottom, run);
-        break;
-      case 'victory':
-      case 'defeat':
-        this.renderSettlementPhase(ctx, w, h, hudBottom, run);
-        break;
-    }
-  }
-
-  private renderRunHud(ctx: CanvasRenderingContext2D, w: number, run: RunState): number {
-    const y = this.safeTop;
-    const box: Rect = { x: 22, y, w: w - 34, h: 66 };
-    drawSketchBox(ctx, box, {
-      fill: '#FFFDF7',
-      stroke: PALETTE.ink,
-      lineWidth: 1.8,
-      radius: 10,
-      shadowOffset: 2,
-    });
-
-    // Top row stats: Unit/Floor, HP, Gold, Deck, Menu
-    const catalog = getCatalogForUnit(run.unitId);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 12.5px ${FONT_MONO}`;
-    const unitBadge = run.unitId === 'U1+U4+U5' ? 'ALL' : run.unitId;
-    ctx.fillText(`${unitBadge} F${run.floor}/15`, box.x + 8, box.y + 21);
-
-    ctx.fillStyle = PALETTE.hpRed;
-    ctx.fillText(`♥${run.hp}/${run.maxHp}`, box.x + 104, box.y + 21);
-
-    ctx.fillStyle = PALETTE.goldAmber;
-    ctx.fillText(`￥${run.gold}`, box.x + 178, box.y + 21);
-
-    const deckBtn: Rect = { x: box.x + box.w - 154, y: box.y + 5, w: 68, h: 24 };
-    drawButton(ctx, deckBtn, `牌组(${run.deck.length})`, 'secondary', false, 11);
-    this.addHit(deckBtn, () => {
-      this.deckModal = {
-        mode: 'view',
-        title: '当前实验手稿牌组',
-        cards: [...run.deck],
-        scrollY: 0,
-        onClose: () => {
-          this.deckModal = null;
-        },
-      };
-    });
-
-    const homeBtn: Rect = { x: box.x + box.w - 80, y: box.y + 5, w: 72, h: 24 };
-    drawButton(ctx, homeBtn, '暂存回封面', 'ghost', false, 11);
-    this.addHit(homeBtn, () => {
-      saveActiveRun(run);
-      this.screen = 'home';
-    });
-
-    // Second row: Relics strip
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.inkMuted;
-    ctx.font = `600 10.5px ${FONT_SANS}`;
-    ctx.fillText('器材:', box.x + 10, box.y + 49);
-
-    let rx = box.x + 42;
-    for (const rid of run.relicIds) {
-      const rdef = catalog.relics.find((r) => r.id === rid);
-      if (!rdef) continue;
-      const rw = 26;
-      if (rx + rw > box.x + box.w - 8) break;
-      const rr: Rect = { x: rx, y: box.y + 32, w: rw, h: 26 };
-      drawSketchBox(ctx, rr, {
-        fill: '#1E293B',
-        stroke: '#CA8A04',
-        lineWidth: 1.4,
-        radius: 6,
-        shadowOffset: 0,
-      });
-      drawSprite(ctx, getRelicSprite(rid), rr.x + 3, rr.y + 3, 20, 20);
-      this.addHit(rr, () => {
-        this.showToast(`【${rdef.name}】${rdef.description}`, 3400);
-      });
-      rx += rw + 5;
-    }
-
-    return box.y + box.h + 8;
-  }
-
-  private renderMapPhase(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    topY: number,
-    run: RunState,
-    timeSec: number,
-  ): void {
-    const titleH = 30;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 14px ${FONT_SANS}`;
-    ctx.fillText(
-      `实验塔路线图（点闪烁节点前进 · 种子 ${run.seedString}）`,
-      26,
-      topY + 18,
-    );
-
-    const mapArea: Rect = { x: 22, y: topY + titleH, w: w - 34, h: h - topY - titleH - 46 };
-    drawSketchBox(ctx, mapArea, { fill: 'rgba(255, 253, 247, 0.85)', shadowOffset: 2 });
-
-    const nextNodes = new Set(getAvailableNextNodes(run).map((n) => n.id));
-    const rowStep = 62;
-    const contentTop = mapArea.y + 36 - this.mapScrollY;
-
-    const nodePos = (floor: number, col: number) => {
-      const ny = contentTop + (15 - floor) * rowStep;
-      const nx =
-        floor === 15
-          ? mapArea.x + mapArea.w / 2
-          : mapArea.x + 54 + col * ((mapArea.w - 108) / 3);
-      return { x: nx, y: ny };
-    };
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(mapArea.x + 2, mapArea.y + 2, mapArea.w - 4, mapArea.h - 4);
-    ctx.clip();
-
-    // Draw connecting dashed ink edges
-    for (const node of run.mapNodes) {
-      const p1 = nodePos(node.floor, node.col);
-      for (const nid of node.nextIds) {
-        const child = run.mapNodes.find((n) => n.id === nid);
-        if (!child) continue;
-        const p2 = nodePos(child.floor, child.col);
-        const activeEdge = node.id === run.currentNodeId && nextNodes.has(child.id);
-        ctx.save();
-        ctx.strokeStyle = activeEdge ? PALETTE.chargePurple : 'rgba(71, 85, 105, 0.35)';
-        ctx.lineWidth = activeEdge ? 2.4 : 1.4;
-        ctx.setLineDash(activeEdge ? [] : [4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-        ctx.restore();
+    if (r.battle?.victory && r.phase === 'battle') {
+      if (!this.pendingVictory) this.pendingVictory = performance.now() + 430;
+      if (performance.now() >= this.pendingVictory) {
+        this.pendingVictory = 0;
+        proceedAfterBattleVictory(r, getCatalogForUnit(r.unitId));
+        this.clearAction();
+        saveActiveRun(r);
       }
     }
-
-    // Floor labels + nodes
-    for (let f = 1; f <= 15; f++) {
-      const py = contentTop + (15 - f) * rowStep;
-      if (py < mapArea.y - 30 || py > mapArea.y + mapArea.h + 30) continue;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = PALETTE.inkMuted;
-      ctx.font = `600 10.5px ${FONT_MONO}`;
-      ctx.fillText(`${f}F`, mapArea.x + 8, py + 4);
-    }
-
-    for (const node of run.mapNodes) {
-      const pos = nodePos(node.floor, node.col);
-      if (pos.y < mapArea.y - 26 || pos.y > mapArea.y + mapArea.h + 26) continue;
-
-      const isSelectable = nextNodes.has(node.id);
-      const isCurrent = node.id === run.currentNodeId;
-      const style = mapNodeBadge(node.type);
-      const r = node.type === 'boss' ? 23 : 18;
-
-      if (isSelectable) {
-        const pulse = 3 + Math.sin(timeSec * 5) * 2.5;
-        ctx.strokeStyle = PALETTE.chargePurple;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, r + pulse, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = node.visited ? '#E2E8F0' : style.bg;
-      ctx.strokeStyle = isCurrent ? PALETTE.okGreen : isSelectable ? PALETTE.chargePurple : style.stroke;
-      ctx.lineWidth = isCurrent || isSelectable ? 2.6 : 1.6;
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      if (node.visited) {
-        ctx.fillStyle = '#64748B';
-        ctx.font = `700 13px ${FONT_SANS}`;
-        ctx.textAlign = 'center';
-        ctx.fillText('✓', pos.x, pos.y + 5);
-      } else {
-        const iconSize = node.type === 'boss' ? 30 : 22;
-        drawSprite(
-          ctx,
-          MAP_NODE_SPRITES[node.type],
-          Math.round(pos.x - iconSize / 2),
-          Math.round(pos.y - iconSize / 2),
-          iconSize,
-          iconSize,
-        );
-      }
-
-      if (isSelectable) {
-        this.addHit({ x: pos.x - r - 6, y: pos.y - r - 6, w: (r + 6) * 2, h: (r + 6) * 2 }, () => {
-          this.vfx.clearAll();
-          enterMapNode(run, node.id, getCatalogForUnit(run.unitId));
-          this.selectedHandCardUid = null;
-          this.selectedEnemyUid = run.battle?.enemies[0]?.uid ?? null;
-          saveActiveRun(run);
-        });
-      }
-    }
-    ctx.restore();
-
-    // Map Scroll buttons at bottom
-    const upBtn: Rect = { x: 22, y: h - 38, w: 120, h: 30 };
-    const curBtn: Rect = { x: w / 2 - 52, y: h - 38, w: 116, h: 30 };
-    const dnBtn: Rect = { x: w - 132, y: h - 38, w: 120, h: 30 };
-    drawButton(ctx, upBtn, '▲ 看高层(Boss)', 'ghost', false, 11.5);
-    drawButton(ctx, curBtn, '定位当前层', 'secondary', false, 11.5);
-    drawButton(ctx, dnBtn, '▼ 看低层(起点)', 'ghost', false, 11.5);
-    this.addHit(upBtn, () => {
-      this.mapScrollY = Math.max(0, this.mapScrollY - 180);
-    });
-    this.addHit(curBtn, () => this.scrollToCurrentMapFloor());
-    this.addHit(dnBtn, () => {
-      this.mapScrollY = Math.min(620, this.mapScrollY + 180);
-    });
-  }
-
-  private renderBattlePhase(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    topY: number,
-    run: RunState,
-    timeSec: number,
-  ): void {
-    const battle = run.battle;
-    if (!battle) return;
-    const catalog = getCatalogForUnit(run.unitId);
-    const unitMeta = getUnitModeMeta(run.unitId);
-
-    if (battle.victory && this.quizFeedback) return;
-    if (battle.victory) {
-      proceedAfterBattleVictory(run, catalog);
-      if (run.phase === 'victory') sound.playVictory();
-      saveActiveRun(run);
-      return;
-    }
-
-    const livingEnemies = battle.enemies.filter((e) => e.hp > 0);
-    if (!this.selectedEnemyUid || !livingEnemies.some((e) => e.uid === this.selectedEnemyUid)) {
-      this.selectedEnemyUid = livingEnemies[0]?.uid ?? null;
-    }
-
-    // 1. Dark Stone-Tiled Confrontation Stage (Hero Left vs Enemies Right!)
-    const arena: Rect = { x: 22, y: topY, w: w - 34, h: 218 };
-    drawSketchBox(ctx, arena, {
-      fill: '#0F172A',
-      stroke: PALETTE.ink,
-      lineWidth: 2.2,
-      radius: 12,
-      shadowOffset: 3,
-    });
-
-    ctx.save();
-    roundRectPath(ctx, arena.x + 2, arena.y + 2, arena.w - 4, arena.h - 4, 10);
-    ctx.clip();
-
-    // Tiled back wall + laboratory marble floor
-    for (let tx = arena.x; tx < arena.x + arena.w; tx += 32) {
-      drawSprite(ctx, 'tile_wall_a', tx, arena.y, 32, 32);
-      drawSprite(ctx, 'tile_wall_a', tx, arena.y + 32, 32, 32);
-      drawSprite(ctx, 'tile_wall_a', tx, arena.y + 64, 32, 32);
-      drawSprite(ctx, 'tile_wall_a', tx, arena.y + 96, 32, 32);
-      drawSprite(ctx, 'tile_floor_a', tx, arena.y + 128, 32, 32);
-      drawSprite(ctx, 'tile_floor_a', tx, arena.y + 160, 32, 32);
-      drawSprite(ctx, 'tile_floor_a', tx, arena.y + 192, 32, 32);
-    }
-
-    // Atmospheric vignette & subtle unit-themed stage spotlight
-    const stageWash = ctx.createLinearGradient(arena.x, arena.y, arena.x, arena.y + arena.h);
-    stageWash.addColorStop(0, `${unitMeta.stageBgTop}BF`);
-    stageWash.addColorStop(0.55, `${unitMeta.stageBgBottom}77`);
-    stageWash.addColorStop(1, `${unitMeta.stageBgTop}CC`);
-    ctx.fillStyle = stageWash;
-    ctx.fillRect(arena.x, arena.y, arena.w, arena.h);
-
-    // Subtle chalk formulas etched on laboratory wall
-    ctx.fillStyle = 'rgba(203, 213, 225, 0.22)';
-    ctx.font = `700 10.5px ${FONT_MONO}`;
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      fitSingleLineText(ctx, unitMeta.chalkFormulas, arena.w - 28),
-      arena.x + 14,
-      arena.y + 21,
-    );
-
-    // Floor horizon trim line
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(arena.x, arena.y + 128);
-    ctx.lineTo(arena.x + arena.w, arena.y + 128);
-    ctx.stroke();
-
-    // --- LEFT SIDE: PHYSICIST HERO SPRITE ---
-    const heroAnim = this.vfx.getEntityAnim('hero', run.hp);
-    const heroCx = arena.x + 68 + heroAnim.lungeX;
-    const heroCy = arena.y + 114 + Math.sin(timeSec * 3.2) * 2.2;
-    this.lastHeroCoord = { x: heroCx, y: heroCy };
-
-    // Ground shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
-    ctx.beginPath();
-    ctx.ellipse(heroCx, arena.y + 144, 28, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Charge golden glow aura
-    if (heroAnim.chargeGlow > 0 || battle.playerStatuses.momentum > 0) {
-      const auraR = 40 + Math.sin(timeSec * 6) * 3;
-      const g = ctx.createRadialGradient(heroCx, heroCy, 8, heroCx, heroCy, auraR);
-      g.addColorStop(0, 'rgba(250, 204, 21, 0.36)');
-      g.addColorStop(1, 'rgba(250, 204, 21, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(heroCx, heroCy, auraR, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Hero CC0 sprite
-    drawSprite(ctx, HERO_SPRITE, Math.round(heroCx - 32), Math.round(heroCy - 32), 64, 64);
-
-    // Hero red hit-flash overlay
-    if (heroAnim.hitFlash > 0) {
-      ctx.fillStyle = `rgba(239, 68, 68, ${Math.min(0.6, heroAnim.hitFlash * 2)})`;
-      ctx.beginPath();
-      ctx.arc(heroCx, heroCy, 28, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Glowing cyan shield dome when playerBuffer > 0
-    if (battle.playerBuffer > 0 || heroAnim.shieldPulse > 0) {
-      ctx.save();
-      ctx.strokeStyle = heroAnim.shieldPulse > 0 ? '#7DD3FC' : 'rgba(56, 189, 248, 0.85)';
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-      ctx.lineWidth = heroAnim.shieldPulse > 0 ? 3 : 2;
-      ctx.beginPath();
-      ctx.arc(heroCx, heroCy, 36 + (heroAnim.shieldPulse > 0 ? 3 : 0), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Hero label + delayed smooth HP bar
-    ctx.fillStyle = '#E2E8F0';
-    ctx.font = `700 11px ${FONT_SANS}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('物理学家', heroCx, arena.y + 162);
-
-    const hBarW = 86;
-    const hBarX = heroCx - hBarW / 2;
-    const hBarY = arena.y + 168;
-    ctx.fillStyle = '#1E293B';
-    ctx.fillRect(hBarX, hBarY, hBarW, 11);
-    ctx.fillStyle = '#FACC15';
-    ctx.fillRect(hBarX, hBarY, hBarW * Math.max(0, heroAnim.displayHp / run.maxHp), 11);
-    ctx.fillStyle = '#22C55E';
-    ctx.fillRect(hBarX, hBarY, hBarW * Math.max(0, run.hp / run.maxHp), 11);
-    ctx.strokeStyle = '#94A3B8';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(hBarX, hBarY, hBarW, 11);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `700 9px ${FONT_MONO}`;
-    ctx.fillText(`${run.hp}/${run.maxHp}`, heroCx, hBarY + 8.5);
-
-    if (battle.playerBuffer > 0) {
-      ctx.fillStyle = '#38BDF8';
-      ctx.font = `800 11px ${FONT_MONO}`;
-      ctx.fillText(`🛡 缓冲 ${battle.playerBuffer}`, heroCx, hBarY + 24);
-    }
-
-    // --- RIGHT SIDE: ENEMY SPRITE FORMATION ---
-    const count = battle.enemies.length;
-    const rightStart = arena.x + 132;
-    const rightW = arena.x + arena.w - rightStart - 8;
-    const slotW = rightW / Math.max(1, count);
-
-    battle.enemies.forEach((enemy, idx) => {
-      const sx = rightStart + idx * slotW;
-      const eAnim = this.vfx.getEntityAnim(enemy.uid, enemy.hp);
-      const cx = sx + slotW / 2 + eAnim.lungeX;
-      const cy = arena.y + 106 + Math.cos(timeSec * 2.6 + idx * 1.4) * 2.5;
-      this.lastEnemyCoords.set(enemy.uid, { x: cx, y: cy });
-
-      if (enemy.hp <= 0) {
-        ctx.fillStyle = '#64748B';
-        ctx.font = `600 11.5px ${FONT_SANS}`;
-        ctx.textAlign = 'center';
-        ctx.fillText(`${enemy.name} (已清除)`, sx + slotW / 2, arena.y + 114);
-        return;
-      }
-
-      const isTarget = enemy.uid === this.selectedEnemyUid;
-      if (count > 1) {
-        const targetBox: Rect = { x: sx + 2, y: arena.y + 8, w: slotW - 4, h: arena.h - 14 };
-        if (isTarget) {
-          ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([4, 3]);
-          roundRectPath(ctx, targetBox.x, targetBox.y, targetBox.w, targetBox.h, 8);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        this.addHit(targetBox, () => {
-          this.selectedEnemyUid = enemy.uid;
-        });
-      }
-
-      // Intent Bubble above enemy head
-      const intentStr = formatEnemyIntent(enemy, battle.playerStatuses.cushionTurns > 0);
-      const ibW = Math.min(176, slotW - 4);
-      const ibRect: Rect = { x: cx - ibW / 2, y: arena.y + 28, w: ibW, h: 22 };
-      ctx.fillStyle = 'rgba(153, 27, 27, 0.92)';
-      roundRectPath(ctx, ibRect.x, ibRect.y, ibRect.w, ibRect.h, 11);
-      ctx.fill();
-      ctx.strokeStyle = '#FCA5A5';
-      ctx.lineWidth = 1.2;
-      roundRectPath(ctx, ibRect.x, ibRect.y, ibRect.w, ibRect.h, 11);
-      ctx.stroke();
-      ctx.fillStyle = '#FFFDF7';
-      ctx.font = `700 10.5px ${FONT_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(fitSingleLineText(ctx, intentStr, ibW - 10), cx, ibRect.y + 15);
-
-      // Ground shadow
-      const sprSize = enemy.tier === 'boss' ? 78 : enemy.tier === 'elite' ? 70 : 62;
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-      ctx.beginPath();
-      ctx.ellipse(cx, arena.y + 144, sprSize * 0.42, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Active Hexagonal Topic Shield Field behind & around Elite/Boss
-      const hasShield = Boolean(enemy.topicShield && !enemy.topicShield.shattered);
-      if (hasShield) {
-        ctx.save();
-        ctx.strokeStyle = '#38BDF8';
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.16)';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const ang = timeSec * 0.7 + (i * Math.PI) / 3;
-          const px = cx + Math.cos(ang) * (sprSize * 0.58);
-          const py = cy + Math.sin(ang) * (sprSize * 0.58);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // OpenGameArt CC0 Monster Sprite!
-      drawSprite(
-        ctx,
-        getEnemySprite(enemy.defId),
-        Math.round(cx - sprSize / 2),
-        Math.round(cy - sprSize / 2),
-        sprSize,
-        sprSize,
-      );
-
-      // White/Red Hit Flash overlay on enemy
-      if (eAnim.hitFlash > 0) {
-        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.7, eAnim.hitFlash * 2.5)})`;
-        ctx.beginPath();
-        ctx.arc(cx, cy, sprSize * 0.42, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Enemy Name + Smooth Delayed HP Bar
-      ctx.fillStyle = '#F8FAFC';
-      ctx.font = `700 11.5px ${FONT_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(fitSingleLineText(ctx, enemy.name, slotW - 4), cx, arena.y + 157);
-
-      const hpW = Math.min(148, slotW - 10);
-      const hpX = cx - hpW / 2;
-      const hpY = arena.y + 162;
-      ctx.fillStyle = '#1E293B';
-      ctx.fillRect(hpX, hpY, hpW, 11);
-      ctx.fillStyle = '#FACC15';
-      ctx.fillRect(hpX, hpY, hpW * Math.max(0, eAnim.displayHp / enemy.maxHp), 11);
-      ctx.fillStyle = '#EF4444';
-      ctx.fillRect(hpX, hpY, hpW * Math.max(0, enemy.hp / enemy.maxHp), 11);
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(hpX, hpY, hpW, 11);
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = `700 9px ${FONT_MONO}`;
-      const bufTxt = enemy.buffer > 0 ? ` +🛡${enemy.buffer}` : '';
-      ctx.fillText(`${enemy.hp}/${enemy.maxHp}${bufTxt}`, cx, hpY + 8.5);
-
-      // Enemy status tags
-      const tags: string[] = [];
-      if (enemy.statuses.dampingTurns > 0) tags.push(`阻尼${enemy.statuses.dampingTurns}`);
-      if (enemy.statuses.stressTurns > 0) tags.push(`易伤${enemy.statuses.stressTurns}`);
-      if (enemy.statuses.turbulence > 0) tags.push(`湍流${enemy.statuses.turbulence}`);
-      if (enemy.statuses.strength > 0) tags.push(`强+${enemy.statuses.strength}`);
-      if (tags.length > 0 && !hasShield) {
-        ctx.fillStyle = '#FDE047';
-        ctx.font = `700 9.5px ${FONT_SANS}`;
-        ctx.fillText(tags.join('·'), cx, hpY + 23);
-      }
-
-      // Topic Shield Break Button inside lower arena
-      if (hasShield && enemy.topicShield) {
-        const sbW = Math.min(176, slotW - 4);
-        const sbRect: Rect = { x: cx - sbW / 2, y: arena.y + 180, w: sbW, h: 30 };
-        const cd = enemy.topicShield.cooldownThisTurn;
-        const topicShort = TOPIC_LABELS[enemy.topicShield.topic].slice(0, 4);
-        drawButton(
-          ctx,
-          sbRect,
-          cd ? '本回合已尝试破盾' : `⚡破盾(${topicShort}·${enemy.topicShield.chargesRemaining}层)`,
-          'charge',
-          cd,
-          10.5,
-        );
-        if (!cd) {
-          this.addHit(sbRect, () => this.triggerTopicShieldQuiz(run, enemy.uid));
-        }
-      } else if (enemy.topicShield && enemy.topicShield.shattered) {
-        ctx.fillStyle = '#4ADE80';
-        ctx.font = `700 10.5px ${FONT_SANS}`;
-        ctx.fillText('✓ 考点护盾已击破', cx, arena.y + 196);
-      }
-    });
-
-    ctx.restore();
-
-    // 2. Player Status & Energy Strip
-    const midY = arena.y + arena.h + 6;
-    const statusBox: Rect = { x: 22, y: midY, w: w - 34, h: 66 };
-    drawSketchBox(ctx, statusBox, { fill: '#F8FAFC', shadowOffset: 1 });
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.defenseAccent;
-    ctx.font = `700 13px ${FONT_SANS}`;
-    ctx.fillText(
-      `⚡能量 ${battle.energy}/${battle.maxEnergy}   🛡缓冲 ${battle.playerBuffer}`,
-      statusBox.x + 10,
-      statusBox.y + 20,
-    );
-
-    const pTags: string[] = [];
-    const ps = battle.playerStatuses;
-    if (ps.momentum > 0) pTags.push(`动量p+${ps.momentum}`);
-    if (ps.elasticStore > 0) pTags.push(`储能+${ps.elasticStore}`);
-    if (ps.cushionTurns > 0) pTags.push(`延时减伤(${ps.cushionTurns})`);
-    if (ps.terminalVelocity > 0) pTags.push(`终端速度×${ps.terminalVelocity}`);
-    if (ps.inertia > 0) pTags.push(`惯性×${ps.inertia}`);
-    if (ps.weakenedTurns > 0) pTags.push(`视差干扰(${ps.weakenedTurns})`);
-
-    ctx.fillStyle = PALETTE.inkSoft;
-    ctx.font = `600 10.5px ${FONT_SANS}`;
-    const statusLine =
-      pTags.length > 0
-        ? pTags.join(' | ')
-        : `抽牌堆 ${battle.drawPile.length} · 弃牌堆 ${battle.discardPile.length}`;
-    ctx.fillText(
-      fitSingleLineText(ctx, statusLine, statusBox.w - 110),
-      statusBox.x + 10,
-      statusBox.y + 40,
-    );
-
-    const lastLog = battle.battleLog[battle.battleLog.length - 1] ?? '';
-    ctx.fillStyle = PALETTE.inkMuted;
-    ctx.font = `400 10.5px ${FONT_SANS}`;
-    ctx.fillText(
-      fitSingleLineText(ctx, lastLog, statusBox.w - 110),
-      statusBox.x + 10,
-      statusBox.y + 57,
-    );
-
-    const endTurnRect: Rect = {
-      x: statusBox.x + statusBox.w - 94,
-      y: statusBox.y + 12,
-      w: 86,
-      h: 42,
-    };
-    drawButton(ctx, endTurnRect, '结束回合', 'danger', false, 13);
-    this.addHit(endTurnRect, () => {
-      const hpBefore = run.hp;
-      const bufBefore = battle.playerBuffer;
-      const attackerUids = battle.enemies
-        .filter((e) => e.hp > 0 && (e.nextMove.damage ?? 0) > 0)
-        .map((e) => e.uid);
-
-      withRunRng(run, (rng) => endPlayerTurn(run, catalog, rng));
-
-      // Trigger juicy enemy counterattack VFX
-      for (const uid of attackerUids) {
-        const e = battle.enemies.find((x) => x.uid === uid);
-        this.vfx.triggerLunge(uid, -1, e?.hp ?? 0);
-      }
-      const hpLost = hpBefore - run.hp;
-      if (hpLost > 0) {
-        this.vfx.triggerHit('hero', run.hp);
-        this.vfx.triggerShake(Math.min(10, 4 + hpLost * 0.4), 0.25);
-        this.vfx.playerHurtFlash = 0.85;
-        this.vfx.spawnSlash(this.lastHeroCoord.x, this.lastHeroCoord.y, '#EF4444');
-        this.vfx.spawnBurst(this.lastHeroCoord.x, this.lastHeroCoord.y, '#EF4444', 14);
-        this.vfx.spawnFloat(`-${hpLost}`, this.lastHeroCoord.x, this.lastHeroCoord.y - 24, '#FCA5A5', 22);
-      } else if (attackerUids.length > 0 && bufBefore > 0) {
-        this.vfx.triggerShieldPulse('hero', run.hp);
-        this.vfx.spawnRing(this.lastHeroCoord.x, this.lastHeroCoord.y, 52, '#38BDF8');
-        this.vfx.spawnFloat('🛡 完美格挡!', this.lastHeroCoord.x, this.lastHeroCoord.y - 24, '#7DD3FC', 15);
-      }
-      this.selectedHandCardUid = null;
-      saveActiveRun(run);
-    });
-
-    // 3. Selected Card Action Bar (Direct Play vs 10s Charge Quiz!)
-    const actY = statusBox.y + statusBox.h + 6;
-    const selectedInst = battle.hand.find((c) => c.uid === this.selectedHandCardUid) ?? battle.hand[0] ?? null;
-    if (selectedInst) {
-      this.selectedHandCardUid = selectedInst.uid;
-    }
-
-    const actBox: Rect = { x: 22, y: actY, w: w - 34, h: 74 };
-    drawSketchBox(ctx, actBox, { fill: '#FFFDF7', shadowOffset: 1 });
-
-    if (selectedInst) {
-      const def = getCardDef(catalog, selectedInst.defId);
-      const stats = getCardStats(def, selectedInst.upgraded);
-      const canAfford = battle.energy >= stats.cost;
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = PALETTE.ink;
-      ctx.font = `700 11.5px ${FONT_SANS}`;
-      const selHeader = `已选：【${def.name}${selectedInst.upgraded ? '+' : ''}】(${stats.cost}费) — ${
-        def.canCharge && stats.chargeHint ? stats.chargeHint : def.physicsNote
-      }`;
-      ctx.fillText(
-        fitSingleLineText(ctx, selHeader, actBox.w - 20),
-        actBox.x + 10,
-        actBox.y + 18,
-      );
-
-      if (def.canCharge) {
-        const half = (actBox.w - 26) / 2;
-        const directBtn: Rect = { x: actBox.x + 10, y: actBox.y + 28, w: half, h: 38 };
-        const chargeBtn: Rect = { x: actBox.x + 16 + half, y: actBox.y + 28, w: half, h: 38 };
-
-        drawButton(ctx, directBtn, '直接打出 (基础)', 'primary', !canAfford, 12.5);
-        const timerSec = hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 15 : 10;
-        drawButton(ctx, chargeBtn, `⚡蓄力答题 (${timerSec}s强化!)`, 'charge', !canAfford, 12.5);
-
-        if (canAfford) {
-          this.addHit(directBtn, () => this.executePlayCard(run, selectedInst.uid, false));
-          this.addHit(chargeBtn, () => this.executePlayCard(run, selectedInst.uid, true));
-        }
-      } else {
-        const directBtn: Rect = { x: actBox.x + 10, y: actBox.y + 28, w: actBox.w - 20, h: 38 };
-        drawButton(ctx, directBtn, '打出此牌', 'primary', !canAfford, 13.5);
-        if (canAfford) {
-          this.addHit(directBtn, () => this.executePlayCard(run, selectedInst.uid, false));
-        }
-      }
-    } else {
-      ctx.fillStyle = PALETTE.inkMuted;
-      ctx.font = `500 12.5px ${FONT_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText('本回合手牌已打空，请点击右侧「结束回合」', actBox.x + actBox.w / 2, actBox.y + 42);
-    }
-
-    // 4. Hand Cards Grid (max 3 columns so every card stays wide and legible!)
-    const handTop = actBox.y + actBox.h + 8;
-    const handAvailH = h - handTop - 10;
-    const handCount = battle.hand.length;
-    const cols = handCount <= 2 ? 2 : 3;
-    const rows = Math.max(1, Math.ceil(handCount / cols));
-    const gap = 6;
-    const cardW = (w - 34 - gap * (cols - 1)) / cols;
-    const cardH = Math.min(136, Math.floor((handAvailH - gap * (rows - 1)) / rows));
-
-    battle.hand.forEach((inst, i) => {
-      const r = Math.floor(i / cols);
-      const c = i % cols;
-      const rect: Rect = {
-        x: 22 + c * (cardW + gap),
-        y: handTop + r * (cardH + gap),
-        w: cardW,
-        h: cardH,
-      };
-      const def = getCardDef(catalog, inst.defId);
-      const stats = getCardStats(def, inst.upgraded);
-      const isSel = inst.uid === this.selectedHandCardUid;
-      this.lastHandCoords.set(inst.uid, { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 });
-
-      drawMiniCard(ctx, rect, inst, catalog, isSel, battle.energy < stats.cost);
-      this.addHit(rect, () => {
-        if (this.selectedHandCardUid === inst.uid && !def.canCharge && battle.energy >= stats.cost) {
-          // Double-tap convenience for non-charge cards
-          this.executePlayCard(run, inst.uid, false);
-        } else {
-          this.selectedHandCardUid = inst.uid;
-        }
-      });
-    });
-  }
-
-  private triggerCardResolutionVfx(
-    run: RunState,
-    defId: string,
-    cardUid: string,
-    beforeSnapshot: { hpByEnemy: Map<string, number>; buffer: number; momentum: number },
-    chargedSuccess: boolean,
-  ): void {
-    const b = run.battle;
-    if (!b) return;
-    const def = getCardDef(getCatalogForUnit(run.unitId), defId);
-    const cat = categoryColors(def.category);
-    const startPt = this.lastHandCoords.get(cardUid) ?? { x: this.logicalW / 2, y: this.logicalH - 120 };
-
-    let totalDealt = 0;
-    let hitEnemyCoord = this.lastHeroCoord;
-
-    for (const e of b.enemies) {
-      const prevHp = beforeSnapshot.hpByEnemy.get(e.uid) ?? e.hp;
-      const dmg = Math.max(0, prevHp - e.hp);
-      if (dmg > 0) {
-        totalDealt += dmg;
-        const pos = this.lastEnemyCoords.get(e.uid) ?? { x: 280, y: 185 };
-        hitEnemyCoord = pos;
-        this.vfx.triggerHit(e.uid, e.hp);
-        this.vfx.spawnSlash(pos.x, pos.y, chargedSuccess ? '#FACC15' : '#F87171');
-        this.vfx.spawnBurst(pos.x, pos.y, chargedSuccess ? '#FACC15' : '#F87171', chargedSuccess ? 22 : 14);
-        this.vfx.spawnFloat(
-          chargedSuccess ? `⚡-${dmg}!` : `-${dmg}`,
-          pos.x,
-          pos.y - 26,
-          chargedSuccess ? '#FDE047' : '#FCA5A5',
-          chargedSuccess ? 23 : 19,
-        );
-      }
-    }
-
-    const isOffensive = def.category === 'attack' || totalDealt > 0;
-    this.vfx.spawnCardFlight(
-      startPt.x,
-      startPt.y,
-      isOffensive ? hitEnemyCoord.x : this.lastHeroCoord.x,
-      isOffensive ? hitEnemyCoord.y : this.lastHeroCoord.y,
-      getCardSprite(defId),
-      cat.bg,
-    );
-
-    if (isOffensive) {
-      this.vfx.triggerLunge('hero', 1, run.hp);
-      if (totalDealt >= 12 || chargedSuccess) {
-        this.vfx.triggerShake(chargedSuccess ? 8 : 5, 0.22);
-      }
-      if (def.base.baseEffects.some((ef) => ef.type === 'damage_all')) {
-        this.vfx.spawnRing(hitEnemyCoord.x, hitEnemyCoord.y, 90, '#F59E0B');
-      }
-    }
-
-    const bufGain = b.playerBuffer - beforeSnapshot.buffer;
-    if (bufGain > 0) {
-      this.vfx.triggerShieldPulse('hero', run.hp);
-      this.vfx.spawnRing(this.lastHeroCoord.x, this.lastHeroCoord.y, 54, '#38BDF8');
-      this.vfx.spawnBurst(this.lastHeroCoord.x, this.lastHeroCoord.y, '#38BDF8', 12);
-      this.vfx.spawnFloat(`+${bufGain} 缓冲`, this.lastHeroCoord.x, this.lastHeroCoord.y - 24, '#7DD3FC', 16);
-    }
-
-    const momGain = b.playerStatuses.momentum - beforeSnapshot.momentum;
-    if (momGain > 0) {
-      this.vfx.triggerChargeGlow('hero', run.hp);
-      this.vfx.spawnFloat(`+${momGain} 动量`, this.lastHeroCoord.x, this.lastHeroCoord.y - 44, '#FDE047', 14);
-    }
-
-    if (chargedSuccess) {
-      this.vfx.triggerChargeGlow('hero', run.hp);
-      this.vfx.spawnBurst(this.lastHeroCoord.x, this.lastHeroCoord.y, '#FACC15', 16);
-    }
-  }
-
-  private executePlayCard(run: RunState, cardUid: string, useCharge: boolean): void {
-    if (!run.battle) return;
-    const targetUid = this.selectedEnemyUid ?? undefined;
-    const cardInst = run.battle.hand.find((c) => c.uid === cardUid);
-    const cardDefId = cardInst?.defId ?? 'card_vector_strike';
-    const captureSnap = () => ({
-      hpByEnemy: new Map(run.battle!.enemies.map((e) => [e.uid, e.hp])),
-      buffer: run.battle!.playerBuffer,
-      momentum: run.battle!.playerStatuses.momentum,
-    });
-    const beforeSnap = captureSnap();
-
-    const catalog = getCatalogForUnit(run.unitId);
-    const res = withRunRng(run, (rng) =>
-      playCard(run, cardUid, useCharge, targetUid, catalog, rng),
-    );
-    if (res.error) {
-      this.showToast(res.error);
-      return;
-    }
-    if (!res.startedQuiz) {
-      sound.playCard();
-      this.triggerCardResolutionVfx(run, cardDefId, cardUid, beforeSnap, false);
-      this.selectedHandCardUid = null;
-      saveActiveRun(run);
-      return;
-    }
-
-    const pending = run.battle.pendingQuiz;
-    if (!pending) return;
-    this.activeQuiz = {
-      title: '⚡ 蓄力强化快答',
-      subtitle: '答对翻倍/触发特效；答错仍按基础效果出牌，无额外惩罚',
-      question: pending.question,
-      totalSec: pending.timeLimitSec,
-      remainingSec: pending.timeLimitSec,
-      numericText: '',
-      selectedUnit: null,
-      onSubmit: (sub: QuizSubmission) => {
-        this.activeQuiz = null;
-        const quizBeforeSnap = captureSnap();
-        const val = withRunRng(run, (rng) =>
-          resolveBattleQuiz(run, sub, catalog, rng, (q, sum) =>
-            recordWrongQuestionToStorage(q, sum, run.unitId),
-          ),
-        );
-        if (val.correct) sound.playCorrect();
-        else sound.playWrong();
-        this.selectedHandCardUid = null;
-        saveActiveRun(run);
-        this.quizFeedback = {
-          title: val.correct ? '蓄力成功！强化效果已触发' : '蓄力未中（已按基础效果打出）',
-          result: val, topic: pending.question.topic,
-          onContinue: () => {
-            this.quizFeedback = null;
-            this.triggerCardResolutionVfx(run, cardDefId, cardUid, quizBeforeSnap, val.correct);
-          },
-        };
-      },
-    };
-  }
-
-  private triggerTopicShieldQuiz(run: RunState, enemyUid: string): void {
-    const catalog = getCatalogForUnit(run.unitId);
-    const res = withRunRng(run, (rng) =>
-      startTopicShieldQuiz(run, enemyUid, catalog, rng),
-    );
-    if (res.error) {
-      this.showToast(res.error);
-      return;
-    }
-    const pending = run.battle?.pendingQuiz;
-    if (!pending) return;
-
-    this.activeQuiz = {
-      title: '⚡ 击破精英/Boss 考点护盾',
-      subtitle: '免费削去一层，最后一层触发共振与易伤',
-      question: pending.question,
-      totalSec: pending.timeLimitSec,
-      remainingSec: pending.timeLimitSec,
-      numericText: '',
-      selectedUnit: null,
-      onSubmit: (sub: QuizSubmission) => {
-        this.activeQuiz = null;
-        const val = withRunRng(run, (rng) =>
-          resolveBattleQuiz(run, sub, catalog, rng, (q, sum) =>
-            recordWrongQuestionToStorage(q, sum, run.unitId),
-          ),
-        );
-        const shield = run.battle?.enemies.find((e) => e.uid === enemyUid)?.topicShield;
-        const broken = Boolean(shield?.shattered);
-        if (val.correct) broken ? sound.playShieldBreak() : sound.playCorrect();
-        else sound.playWrong();
-        saveActiveRun(run);
-        this.quizFeedback = {
-          title: val.correct ? broken ? '考点护盾共振击破！' : `削去一层 · 还剩 ${shield?.chargesRemaining} 层` : '护盾暂未击穿（下回合可继续破盾）',
-          result: val, topic: pending.question.topic,
-          onContinue: () => {
-            this.quizFeedback = null;
-            if (val.correct && broken) {
-              const pos = this.lastEnemyCoords.get(enemyUid) ?? { x: 280, y: 185 };
-              const enemy = run.battle?.enemies.find((e) => e.uid === enemyUid);
-              this.vfx.triggerHit(enemyUid, enemy?.hp ?? 0);
-              this.vfx.triggerShake(10, 0.3);
-              this.vfx.spawnRing(pos.x, pos.y, 88, '#38BDF8');
-              this.vfx.spawnBurst(pos.x, pos.y, '#38BDF8', 26, 'shard');
-              this.vfx.spawnBurst(pos.x, pos.y, '#FDE047', 16, 'spark');
-              this.vfx.spawnFloat('⚡护盾击碎!', pos.x, pos.y - 32, '#38BDF8', 20);
-            }
-          },
-        };
-      },
-    };
-  }
-
-  private renderRewardPhase(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    topY: number,
-    run: RunState,
-  ): void {
-    const rw = run.reward;
-    if (!rw) return;
-    const catalog = getCatalogForUnit(run.unitId);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 18px ${FONT_SANS}`;
-    ctx.fillText('实验战果整理', 26, topY + 24);
-
-    let y = topY + 38;
-    if (!rw.goldClaimed) {
-      const gBtn: Rect = { x: 26, y, w: w - 46, h: 42 };
-      drawButton(ctx, gBtn, `￥ 领取实验经费 +${rw.goldEarned}`, 'charge', false, 14);
-      this.addHit(gBtn, () => {
-        claimRewardGold(run);
-        saveActiveRun(run);
-      });
-      y += 50;
-    }
-
-    if (rw.relicDroppedId && !rw.relicClaimed) {
-      const rdef = catalog.relics.find((r) => r.id === rw.relicDroppedId);
-      const rBtn: Rect = { x: 26, y, w: w - 46, h: 48 };
-      drawButton(
-        ctx,
-        rBtn,
-        `★ 拾取精英遗物：【${rdef?.name ?? ''}】`,
-        'success',
-        false,
-        13.5,
-      );
-      this.addHit(rBtn, () => {
-        claimRewardRelic(run, catalog);
-        if (rdef) this.showToast(`获得【${rdef.name}】：${rdef.description}`);
-        saveActiveRun(run);
-      });
-      y += 56;
-    }
-
-    ctx.fillStyle = PALETTE.inkSoft;
-    ctx.font = `600 13px ${FONT_SANS}`;
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      rw.cardPicked ? '✓ 已挑选新实验手稿入库' : '从以下 3 张实验手稿中选 1 张加入牌组（或跳过）：',
-      26,
-      y + 16,
-    );
-    y += 26;
-
-    if (!rw.cardPicked) {
-      const cardH = Math.min(138, Math.floor((h - y - 70) / 3) - 8);
-      for (const inst of rw.cardChoices) {
-        const def = getCardDef(catalog, inst.defId);
-        const stats = getCardStats(def, inst.upgraded);
-        const box: Rect = { x: 26, y, w: w - 46, h: cardH };
-        drawMiniCard(ctx, box, inst, catalog, false);
-
-        // Physics note on right half
-        ctx.textAlign = 'right';
-        ctx.fillStyle = PALETTE.inkMuted;
-        ctx.font = `400 10.5px ${FONT_SANS}`;
-        ctx.fillText(`耗能 ${stats.cost} · 点击选入卡组`, box.x + box.w - 10, box.y + box.h - 10);
-
-        this.addHit(box, () => {
-          pickRewardCard(run, inst.uid);
-          sound.playCard();
-          saveActiveRun(run);
-        });
-        y += cardH + 10;
-      }
-    }
-
-    const nextBtn: Rect = { x: 26, y: h - 54, w: w - 46, h: 44 };
-    drawButton(
-      ctx,
-      nextBtn,
-      rw.cardPicked ? '继续前往下一层 →' : '跳过选牌，继续爬塔 →',
-      'primary',
-      false,
-      14,
-    );
-    this.addHit(nextBtn, () => {
-      finishRewardPhase(run, catalog);
-      this.scrollToCurrentMapFloor();
-      saveActiveRun(run);
-    });
-  }
-
-  private renderRestPhase(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    topY: number,
-    run: RunState,
-  ): void {
-    const catalog = getCatalogForUnit(run.unitId);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 18px ${FONT_SANS}`;
-    ctx.fillText('实验室自习休息站（二选一）', 26, topY + 26);
-
-    const healPct = hasRelicEffect(run, catalog, 'maxhp12_rest36') ? 0.36 : 0.3;
-    const healAmt = Math.max(12, Math.round(run.maxHp * healPct));
-    const wrongCount = loadWrongBook(run.unitId).filter((x) => !x.mastered).length;
-
-    const c1: Rect = { x: 26, y: topY + 48, w: w - 46, h: 150 };
-    drawSketchBox(ctx, c1, {
-      fill: PALETTE.paperCard,
-      headerBandColor: '#DCFCE7',
-      headerHeight: 34,
-    });
-    ctx.fillStyle = '#14532D';
-    ctx.font = `700 15px ${FONT_SANS}`;
-    ctx.fillText('选项 A：课间休整回血', c1.x + 14, c1.y + 23);
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `500 13px ${FONT_SANS}`;
-    drawWrappedText(
-      ctx,
-      `放下器材喝杯热茶，立即回复 ${healAmt} 点生命值（当前 ${run.hp}/${run.maxHp}）。`,
-      c1.x + 14,
-      c1.y + 58,
-      c1.w - 28,
-      19,
-      3,
-    );
-    const b1: Rect = { x: c1.x + 14, y: c1.y + c1.h - 48, w: c1.w - 28, h: 36 };
-    drawButton(ctx, b1, `回复 +${healAmt} 生命`, 'success', run.restCompleted, 13.5);
-    if (!run.restCompleted) {
-      this.addHit(b1, () => {
-        const gained = restHeal(run, catalog);
-        this.showToast(`休整完毕，回复了 ${gained} 点生命！`);
-        saveActiveRun(run);
-      });
-    }
-
-    const c2: Rect = { x: 26, y: c1.y + c1.h + 18, w: w - 46, h: 175 };
-    drawSketchBox(ctx, c2, {
-      fill: PALETTE.paperCard,
-      headerBandColor: '#FEF08A',
-      headerHeight: 34,
-    });
-    ctx.fillStyle = '#4C1D95';
-    ctx.font = `700 15px ${FONT_SANS}`;
-    ctx.fillText('选项 B：错题复盘 → 升级卡牌', c2.x + 14, c2.y + 23);
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `500 13px ${FONT_SANS}`;
-    drawWrappedText(
-      ctx,
-      wrongCount > 0
-        ? `从你的错题本中抽取 1 道待攻克错题（当前有 ${wrongCount} 道），答对即可任选牌组中 1 张卡牌永久升级（+）！`
-        : '你的错题本目前零欠账！将抽取 1 道当前层巩固题，答对即可任选牌组中 1 张卡牌永久升级（+）！',
-      c2.x + 14,
-      c2.y + 58,
-      c2.w - 28,
-      19,
-      4,
-    );
-    const hasUpgradable = run.deck.some((c) => !c.upgraded);
-    const b2: Rect = { x: c2.x + 14, y: c2.y + c2.h - 48, w: c2.w - 28, h: 36 };
-    drawButton(
-      ctx,
-      b2,
-      hasUpgradable ? '⚡ 复习答题并升级 1 张牌' : '牌组已全部满级',
-      'charge',
-      run.restCompleted || !hasUpgradable,
-      13.5,
-    );
-    if (!run.restCompleted && hasUpgradable) {
-      this.addHit(b2, () => this.triggerRestUpgradeQuiz(run));
-    }
-
-    if (run.restCompleted) {
-      const leaveBtn: Rect = { x: 26, y: h - 56, w: w - 46, h: 44 };
-      drawButton(ctx, leaveBtn, '离开休息站，继续爬塔 →', 'primary', false, 14);
-      this.addHit(leaveBtn, () => {
-        leaveRestPhase(run);
-        this.scrollToCurrentMapFloor();
-        saveActiveRun(run);
-      });
-    }
-  }
-
-  private triggerRestUpgradeQuiz(run: RunState): void {
-    const catalog = getCatalogForUnit(run.unitId);
-    const wb = loadWrongBook(run.unitId);
-    const { question, fromNotebook } = drawRestReviewQuestion(run, wb, catalog);
-
-    this.activeQuiz = {
-      title: fromNotebook ? '✎ 错题本复盘挑战' : '✎ 实验室巩固复习题',
-      subtitle: '答对即可任选牌组中 1 张卡牌升级（+）！',
-      question,
-      totalSec: 22,
-      remainingSec: 22,
-      numericText: '',
-      selectedUnit: null,
-      onSubmit: (sub: QuizSubmission) => {
-        this.activeQuiz = null;
-        const res = validateQuizSubmission(question, sub);
-        run.stats.questionsAttempted += 1;
-        run.restCompleted = true;
-
-        if (res.correct) {
-          run.stats.questionsCorrect += 1;
-          sound.playCorrect();
-          if (fromNotebook) recordReviewSuccess(question);
-        } else {
-          sound.playWrong();
-          recordWrongQuestionToStorage(question, formatSubmissionSummary(question, sub), run.unitId);
-        }
-        saveActiveRun(run);
-
-        this.quizFeedback = {
-          title: res.correct ? '复习通过！请选择要升级的卡牌' : '复习未通过（已更新至错题本）',
-          topic: question.topic,
-          result: res,
-          onContinue: () => {
-            this.quizFeedback = null;
-            if (res.correct) {
-              const upgradables = run.deck.filter((c) => !c.upgraded);
-              if (upgradables.length > 0) {
-                this.deckModal = {
-                  mode: 'upgrade_pick',
-                  title: '点击选择 1 张卡牌升级（+）',
-                  cards: upgradables,
-                  scrollY: 0,
-                  onPickCard: (uid) => {
-                    const target = run.deck.find((c) => c.uid === uid);
-                    if (target) {
-                      target.upgraded = true;
-                      const def = getCardDef(catalog, target.defId);
-                      this.showToast(`【${def.name}+】升级完成！`);
-                    }
-                    this.deckModal = null;
-                    saveActiveRun(run);
-                  },
-                };
-              }
-            }
-          },
-        };
-      },
-    };
-  }
-
-  private renderShopPhase(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    topY: number,
-    run: RunState,
-  ): void {
-    const shop = run.shop;
-    if (!shop) return;
-    const catalog = getCatalogForUnit(run.unitId);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 17px ${FONT_SANS}`;
-    ctx.fillText(`实验器材补给室（持有 ￥${run.gold}）`, 26, topY + 20);
-
-    // Relics shelf
-    let y = topY + 30;
-    for (const rItem of shop.relics) {
-      const rdef = catalog.relics.find((r) => r.id === rItem.relicId);
-      if (!rdef) continue;
-      const box: Rect = { x: 26, y, w: w - 46, h: 48 };
-      drawSketchBox(ctx, box, { fill: rItem.sold ? '#F1F5F9' : '#FEFCE8', shadowOffset: 1 });
-      drawSprite(ctx, getRelicSprite(rItem.relicId), box.x + 8, box.y + 8, 32, 32);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = PALETTE.ink;
-      ctx.font = `700 12px ${FONT_SANS}`;
-      ctx.fillText(`器材【${rdef.name}】`, box.x + 46, box.y + 18);
-      ctx.fillStyle = PALETTE.inkSoft;
-      ctx.font = `400 10.5px ${FONT_SANS}`;
-      ctx.fillText(fitSingleLineText(ctx, rdef.description, box.w - 134), box.x + 46, box.y + 36);
-
-      const buyBtn: Rect = { x: box.x + box.w - 78, y: box.y + 9, w: 70, h: 30 };
-      const canBuy = !rItem.sold && run.gold >= rItem.price;
-      drawButton(ctx, buyBtn, rItem.sold ? '已售' : `￥${rItem.price}`, 'charge', !canBuy, 12);
-      if (canBuy) {
-        this.addHit(buyBtn, () => {
-          buyShopRelic(run, rItem.relicId, catalog);
-          sound.playCorrect();
-          saveActiveRun(run);
-        });
-      }
-      y += 54;
-    }
-
-    // 5 Cards shelf (2 cols)
-    const cols = 2;
-    const gap = 8;
-    const cardW = (w - 46 - gap) / cols;
-    const cardH = 114;
-
-    shop.cards.slice(0, 4).forEach((item, idx) => {
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const rect: Rect = {
-        x: 26 + c * (cardW + gap),
-        y: y + r * (cardH + 30),
-        w: cardW,
-        h: cardH,
-      };
-      drawMiniCard(ctx, rect, item.card, catalog, false, item.sold);
-      const pBtn: Rect = { x: rect.x, y: rect.y + cardH + 2, w: cardW, h: 24 };
-      const canBuy = !item.sold && run.gold >= item.price;
-      drawButton(ctx, pBtn, item.sold ? '已购入' : `购入 ￥${item.price}`, 'secondary', !canBuy, 11);
-      if (canBuy) {
-        this.addHit(pBtn, () => {
-          buyShopCard(run, item.uid);
-          sound.playCard();
-          saveActiveRun(run);
-        });
-      }
-    });
-
-    const bottomActionsY = y + 2 * (cardH + 30) + 6;
-    const remBtn: Rect = { x: 26, y: bottomActionsY, w: (w - 54) / 2, h: 38 };
-    const canRem = !shop.removeUsed && run.gold >= shop.removeServicePrice && run.deck.length > 5;
-    drawButton(
-      ctx,
-      remBtn,
-      shop.removeUsed ? '已使用精简服务' : `✂ 删 1 张牌(￥${shop.removeServicePrice})`,
-      'danger',
-      !canRem,
-      11.5,
-    );
-    if (canRem) {
-      this.addHit(remBtn, () => {
-        this.deckModal = {
-          mode: 'remove_pick',
-          title: '选择要从牌组移除的 1 张手稿',
-          cards: [...run.deck],
-          scrollY: 0,
-          onClose: () => {
-            this.deckModal = null;
-          },
-          onPickCard: (uid) => {
-            removeCardAtShop(run, uid);
-            this.deckModal = null;
-            this.showToast('已精简移除 1 张卡牌！');
-            saveActiveRun(run);
-          },
-        };
-      });
-    }
-
-    const leaveBtn: Rect = {
-      x: 26 + (w - 54) / 2 + 8,
-      y: bottomActionsY,
-      w: (w - 54) / 2,
-      h: 38,
-    };
-    drawButton(ctx, leaveBtn, '离开器材室 →', 'primary', false, 12.5);
-    this.addHit(leaveBtn, () => {
-      leaveShopPhase(run);
-      this.scrollToCurrentMapFloor();
-      saveActiveRun(run);
-    });
-  }
-
-  private renderEventPhase(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    topY: number,
-    run: RunState,
-  ): void {
-    const evState = run.activeEvent;
-    if (!evState) return;
-    const ev = evState.def;
-
-    const card: Rect = { x: 24, y: topY + 4, w: w - 40, h: h - topY - 18 };
-    drawSketchBox(ctx, card, {
-      fill: PALETTE.paperCard,
-      headerBandColor: '#E0E7FF',
-      headerHeight: 38,
-    });
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#312E81';
-    ctx.font = `700 15px ${FONT_SANS}`;
-    ctx.fillText(ev.title, card.x + 14, card.y + 25);
-
-    // Custom Physics Lab Diagram
-    const diagRect: Rect = { x: card.x + 14, y: card.y + 48, w: card.w - 28, h: 112 };
-    drawEventDiagram(ctx, ev.diagramType, diagRect);
-
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `500 13px ${FONT_SANS}`;
-    const sh = drawWrappedText(
-      ctx,
-      ev.scenario,
-      card.x + 14,
-      diagRect.y + diagRect.h + 22,
-      card.w - 28,
-      19,
-      6,
-    );
-
-    let oy = diagRect.y + diagRect.h + 34 + sh;
-
-    if (evState.outcomeText) {
-      const outBox: Rect = { x: card.x + 14, y: oy, w: card.w - 28, h: 120 };
-      drawSketchBox(ctx, outBox, { fill: '#DCFCE7', stroke: PALETTE.okGreen });
-      ctx.fillStyle = '#14532D';
-      ctx.font = `600 13px ${FONT_SANS}`;
-      drawWrappedText(ctx, evState.outcomeText, outBox.x + 12, outBox.y + 26, outBox.w - 24, 19, 5);
-
-      const contBtn: Rect = { x: card.x + 14, y: card.y + card.h - 56, w: card.w - 28, h: 42 };
-      drawButton(ctx, contBtn, '收好实验记录，继续前进 →', 'primary', false, 14);
-      this.addHit(contBtn, () => {
-        leaveEventPhase(run);
-        this.scrollToCurrentMapFloor();
-        saveActiveRun(run);
-      });
-    } else {
-      for (const opt of ev.options) {
-        const optBox: Rect = { x: card.x + 14, y: oy, w: card.w - 28, h: 74 };
-        drawSketchBox(ctx, optBox, {
-          fill: opt.requiresQuiz ? '#FEFCE8' : '#F8FAFC',
-          stroke: opt.requiresQuiz ? PALETTE.chargePurple : PALETTE.ink,
-          lineWidth: 1.6,
-        });
-        ctx.textAlign = 'left';
-        ctx.fillStyle = PALETTE.ink;
-        ctx.font = `700 12px ${FONT_SANS}`;
-        drawWrappedText(ctx, opt.label, optBox.x + 10, optBox.y + 20, optBox.w - 20, 16, 2);
-
-        ctx.fillStyle = opt.requiresQuiz ? PALETTE.chargePurple : PALETTE.okGreen;
-        ctx.font = `600 11px ${FONT_SANS}`;
-        ctx.fillText(opt.detail.slice(0, 34), optBox.x + 10, optBox.y + 60);
-
-        this.addHit(optBox, () => {
-          const catalog = getCatalogForUnit(run.unitId);
-          if (opt.requiresQuiz) {
-            const q = withRunRng(run, (rng) =>
-              drawQuestion({
-                unitId: run.unitId,
-                floor: run.floor,
-                topic: opt.quizTopic ?? ev.topic,
-                purpose: 'event_quiz',
-                usedQuestionIds: run.usedQuestionIds,
-                handcraftedBank: catalog.questions,
-                rng,
-              }),
-            );
-            this.activeQuiz = {
-              title: `⚡ ${ev.title}`,
-              subtitle: opt.detail,
-              question: q,
-              totalSec: 20,
-              remainingSec: 20,
-              numericText: '',
-              selectedUnit: null,
-              onSubmit: (sub: QuizSubmission) => {
-                this.activeQuiz = null;
-                const val = validateQuizSubmission(q, sub);
-                run.stats.questionsAttempted += 1;
-                if (val.correct) {
-                  run.stats.questionsCorrect += 1;
-                  sound.playCorrect();
-                  evState.outcomeText = applyEventOutcome(run, opt.onPass, catalog);
-                } else {
-                  sound.playWrong();
-                  recordWrongQuestionToStorage(q, formatSubmissionSummary(q, sub), run.unitId);
-                  evState.outcomeText = applyEventOutcome(
-                    run,
-                    opt.onFail ?? opt.onPass,
-                    catalog,
-                  );
-                }
-                saveActiveRun(run);
-                this.quizFeedback = {
-                  title: val.correct ? '实验判定成功！' : '实验出现偏差（已记入错题本）',
-                  result: val, topic: q.topic,
-                  onContinue: () => {
-                    this.quizFeedback = null;
-                  },
-                };
-              },
-            };
-          } else {
-            evState.outcomeText = applyEventOutcome(run, opt.onPass, catalog);
-            saveActiveRun(run);
-          }
-        });
-        oy += 84;
-      }
-    }
-  }
-
-  private renderSettlementPhase(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    topY: number,
-    run: RunState,
-  ): void {
-    const win = run.phase === 'victory';
-    const unitMeta = getUnitModeMeta(run.unitId);
-    run.score = computeRunScore(run);
-
-    if (this.scoreSubmittedForRunSeed !== `${run.seedString}_${run.stats.startedAtMs}`) {
-      this.scoreSubmittedForRunSeed = `${run.seedString}_${run.stats.startedAtMs}`;
-      if (win) {
-        this.profile.victories += 1;
+    if (
+      (r.phase === 'victory' || r.phase === 'defeat') &&
+      this.submitted !== r.seedString + '_' + r.stats.startedAtMs
+    ) {
+      this.submitted = r.seedString + '_' + r.stats.startedAtMs;
+      r.score = computeRunScore(r);
+      if (r.phase === 'victory') {
+        sound.playVictory();
+        this.profile.victories++;
         saveProfile(this.profile);
       }
-      submitScoreToLeaderboard(run, this.profile);
-      saveActiveRun(null, run.unitId);
+      submitScoreToLeaderboard(r, this.profile);
+      saveActiveRun(null, r.unitId);
+      this.wrongList = loadWrongBook(r.unitId);
     }
+    if (r.phase === 'rest' && r.upgradePending) this.chooseUpgrade(r);
+  }
+  private render(time: number) {
+    const c = this.ctx;
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = '#040b18';
+    c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    c.translate(this.offsetX * this.dpr, this.offsetY * this.dpr);
+    c.scale(this.scale * this.dpr, this.scale * this.dpr);
+    c.beginPath();
+    c.rect(0, 0, 430, this.logicalH);
+    c.clip();
+    this.hitZones = [];
+    const p = new Paint(c, this.logicalH, this.safeTop, time, this.hitZones);
+    p.sky();
+    const shake = this.vfx.getShakeOffset();
+    c.save();
+    c.translate(shake.ox, shake.oy);
+    if (this.screen === 'home') this.home(p);
+    else if (this.screen === 'lobby') this.lobby(p);
+    else if (this.screen === 'run' && this.run) this.solo(p, this.run);
+    else if (this.screen === 'team' && this.team.session) this.renderTeam(p, this.team.session);
+    else if (this.screen === 'wrong_book') this.notebook(p);
+    else if (this.screen === 'leaderboard') this.records(p);
+    this.vfx.render(c, 430, p.h);
+    c.restore();
+    if (this.deckModal) {
+      p.targets.length = 0;
+      this.deck(p, this.deckModal);
+    }
+    if (this.activeQuiz) {
+      p.targets.length = 0;
+      renderQuiz(p, this.activeQuiz);
+    }
+    if (this.quizFeedback) {
+      p.targets.length = 0;
+      renderFeedback(p, this.quizFeedback);
+      if (performance.now() < this.feedbackDelay) p.targets.length = 0;
+    }
+    if (this.popup) {
+      p.targets.length = 0;
+      this.dialog(p, this.popup);
+    }
+    if (this.toastText && performance.now() < this.toastUntilMs && !this.popup) {
+      const y = this.safeTop + 40;
+      p.rect(17, y, 396, 65, '#050e20f7', C.teal);
+      p.para(this.toastText, 30, y + 22, 371, 14, C.ink, 21, 2);
+    }
+    c.restore();
+  }
 
-    const box: Rect = { x: 24, y: topY + 8, w: w - 40, h: h - topY - 24 };
-    drawSketchBox(ctx, box, {
-      fill: PALETTE.paperCard,
-      stroke: win ? PALETTE.okGreen : PALETTE.hpRed,
-      lineWidth: 2.5,
-      headerBandColor: win ? '#DCFCE7' : '#FEE2E2',
-      headerHeight: 54,
-    });
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = win ? '#14532D' : '#991B1B';
-    ctx.font = `800 18px ${FONT_SANS}`;
-    ctx.fillText(
-      fitSingleLineText(
-        ctx,
-        win ? `★ 实验通关！制霸 ${unitMeta.shortLabel}` : `${unitMeta.shortLabel} · 手稿待完善`,
-        box.w - 32,
+  private dialog(p: Paint, d: Popup) {
+    p.c.fillStyle = '#000817d9';
+    p.c.fillRect(0, 0, 430, p.h);
+    const height = Math.min(
+      p.h - p.top - 30,
+      195 + Math.ceil(d.content.length / 24) * 21 + d.content.split('\n').length * 18,
+    );
+    const y = (p.h + p.top - height) / 2;
+    p.rect(20, y, 390, height, C.panel, C.line, 20);
+    p.label(d.title, 41, y + 38, 21, C.gold, 700, 'left', 347);
+    p.para(d.content, 41, y + 84, 344, 15, C.ink, 23, Math.floor((height - 138) / 23));
+    const close = () => {
+      this.popup = null;
+    };
+    if (d.action && !d.noCancel) p.button('取消', 37, y + height - 67, 117, 47, close);
+    const wide = !d.action || d.noCancel;
+    p.button(
+      d.cta ?? '知道了',
+      wide ? 37 : 164,
+      y + height - 67,
+      wide ? 356 : 229,
+      47,
+      () => {
+        close();
+        d.action?.();
+      },
+      C.teal,
+    );
+  }
+  private clearAction() {
+    this.toastUntilMs = 0;
+    this.handPage = 0;
+    this.selectedHandCardUid = null;
+    this.selectedEnemyUid = null;
+    this.activeQuiz = null;
+    this.quizFeedback = null;
+    this.deckModal = null;
+    this.popup = null;
+    this.pendingVictory = 0;
+    this.vfx.clearAll();
+    this.latestHealth = null;
+    this.hitZones = [];
+  }
+  private back() {
+    this.clearAction();
+    this.team.leave();
+    this.screen = 'home';
+    this.page = 0;
+    this.run = loadActiveRun(this.selectedUnit);
+    this.wrongList = loadWrongBook(this.selectedUnit);
+    this.toastUntilMs = 0;
+  }
+  private unit(id: PhysicsUnitId) {
+    this.selectedUnit = id;
+    this.profile.selectedUnit = id;
+    this.profile.classCode = getUnitModeMeta(id).classPresets[0]!;
+    this.seedPresetIdx = 0;
+    this.urlChallengeSeed = null;
+    this.run = loadActiveRun(id);
+    this.wrongList = loadWrongBook(id);
+    saveProfile(this.profile);
+  }
+  private changeRank(rank: Rank) {
+    this.rank = rank;
+    storageSet(rankKey, rank);
+  }
+  private rankSelector(p: Paint, y: number) {
+    RANKS.forEach((id, i) =>
+      p.button(
+        RULES[id].name,
+        17 + i * 100,
+        y,
+        95,
+        40,
+        () => this.changeRank(id),
+        id === this.rank ? C.teal : 'dark',
+        15,
       ),
-      box.x + 16,
-      box.y + 34,
     );
-
-    const acc =
-      run.stats.questionsAttempted > 0
-        ? Math.round((run.stats.questionsCorrect / run.stats.questionsAttempted) * 100)
-        : 0;
-    const durMin = Math.max(
-      1,
-      Math.round(((run.stats.finishedAtMs ?? Date.now()) - run.stats.startedAtMs) / 60000),
-    );
-
-    const rows: [string, string][] = [
-      ['最终总积分', `${run.score} 分`],
-      ['抵达塔层', `第 ${run.floor} / 15 层`],
-      ['剩余生命值', `${run.hp} / ${run.maxHp}`],
-      ['物理题答对率', `${run.stats.questionsCorrect} / ${run.stats.questionsAttempted} (${acc}%)`],
-      ['蓄力强化触发', `${run.stats.chargeCorrect} / ${run.stats.chargeAttempts} 次`],
-      ['击碎考点护盾', `${run.stats.shieldsShattered} 次`],
-      ['收集器材遗物', `${run.relicIds.length} 件 · 卡组 ${run.deck.length} 张`],
-      ['单局用时 / 种子', `约 ${durMin} 分钟 · ${run.seedString}`],
-    ];
-
-    rows.forEach(([k, v], idx) => {
-      const ry = box.y + 78 + idx * 36;
-      ctx.fillStyle = idx === 0 ? '#FEF9C3' : idx % 2 === 0 ? '#F8FAFC' : '#FFFFFF';
-      ctx.fillRect(box.x + 14, ry - 16, box.w - 28, 30);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = PALETTE.inkSoft;
-      ctx.font = `600 13px ${FONT_SANS}`;
-      ctx.fillText(k, box.x + 22, ry + 4);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = idx === 0 ? PALETTE.defenseAccent : PALETTE.ink;
-      ctx.font = `700 ${idx === 0 ? 17 : 13.5}px ${FONT_MONO}`;
-      ctx.fillText(v, box.x + box.w - 22, ry + 4);
-    });
-
-    const shareBtn: Rect = { x: box.x + 16, y: box.y + box.h - 154, w: box.w - 32, h: 42 };
-    drawButton(ctx, shareBtn, '⚡ 分享战绩与同局种子给同学挑战', 'charge', false, 13.5);
-    this.addHit(shareBtn, () => {
-      shareChallengeText(
-        `【${unitMeta.title}】我在种子 ${run.seedString} 打出 ${run.score} 分（第${run.floor}层，物理答对率 ${acc}%），敢来同种挑战吗？`,
+  }
+  private startNewGame(daily = false, explicit?: string) {
+    const unitId = this.selectedUnit,
+      meta = getUnitModeMeta(unitId);
+    const seed = explicit ?? (this.seedPresetIdx ? meta.seedPresets[this.seedPresetIdx] : undefined);
+    const launch = () => {
+      this.clearAction();
+      this.run = createNewRun(
         {
-          seedString: run.seedString,
-          classCode: run.classCode ?? this.profile.classCode,
-          unitId: run.unitId,
+          unitId,
+          rank: this.rank,
+          isDailyChallenge: daily,
+          seedString: seed,
+          classCode: this.profile.classCode,
         },
-      ).then((m) => this.showToast(m));
+        getCatalogForUnit(unitId),
+      );
+      this.screen = 'run';
+      this.submitted = '';
+      this.profile.runsPlayed++;
+      this.profile.selectedUnit = unitId;
+      saveProfile(this.profile);
+      saveActiveRun(this.run);
+      this.scrollToMap();
+    };
+    if (alive(this.run))
+      this.popup = {
+        title: '开始新的单人局？',
+        content:
+          '你在 ' +
+          unitId +
+          ' 的第 ' +
+          this.run.floor +
+          ' 层还有存档。开新局会替换这一个进度，其他单元、组队和旧版存档都会保留。',
+        action: launch,
+        cta: '新开一局',
+      };
+    else launch();
+  }
+  private scrollToMap() {
+    this.mapScrollY = Math.max(0, (14 - (this.run?.floor ?? 0)) * 72 - 250);
+  }
+
+  private home(p: Paint) {
+    const id = this.selectedUnit,
+      units = parseUnitMode(id),
+      cat = getCatalogForUnit(id);
+    const gen = GENERATOR_METAS.filter((m) => units.includes(m.unitId)).length;
+    const h = p.h,
+      top = p.top;
+    const tools = h - 63,
+      secondary = tools - 63,
+      primary = secondary - 70;
+    const rankY = primary - 83,
+      unitsY = rankY - 145;
+    const coverHeight = unitsY - 22;
+    p.cover(0, coverHeight);
+    const heroSpace = coverHeight - top;
+    const mainSize = heroSpace > 267 ? 44 : 36;
+    const y = top + Math.max(22, heroSpace * 0.14);
+    p.label('A–LEVEL   /   PHYSICS', 21, y, 12.5, C.teal, 800, 'left', 193, true);
+    p.label('星轨物理塔', 18, y + mainSize, mainSize, C.paper, 850, 'left', 215);
+    p.label('卡牌构筑   ·   物理闯关', 22, y + mainSize + 36, 15, C.ink, 600, 'left', 194);
+    p.line(23, y + mainSize + 58, 74, y + mainSize + 58, C.gold, 2);
+    p.label('WPH11   14   15', 84, y + mainSize + 58, 11.5, C.gold, 650, 'left', 134, true);
+    p.button('玩法', 348, top + 3, 65, 34, () => this.guide(), 'dark', 14);
+    p.label('挑战单元', 18, unitsY - 18, 18, C.ink, 700);
+    p.button(
+      'A2 联考',
+      239,
+      unitsY - 36,
+      83,
+      31,
+      () => this.unit('U4+U5'),
+      id === 'U4+U5' ? C.teal : 'dark',
+      13,
+    );
+    p.button(
+      '全选',
+      330,
+      unitsY - 36,
+      83,
+      31,
+      () => this.unit('U1+U4+U5'),
+      units.length === 3 ? C.teal : 'dark',
+      13,
+    );
+    BASE_UNIT_ORDER.forEach((base, i) => {
+      const x = 17 + 134 * i,
+        selected = units.includes(base),
+        tone = accent[i]!;
+      p.rect(
+        x,
+        unitsY + 5,
+        127,
+        79,
+        selected ? '#1a3652' : '#10223b',
+        selected ? tone : C.line,
+        12,
+        selected ? 1.8 : 1,
+      );
+      p.tile(i, x + 3, unitsY + 9, 47, true);
+      p.label(base, x + 53, unitsY + 33, 23, selected ? tone : C.soft, 800, 'left', 42, true);
+      p.dot(x + 108, unitsY + 24, 8, selected ? tone : C.deep, selected ? tone : C.muted, 1.3);
+      if (selected) p.label('✓', x + 108, unitsY + 24, 12, C.dark, 900, 'center', 14);
+      p.label(unitName[i]!, x + 63, unitsY + 65, 13.5, selected ? C.ink : C.soft, 600, 'center', 112);
+      p.zone('单元 ' + base, x, unitsY + 5, 127, 79, () => {
+        const next = toggleBaseUnitInMode(id, base);
+        if (next === id) this.toast('至少保留一个单元，也可以同时选多个');
+        else this.unit(next);
+      });
     });
-
-    const half = (box.w - 40) / 2;
-    const wbBtn: Rect = { x: box.x + 16, y: box.y + box.h - 104, w: half, h: 40 };
-    const againBtn: Rect = { x: box.x + 24 + half, y: box.y + box.h - 104, w: half, h: 40 };
-    drawButton(ctx, wbBtn, '✎ 复盘本局错题', 'secondary', false, 13);
-    this.addHit(wbBtn, () => {
-      this.screen = 'wrong_book';
-    });
-
-    drawButton(ctx, againBtn, '⚔ 再开一局！', 'primary', false, 13.5);
-    this.addHit(againBtn, () => this.startNewGame(run.isDailyChallenge));
-
-    const homeBtn: Rect = { x: box.x + 16, y: box.y + box.h - 54, w: box.w - 32, h: 38 };
-    drawButton(ctx, homeBtn, '返回实验室封面', 'ghost', false, 12.5);
-    this.addHit(homeBtn, () => {
-      this.screen = 'home';
+    p.label('难度', 18, rankY - 24, 17, C.ink, 700);
+    p.label(
+      cat.cards.length + ' 张牌   /   ' + cat.questions.length + ' 道题   /   ' + gen + ' 种计算模板',
+      412,
+      rankY - 24,
+      12.5,
+      C.soft,
+      500,
+      'right',
+      326,
+    );
+    this.rankSelector(p, rankY);
+    p.center(RULES[this.rank].hint, rankY + 61, 13, C.soft, 500);
+    const existing = alive(this.run);
+    const challenge = this.urlChallengeSeed;
+    const text = challenge ? '同题挑战 · ' + challenge : '单人爬塔　·　15 层';
+    const start = () =>
+      this.startNewGame(
+        challenge === getDailySeedString(getDailyDateKey(), getUnitModeMeta(id).code),
+        challenge ?? undefined,
+      );
+    if (existing) {
+      const r = this.run!;
+      p.button(
+        '继续 ' + RULES[r.rank].name + ' · 第 ' + Math.max(1, r.floor) + ' 层',
+        17,
+        primary,
+        242,
+        55,
+        () => {
+          this.clearAction();
+          this.screen = 'run';
+          this.scrollToMap();
+          if (r.battle?.pendingQuiz) this.showPending(r);
+        },
+        C.gold,
+        17,
+      );
+      p.button(challenge ? '应战同局' : '开始新局', 268, primary, 145, 55, start, 'plain', 16);
+    } else p.button(text + '　 ›', 17, primary, 396, 55, start, C.gold, 18);
+    p.button(
+      '双人组队　›',
+      17,
+      secondary,
+      195,
+      49,
+      () => {
+        this.screen = 'lobby';
+      },
+      C.teal,
+      16,
+    );
+    p.button('每日挑战', 222, secondary, 191, 49, () => this.startNewGame(true), 'plain', 16);
+    p.line(19, tools - 3, 411, tools - 3, C.line);
+    const pending = this.wrongList.filter((q) => !q.mastered).length;
+    const buttons: [string, Tap][] = [
+      [
+        '错题本' + (pending ? ' · ' + pending : ''),
+        () => {
+          this.wrongBookPage = 0;
+          this.screen = 'wrong_book';
+        },
+      ],
+      [
+        '本机战绩',
+        () => {
+          this.screen = 'leaderboard';
+          this.page = 0;
+        },
+      ],
+      ['设置', () => this.settings()],
+    ];
+    buttons.forEach(([label, action], i) => {
+      const x = 17 + i * 133;
+      p.label(label, x + 63, tools + 24, 14.5, i === 0 && pending ? C.gold : C.soft, 650, 'center', 120);
+      if (i > 0) p.line(x - 3, tools + 14, x - 3, tools + 34, C.line);
+      p.zone(label, x, tools, 131, 48, action);
     });
   }
-}
-
-function mapNodeBadge(type: MapNodeType): { label: string; bg: string; stroke: string } {
-  switch (type) {
-    case 'battle':
-      return { label: '⚔战', bg: '#FFFDF7', stroke: '#334155' };
-    case 'elite':
-      return { label: '★精', bg: '#FEE2E2', stroke: '#B91C1C' };
-    case 'event':
-      return { label: '?事', bg: '#E0E7FF', stroke: '#3730A3' };
-    case 'rest':
-      return { label: '☕休', bg: '#DCFCE7', stroke: '#15803D' };
-    case 'shop':
-      return { label: '￥店', bg: '#FEF3C7', stroke: '#B45309' };
-    case 'boss':
-      return { label: '♛BOSS', bg: '#FCE7F3', stroke: '#9D174D' };
+  private guide() {
+    this.popup = {
+      title: '第一次登塔',
+      content: [
+        '先选择一个或多个单元，建议从研习开始。地图上的亮点是可到达的下一站。',
+        '点手牌后可直接打出，也可答题蓄力。答错保留基础效果。计算题选单位，允许 ±2% 误差。输入 3e5 表示 3 × 10⁵。',
+        'U1 积累动量增加攻击。U4 充电到 4 档再放电，额外伤害等于电压档数的平方。U5 每回合切换相位，平衡位强化相位攻击，端点强化相位防御。',
+        '精英和首领有考点护盾。每回合免费尝试一次，最后一层破碎时触发易伤。留意敌人招式下的化解提示。',
+        '每日挑战统一标准难度。错题第一次改对后，隔日再对一次算掌握。',
+      ].join('\n'),
+    };
   }
-}
-
-function formatEnemyIntent(enemy: EnemyInstance, playerHasCushion: boolean): string {
-  const m = enemy.nextMove;
-  const hits = m.hits ?? (m.damage ? 1 : 0);
-  let dmg = (m.damage ?? 0) + enemy.statuses.strength;
-  if (enemy.statuses.dampingTurns > 0) dmg *= 0.75;
-  if (playerHasCushion) dmg *= 0.75;
-  const finalDmg = Math.max(0, Math.round(dmg));
-
-  switch (m.intent) {
-    case 'attack':
-      return `意图: ⚔ 攻击 ${finalDmg}`;
-    case 'multi_attack':
-      return `意图: ⚔ 连击 ${finalDmg}×${hits}`;
-    case 'attack_defend':
-      return `意图: ⚔${finalDmg} + 🛡${m.buffer ?? 0}`;
-    case 'defend_buff':
-      return `意图: 🛡+${m.buffer ?? 0} 强化+${m.gainStrength ?? 0}`;
-    case 'debuff_attack':
-      return `意图: ⚔${finalDmg} + 干扰`;
-    case 'recharge_shield':
-      return `意图: ⚔${finalDmg} + 护盾校准`;
+  private settings() {
+    this.page = -1;
+    this.screen = 'leaderboard';
+  }
+  private header(p: Paint, title: string, back: Tap = () => this.back()) {
+    p.button('‹ 返回', 16, p.top, 76, 40, back, 'dark', 14);
+    p.label(title, 107, p.top + 21, 20, C.ink, 750, 'left', 303);
+    return p.top + 58;
+  }
+  private teamConfig() {
+    return {
+      unitId: this.selectedUnit,
+      rank: this.rank,
+      seed: this.seedPresetIdx
+        ? getUnitModeMeta(this.selectedUnit).seedPresets[this.seedPresetIdx]!
+        : 'DUO-' + Date.now().toString(36).toUpperCase(),
+    };
+  }
+  private lobby(p: Paint) {
+    const y = this.header(p, '双人组队');
+    const saved = this.team.saved;
+    const bottom = p.h - 70;
+    const start = bottom - (saved ? 61 : 0);
+    const ranks = start - 76;
+    const artH = Math.min(206, Math.max(94, (ranks - y) * 0.37));
+    p.stage(unitIndex(parseUnitMode(this.selectedUnit)[0]!), y, artH);
+    const size = Math.min(130, artH * 0.83);
+    p.tile(0, 154 - size / 2, y + artH * 0.9 - size + Math.sin(p.time * 2) * 2, size, true);
+    p.tile(1, 267 - size / 2, y + artH * 0.9 - size + Math.cos(p.time * 2) * 2, size, true);
+    p.center('先锋　 × 　守望', y + artH + 8, 20, C.gold, 750);
+    p.center(this.selectedUnit + '　/　五关接力　/　两副独立牌组', y + artH + 38, 14, C.soft, 500);
+    const Y = y + artH + 60;
+    p.rect(17, Y, 396, ranks - Y - 14, C.panel, C.line);
+    const steps = [
+      ['轮流领队', '领队 3 能量，队友 2 能量。两人出完牌，敌人才反击。'],
+      ['协作支援', '答对攒协作点。待机队友可花 1 点送盾，或 2 点补能量。'],
+      ['答题接力', '每轮可把一题交给队友，时间不重置。共享生命和护盾。'],
+    ];
+    steps.forEach(([lead, txt], i) => {
+      const yy = Y + ((ranks - Y - 14) / 3) * (i + 0.5);
+      p.label(lead!, 31, yy, 14, C.teal, 700, 'left', 69);
+      p.para(txt!, 111, yy - 9, 287, 13.5, C.ink, 19, 2);
+    });
+    this.rankSelector(p, ranks);
+    p.center(
+      RULES[this.rank].name +
+        '档 · ' +
+        (this.team.openRoom ? '同屏接力或同一 Wi-Fi 双设备' : '本机双人轮流操作'),
+      ranks + 58,
+      13,
+      C.soft,
+      500,
+    );
+    const fresh = (fn: Tap) => {
+      if (!saved) fn();
+      else
+        this.popup = {
+          title: '新开一支队伍？',
+          content: '新局开始后会替换这台设备的组队存档。单人进度不受影响。',
+          cta: '新开队伍',
+          action: fn,
+        };
+    };
+    p.button(
+      '同屏组队　›',
+      17,
+      start,
+      this.team.openRoom ? 174 : 396,
+      49,
+      () => fresh(() => this.team.start(this.teamConfig())),
+      C.gold,
+      16,
+    );
+    if (this.team.openRoom) {
+      p.button(
+        '建房',
+        200,
+        start,
+        103,
+        49,
+        () => fresh(() => this.team.connect(true, this.teamConfig())),
+        C.teal,
+        15,
+      );
+      p.button(
+        '加入',
+        312,
+        start,
+        101,
+        49,
+        () => fresh(() => this.team.connect(false, this.teamConfig())),
+        'plain',
+        15,
+      );
+    }
+    if (saved) {
+      p.button(
+        '同屏续玩 · ' + saved.config.unitId,
+        17,
+        bottom,
+        this.team.openRoom ? 220 : 396,
+        48,
+        () => this.team.resume(),
+        'plain',
+        14,
+      );
+      if (this.team.openRoom)
+        p.button(
+          '续局邀请',
+          247,
+          bottom,
+          166,
+          48,
+          () => this.team.connect(true, this.teamConfig(), undefined, true),
+          'plain',
+          14,
+        );
+    }
+  }
+  private hud(p: Paint, r: RunState, t?: TeamSession) {
+    const y = p.top;
+    const title = t
+      ? '第 ' + (t.stage + 1) + '/5 关'
+      : (r.unitId === 'U1+U4+U5' ? '全科' : r.unitId) + ' · ' + r.floor + '/15';
+    p.label(title, 15, y + 20, 14, C.ink, 750, 'left', 106);
+    p.label('♥ ' + r.hp + '/' + r.maxHp, 128, y + 20, 14.5, C.red, 750, 'left', 84, true);
+    if (t)
+      p.label(
+        (this.team.seat === null ? '同屏' : ROLES[this.team.seat]) + ' · ' + (r.battle?.turn ?? 1) + '轮',
+        216,
+        y + 20,
+        13,
+        C.teal,
+        700,
+        'left',
+        86,
+      );
+    else p.label('◆ ' + r.gold, 221, y + 20, 14, C.gold, 700, 'left', 66, true);
+    p.button(
+      '牌组',
+      304,
+      y,
+      52,
+      38,
+      () => {
+        this.deckModal = {
+          title: '牌组 · ' + r.deck.length + ' 张',
+          mode: 'view',
+          cards: r.deck,
+          page: 0,
+        };
+      },
+      'dark',
+      13,
+    );
+    p.button(
+      '暂存',
+      363,
+      y,
+      53,
+      38,
+      () => {
+        if (t && this.team.wire)
+          this.popup = {
+            title: '离开联机？',
+            content: '当前进度已保存在本机。离开会断开连接，队友可以选择同屏续玩，也可以重新邀请。',
+            action: () => this.back(),
+            cta: '保存并离开',
+          };
+        else {
+          if (!t) saveActiveRun(r);
+          this.back();
+        }
+      },
+      'dark',
+      13,
+    );
+  }
+  private solo(p: Paint, r: RunState) {
+    if (r.phase === 'victory' || r.phase === 'defeat') {
+      this.settlement(p, r);
+      return;
+    }
+    this.hud(p, r);
+    if (r.phase === 'battle' && r.battle) this.arena(p, r);
+    if (r.phase === 'map') this.map(p, r);
+    if (r.phase === 'reward' && r.reward) this.reward(p, r);
+    if (r.phase === 'event' && r.activeEvent) this.event(p, r);
+    if (r.phase === 'shop' && r.shop) this.shop(p, r);
+    if (r.phase === 'rest') this.rest(p, r);
+  }
+  private map(p: Paint, r: RunState) {
+    const y = p.top + 56,
+      top = y + 84,
+      end = p.h - 93;
+    p.label('登塔路线', 17, y + 13, 21, C.ink, 750);
+    p.label(
+      (r.isDailyChallenge ? '每日 · ' : '') +
+        RULES[r.rank].name +
+        '　 /　下一站 ' +
+        Math.min(15, r.floor + 1) +
+        ' 层',
+      412,
+      y + 13,
+      14,
+      C.gold,
+      650,
+      'right',
+      263,
+    );
+    p.label('拖动画面查看路线，点击亮起的站点前进', 18, y + 46, 13, C.soft, 500, 'left', 296);
+    p.button('定位', 340, y + 31, 73, 34, () => this.scrollToMap(), 'dark', 13);
+    p.line(18, top - 8, 412, top - 8);
+    const pts = getAvailableNextNodes(r);
+    const can = new Set(pts.map((n) => n.id));
+    this.mapLimit = Math.max(0, 15 * 72 + 17 - (end - top));
+    const sy = (this.mapScrollY = Math.min(this.mapLimit, this.mapScrollY));
+    const map = new Map(r.mapNodes.map((n) => [n.id, n]));
+    const pos = (id: string) => {
+      const n = map.get(id)!;
+      const row = r.mapNodes.filter((m) => m.floor === n.floor);
+      const span = row.length === 4 ? 86 : 103;
+      return {
+        x: 230 + span * (row.indexOf(n) - (row.length - 1) / 2),
+        y: top + 39 + (15 - n.floor) * 72 - sy,
+      };
+    };
+    const c = p.c;
+    c.save();
+    c.beginPath();
+    c.rect(0, top - 1, 430, end - top);
+    c.clip();
+    for (const node of r.mapNodes) {
+      const a = pos(node.id);
+      if (a.y < top - 30 || a.y > end + 88) continue;
+      for (const id of node.nextIds) {
+        const dest = pos(id),
+          chosen = map.get(id)!.visited && node.visited;
+        const open = node.id === r.currentNodeId;
+        if (!chosen && !open) c.setLineDash([5, 5]);
+        p.line(
+          a.x,
+          a.y,
+          dest.x,
+          dest.y,
+          chosen ? C.teal : open ? C.gold : '#345372',
+          chosen || open ? 2.8 : 1.5,
+        );
+        c.setLineDash([]);
+      }
+    }
+    for (const n of r.mapNodes) {
+      const a = pos(n.id);
+      if (a.y < top - 26 || a.y > end + 30) continue;
+      const active = can.has(n.id),
+        tone = active ? C.gold : n.visited ? C.teal : tileTone[n.type];
+      if (!n.visited && !active) c.globalAlpha = 0.73;
+      if (active) p.dot(a.x, a.y - 5, 29 + 1.5 * Math.sin(p.time * 3), '#ffcc7224');
+      p.dot(
+        a.x,
+        a.y - 5,
+        22,
+        n.visited ? '#16453e' : active ? '#563c22' : C.panel,
+        tone,
+        active ? 2.4 : 1.3,
+      );
+      if (n.visited) p.label('✓', a.x, a.y - 4, 23, C.teal, 800, 'center', 35);
+      else drawSprite(c, MAP_NODE_SPRITES[n.type], a.x - 15, a.y - 20, 30, 30);
+      p.rect(a.x - 25, a.y + 12, 50, 19, C.deep, '', 6);
+      p.label(tileNames[n.type], a.x, a.y + 22, 12.5, tone, 700, 'center', 46);
+      c.globalAlpha = 1;
+      if (active && a.y > top + 8 && a.y < end - 8) {
+        p.zone(
+          '前往 ' + n.id + ' ' + tileNames[n.type],
+          a.x - 36,
+          Math.max(top, a.y - 31),
+          72,
+          Math.min(end, a.y + 32) - Math.max(top, a.y - 31),
+          () => {
+            enterMapNode(r, n.id, getCatalogForUnit(r.unitId));
+            this.clearAction();
+            saveActiveRun(r);
+          },
+        );
+      }
+    }
+    for (let i = 1; i <= 15; i++) {
+      const Y = top + 39 + (15 - i) * 72 - sy;
+      p.label(
+        String(i).padStart(2, '0'),
+        18,
+        Y,
+        13,
+        i === r.floor + 1 ? C.gold : C.muted,
+        650,
+        'left',
+        26,
+        true,
+      );
+    }
+    c.restore();
+    p.line(18, end + 4, 412, end + 4);
+    const cat = getCatalogForUnit(r.unitId);
+    p.label('器材', 17, end + 29, 13, C.muted, 600);
+    const relics = r.relicIds;
+    relics.slice(0, 8).forEach((id, i) => {
+      const x = 62 + 44 * i,
+        def = cat.relics.find((q) => q.id === id);
+      p.rect(x, end + 12, 38, 36, C.panel, C.line, 9);
+      drawSprite(c, getRelicSprite(id), x + 5, end + 16, 28, 28);
+      if (def)
+        p.zone(def.name, x, end + 12, 40, 40, () => {
+          this.popup = { title: def.name, content: def.description + '\n\n' + def.physicsNote };
+        });
+    });
+    p.label('本局种子　' + r.seedString, 18, end + 67, 12.5, C.soft, 500, 'left', 296);
+    p.button('邀战', 338, end + 49, 74, 32, () => this.share(r), 'plain', 13);
+  }
+  private share(r: RunState) {
+    const msg =
+      '【星轨物理塔】' +
+      r.unitId +
+      ' · ' +
+      RULES[r.rank].name +
+      ' · ' +
+      (r.phase === 'victory' ? '通关' : '第 ' + r.floor + ' 层') +
+      '，来试试同一张地图。';
+    void shareChallengeText(msg, {
+      seedString: r.seedString,
+      classCode: r.classCode,
+      unitId: r.unitId,
+      rank: r.rank,
+    }).then((m) => this.toast(m, 3500));
+  }
+  private arena(p: Paint, r: RunState, t?: TeamSession) {
+    const b = r.battle!;
+    this.handPage = Math.max(0, Math.min(this.handPage, Math.ceil(b.hand.length / 5) - 1));
+    if (!b.hand.some((c) => c.uid === this.selectedHandCardUid)) this.selectedHandCardUid = null;
+    const can = !b.victory && !b.defeat && !b.pendingQuiz && (!t || this.team.canAct(t.active));
+    drawArena(p, {
+      run: r,
+      team: t,
+      vfx: this.vfx,
+      canAct: can,
+      canAid: !!t && this.team.canAct(partner(t.active)),
+      selectedHandCardUid: this.selectedHandCardUid,
+      selectedEnemyUid: this.selectedEnemyUid,
+      handPage: this.handPage,
+      select: (uid) => {
+        this.selectedHandCardUid = this.selectedHandCardUid === uid ? null : uid;
+      },
+      target: (uid) => {
+        this.selectedEnemyUid = uid;
+      },
+      next: () => {
+        this.handPage = this.handPage ? 0 : 1;
+        this.selectedHandCardUid = null;
+      },
+      details: () => this.battleDetails(r),
+      cast: (uid, charge) =>
+        t ? this.team.act({ type: 'play', uid, charge }) : this.cast(r, uid, charge),
+      shield: (uid) => (t ? this.team.act({ type: 'shield' }) : this.cast(r, uid, false, true)),
+      aid: (resource) => this.team.act({ type: 'aid', resource }),
+      pass: () => {
+        if (t) {
+          this.team.act({ type: 'pass' });
+          return;
+        }
+        this.snapshot(r);
+        withRunRng(r, (rng) => endPlayerTurn(r, getCatalogForUnit(r.unitId), rng));
+        this.animate(r);
+        this.selectedHandCardUid = null;
+        this.handPage = 0;
+        saveActiveRun(r);
+      },
+    });
+    if (!can && b.victory) p.targets.length = 0;
+  }
+  private battleDetails(r: RunState) {
+    const b = r.battle!,
+      s = b.playerStatuses,
+      cat = getCatalogForUnit(r.unitId);
+    const e =
+      b.enemies.find((v) => v.uid === this.selectedEnemyUid && v.hp > 0) ??
+      b.enemies.find((v) => v.hp > 0) ??
+      b.enemies[0]!;
+    const inst = b.hand.find((c) => c.uid === this.selectedHandCardUid);
+    const card = inst ? getCardDef(cat, inst.defId) : null;
+    const stat = card && inst ? getCardStats(card, inst.upgraded) : null;
+    const shield =
+      e.topicShield && !e.topicShield.shattered
+        ? TOPIC_LABELS[e.topicShield.topic] +
+          ' · 减伤 ' +
+          Math.round(e.topicShield.damageReductionRatio * 100) +
+          '%'
+        : '无考点护盾';
+    const note = [
+      card && stat ? stat.description + '\n' + (stat.chargeHint ?? '') + '\n' + card.physicsNote : '',
+      e.name + ' · ' + e.nextMove.name + '\n' + shield,
+      '敌方力量 ' +
+        e.statuses.strength +
+        '　易伤 ' +
+        e.statuses.stressTurns +
+        '　阻尼 ' +
+        e.statuses.dampingTurns +
+        '\n湍流 ' +
+        e.statuses.turbulence +
+        '　衰变 ' +
+        e.statuses.decay,
+      '动量 ' +
+        s.momentum +
+        '　储能 ' +
+        s.elasticStore +
+        '　护盾 ' +
+        b.playerBuffer +
+        '\n虚弱 ' +
+        s.weakenedTurns +
+        '　减伤 ' +
+        s.cushionTurns +
+        '　惯性 ' +
+        s.inertia,
+      ...b.battleLog.slice(-2),
+    ].filter(Boolean);
+    this.popup = { title: card?.name ?? '战况详情', content: note.join('\n') };
+  }
+  private snapshot(r: RunState) {
+    this.latestHealth = r.battle
+      ? [r.hp, r.battle.playerBuffer, r.battle.enemies.reduce((n, e) => n + e.hp, 0)]
+      : null;
+  }
+  private animate(r: RunState) {
+    const b = r.battle,
+      old = this.latestHealth;
+    if (!b || !old) return;
+    const dmg = old[2] - b.enemies.reduce((n, e) => n + e.hp, 0);
+    const y = this.safeTop + Math.min(225, (this.logicalH - this.safeTop - 460) * 0.6);
+    const X = b.enemies.length > 1 && b.enemies[1]?.uid !== this.selectedEnemyUid ? 216 : 324;
+    if (dmg > 0) {
+      this.vfx.triggerLunge('hero', 1, r.hp);
+      this.vfx.spawnSlash(X, y);
+      this.vfx.spawnBurst(X, y, C.gold, 18, 'spark');
+      this.vfx.spawnFloat('−' + dmg, X, y - 20, C.gold, 25);
+      this.vfx.triggerShake(Math.min(4, dmg * 0.15), 0.16);
+    }
+    if (old[0] > r.hp) {
+      this.vfx.triggerHit('hero', r.hp);
+      this.vfx.spawnFloat('−' + (old[0] - r.hp), 91, y, C.red, 23);
+      this.vfx.triggerShake(5, 0.18);
+    }
+    if (b.playerBuffer > old[1]) {
+      this.vfx.spawnRing(90, y + 18, 58, C.blue);
+      this.vfx.spawnFloat('+' + (b.playerBuffer - old[1]), 80, y, C.blue, 21);
+    }
+    this.snapshot(r);
+  }
+  private cast(r: RunState, uid: string, charge: boolean, shield = false) {
+    const cat = getCatalogForUnit(r.unitId);
+    this.snapshot(r);
+    const result = withRunRng(r, (rng) =>
+      shield
+        ? startTopicShieldQuiz(r, uid, cat, rng)
+        : playCard(r, uid, charge, this.selectedEnemyUid ?? undefined, cat, rng),
+    );
+    if (result.error) {
+      this.toast(result.error);
+      return;
+    }
+    saveActiveRun(r);
+    if (result.startedQuiz) this.showPending(r);
+    else {
+      sound.playCard();
+      this.selectedHandCardUid = null;
+      this.animate(r);
+    }
+  }
+  private quiz(
+    question: Question,
+    title: string,
+    subtitle: string,
+    time: number,
+    onSubmit: (answer: QuizSubmission) => void,
+  ) {
+    this.hitZones = [];
+    this.activeQuiz = {
+      question,
+      title,
+      subtitle,
+      totalSec: time,
+      remainingSec: time,
+      numericText: '',
+      selectedUnit: null,
+      onSubmit: (sub) => {
+        if (this.activeQuiz?.question !== question) return;
+        this.activeQuiz = null;
+        this.hitZones = [];
+        onSubmit(sub);
+      },
+    };
+  }
+  private showPending(r: RunState) {
+    const pending = r.battle!.pendingQuiz!,
+      cat = getCatalogForUnit(r.unitId);
+    const shield = pending.purpose === 'topic_shield',
+      q = pending.question;
+    this.quiz(
+      q,
+      shield ? '破解考点护盾' : '答题蓄力',
+      shield ? '免费削去一层，最后一层触发共振与易伤' : '答对获得额外效果，答错仍按基础效果出牌',
+      pending.timeLimitSec,
+      (sub) => {
+        const result = withRunRng(r, (rng) =>
+          resolveBattleQuiz(r, sub, cat, rng, (question, summary) =>
+            recordWrongQuestionToStorage(question, summary),
+          ),
+        );
+        const remaining = r.battle!.enemies.find((e) => e.uid === pending.targetEnemyUid)?.topicShield
+          ?.chargesRemaining;
+        const title = shield
+          ? result.correct
+            ? remaining
+              ? '护盾还剩 ' + remaining + ' 层'
+              : '护盾击碎 · 共振'
+            : '本轮未破盾'
+          : result.correct
+            ? '蓄力成功'
+            : '已打出基础效果';
+        if (shield && result.correct && !remaining) sound.playShieldBreak();
+        this.selectedHandCardUid = null;
+        saveActiveRun(r);
+        this.feedback(q, sub, title, () => this.animate(r));
+      },
+    );
+  }
+  private feedback(q: Question, sub: QuizSubmission, title: string, after?: Tap) {
+    const result = validateQuizSubmission(q, sub);
+    if (result.correct) sound.playCorrect();
+    else sound.playWrong();
+    this.feedbackDelay = performance.now() + 240;
+    this.quizFeedback = {
+      title,
+      question: q,
+      result,
+      submitted: formatSubmissionSummary(q, sub),
+      onContinue: () => {
+        this.quizFeedback = null;
+        this.hitZones = [];
+        after?.();
+      },
+    };
+  }
+  private toMap(r: RunState) {
+    this.clearAction();
+    this.scrollToMap();
+    this.page = 0;
+    saveActiveRun(r);
+  }
+  private reward(p: Paint, r: RunState) {
+    const w = r.reward!,
+      cat = getCatalogForUnit(r.unitId);
+    const y = p.top + 65;
+    const relic = cat.relics.find((v) => v.id === w.relicDroppedId);
+    p.center('战斗胜利', y + 23, 29, C.gold, 800);
+    p.center(
+      '经费 +' + w.goldEarned + (relic ? '　/　获得 ' + relic.name : '') + '　·　离开时自动领取',
+      y + 60,
+      14,
+      C.soft,
+    );
+    if (relic) {
+      p.center(relic.description, y + 88, 13, C.teal, 550);
+    }
+    const first = y + 125,
+      end = p.h - 96;
+    p.label(w.cardPicked ? '已加入牌组' : '挑选一张牌加入牌组', 17, first - 17, 16, C.ink, 650);
+    if (!w.cardPicked) {
+      const itemH = Math.min(147, (end - first - 18) / 3);
+      w.cardChoices.forEach((card, i) => {
+        const def = getCardDef(cat, card.defId);
+        p.cardRow(
+          card,
+          cat,
+          16,
+          first + i * (itemH + 9),
+          398,
+          itemH,
+          () => {
+            pickRewardCard(r, card.uid);
+            saveActiveRun(r);
+            sound.playCard();
+          },
+          def.rarity === 'rare' ? '稀有' : def.rarity === 'uncommon' ? '进阶' : '普通',
+        );
+      });
+    } else {
+      const hero = unitIndex(parseUnitMode(r.unitId)[0]!);
+      p.tile(hero, 143, first + 13, 144, true);
+      p.center(
+        '已选 ' + getCardDef(cat, r.deck[r.deck.length - 1]!.defId).name,
+        first + 187,
+        18,
+        C.teal,
+        700,
+      );
+      p.center('现在有 ' + r.deck.length + ' 张牌', first + 221, 14, C.soft, 500);
+    }
+    p.button(
+      w.cardPicked ? '收下奖励，继续爬塔' : '跳过选牌，收下其他奖励',
+      16,
+      p.h - 73,
+      398,
+      50,
+      () => {
+        finishRewardPhase(r, cat);
+        this.toMap(r);
+      },
+      C.gold,
+      16,
+    );
+  }
+  private deck(p: Paint, d: Deck) {
+    const t = this.team.session,
+      r = t ? t.players[t.active] : this.run;
+    if (!r) return;
+    const cat = getCatalogForUnit(r.unitId);
+    const y = Math.max(14, p.top);
+    p.c.fillStyle = '#010816da';
+    p.c.fillRect(0, 0, 430, p.h);
+    p.rect(8, y, 414, p.h - y - 10, C.bg, C.line, 20);
+    p.label(d.title, 24, y + 34, 18, C.ink, 700, 'left', 286);
+    if (d.mode !== 'upgrade')
+      p.button(
+        '关闭',
+        335,
+        y + 13,
+        70,
+        40,
+        () => {
+          this.deckModal = null;
+        },
+        'dark',
+        14,
+      );
+    const n = Math.max(3, Math.floor((p.h - y - 145) / 113)),
+      pages = Math.ceil(d.cards.length / n);
+    const rowH = Math.min(134, (p.h - y - 137) / n - 9);
+    d.cards.slice(d.page * n, (d.page + 1) * n).forEach((card, i) => {
+      const def = getCardDef(cat, card.defId);
+      p.cardRow(
+        d.mode === 'upgrade' ? { ...card, upgraded: true } : card,
+        cat,
+        20,
+        y + 70 + i * (rowH + 9),
+        390,
+        rowH,
+        () => {
+          if (d.mode === 'view') {
+            this.popup = {
+              title: def.name,
+              content:
+                getCardStats(def, card.upgraded).description +
+                '\n' +
+                (getCardStats(def, card.upgraded).chargeHint ?? '') +
+                '\n\n' +
+                def.physicsNote,
+            };
+            return;
+          }
+          if (d.mode === 'remove') {
+            this.popup = {
+              title: '移除 ' + def.name + '？',
+              content: '支付 ' + r.shop?.removeServicePrice + ' 经费，从本局牌组永久移除这张牌。',
+              cta: '确认移除',
+              action: () => {
+                if (removeCardAtShop(r, card.uid)) {
+                  this.deckModal = null;
+                  saveActiveRun(r);
+                  this.toast('已从牌组移除');
+                }
+              },
+            };
+            return;
+          }
+          const target = r.deck.find((c) => c.uid === card.uid);
+          if (target && r.upgradePending && r.phase === 'rest') {
+            target.upgraded = true;
+            r.upgradePending = false;
+            this.deckModal = null;
+            saveActiveRun(r);
+            this.toast(def.name + ' 已升级');
+          }
+        },
+        d.mode === 'upgrade' ? '升级后' : d.mode === 'remove' ? '移除' : '详情',
+      );
+    });
+    this.pages(
+      p,
+      d.page,
+      pages,
+      (v) => {
+        d.page = v;
+      },
+      p.h - 68,
+    );
+  }
+  private pages(p: Paint, page: number, total: number, move: (page: number) => void, y: number) {
+    p.button('上一页', 22, y, 116, 41, page > 0 ? () => move(page - 1) : undefined, 'plain', 14);
+    p.center(page + 1 + '  /  ' + Math.max(1, total), y + 22, 14, C.soft);
+    p.button('下一页', 292, y, 116, 41, page + 1 < total ? () => move(page + 1) : undefined, 'plain', 14);
+  }
+  private rest(p: Paint, r: RunState) {
+    const cat = getCatalogForUnit(r.unitId),
+      y = p.top + 55;
+    const artH = Math.min(250, (p.h - y) * 0.33);
+    p.stage(unitIndex(parseUnitMode(r.unitId)[0]!), y, artH);
+    p.tile(2, 159, y + artH * 0.86 - 105, 112, true);
+    const Y = y + artH + 20;
+    p.center('星光营地', Y, 24, C.gold, 750);
+    const amount = Math.min(
+      r.maxHp - r.hp,
+      Math.max(12, Math.round(r.maxHp * (hasRelicEffect(r, cat, 'maxhp12_rest36') ? 0.36 : 0.3))),
+    );
+    const available = !r.restCompleted;
+    p.center(available ? '选择一种整备方式' : '整备完成', Y + 36, 14, C.soft);
+    p.button(
+      '休息　·　回复 ' + amount + ' 生命',
+      22,
+      Y + 71,
+      386,
+      56,
+      available && !!amount
+        ? () => {
+            const gain = restHeal(r, cat);
+            saveActiveRun(r);
+            this.toast('已回复 ' + gain + ' 生命');
+          }
+        : undefined,
+      C.teal,
+      16,
+    );
+    p.button(
+      '复习　·　答对后选择一张卡升级',
+      22,
+      Y + 143,
+      386,
+      56,
+      available && r.deck.some((c) => !c.upgraded)
+        ? () => {
+            const { question: q, fromNotebook } = drawRestReviewQuestion(r, loadWrongBook(r.unitId), cat);
+            this.quiz(
+              q,
+              fromNotebook ? '营地 · 错题再练' : '营地 · 巩固训练',
+              '完成后消耗本次整备机会',
+              q.kind === 'numeric' ? 45 : 28,
+              (sub) => {
+                const result = validateQuizSubmission(q, sub);
+                r.restCompleted = true;
+                r.stats.questionsAttempted++;
+                if (result.correct) {
+                  r.stats.questionsCorrect++;
+                  r.upgradePending = true;
+                  if (fromNotebook) recordReviewSuccess(q);
+                } else recordWrongQuestionToStorage(q, formatSubmissionSummary(q, sub));
+                saveActiveRun(r);
+                this.feedback(q, sub, result.correct ? '通过 · 选择升级卡牌' : '复习未通过', () => {
+                  if (r.upgradePending) this.chooseUpgrade(r);
+                });
+              },
+            );
+          }
+        : undefined,
+      C.gold,
+      16,
+    );
+    p.center(
+      r.isDailyChallenge ? '每日挑战只抽当天公共题库' : '优先复习未掌握的错题，答错本次无法升级',
+      Y + 232,
+      13.5,
+      C.soft,
+      500,
+    );
+    p.button(
+      available ? '不整备，直接离开' : '前往下一层　›',
+      22,
+      p.h - 72,
+      386,
+      49,
+      () => {
+        leaveRestPhase(r);
+        this.toMap(r);
+      },
+      available ? 'plain' : C.teal,
+    );
+  }
+  private chooseUpgrade(r: RunState) {
+    const cards = r.deck.filter((c) => !c.upgraded);
+    if (!cards.length) {
+      r.upgradePending = false;
+      saveActiveRun(r);
+      return;
+    }
+    this.deckModal = { title: '点选一张升级 · 已显示升级效果', mode: 'upgrade', cards, page: 0 };
+  }
+  private shop(p: Paint, r: RunState) {
+    const shop = r.shop!,
+      cat = getCatalogForUnit(r.unitId),
+      y = p.top + 59;
+    const x = 17,
+      w = 396;
+    p.label('器材商店', x, y + 23, 22, C.ink, 750);
+    p.button(
+      '卡牌',
+      197,
+      y,
+      102,
+      41,
+      () => {
+        this.page = 0;
+      },
+      this.page === 0 ? C.teal : 'plain',
+    );
+    p.button(
+      '器材',
+      308,
+      y,
+      105,
+      41,
+      () => {
+        this.page = 1;
+      },
+      this.page === 1 ? C.teal : 'plain',
+    );
+    const first = y + 58,
+      slot = (p.h - 95 - first) / 5;
+    if (this.page === 0) {
+      shop.cards.forEach((item, i) => {
+        const def = getCardDef(cat, item.card.defId),
+          stats = def.base,
+          Y = first + slot * i;
+        p.rect(x, Y, w, slot - 7, C.panel, C.line);
+        const side = Math.min(slot - 24, 65);
+        p.tile(emblem[def.topic], x + 10, Y + 9, side);
+        p.label(def.name, x + side + 22, Y + 20, 15, C.ink, 700, 'left', w - side - 118);
+        p.para(
+          stats.cost + ' 费 · ' + stats.description,
+          x + side + 22,
+          Y + 43,
+          w - side - 120,
+          13,
+          C.soft,
+          17,
+          Math.max(1, Math.floor((slot - 45) / 17)),
+        );
+        p.zone('查看 ' + def.name, x, Y, 299, slot - 7, () => {
+          this.popup = {
+            title: def.name,
+            content: stats.description + '\n' + (stats.chargeHint ?? '') + '\n\n' + def.physicsNote,
+          };
+        });
+        p.button(
+          item.sold ? '已购' : '◆ ' + item.price,
+          327,
+          Y + (slot - 50) / 2,
+          76,
+          42,
+          !item.sold && item.price <= r.gold
+            ? () => {
+                if (buyShopCard(r, item.uid)) {
+                  saveActiveRun(r);
+                  this.toast('获得 ' + def.name);
+                  sound.playCard();
+                }
+              }
+            : undefined,
+          C.gold,
+          14,
+        );
+      });
+    } else if (!shop.relics.length) p.center('已集齐当前可用器材', first + 48, 15, C.soft);
+    else
+      shop.relics.forEach((item, i) => {
+        const def = cat.relics.find((v) => v.id === item.relicId)!,
+          Y = first + i * 169;
+        p.rect(x, Y, w, 156, C.panel, C.line);
+        drawSprite(p.c, getRelicSprite(item.relicId), x + 12, Y + 12, 50, 50);
+        p.label(def.name, x + 75, Y + 37, 17, C.ink, 700, 'left', 209);
+        p.para(def.description, x + 17, Y + 84, 362, 14.5, C.soft, 21, 3);
+        p.button(
+          item.sold ? '已购' : '◆ ' + item.price,
+          310,
+          Y + 15,
+          88,
+          43,
+          !item.sold && item.price <= r.gold
+            ? () => {
+                if (buyShopRelic(r, item.relicId, cat)) {
+                  saveActiveRun(r);
+                  this.toast('获得 ' + def.name);
+                  sound.playCard();
+                }
+              }
+            : undefined,
+          C.gold,
+          14,
+        );
+      });
+    p.button(
+      shop.removeUsed ? '已移除' : '移除卡牌　◆ ' + shop.removeServicePrice,
+      x,
+      p.h - 73,
+      194,
+      49,
+      !shop.removeUsed && r.deck.length > 5 && r.gold >= shop.removeServicePrice
+        ? () => {
+            this.deckModal = { mode: 'remove', cards: r.deck, title: '选择要移除的牌', page: 0 };
+          }
+        : undefined,
+      'plain',
+      14,
+    );
+    p.button(
+      '离开商店　›',
+      222,
+      p.h - 73,
+      191,
+      49,
+      () => {
+        leaveShopPhase(r);
+        this.toMap(r);
+      },
+      C.teal,
+    );
+  }
+  private event(p: Paint, r: RunState) {
+    const ev = r.activeEvent!,
+      def = ev.def,
+      cat = getCatalogForUnit(r.unitId),
+      y = p.top + 60;
+    p.label(def.title, 17, y + 21, 18, C.gold, 750, 'left', 396);
+    const diagramH = Math.min(208, (p.h - y - 358) * 0.65);
+    drawEventDiagram(p.c, def.diagramType, { x: 19, y: y + 52, w: 392, h: diagramH });
+    const Y = y + diagramH + 79;
+    p.para(def.scenario, 20, Y, 388, 15, C.ink, 22, 4, 550);
+    const first = Y + 101;
+    if (ev.outcomeText) {
+      const boxH = p.h - first - 89;
+      p.rect(17, first, 396, boxH, C.panel, C.line);
+      const [reason, change] = ev.outcomeText.split('\n');
+      p.para(reason!, 35, first + 22, 360, 15, C.ink, 20, Math.max(3, Math.floor((boxH - 59) / 20)));
+      if (change) p.para(change, 35, first + boxH - 39, 360, 14.5, C.teal, 19, 2, 650);
+      p.button(
+        '继续爬塔　›',
+        17,
+        p.h - 73,
+        396,
+        48,
+        () => {
+          leaveEventPhase(r);
+          this.toMap(r);
+        },
+        C.gold,
+      );
+      return;
+    }
+    const slot = Math.min(136, (p.h - first - 13) / def.options.length);
+    def.options.forEach((opt, i) => {
+      const y = first + slot * i;
+      p.rect(17, y, 396, slot - 8, C.panel, opt.requiresQuiz ? C.gold : C.line);
+      p.para(opt.label, 31, y + 20, 367, 14.5, C.ink, 19, slot > 105 ? 3 : 2, 600);
+      p.label(opt.detail, 31, y + slot - 25, 13, opt.requiresQuiz ? C.gold : C.teal, 600, 'left', 365);
+      p.zone('实验 ' + i, 17, y, 396, slot - 8, () => {
+        if (!opt.requiresQuiz) {
+          ev.outcomeText = applyEventOutcome(r, opt.onPass, cat);
+          saveActiveRun(r);
+          return;
+        }
+        const q = withRunRng(r, (rng) =>
+          drawQuestion({
+            unitId: r.unitId,
+            floor: r.floor,
+            topic: opt.quizTopic ?? def.topic,
+            purpose: 'event_quiz',
+            usedQuestionIds: r.usedQuestionIds,
+            handcraftedBank: cat.questions,
+            rng,
+          }),
+        );
+        this.quiz(q, '实验挑战', opt.detail, q.kind === 'numeric' ? 46 : 27, (sub) => {
+          const res = validateQuizSubmission(q, sub);
+          r.stats.questionsAttempted++;
+          if (res.correct) r.stats.questionsCorrect++;
+          else recordWrongQuestionToStorage(q, formatSubmissionSummary(q, sub));
+          ev.outcomeText = applyEventOutcome(
+            r,
+            res.correct ? opt.onPass : (opt.onFail ?? opt.onPass),
+            cat,
+          );
+          saveActiveRun(r);
+          this.feedback(q, sub, res.correct ? '实验成功' : '实验出现偏差');
+        });
+      });
+    });
+  }
+  private onTeam(fresh: boolean, action?: TeamAction) {
+    const ctrl = this.team,
+      t = ctrl.session;
+    if (!t) return;
+    this.screen = 'team';
+    if (fresh || action?.type === 'route' || action?.type === 'pass' || t.phase !== 'battle')
+      this.clearAction();
+    const r = t.players[t.active],
+      b = r.battle,
+      pend = b?.pendingQuiz;
+    this.hitZones = [];
+    if (ctrl.disconnected) {
+      this.popup = {
+        title: '直连已中断',
+        content: '双方各自保留了已确认的行动。可以继续同屏玩，或暂存回首页后重新邀请。',
+        cta: '转为同屏',
+        noCancel: true,
+        action: () => ctrl.offline(),
+      };
+      return;
+    }
+    this.popup = null;
+    this.deckModal = null;
+    if (action?.type === 'play' || action?.type === 'answer') this.selectedHandCardUid = null;
+    if (t.feedback) {
+      const { question, result, answer, seat } = t.feedback;
+      const enemy = b?.enemies[0],
+        shield = enemy?.topicShield;
+      const title = result.correct
+        ? shield && shield.chargesRemaining > 0
+          ? '答对 · 剩 ' + shield.chargesRemaining + ' 层护盾'
+          : '答对 · 协作补给'
+        : '未答对 · 继续配合';
+      this.activeQuiz = null;
+      this.feedbackDelay = performance.now() + 240;
+      this.quizFeedback = {
+        title: ROLES[seat] + ' ' + title,
+        question,
+        result,
+        submitted: formatSubmissionSummary(question, answer),
+        onContinue: ctrl.canAct(seat) ? () => ctrl.act({ type: 'continue' }) : undefined,
+      };
+      if (result.correct) sound.playCorrect();
+      else sound.playWrong();
+      return;
+    }
+    this.quizFeedback = null;
+    if (pend) {
+      const actor = teamActor(t),
+        me = ctrl.canAct(actor),
+        q = pend.question;
+      this.quiz(
+        q,
+        ROLES[actor] + ' · ' + (pend.purpose === 'topic_shield' ? '破盾' : '蓄力'),
+        t.relayed ? '已交接，沿用本题的倒计时' : '答对增加协作点，队友可用来支援',
+        pend.timeLimitSec,
+        (sub) => ctrl.act({ type: 'answer', answer: sub }),
+      );
+      this.activeQuiz!.watched = !me;
+      if (!t.relayed && me) this.activeQuiz!.relay = () => ctrl.act({ type: 'relay' });
+      this.activeQuiz!.remainingSec = ctrl.remaining() / 1000;
+    } else {
+      this.activeQuiz = null;
+      if (action?.type === 'play' || action?.type === 'continue' || action?.type === 'aid')
+        this.animate(r);
+      this.snapshot(r);
+    }
+    if (t.phase === 'victory') sound.playVictory();
+  }
+  private renderTeam(p: Paint, t: TeamSession) {
+    const r = t.players[t.active],
+      ctrl = this.team;
+    const isMine = ctrl.canAct(t.active);
+    if (t.phase === 'victory' || t.phase === 'defeat') {
+      this.teamEnd(p, t);
+      return;
+    }
+    if (t.phase === 'battle' && t.feedback && !r.battle) return;
+    this.hud(p, r, t);
+    if (t.phase === 'battle') {
+      this.arena(p, r, t);
+      return;
+    }
+    const y = p.top + 62;
+    const who =
+      (ctrl.seat === null ? '同屏' : isMine ? '你的回合' : '等待队友') + '　·　' + ROLES[t.active];
+    p.tag(who, 16, y, 165, isMine ? C.teal : C.gold, 34);
+    p.label(RULES[r.rank].name + '  /  ' + r.unitId, 413, y + 17, 15, C.soft, 650, 'right', 207);
+    if (t.phase === 'route') {
+      const options = routeOptions(t);
+      const artH = Math.min(241, (p.h - y) * 0.28);
+      p.stage(unitIndex(inferBaseUnitFromTopic(options[0]!.topic)), y + 49, artH);
+      const size = artH * 0.69;
+      p.tile(0, 125 - size / 2, y + 49 + artH * 0.85 - size, size, true);
+      p.tile(1, 220 - size / 2, y + 49 + artH * 0.85 - size, size, true);
+      if (t.stage === 4)
+        p.tile(
+          unitIndex(inferBaseUnitFromTopic(options[0]!.topic)) + 3,
+          281,
+          y + 49 + artH * 0.84 - size,
+          1.08 * size,
+          true,
+        );
+      const first = y + artH + 76;
+      p.center(STAGES[t.stage]!, first, 24, C.gold, 750);
+      p.center(t.message, first + 31, 14, C.soft);
+      for (let i = 0; i < 5; i++) {
+        p.dot(
+          150 + i * 32,
+          first + 61,
+          i === t.stage ? 6 : 4,
+          i === t.stage ? C.gold : i < t.stage ? C.teal : C.line,
+        );
+      }
+      const Y = first + 86,
+        H = Math.min(130, (p.h - Y - 67) / options.length);
+      options.forEach((e, i) => {
+        const top = Y + i * H,
+          elite = e.tier === 'elite',
+          boss = e.tier === 'boss';
+        p.rect(16, top, 398, H - 10, C.panel, elite ? C.red : C.line, 14);
+        p.tile(emblem[e.topic], 27, top + (H - 63) / 2, 54);
+        p.label(e.name.replace('终幕Boss·', ''), 93, top + H * 0.3, 16, C.ink, 700, 'left', 213);
+        p.label(
+          elite ? '高风险 · 必出稀有牌' : boss ? '最终决战 · 共享胜负' : TOPIC_LABELS[e.topic],
+          93,
+          top + H * 0.58,
+          13,
+          elite ? C.red : C.soft,
+          500,
+          'left',
+          211,
+        );
+        const go = () => ctrl.act({ type: 'route', index: i });
+        p.button(
+          boss ? '决战' : '出发',
+          319,
+          top + H / 2 - 28,
+          83,
+          44,
+          isMine ? go : undefined,
+          elite ? C.gold : C.teal,
+          14,
+        );
+        if (isMine) p.zone('路线 ' + i, 16, top, 398, H - 10, go);
+      });
+      p.center(isMine ? '由你选路，下一关交换领队' : '队友正在选路', p.h - 32, 14, C.soft, 500);
+    } else {
+      p.label('选择补给', 17, y + 72, 22, C.gold, 750);
+      p.label(t.message, 17, y + 106, 14, C.soft, 500, 'left', 396);
+      const first = y + 134,
+        slot = Math.min(151, (p.h - first - 91) / 3);
+      t.rewards[t.active].forEach((id, i) => {
+        const cat = getCatalogForUnit(r.unitId),
+          d = getCardDef(cat, id),
+          up = t.elite && d.rarity !== 'rare';
+        p.cardRow(
+          { uid: 're' + i, defId: id, upgraded: up },
+          cat,
+          16,
+          first + slot * i,
+          398,
+          slot - 9,
+          isMine ? () => ctrl.act({ type: 'reward', index: i }) : undefined,
+          d.rarity === 'rare' ? '稀有' : up ? '已升级' : '选取',
+        );
+      });
+      p.button(
+        isMine ? '跳过选牌 · 全队回复 6 生命' : '等待队友领取补给',
+        16,
+        p.h - 72,
+        398,
+        48,
+        isMine ? () => ctrl.act({ type: 'reward', index: 3 }) : undefined,
+        C.teal,
+      );
+    }
+  }
+  private teamEnd(p: Paint, t: TeamSession) {
+    const win = t.phase === 'victory';
+    const y = p.top + 19;
+    p.cover(0, Math.min(285, p.h * 0.3));
+    p.label(win ? '共登塔顶' : '再试一次', 21, y + 42, 30, C.paper, 800);
+    p.label(t.stage + 1 + '/5 关　·　' + RULES[t.save.config.rank].name, 22, y + 82, 15, C.soft);
+    const first = p.h * 0.34;
+    p.center('团队得分　' + teamScore(t), first + 12, 24, C.gold, 750);
+    t.stats.forEach((s, i) => {
+      const Y = first + 51 + i * 130;
+      p.rect(16, Y, 398, 115, C.panel, C.line);
+      p.tile(i, 22, Y + 13, 84, true);
+      p.label(ROLES[i] + '   ·   ' + s.hits + ' 伤害', 118, Y + 26, 17, i ? C.teal : C.gold, 700);
+      p.label(
+        '答对 ' + s.correct + ' / ' + s.attempts + '　·　' + progress(s.correct, s.attempts),
+        118,
+        Y + 57,
+        15,
+        C.ink,
+      );
+      p.label('打出 ' + s.cards + ' 张牌　　支援 ' + s.assists + ' 次', 118, Y + 87, 14, C.soft, 500);
+    });
+    p.center('团队生命 ' + t.players[0].hp + ' / ' + t.players[0].maxHp, first + 332, 15, C.soft);
+    p.button('返回首页', 17, p.h - 77, 396, 51, () => this.back(), C.teal);
+  }
+  private settlement(p: Paint, r: RunState) {
+    const win = r.phase === 'victory',
+      Y = p.h * 0.33;
+    p.cover(0, Y);
+    p.label(win ? '登顶成功' : '挑战结束', 20, p.top + 52, 31, C.paper, 800);
+    p.label(
+      r.unitId + '  ·  ' + RULES[r.rank].name + '  ·  第 ' + r.floor + ' 层',
+      21,
+      p.top + 93,
+      15,
+      C.teal,
+      600,
+      'left',
+      204,
+    );
+    p.center(String(computeRunScore(r)) + ' 分', Y + 28, 31, C.gold, 800);
+    const st = r.stats;
+    const summary = [
+      [
+        '答题正确率',
+        progress(st.questionsCorrect, st.questionsAttempted) +
+          '　' +
+          st.questionsCorrect +
+          ' / ' +
+          st.questionsAttempted,
+      ],
+      ['蓄力成功', st.chargeCorrect + ' / ' + st.chargeAttempts],
+      ['击破护盾', st.shieldsShattered + ' 次'],
+      ['击败精英', st.elitesDefeated + ' 名'],
+      ['剩余生命', r.hp + ' / ' + r.maxHp],
+      ['牌组 / 器材', r.deck.length + ' / ' + r.relicIds.length],
+      ['本局种子', r.seedString],
+    ];
+    const slot = Math.min(51, (p.h - Y - 190) / 7);
+    summary.forEach(([key, val], i) => {
+      const y = Y + 72 + i * slot;
+      p.label(key!, 24, y, 14, C.soft, 500);
+      p.label(val!, 404, y, 15, C.ink, 650, 'right', 265);
+      p.line(21, y + slot * 0.5, 409, y + slot * 0.5, C.line);
+    });
+    p.button('分享同局挑战', 16, p.h - 128, 398, 45, () => this.share(r), 'plain');
+    p.button('返回首页', 16, p.h - 70, 398, 48, () => this.back(), C.gold);
+  }
+  private notebook(p: Paint) {
+    const y = this.header(p, '错题本　·　' + this.selectedUnit);
+    p.para(
+      '先独立作答，再看解析。改对后隔日再测一次。计算题会换数值，选择题会换顺序。',
+      18,
+      y + 16,
+      394,
+      14,
+      C.soft,
+      21,
+      2,
+    );
+    const list = this.wrongList;
+    if (!list.length) {
+      p.tile(15, 139, p.h * 0.3, 152, false, 32);
+      p.center('暂时没有错题', p.h * 0.3 + 198, 21, C.ink, 700);
+      p.center('错题按单元保存在这台设备上', p.h * 0.3 + 234, 14, C.soft, 500);
+      return;
+    }
+    const count = 3,
+      pages = Math.ceil(list.length / count);
+    const slot = (p.h - y - 154) / count;
+    list.slice(this.wrongBookPage * count, (this.wrongBookPage + 1) * count).forEach((item, i) => {
+      const q = item.question,
+        Y = y + 70 + i * slot;
+      p.rect(16, Y, 398, slot - 12, C.panel, C.line);
+      p.tag(
+        item.mastered ? '已掌握' : item.correctedOn ? '待隔日复测' : '待订正',
+        29,
+        Y + 12,
+        95,
+        item.mastered ? C.teal : item.correctedOn ? C.gold : C.red,
+        26,
+      );
+      p.label(TOPIC_LABELS[q.topic], 137, Y + 25, 13, C.soft, 600, 'left', 262);
+      p.para(q.prompt, 30, Y + 61, 362, 14.5, C.ink, 20, Math.max(2, Math.floor((slot - 104) / 20)), 550);
+      p.label('累计答错 ' + item.wrongCount + ' 次', 30, Y + slot - 43, 13, C.soft, 500);
+      p.button(
+        q.kind === 'numeric' ? '换数再练' : '重新作答',
+        276,
+        Y + slot - 64,
+        121,
+        39,
+        () => {
+          const test = makeReviewQuestion(q, new SeededRng(Date.now()));
+          this.quiz(test, '独立复测', '先作答，再核对解析', q.kind === 'numeric' ? 60 : 40, (sub) => {
+            const ok = validateQuizSubmission(test, sub).correct;
+            const mastered = ok && recordReviewSuccess(test);
+            if (!ok) recordWrongQuestionToStorage(test, formatSubmissionSummary(test, sub));
+            this.feedback(test, sub, mastered ? '已掌握' : ok ? '改对了 · 隔日再测' : '继续巩固', () => {
+              this.wrongList = loadWrongBook(this.selectedUnit);
+            });
+          });
+        },
+        C.teal,
+        14,
+      );
+    });
+    this.pages(
+      p,
+      this.wrongBookPage,
+      pages,
+      (n) => {
+        this.wrongBookPage = n;
+      },
+      p.h - 66,
+    );
+  }
+  private records(p: Paint) {
+    const m = getUnitModeMeta(this.selectedUnit);
+    if (this.page === -1) {
+      const y = this.header(p, '设置');
+      p.label('单人 / 双人地图种子', 18, y + 32, 16, C.soft);
+      p.button(m.seedPresets[this.seedPresetIdx] + '　›', 17, y + 58, 396, 52, () => {
+        this.seedPresetIdx = (this.seedPresetIdx + 1) % m.seedPresets.length;
+      });
+      p.label('战绩筛选班级码', 18, y + 156, 16, C.soft);
+      p.button(this.profile.classCode + '　›', 17, y + 182, 396, 52, () => {
+        this.profile.classCode =
+          m.classPresets[(m.classPresets.indexOf(this.profile.classCode) + 1) % m.classPresets.length]!;
+        saveProfile(this.profile);
+      });
+      p.button('音效　' + (sound.muted ? '已关闭' : '已开启'), 17, y + 269, 396, 52, () => {
+        sound.muted = !sound.muted;
+        this.profile.muted = sound.muted;
+        saveProfile(this.profile);
+        sound.playTap();
+      });
+      p.para(
+        '班级码只筛选本机记录。每日挑战固定使用标准档和当天的种子。',
+        18,
+        y + 369,
+        390,
+        15,
+        C.soft,
+        22,
+        3,
+      );
+      if (typeof location !== 'undefined' && location.hostname === 'xyxjxyxj11-stack.github.io') {
+        p.button(
+          '打开历史版本　↗',
+          17,
+          p.h - 150,
+          396,
+          45,
+          () => {
+            location.assign('/wph11-physics-tower/versions/');
+          },
+          'plain',
+          15,
+        );
+      }
+      p.center('星轨物理塔   /   V' + __VERSION__, p.h - 49, 13, C.muted, 550);
+      return;
+    }
+    const y = this.header(p, '本机战绩　·　' + this.selectedUnit);
+    const today = getDailyDateKey(),
+      seed = getDailySeedString(today, m.code);
+    p.button(
+      this.leaderboardDailyOnly ? '每日挑战 · 今日' : '本周单人局',
+      17,
+      y,
+      191,
+      41,
+      () => {
+        this.leaderboardDailyOnly = !this.leaderboardDailyOnly;
+        this.page = 0;
+      },
+      'plain',
+      14,
+    );
+    p.button(
+      this.leaderboardFilterClass ? this.profile.classCode : '全部班级码',
+      218,
+      y,
+      195,
+      41,
+      () => {
+        this.leaderboardFilterClass = !this.leaderboardFilterClass;
+        this.page = 0;
+      },
+      'plain',
+      14,
+    );
+    const list = loadLeaderboard(this.selectedUnit).filter(
+      (e) =>
+        (this.leaderboardDailyOnly
+          ? e.dateKey === today && e.seedString === seed && !!e.daily
+          : inCurrentWeek(e.dateKey)) &&
+        (!this.leaderboardFilterClass || e.classCode === this.profile.classCode),
+    );
+    const count = Math.max(4, Math.floor((p.h - y - 222) / 70)),
+      pages = Math.ceil(list.length / count);
+    if (!list.length) p.center('本机还没有符合条件的战绩', p.h / 2, 16, C.soft);
+    list.slice(this.page * count, (this.page + 1) * count).forEach((e, i) => {
+      const Y = y + 62 + i * 70;
+      p.rect(17, Y, 396, 61, C.panel, C.line);
+      p.label(
+        e.dateKey +
+          '　' +
+          RULES[e.rank ?? 'standard'].name +
+          '　' +
+          (e.victory ? '已通关' : '第 ' + e.floorReached + ' 层'),
+        30,
+        Y + 18,
+        14,
+        C.ink,
+        650,
+        'left',
+        287,
+      );
+      p.label(
+        e.classCode + '　·　答对率 ' + e.accuracyPct + '%',
+        30,
+        Y + 42,
+        13,
+        C.soft,
+        500,
+        'left',
+        270,
+      );
+      p.label(String(e.score), 397, Y + 30, 18, C.gold, 750, 'right', 81, true);
+    });
+    if (pages > 1)
+      this.pages(
+        p,
+        this.page,
+        pages,
+        (v) => {
+          this.page = v;
+        },
+        p.h - 165,
+      );
+    p.center('只显示这台设备的单人战绩', p.h - 98, 13, C.soft, 500);
+    p.button(
+      '邀请同学挑战今日种子',
+      17,
+      p.h - 73,
+      396,
+      49,
+      () => {
+        void shareChallengeText('一起挑战星轨物理塔 · ' + this.selectedUnit + ' 今日同局', {
+          unitId: this.selectedUnit,
+          seedString: seed,
+          rank: 'standard',
+          classCode: this.profile.classCode,
+        }).then((m) => this.toast(m));
+      },
+      C.gold,
+    );
   }
 }

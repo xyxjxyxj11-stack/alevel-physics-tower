@@ -1,0 +1,102 @@
+[
+  {
+    "id": "relic_vernier_caliper",
+    "name": "游标卡尺",
+    "topic": "quantities_vectors",
+    "rarity": "starter",
+    "price": 0,
+    "description": "每回合打出的第 1 张攻击牌额外造成 +3 伤害。",
+    "physicsNote": "0.02 mm 精密分度消除估读盲区，首击落点更准。",
+    "effectTag": "first_attack_plus3"
+  },
+  {
+    "id": "relic_photogate",
+    "name": "光电门计时器",
+    "topic": "kinematics",
+    "rarity": "common",
+    "price": 135,
+    "description": "每场战斗第 1 回合额外获得 +1 能量并多抽 2 张牌。",
+    "physicsNote": "遮光片经过瞬间即可测得初速度 u = Δx / Δt，抢占实验先机。",
+    "effectTag": "turn1_draw2_energy1"
+  },
+  {
+    "id": "relic_ticker_timer",
+    "name": "50Hz 打点计时器",
+    "topic": "kinematics",
+    "rarity": "common",
+    "price": 125,
+    "description": "所有限时答题时间 +5 秒；每次答对题目额外获得 +3 缓冲层。",
+    "physicsNote": "固定 0.02 s 打点周期稳定记录位移，读数从容不迫。",
+    "effectTag": "quiz_time_plus5_block3"
+  },
+  {
+    "id": "relic_air_track",
+    "name": "气垫导轨",
+    "topic": "momentum",
+    "rarity": "elite",
+    "price": 175,
+    "description": "战斗开始获得 +2 动量；回合结束时你的动量层数不再衰减。",
+    "physicsNote": "压缩空气膜托起滑块，接触摩擦力趋近于零，动量长久保持。",
+    "effectTag": "momentum_no_decay_start2"
+  },
+  {
+    "id": "relic_spring_dynamometer",
+    "name": "胡克弹簧测力计",
+    "topic": "materials",
+    "rarity": "common",
+    "price": 130,
+    "description": "每场战斗开始获得 +6 缓冲层与 +4 弹性储能。",
+    "physicsNote": "在比例极限内 F = kΔx，预先积蓄可恢复的弹性应变能。",
+    "effectTag": "start_block6_store4"
+  },
+  {
+    "id": "relic_micrometer",
+    "name": "螺旋测微器",
+    "topic": "materials",
+    "rarity": "elite",
+    "price": 180,
+    "description": "【应力集中】的增伤效果由 +50% 提升至 +80%；击破考点护盾时额外造成 +8 共振伤害。",
+    "physicsNote": "0.01 mm 级测径锁定极细截面 A，使拉应力 σ = F/A 急剧放大。",
+    "effectTag": "stress_80_shatter_plus8"
+  },
+  {
+    "id": "relic_stokes_viscometer",
+    "name": "落球黏度计",
+    "topic": "fluids",
+    "rarity": "common",
+    "price": 130,
+    "description": "每场战斗开始时，对所有敌人施加 2 回合【阻尼耗散】（攻击伤害 -25%）。",
+    "physicsNote": "高黏度流体施加斯托克斯黏滞阻力 F = 6πηrv，削弱开场冲击。",
+    "effectTag": "start_enemy_damping2"
+  },
+  {
+    "id": "relic_newton_cradle",
+    "name": "牛顿摆球架",
+    "topic": "momentum",
+    "rarity": "elite",
+    "price": 185,
+    "description": "每回合首次答题正确时，立即回复 1 点能量并抽 1 张牌。",
+    "physicsNote": "等质量钢球完全弹性碰撞，动量与动能无损传递至下一拍。",
+    "effectTag": "first_quiz_energy1_draw1"
+  },
+  {
+    "id": "relic_plummet_line",
+    "name": "铅垂线与重心仪",
+    "topic": "forces_newton",
+    "rarity": "shop",
+    "price": 145,
+    "description": "拾取时最大生命 +12 并回血 12；休息点回血比例提升至 36%。",
+    "physicsNote": "重力作用线稳稳落于支撑面内，倾覆力矩为零。",
+    "effectTag": "maxhp12_rest36"
+  },
+  {
+    "id": "relic_joule_calorimeter",
+    "name": "焦耳量热器",
+    "topic": "work_energy_power",
+    "rarity": "shop",
+    "price": 150,
+    "description": "每场战斗胜利后回复 5 点生命，并额外获得 +12 实验经费。",
+    "physicsNote": "回收耗散能量并核算有用功，提高整套实验系统效率 η。",
+    "effectTag": "win_heal5_gold12"
+  }
+]

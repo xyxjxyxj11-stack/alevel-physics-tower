@@ -1,0 +1,754 @@
+import { validateQuizSubmission } from './generators.js';
+import { SeededRng } from './prng.js';
+import { drawQuestion } from './question-engine.js';
+import type {
+  BattleState,
+  CardDef,
+  CardEffect,
+  CardInstance,
+  EnemyDef,
+  EnemyInstance,
+  LabEventDef,
+  McqQuestion,
+  Question,
+  QuizSubmission,
+  QuizValidationResult,
+  RelicDef,
+  RelicEffectTag,
+  RunState,
+} from './types.js';
+
+export interface GameCatalog {
+  cards: CardDef[];
+  relics: RelicDef[];
+  enemies: EnemyDef[];
+  events: LabEventDef[];
+  questions: McqQuestion[];
+}
+
+export type WrongQuestionRecorder = (question: Question, userSummary: string) => void;
+
+const LEGACY_RELIC_TAG_MAP: Record<string, RelicEffectTag> = {
+  relic_vernier_caliper: 'first_attack_plus3',
+  relic_photogate: 'turn1_draw2_energy1',
+  relic_ticker_timer: 'quiz_time_plus5_block3',
+  relic_air_track: 'momentum_no_decay_start2',
+  relic_spring_dynamometer: 'start_block6_store4',
+  relic_micrometer: 'stress_80_shatter_plus8',
+  relic_stokes_viscometer: 'start_enemy_damping2',
+  relic_newton_cradle: 'first_quiz_energy1_draw1',
+  relic_plummet_line: 'maxhp12_rest36',
+  relic_joule_calorimeter: 'win_heal5_gold12',
+};
+
+export function getCardDef(catalog: GameCatalog, defId: string): CardDef {
+  const found = catalog.cards.find((c) => c.id === defId);
+  if (!found) throw new Error(`CardDef not found: ${defId}`);
+  return found;
+}
+
+export function getCardStats(def: CardDef, upgraded: boolean) {
+  return upgraded ? def.upgraded : def.base;
+}
+
+export function hasRelic(run: RunState, relicId: string): boolean {
+  return run.relicIds.includes(relicId);
+}
+
+export function getRelicByEffect(
+  run: RunState,
+  catalog: GameCatalog | undefined,
+  tag: RelicEffectTag,
+): RelicDef | undefined {
+  for (const id of run.relicIds) {
+    const def = catalog?.relics.find((r) => r.id === id);
+    if (def?.effectTag === tag) return def;
+    if (!def?.effectTag && LEGACY_RELIC_TAG_MAP[id] === tag) {
+      return def ?? {
+        id,
+        name: id,
+        topic: 'quantities_vectors',
+        rarity: 'common',
+        price: 0,
+        description: '',
+        physicsNote: '',
+        effectTag: tag,
+      };
+    }
+  }
+  return undefined;
+}
+
+export function hasRelicEffect(
+  run: RunState,
+  catalog: GameCatalog | undefined,
+  tag: RelicEffectTag,
+): boolean {
+  return Boolean(getRelicByEffect(run, catalog, tag));
+}
+
+export function createBattleState(
+  run: RunState,
+  enemyDefs: EnemyDef[],
+  catalog: GameCatalog,
+  rng: SeededRng,
+): BattleState {
+  const enemies: EnemyInstance[] = enemyDefs.map((def, idx) => {
+    const firstMove = def.moves[0]!;
+    return {
+      uid: `E${idx + 1}_${def.id}`,
+      defId: def.id,
+      name: def.name,
+      tier: def.tier,
+      topic: def.topic,
+      hp: def.maxHp,
+      maxHp: def.maxHp,
+      buffer: 0,
+      statuses: {
+        strength: 0,
+        dampingTurns: hasRelicEffect(run, catalog, 'start_enemy_damping2') ? 2 : 0,
+        stressTurns: 0,
+        turbulence: 0,
+      },
+      moveIndex: 0,
+      nextMove: firstMove,
+      topicShield: def.topicShield
+        ? {
+            topic: def.topicShield.topic,
+            chargesRemaining: def.topicShield.chargesRequired,
+            maxCharges: def.topicShield.chargesRequired,
+            damageReductionRatio: def.topicShield.damageReductionRatio,
+            shatterDamageBonus: def.topicShield.shatterDamageBonus,
+            shattered: false,
+            cooldownThisTurn: false,
+          }
+        : undefined,
+    };
+  });
+
+  const battle: BattleState = {
+    turn: 0,
+    energy: 3,
+    maxEnergy: 3,
+    playerBuffer: hasRelicEffect(run, catalog, 'start_block6_store4') ? 6 : 0,
+    playerStatuses: {
+      momentum: hasRelicEffect(run, catalog, 'momentum_no_decay_start2') ? 2 : 0,
+      cushionTurns: 0,
+      terminalVelocity: 0,
+      elasticStore: hasRelicEffect(run, catalog, 'start_block6_store4') ? 4 : 0,
+      inertia: 0,
+      weakenedTurns: 0,
+    },
+    drawPile: rng.shuffle(run.deck.map((c) => ({ ...c }))),
+    hand: [],
+    discardPile: [],
+    exhaustPile: [],
+    enemies,
+    pendingQuiz: null,
+    firstAttackUsedThisTurn: false,
+    quizAnsweredThisTurn: 0,
+    battleLog: ['实验遭遇开始！观察敌人意图，灵活运用蓄力答题或直接出牌。'],
+    victory: false,
+    defeat: false,
+  };
+
+  startPlayerTurn(run, battle, catalog, rng, true);
+  return battle;
+}
+
+function logBattle(battle: BattleState, msg: string): void {
+  battle.battleLog.push(msg);
+  if (battle.battleLog.length > 24) {
+    battle.battleLog.shift();
+  }
+}
+
+export function drawCards(battle: BattleState, count: number, rng: SeededRng): void {
+  for (let i = 0; i < count; i++) {
+    if (battle.hand.length >= 10) break;
+    if (battle.drawPile.length === 0) {
+      if (battle.discardPile.length === 0) break;
+      battle.drawPile = rng.shuffle(battle.discardPile);
+      battle.discardPile = [];
+    }
+    const nextCard = battle.drawPile.pop();
+    if (nextCard) {
+      battle.hand.push(nextCard);
+    }
+  }
+}
+
+function startPlayerTurn(
+  run: RunState,
+  battle: BattleState,
+  catalog: GameCatalog,
+  rng: SeededRng,
+  isFirstTurn = false,
+): void {
+  battle.turn += 1;
+  battle.firstAttackUsedThisTurn = false;
+  battle.quizAnsweredThisTurn = 0;
+
+  if (!isFirstTurn) {
+    const retainCap = battle.playerStatuses.inertia * 8;
+    battle.playerBuffer = retainCap > 0 ? Math.min(battle.playerBuffer, retainCap) : 0;
+  }
+
+  battle.energy = battle.maxEnergy;
+  let drawCount = 5 + battle.playerStatuses.terminalVelocity;
+
+  const turn1Relic = isFirstTurn ? getRelicByEffect(run, catalog, 'turn1_draw2_energy1') : undefined;
+  if (turn1Relic) {
+    battle.energy += 1;
+    drawCount += 2;
+    logBattle(battle, `【${turn1Relic.name}】触发：首回合 +1 能量，多抽 2 张牌！`);
+  }
+
+  if (battle.playerStatuses.terminalVelocity > 0) {
+    const bonusBuf = battle.playerStatuses.terminalVelocity * 3;
+    battle.playerBuffer += bonusBuf;
+  }
+
+  if (battle.playerStatuses.cushionTurns > 0) {
+    battle.playerBuffer += 4;
+  }
+
+  for (const enemy of battle.enemies) {
+    if (enemy.hp > 0 && enemy.topicShield) {
+      enemy.topicShield.cooldownThisTurn = false;
+    }
+  }
+
+  drawCards(battle, drawCount, rng);
+}
+
+function findTargetEnemy(battle: BattleState, targetEnemyUid?: string): EnemyInstance | undefined {
+  if (targetEnemyUid) {
+    const exact = battle.enemies.find((e) => e.uid === targetEnemyUid && e.hp > 0);
+    if (exact) return exact;
+  }
+  return battle.enemies.find((e) => e.hp > 0);
+}
+
+function applyDamageToEnemy(
+  run: RunState,
+  battle: BattleState,
+  enemy: EnemyInstance,
+  rawDamage: number,
+  isAttackCard: boolean,
+  catalog: GameCatalog,
+): number {
+  let dmg = rawDamage;
+
+  if (isAttackCard) {
+    dmg += battle.playerStatuses.momentum;
+    if (battle.playerStatuses.elasticStore > 0) {
+      dmg += battle.playerStatuses.elasticStore;
+      battle.playerStatuses.elasticStore = 0;
+    }
+    if (!battle.firstAttackUsedThisTurn && hasRelicEffect(run, catalog, 'first_attack_plus3')) {
+      dmg += 3;
+    }
+    battle.firstAttackUsedThisTurn = true;
+
+    if (battle.playerStatuses.weakenedTurns > 0) {
+      dmg *= 0.75;
+    }
+    if (enemy.statuses.stressTurns > 0) {
+      dmg *= hasRelicEffect(run, catalog, 'stress_80_shatter_plus8') ? 1.8 : 1.5;
+    }
+  }
+
+  if (enemy.topicShield && !enemy.topicShield.shattered) {
+    dmg *= 1 - enemy.topicShield.damageReductionRatio;
+  }
+
+  const finalDmg = Math.max(0, Math.round(dmg));
+  const absorbed = Math.min(enemy.buffer, finalDmg);
+  enemy.buffer -= absorbed;
+  const hpLoss = finalDmg - absorbed;
+  enemy.hp = Math.max(0, enemy.hp - hpLoss);
+
+  if (enemy.hp === 0) {
+    run.stats.enemiesDefeated += 1;
+    if (enemy.tier === 'elite') {
+      run.stats.elitesDefeated += 1;
+    }
+    logBattle(battle, `${enemy.name} 被击溃！`);
+  }
+
+  return finalDmg;
+}
+
+function executeCardEffects(
+  run: RunState,
+  battle: BattleState,
+  effects: readonly CardEffect[],
+  targetEnemyUid: string | undefined,
+  rng: SeededRng,
+  isAttackCategory: boolean,
+  catalog: GameCatalog,
+): void {
+  for (const ef of effects) {
+    switch (ef.type) {
+      case 'damage': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        if (target) {
+          const dealt = applyDamageToEnemy(run, battle, target, ef.value, isAttackCategory, catalog);
+          logBattle(battle, `对 ${target.name} 造成 ${dealt} 点伤害。`);
+        }
+        break;
+      }
+      case 'damage_all': {
+        for (const enemy of battle.enemies) {
+          if (enemy.hp > 0) {
+            applyDamageToEnemy(run, battle, enemy, ef.value, isAttackCategory, catalog);
+          }
+        }
+        logBattle(battle, `全场冲击造成基准 ${ef.value} 点伤害。`);
+        break;
+      }
+      case 'damage_from_buffer': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        if (target) {
+          const raw = battle.playerBuffer * ef.value;
+          const dealt = applyDamageToEnemy(run, battle, target, raw, true, catalog);
+          logBattle(battle, `借缓冲势能对 ${target.name} 倾泻 ${dealt} 点伤害！`);
+        }
+        break;
+      }
+      case 'buffer': {
+        battle.playerBuffer += ef.value;
+        break;
+      }
+      case 'draw': {
+        drawCards(battle, ef.value, rng);
+        break;
+      }
+      case 'energy': {
+        battle.energy += ef.value;
+        break;
+      }
+      case 'gain_momentum': {
+        battle.playerStatuses.momentum += ef.value;
+        break;
+      }
+      case 'multiply_momentum': {
+        battle.playerStatuses.momentum = Math.min(25, battle.playerStatuses.momentum * ef.value);
+        break;
+      }
+      case 'gain_cushion_turns': {
+        battle.playerStatuses.cushionTurns += ef.value;
+        break;
+      }
+      case 'gain_terminal_velocity': {
+        battle.playerStatuses.terminalVelocity += ef.value;
+        break;
+      }
+      case 'gain_elastic_store': {
+        battle.playerStatuses.elasticStore += ef.value;
+        break;
+      }
+      case 'apply_damping': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        if (target) {
+          target.statuses.dampingTurns += ef.value;
+        }
+        break;
+      }
+      case 'apply_stress': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        if (target) {
+          target.statuses.stressTurns += ef.value;
+        }
+        break;
+      }
+      case 'apply_turbulence': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        if (target) {
+          target.statuses.turbulence += ef.value;
+        }
+        break;
+      }
+      case 'heal': {
+        run.hp = Math.min(run.maxHp, run.hp + ef.value);
+        break;
+      }
+    }
+  }
+
+  checkBattleVictory(run, battle, catalog);
+}
+
+function checkBattleVictory(run: RunState, battle: BattleState, catalog: GameCatalog): void {
+  if (!battle.victory && battle.enemies.every((e) => e.hp <= 0)) {
+    battle.victory = true;
+    battle.pendingQuiz = null;
+    if (hasRelicEffect(run, catalog, 'win_heal5_gold12')) {
+      run.hp = Math.min(run.maxHp, run.hp + 5);
+    }
+    logBattle(battle, '实验胜利！全部干扰源已清除。');
+  }
+}
+
+export function playCard(
+  run: RunState,
+  cardUid: string,
+  useCharge: boolean,
+  targetEnemyUid: string | undefined,
+  catalog: GameCatalog,
+  rng: SeededRng,
+): { startedQuiz: boolean; error?: string } {
+  const battle = run.battle;
+  if (!battle || battle.victory || battle.defeat) {
+    return { startedQuiz: false, error: '战斗已结束' };
+  }
+  if (battle.pendingQuiz) {
+    return { startedQuiz: false, error: '请先完成当前题目' };
+  }
+
+  const handIdx = battle.hand.findIndex((c) => c.uid === cardUid);
+  if (handIdx === -1) {
+    return { startedQuiz: false, error: '手牌中未找到该卡牌' };
+  }
+
+  const cardInst = battle.hand[handIdx]!;
+  const def = getCardDef(catalog, cardInst.defId);
+  const stats = getCardStats(def, cardInst.upgraded);
+
+  if (battle.energy < stats.cost) {
+    return { startedQuiz: false, error: '能量不足' };
+  }
+
+  if (useCharge && def.canCharge) {
+    const timeLimitSec = hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 15 : 10;
+    const question = drawQuestion({
+      unitId: run.unitId,
+      floor: run.floor,
+      topic: def.topic,
+      purpose: 'charge_card',
+      usedQuestionIds: run.usedQuestionIds,
+      handcraftedBank: catalog.questions,
+      rng,
+    });
+    battle.pendingQuiz = {
+      purpose: 'charge_card',
+      question,
+      timeLimitSec,
+      cardUid,
+      targetEnemyUid,
+    };
+    return { startedQuiz: true };
+  }
+
+  // Direct play without quiz
+  consumeCardFromHand(battle, handIdx, def, stats.cost);
+  if (def.grantsInertia || def.id === 'card_inertia_law' || def.id === 'card_inertia_keep') {
+    battle.playerStatuses.inertia += 1;
+  }
+  logBattle(battle, `打出【${def.name}${cardInst.upgraded ? '+' : ''}】。`);
+  executeCardEffects(
+    run,
+    battle,
+    stats.baseEffects,
+    targetEnemyUid,
+    rng,
+    def.category === 'attack',
+    catalog,
+  );
+
+  return { startedQuiz: false };
+}
+
+function consumeCardFromHand(
+  battle: BattleState,
+  handIdx: number,
+  def: CardDef,
+  cost: number,
+): CardInstance {
+  battle.energy -= cost;
+  const [removed] = battle.hand.splice(handIdx, 1);
+  if (!removed) throw new Error('Failed to remove card from hand');
+  if (def.exhaustOnPlay || def.category === 'power') {
+    battle.exhaustPile.push(removed);
+  } else {
+    battle.discardPile.push(removed);
+  }
+  return removed;
+}
+
+export function startTopicShieldQuiz(
+  run: RunState,
+  targetEnemyUid: string,
+  catalog: GameCatalog,
+  rng: SeededRng,
+): { startedQuiz: boolean; error?: string } {
+  const battle = run.battle;
+  if (!battle || battle.victory || battle.defeat) {
+    return { startedQuiz: false, error: '战斗已结束' };
+  }
+  if (battle.pendingQuiz) {
+    return { startedQuiz: false, error: '已有进行中的答题' };
+  }
+
+  const enemy = battle.enemies.find((e) => e.uid === targetEnemyUid && e.hp > 0);
+  if (!enemy || !enemy.topicShield || enemy.topicShield.shattered) {
+    return { startedQuiz: false, error: '该目标没有未击破的考点护盾' };
+  }
+  if (enemy.topicShield.cooldownThisTurn) {
+    return { startedQuiz: false, error: '本回合已尝试破解该护盾，下回合可再次尝试' };
+  }
+
+  const timeLimitSec = hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 23 : 18;
+  const question = drawQuestion({
+    unitId: run.unitId,
+    floor: run.floor,
+    topic: enemy.topicShield.topic,
+    purpose: 'topic_shield',
+    usedQuestionIds: run.usedQuestionIds,
+    handcraftedBank: catalog.questions,
+    rng,
+  });
+
+  battle.pendingQuiz = {
+    purpose: 'topic_shield',
+    question,
+    timeLimitSec,
+    targetEnemyUid: enemy.uid,
+  };
+  return { startedQuiz: true };
+}
+
+export function resolveBattleQuiz(
+  run: RunState,
+  submission: QuizSubmission,
+  catalog: GameCatalog,
+  rng: SeededRng,
+  recordWrong?: WrongQuestionRecorder,
+): QuizValidationResult {
+  const battle = run.battle;
+  if (!battle || !battle.pendingQuiz) {
+    throw new Error('No pending battle quiz');
+  }
+
+  const pending = battle.pendingQuiz;
+  battle.pendingQuiz = null;
+
+  const result = validateQuizSubmission(pending.question, submission);
+  run.stats.questionsAttempted += 1;
+  if (result.correct) {
+    run.stats.questionsCorrect += 1;
+  } else if (recordWrong) {
+    const userSummary = formatSubmissionSummary(pending.question, submission);
+    recordWrong(pending.question, userSummary);
+  }
+
+  const applyCorrectQuizRelics = () => {
+    if (hasRelicEffect(run, catalog, 'quiz_time_plus5_block3')) {
+      battle.playerBuffer += 3;
+    }
+    const quizEnergyRelic =
+      battle.quizAnsweredThisTurn === 0
+        ? getRelicByEffect(run, catalog, 'first_quiz_energy1_draw1')
+        : undefined;
+    if (quizEnergyRelic) {
+      battle.energy += 1;
+      drawCards(battle, 1, rng);
+      logBattle(battle, `【${quizEnergyRelic.name}】触发：回复 1 点能量并抽 1 张牌！`);
+    }
+    battle.quizAnsweredThisTurn += 1;
+  };
+
+  if (pending.purpose === 'charge_card' && pending.cardUid) {
+    run.stats.chargeAttempts += 1;
+    const handIdx = battle.hand.findIndex((c) => c.uid === pending.cardUid);
+    if (handIdx !== -1) {
+      const cardInst = battle.hand[handIdx]!;
+      const def = getCardDef(catalog, cardInst.defId);
+      const stats = getCardStats(def, cardInst.upgraded);
+      consumeCardFromHand(battle, handIdx, def, stats.cost);
+
+      if (def.grantsInertia || def.id === 'card_inertia_law' || def.id === 'card_inertia_keep') {
+        battle.playerStatuses.inertia += 1;
+      }
+
+      // Base effects always resolve even if wrong (§3.2)
+      executeCardEffects(
+        run,
+        battle,
+        stats.baseEffects,
+        pending.targetEnemyUid,
+        rng,
+        def.category === 'attack',
+        catalog,
+      );
+
+      if (result.correct) {
+        run.stats.chargeCorrect += 1;
+        applyCorrectQuizRelics();
+        logBattle(battle, `蓄力答对！【${def.name}${cardInst.upgraded ? '+' : ''}】触发强化效果！`);
+        if (!battle.victory) {
+          const bonusEffects =
+            stats.chargeBonusEffects && stats.chargeBonusEffects.length > 0
+              ? stats.chargeBonusEffects
+              : stats.baseEffects;
+          executeCardEffects(
+            run,
+            battle,
+            bonusEffects,
+            pending.targetEnemyUid,
+            rng,
+            def.category === 'attack',
+            catalog,
+          );
+        }
+      } else {
+        logBattle(battle, `蓄力未命中，【${def.name}】按基础效果结算（无额外惩罚）。`);
+      }
+    }
+  } else if (pending.purpose === 'topic_shield' && pending.targetEnemyUid) {
+    const enemy = battle.enemies.find((e) => e.uid === pending.targetEnemyUid && e.hp > 0);
+    if (enemy && enemy.topicShield && !enemy.topicShield.shattered) {
+      if (result.correct) {
+        applyCorrectQuizRelics();
+        enemy.topicShield.chargesRemaining -= 1;
+        if (enemy.topicShield.chargesRemaining <= 0) {
+          enemy.topicShield.shattered = true;
+          run.stats.shieldsShattered += 1;
+          const bonusDmg =
+            enemy.topicShield.shatterDamageBonus +
+            (hasRelicEffect(run, catalog, 'stress_80_shatter_plus8') ? 8 : 0);
+          enemy.statuses.stressTurns += 2;
+          enemy.hp = Math.max(0, enemy.hp - bonusDmg);
+          logBattle(
+            battle,
+            `考点护盾彻底击破！${enemy.name} 承受 ${bonusDmg} 点共振伤害并陷入 2 回合应力集中！`,
+          );
+          if (enemy.hp === 0) {
+            run.stats.enemiesDefeated += 1;
+            if (enemy.tier === 'elite') run.stats.elitesDefeated += 1;
+          }
+          checkBattleVictory(run, battle, catalog);
+        } else {
+          enemy.hp = Math.max(0, enemy.hp - 8);
+          enemy.topicShield.cooldownThisTurn = true;
+          logBattle(
+            battle,
+            `护盾裂解一层！剩余护盾层数：${enemy.topicShield.chargesRemaining}，造成 8 点共振伤害。`,
+          );
+          checkBattleVictory(run, battle, catalog);
+        }
+      } else {
+        enemy.topicShield.cooldownThisTurn = true;
+        logBattle(battle, '破盾题未答对，护盾保持完整（已收入错题本，下回合可继续破盾）。');
+      }
+    }
+  }
+
+  return result;
+}
+
+export function formatSubmissionSummary(question: Question, submission: QuizSubmission): string {
+  if (submission.timedOut) return '超时未答';
+  if (question.kind === 'mcq') {
+    const idx = submission.selectedIndex;
+    if (idx === undefined || idx < 0 || idx > 3) return '未选择';
+    return `${String.fromCharCode(65 + idx)}. ${question.options[idx]}`;
+  }
+  return `${submission.numericInput ?? '(空)'} ${submission.selectedUnit ?? '(未选单位)'}`;
+}
+
+export function endPlayerTurn(run: RunState, catalog: GameCatalog, rng: SeededRng): void {
+  const battle = run.battle;
+  if (!battle || battle.victory || battle.defeat || battle.pendingQuiz) return;
+
+  // Discard remaining hand
+  while (battle.hand.length > 0) {
+    const c = battle.hand.pop()!;
+    battle.discardPile.push(c);
+  }
+
+  // Decay player momentum unless holding momentum-retention relic
+  if (!hasRelicEffect(run, catalog, 'momentum_no_decay_start2') && battle.playerStatuses.momentum > 0) {
+    battle.playerStatuses.momentum = Math.max(0, battle.playerStatuses.momentum - 1);
+  }
+  if (battle.playerStatuses.weakenedTurns > 0) {
+    battle.playerStatuses.weakenedTurns -= 1;
+  }
+
+  // Enemy actions
+  for (const enemy of battle.enemies) {
+    if (enemy.hp <= 0) continue;
+    enemy.buffer = 0;
+
+    const move = enemy.nextMove;
+    const hits = move.hits ?? (move.damage ? 1 : 0);
+
+    if (hits > 0 && move.damage) {
+      for (let h = 0; h < hits; h++) {
+        let raw = move.damage + enemy.statuses.strength;
+        if (enemy.statuses.dampingTurns > 0) raw *= 0.75;
+        if (battle.playerStatuses.cushionTurns > 0) raw *= 0.75;
+        const dmg = Math.max(0, Math.round(raw));
+        const blocked = Math.min(battle.playerBuffer, dmg);
+        battle.playerBuffer -= blocked;
+        const hpLoss = dmg - blocked;
+        run.hp = Math.max(0, run.hp - hpLoss);
+      }
+      logBattle(battle, `${enemy.name} 施放【${move.name}】！`);
+    } else {
+      logBattle(battle, `${enemy.name} 施放【${move.name}】。`);
+    }
+
+    if (move.buffer) {
+      enemy.buffer += move.buffer;
+    }
+    if (move.gainStrength) {
+      enemy.statuses.strength += move.gainStrength;
+    }
+    if (move.applyPlayerDamping) {
+      battle.playerStatuses.weakenedTurns += move.applyPlayerDamping;
+    }
+    if (move.intent === 'recharge_shield' && enemy.topicShield && enemy.topicShield.shattered) {
+      enemy.topicShield.shattered = false;
+      enemy.topicShield.chargesRemaining = 1;
+      logBattle(battle, `${enemy.name} 重新校准了 1 层考点护盾！`);
+    }
+
+    // End-of-enemy-turn turbulence DoT
+    if (enemy.statuses.turbulence > 0) {
+      enemy.hp = Math.max(0, enemy.hp - enemy.statuses.turbulence);
+      enemy.statuses.turbulence = Math.max(0, enemy.statuses.turbulence - 1);
+      if (enemy.hp === 0) {
+        run.stats.enemiesDefeated += 1;
+        if (enemy.tier === 'elite') run.stats.elitesDefeated += 1;
+      }
+    }
+    if (enemy.statuses.dampingTurns > 0) enemy.statuses.dampingTurns -= 1;
+    if (enemy.statuses.stressTurns > 0) enemy.statuses.stressTurns -= 1;
+
+    // Advance move pattern
+    const enemyDef = catalog.enemies.find((d) => d.id === enemy.defId);
+    if (enemyDef && enemyDef.moves.length > 0) {
+      enemy.moveIndex = (enemy.moveIndex + 1) % enemyDef.moves.length;
+      enemy.nextMove = enemyDef.moves[enemy.moveIndex]!;
+    }
+
+    if (run.hp <= 0) {
+      battle.defeat = true;
+      run.phase = 'defeat';
+      run.stats.finishedAtMs = Date.now();
+      logBattle(battle, '实验体生命值耗尽，本次爬塔终止。');
+      return;
+    }
+  }
+
+  if (battle.playerStatuses.cushionTurns > 0) {
+    battle.playerStatuses.cushionTurns -= 1;
+  }
+
+  checkBattleVictory(run, battle, catalog);
+  if (!battle.victory && !battle.defeat) {
+    startPlayerTurn(run, battle, catalog, rng, false);
+  }
+}

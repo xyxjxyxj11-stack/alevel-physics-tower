@@ -1,0 +1,179 @@
+[
+  {
+    "id": "u4_enemy_centrifugal_myth",
+    "name": "伪离心力幻影",
+    "tier": "normal",
+    "topic": "u4_further_mech",
+    "minFloor": 1,
+    "maxFloor": 6,
+    "maxHp": 36,
+    "physicsNote": "常被误认为真实外力的假想“向外甩力”，实为惯性切线趋势。",
+    "moves": [
+      { "id": "m1", "name": "切线甩飞", "intent": "attack", "damage": 7 },
+      { "id": "m2", "name": "向心失衡", "intent": "attack_defend", "damage": 5, "buffer": 5 }
+    ]
+  },
+  {
+    "id": "u4_enemy_corona_spark",
+    "name": "电晕漏电精灵",
+    "tier": "normal",
+    "topic": "u4_electric_fields",
+    "minFloor": 1,
+    "maxFloor": 6,
+    "maxHp": 32,
+    "physicsNote": "导体尖端电荷密度极高、局部电场击穿空气引发尖端放电。",
+    "moves": [
+      { "id": "m1", "name": "尖端电离", "intent": "debuff_attack", "damage": 5, "applyPlayerDamping": 1 },
+      { "id": "m2", "name": "击穿弧光", "intent": "attack", "damage": 8 }
+    ]
+  },
+  {
+    "id": "u4_enemy_leak_capacitor",
+    "name": "漏电电解电容",
+    "tier": "normal",
+    "topic": "u4_capacitance",
+    "minFloor": 2,
+    "maxFloor": 9,
+    "maxHp": 46,
+    "physicsNote": "介质绝缘失效导致电荷持续自发泄放，时间常数异常缩短。",
+    "moves": [
+      { "id": "m1", "name": "残余反压", "intent": "attack_defend", "damage": 6, "buffer": 7 },
+      { "id": "m2", "name": "纹波双闪", "intent": "multi_attack", "damage": 5, "hits": 2 }
+    ]
+  },
+  {
+    "id": "u4_enemy_eddy_core",
+    "name": "铁芯涡流焦热体",
+    "tier": "normal",
+    "topic": "u4_magnetic_induction",
+    "minFloor": 3,
+    "maxFloor": 10,
+    "maxHp": 48,
+    "physicsNote": "未叠片实心铁芯内感应出巨大闭合涡流，不断发热增压。",
+    "moves": [
+      { "id": "m1", "name": "磁滞升温", "intent": "defend_buff", "buffer": 6, "gainStrength": 1 },
+      { "id": "m2", "name": "感应涌浪", "intent": "attack", "damage": 8 }
+    ]
+  },
+  {
+    "id": "u4_enemy_stray_flux",
+    "name": "杂散磁通干扰兽",
+    "tier": "normal",
+    "topic": "u4_magnetic_induction",
+    "minFloor": 4,
+    "maxFloor": 12,
+    "maxHp": 58,
+    "physicsNote": "未闭合磁路泄露的交变磁通会干扰周围线圈读数。",
+    "moves": [
+      { "id": "m1", "name": "感应偏置", "intent": "debuff_attack", "damage": 7, "applyPlayerDamping": 1 },
+      { "id": "m2", "name": "磁链累积", "intent": "defend_buff", "buffer": 7, "gainStrength": 1 },
+      { "id": "m3", "name": "反向电动势冲击", "intent": "attack", "damage": 11 }
+    ]
+  },
+  {
+    "id": "u4_enemy_neutrino_phantom",
+    "name": "隐踪中微子群",
+    "tier": "normal",
+    "topic": "u4_particle_physics",
+    "minFloor": 6,
+    "maxFloor": 14,
+    "maxHp": 64,
+    "physicsNote": "不带电、静止质量极微的轻子，在气泡室中不留电离径迹。",
+    "moves": [
+      { "id": "m1", "name": "弱作用三连", "intent": "multi_attack", "damage": 4, "hits": 3 },
+      { "id": "m2", "name": "缺失动量突袭", "intent": "attack_defend", "damage": 9, "buffer": 8 }
+    ]
+  },
+  {
+    "id": "u4_enemy_relativistic_mass",
+    "name": "相对论失步质子",
+    "tier": "normal",
+    "topic": "u4_particle_physics",
+    "minFloor": 7,
+    "maxFloor": 14,
+    "maxHp": 66,
+    "physicsNote": "速率逼近光速时质子有效质量激增，导致传统回旋加速器相位失步。",
+    "moves": [
+      { "id": "m1", "name": "洛伦兹因子垒壁", "intent": "defend_buff", "buffer": 10, "gainStrength": 1 },
+      { "id": "m2", "name": "高能质子撞击", "intent": "attack", "damage": 12 }
+    ]
+  },
+  {
+    "id": "u4_enemy_dipole_sentinel",
+    "name": "高压电偶极哨兵",
+    "tier": "normal",
+    "topic": "u4_electric_fields",
+    "minFloor": 8,
+    "maxFloor": 14,
+    "maxHp": 68,
+    "physicsNote": "等量异号电荷构成的强非匀强电场，电场线高度弯曲密集。",
+    "moves": [
+      { "id": "m1", "name": "双极电弧劈砍", "intent": "attack", "damage": 13 },
+      { "id": "m2", "name": "交替脉冲双击", "intent": "multi_attack", "damage": 6, "hits": 2 }
+    ]
+  },
+  {
+    "id": "u4_elite_capacitor_core",
+    "name": "精英·万伏电容矩阵",
+    "tier": "elite",
+    "topic": "u4_capacitance",
+    "minFloor": 5,
+    "maxFloor": 13,
+    "maxHp": 96,
+    "physicsNote": "高压储能阵列，自带【电容器与 RC 充放电】考点护盾。",
+    "topicShield": {
+      "topic": "u4_capacitance",
+      "chargesRequired": 1,
+      "damageReductionRatio": 0.45,
+      "shatterDamageBonus": 16
+    },
+    "moves": [
+      { "id": "m1", "name": "脉冲泄流", "intent": "attack_defend", "damage": 11, "buffer": 8 },
+      { "id": "m2", "name": "双极板连击", "intent": "multi_attack", "damage": 7, "hits": 2 },
+      { "id": "m3", "name": "时间常数重锤", "intent": "attack", "damage": 16 }
+    ]
+  },
+  {
+    "id": "u4_elite_quark_collider",
+    "name": "精英·强子对撞守护者",
+    "tier": "elite",
+    "topic": "u4_particle_physics",
+    "minFloor": 5,
+    "maxFloor": 13,
+    "maxHp": 104,
+    "physicsNote": "深非弹性散射高能对撞核心，自带【核结构、加速器与粒子】考点护盾。",
+    "topicShield": {
+      "topic": "u4_particle_physics",
+      "chargesRequired": 1,
+      "damageReductionRatio": 0.45,
+      "shatterDamageBonus": 18
+    },
+    "moves": [
+      { "id": "m1", "name": "色禁闭护甲", "intent": "defend_buff", "buffer": 12, "gainStrength": 2 },
+      { "id": "m2", "name": "夸克喷注斩", "intent": "attack", "damage": 15 },
+      { "id": "m3", "name": "奇异数扰动", "intent": "debuff_attack", "damage": 11, "applyPlayerDamping": 1 }
+    ]
+  },
+  {
+    "id": "u4_boss_cyclotron",
+    "name": "终幕Boss·洛伦兹过载回旋机",
+    "tier": "boss",
+    "topic": "u4_magnetic_induction",
+    "minFloor": 15,
+    "maxFloor": 15,
+    "maxHp": 142,
+    "physicsNote": "超强匀强磁场与交变高压同步轰鸣的巨型回旋机，拥有双层【磁场与电磁感应】考点护盾。",
+    "topicShield": {
+      "topic": "u4_magnetic_induction",
+      "chargesRequired": 2,
+      "damageReductionRatio": 0.35,
+      "shatterDamageBonus": 24
+    },
+    "moves": [
+      { "id": "m1", "name": "磁通猛击", "intent": "attack_defend", "damage": 10, "buffer": 8 },
+      { "id": "m2", "name": "高能粒子束齐射", "intent": "multi_attack", "damage": 5, "hits": 3 },
+      { "id": "m3", "name": "同步谐振增幅", "intent": "defend_buff", "buffer": 10, "gainStrength": 2 },
+      { "id": "m4", "name": "感应护盾重校准", "intent": "recharge_shield", "damage": 11, "buffer": 6 }
+    ]
+  }
+]

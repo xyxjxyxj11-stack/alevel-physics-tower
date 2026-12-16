@@ -1,0 +1,962 @@
+[
+  {
+    "id": "u5_q01",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 1,
+    "prompt": "物体内能（Internal energy）在分子动理论中的准确定义是：",
+    "options": [
+      "系统内所有分子的随机热运动动能与分子间相互作用势能之和",
+      "物体整体宏观运动的动能与重力势能之和",
+      "物体温度与质量的乘积",
+      "物体对外传递的热量本身"
+    ],
+    "correctIndex": 0,
+    "explanation": "内能 U = ∑Ek(随机分子动能) + ∑Ep(分子间势能)；对理想气体因分子间无作用力，势能为零，内能仅取决于绝对温度 T。"
+  },
+  {
+    "id": "u5_q02",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 1,
+    "prompt": "0 °C 的冰块在标准大气压下吸收热量融化为 0 °C 液态水的过程中，分子平均动能与分子总势能的变化情况为：",
+    "options": [
+      "分子平均动能增大，分子势能不变",
+      "分子平均动能不变（温度恒定），分子势能增大（破坏晶格键）",
+      "两者同时增大",
+      "分子平均动能减小，分子势能增大"
+    ],
+    "correctIndex": 1,
+    "explanation": "相变熔化期间温度保持 0 °C 不变，故分子平均动能不变；吸收的熔解潜热 Q = mL 全部用于克服分子间束缚而增大分子势能。"
+  },
+  {
+    "id": "u5_q03",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 1,
+    "prompt": "关于绝对零度（0 K ≈ −273.15 °C），下列说法正确的是：",
+    "options": [
+      "水在该温度下恰好结冰",
+      "理想气体在此温度下压强达到最大值",
+      "它是热力学温标的理论最低极限，此时分子具有最小可能的内能（经典气体平动动能趋于零）",
+      "负开尔文温度在经典理想气体中很容易达到"
+    ],
+    "correctIndex": 2,
+    "explanation": "将定容气体 p–θ 直线外推至 p = 0 即可得绝对零度 −273.15 °C（0 K），此时系统处于最低可能内能态。"
+  },
+  {
+    "id": "u5_q04",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 1,
+    "prompt": "在 CP12（标定 NTC 热敏电阻）实验中，随着水浴温度升高，NTC 热敏电阻的阻值将：",
+    "options": [
+      "线性增大",
+      "保持恒定不变",
+      "先增大后减小",
+      "非线性急剧减小（负温度系数，因高温激发更多自由载流子）"
+    ],
+    "correctIndex": 3,
+    "explanation": "NTC（Negative Temperature Coefficient）半导体随温度升高导带电子数指数级增加，电阻 R 非线性下降。"
+  },
+  {
+    "id": "u5_q05",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 2,
+    "prompt": "一定质量的理想气体，当其绝对温度 T（以 K 计）升高为原来的 4 倍时，分子的均方根速率 √⟨c²⟩ 变为原来的：",
+    "options": [
+      "2 倍（因为 ½m⟨c²⟩ = 3/2 kT ⇒ c_rms ∝ √T）",
+      "4 倍",
+      "16 倍",
+      "0.5 倍"
+    ],
+    "correctIndex": 0,
+    "explanation": "由分子平均平动动能 ½m⟨c²⟩ = (3/2)kT 知 ⟨c²⟩ ∝ T，故均方根速率 c_rms = √⟨c²⟩ ∝ √T，T 变 4 倍则速率变 2 倍。"
+  },
+  {
+    "id": "u5_q06",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 2,
+    "prompt": "在 CP14 验证玻意耳定律（pV = 常数）时，实验操作要求必须【极其缓慢】地压缩密闭空气柱，目的是：",
+    "options": [
+      "防止空气柱发生核聚变",
+      "让压缩做功产生的热量及时散失到环境中，保持气体温度 T 恒定（等温条件）",
+      "增大气体分子之间的万有引力",
+      "使气体压强与体积成正比"
+    ],
+    "correctIndex": 1,
+    "explanation": "快速压缩近似绝热过程会导致气体升温，违背玻意耳定律所要求的等温前提；缓慢操作并稍作等待可维持与室温热平衡。"
+  },
+  {
+    "id": "u5_q07",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 2,
+    "prompt": "以下哪一项【不属于】推导出理想气体动理论方程 pV = ⅓Nm⟨c²⟩ 时所作的基本假设？",
+    "options": [
+      "分子间及分子与器壁的碰撞均为完全弹性碰撞",
+      "分子自身总体积远小于容器容积",
+      "气体分子之间存在显著的长程库仑静电吸引力",
+      "碰撞持续时间远小于相邻两次碰撞间隔时间"
+    ],
+    "correctIndex": 2,
+    "explanation": "理想气体动理论明确假设分子间除碰撞瞬间外不存在任何相互作用力（故无分子势能）。"
+  },
+  {
+    "id": "u5_q08",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 2,
+    "prompt": "在 CP13 用电热法测定金属块比热容 c = VIt / (mΔθ) 时，若未做良好保温导致大量热量散失到空气中，则实测算出的比热容 c 会：",
+    "options": [
+      "完全不受影响",
+      "偏小",
+      "变为负值",
+      "偏大（因为相同电能输入 VIt 下实测温升 Δθ 偏小）"
+    ],
+    "correctIndex": 3,
+    "explanation": "散热导致有效吸热小于 VIt，使得实际测得的 Δθ 偏小；由 c = VIt / (mΔθ) 分母偏小，算出结果偏大。"
+  },
+  {
+    "id": "u5_q09",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 3,
+    "prompt": "同一温度 T 下，一密闭容器中同时盛有氢气（H₂）和氧气（O₂）两种理想气体（O₂ 分子质量是 H₂ 的 16 倍）。关于两者分子的平均平动动能与均方根速率，正确的是：",
+    "options": [
+      "两者分子平均平动动能相等，但 H₂ 分子的均方根速率是 O₂ 的 4 倍",
+      "O₂ 分子平均平动动能是 H₂ 的 16 倍，速率相等",
+      "H₂ 分子平均平动动能是 O₂ 的 4 倍，速率是 16 倍",
+      "两者平均平动动能与均方根速率均完全相等"
+    ],
+    "correctIndex": 0,
+    "explanation": "同温下 ½m⟨c²⟩ = (3/2)kT 仅取决于 T，故平均动能相等；因此 c_rms ∝ 1/√m，质量为 1/16 的 H₂ 速率是 O₂ 的 √16 = 4 倍。"
+  },
+  {
+    "id": "u5_q10",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 3,
+    "prompt": "根据分子动理论，保持密闭容器体积不变而升高理想气体温度时，气体压强增大的微观机理是：",
+    "options": [
+      "气体分子数目 N 随温度升高而剧增",
+      "分子平均速率增大，一方面单次碰撞器壁动量变化量 Δp 增大，另一方面单位时间碰撞器壁频率增加，两因素叠加令平均撞击力增大",
+      "分子间斥力随温度升高而增大",
+      "容器体积随温度升高自动缩小"
+    ],
+    "correctIndex": 1,
+    "explanation": "Edexcel IAL 标准得分点：升温 → 分子速率增大 → ①每次碰壁 Δp 增大；②单位时间碰壁次数增多 → 单位时间总动量变化率（即器壁受力 F = Δp/Δt）与压强 p = F/A 均增大。"
+  },
+  {
+    "id": "u5_q11",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 3,
+    "prompt": "在恒定功率 P 的加热器加热某纯物质（初始固态）的 θ–t 曲线中，液态升温段的直线斜率明显小于固态升温段。这表明该物质：",
+    "options": [
+      "液态比热容小于固态比热容",
+      "液态时发生冷却放热",
+      "液态比热容大于固态比热容（因为斜率 dθ/dt = P/(mc) 与比热容 c 成反比）",
+      "液态质量大于固态质量"
+    ],
+    "correctIndex": 2,
+    "explanation": "由 PΔt = mcΔθ 得曲线斜率 Δθ/Δt = P/(mc)；P 与 m 相同，斜率更平缓说明液态比热容 c 更大。"
+  },
+  {
+    "id": "u5_q12",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_thermodynamics",
+    "difficulty": 3,
+    "prompt": "一密闭刚性容器内理想气体处于 27 °C（300 K）。若想让容器内气体压强精确变为原来的 2 倍，需要将气体加热至摄氏温度：",
+    "options": [
+      "54 °C",
+      "273 °C",
+      "600 °C",
+      "327 °C（即 600 K）"
+    ],
+    "correctIndex": 3,
+    "explanation": "压强定律 p ∝ T 必须使用开尔文温标！T₂ = 2 × 300 K = 600 K = 600 − 273 = 327 °C（误用 27 × 2 = 54 °C 是最经典陷阱）。"
+  },
+  {
+    "id": "u5_q13",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 1,
+    "prompt": "关于放射性衰变的“自发性（Spontaneous）”与“随机性（Random）”，下列阐述正确的是：",
+    "options": [
+      "自发指不受温度、压强或化学环境影响；随机指无法预测单个特定原子核何时会衰变",
+      "高温高压可以显著加快放射源的衰变速率",
+      "只要知道半衰期就能精确算出某一个原子核衰变的时刻",
+      "衰变常数 λ 随时间不断减小"
+    ],
+    "correctIndex": 0,
+    "explanation": "放射性衰变属核内过程，不受任何宏观物理化学条件影响（spontaneous），且每个核在单位时间内衰变概率恒定但不可预测（random）。"
+  },
+  {
+    "id": "u5_q14",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 1,
+    "prompt": "比较 α、β⁻、γ 三种核辐射的穿透能力与电离能力，排序正确的是：",
+    "options": [
+      "α 穿透力最强、电离能力最弱",
+      "电离能力 α > β⁻ > γ；穿透能力 γ > β⁻ > α（纸片挡 α、数毫米铝板挡 β⁻、厚铅削弱 γ）",
+      "γ 粒子带正电且电离能力最强",
+      "三者穿透与电离能力完全相同"
+    ],
+    "correctIndex": 1,
+    "explanation": "α 粒子质量大电荷 +2e 电离极强但极易被一张纸或几厘米空气阻挡；γ 为不带电高频光子，电离最弱但穿透极强。"
+  },
+  {
+    "id": "u5_q15",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 1,
+    "prompt": "原子核发生一次 α 衰变（放出 ⁴₂He）后，子核的质子数 Z 与核子数（质量数）A 分别如何变化？",
+    "options": [
+      "Z 增加 1，A 不变",
+      "Z 减少 4，A 减少 2",
+      "Z 减少 2，A 减少 4",
+      "Z 与 A 均保持不变"
+    ],
+    "correctIndex": 2,
+    "explanation": "核子数与电荷数守恒：ᴬ_Z X → ᴬ⁻⁴_{Z−2} Y + ⁴₂He。"
+  },
+  {
+    "id": "u5_q16",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 1,
+    "prompt": "在测量放射源活度与半衰期的实验中，为什么必须先移走放射源并测量【本底辐射（Background radiation）】计数率？",
+    "options": [
+      "为了预热盖革管灯丝",
+      "为了把环境计数加到实验数据上使数值更大",
+      "为了彻底屏蔽地球引力",
+      "因为环境中的氡气、岩石与宇宙射线会产生恒定平均本底，必须从所有有源读数中减去本底才能得到真实的源计数率"
+    ],
+    "correctIndex": 3,
+    "explanation": "校正计数率 C_corrected = C_measured − C_background；未扣本底会导致后期曲线无法趋近零而算错半衰期。"
+  },
+  {
+    "id": "u5_q17",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 2,
+    "prompt": "关于原子核的【结合能（Binding energy）】与【质量亏损（Mass defect）】，下列说法正确的是：",
+    "options": [
+      "稳定原子核的质量小于组成它的全部自由核子质量之和，差值 Δm 对应的能量 Δmc² 即为把核完全拆散为自由核子所需的结合能",
+      "原子核质量大于组成它的自由核子质量之和",
+      "比结合能越小的原子核越稳定",
+      "结合能只存在于发生裂变的重核中，轻核没有结合能"
+    ],
+    "correctIndex": 0,
+    "explanation": "自由核子结合成核时释放结合能，由 E = mc² 导致系统总质量减少 Δm；反之拆散原子核需注入等量结合能。"
+  },
+  {
+    "id": "u5_q18",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 2,
+    "prompt": "观察“每核子平均结合能（Binding energy per nucleon）随核子数 A 变化”曲线，峰值出现在铁-56（⁵⁶Fe）附近。由此可解释为什么裂变与聚变均能释放能量：",
+    "options": [
+      "因为两过程产物的每核子结合能都比反应物更低",
+      "因为轻核聚变与重核裂变均向铁-56 峰顶靠拢，产物总结合能更大（总质量更小），亏损的质量转化为动能与辐射能释放",
+      "因为铁-56 是最不稳定的放射性核素",
+      "因为只有化学键断裂才能释放能量"
+    ],
+    "correctIndex": 1,
+    "explanation": "产物每核子平均结合能升高 ⇒ 产物结合更紧密、总质量更小 ⇒ Δm > 0 转化为释放核能；且轻核聚变曲线斜率更陡，单位质量放能更大。"
+  },
+  {
+    "id": "u5_q19",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 2,
+    "prompt": "人工受控核聚变在地球上极难实现，必须将氘-氚等离子体加热到上亿开尔文（极高温度）并保持高密度，其物理原因是：",
+    "options": [
+      "低温下核子间没有万有引力",
+      "必须先融化反应堆外壳",
+      "带正电的轻核之间存在极强库仑静电斥力，需要极高平均动能使其足够靠近以进入短程强核力吸引范围，且高密度保证足够碰撞频率",
+      "高温可以消除质子的正电荷"
+    ],
+    "correctIndex": 2,
+    "explanation": "Edexcel IAL 标准踩分点：①同号核间强静电斥力；②高温提供足够大分子/离子动能克服库仑势垒进入强核力短程范围；③高密度提升有效聚变碰撞率。"
+  },
+  {
+    "id": "u5_q20",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 2,
+    "prompt": "在 CP15 研究 γ 射线穿过不同厚度 x 铅板的衰减规律 I = I₀e^(−μx) 时，为验证其是否为指数衰减，应当绘制：",
+    "options": [
+      "I 对 x 的图像，检查是否为水平线",
+      "x 对 I² 的图像",
+      "I 对 1/x² 的图像",
+      "ln(校正计数率 C) 对铅板厚度 x 的图像，检查是否为负斜率直线（斜率 = −μ）"
+    ],
+    "correctIndex": 3,
+    "explanation": "取自然对数得 ln C = ln C₀ − μx，若数据点落于斜率为 −μ 的直线即证实指数吸收规律。"
+  },
+  {
+    "id": "u5_q21",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 3,
+    "prompt": "某同位素初始核数为 N₀，衰变常数为 λ。当时间恰好经过一个平均寿命 t = 1/λ 时，剩余未衰变核数占 N₀ 的比例约为：",
+    "options": [
+      "37%（即 1/e）",
+      "50%",
+      "63%",
+      "0%"
+    ],
+    "correctIndex": 0,
+    "explanation": "将 t = 1/λ 代入 N = N₀e^(−λt) 得 N = N₀e⁻¹ ≈ 0.368 N₀ ≈ 37%。"
+  },
+  {
+    "id": "u5_q22",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 3,
+    "prompt": "关于热核裂变反应堆中【慢化剂（Moderator，如石墨或水）】和【控制棒（Control rods，如硼/镉）】的分工，正确的是：",
+    "options": [
+      "慢化剂吸收所有中子以停堆；控制棒给中子加速",
+      "慢化剂通过弹性碰撞将裂变快中子减速为热中子以便被 ²³⁵U 俘获；控制棒通过强吸收中子调节链式反应速率",
+      "两者都是为了直接发电",
+      "控制棒只吸收 α 粒子而不吸收中子"
+    ],
+    "correctIndex": 1,
+    "explanation": "快中子难以引发 ²³⁵U 裂变，需慢化剂降速为热中子；控制棒插拔深度控制参与下一代裂变的中子比例维持临界稳态。"
+  },
+  {
+    "id": "u5_q23",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 3,
+    "prompt": "在盖革管安全操作规范中，对教学放射源应采取的三项核心防护原则（ALARA）是：",
+    "options": [
+      "徒手拿取、贴近眼睛观察、延长暴露时间",
+      "用纸包住 γ 源即可完全屏蔽",
+      "使用长柄镊子保持距离、尽量缩短操作暴露时间、实验前后锁入带铅衬的专用屏蔽盒且源口背向人体",
+      "将放射源浸泡在沸水中降低活度"
+    ],
+    "correctIndex": 2,
+    "explanation": "放射防护三要素：距离（平方反比衰减）、时间（缩短累积剂量）与屏蔽（铅衬收纳盒）。"
+  },
+  {
+    "id": "u5_q24",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_nuclear",
+    "difficulty": 3,
+    "prompt": "若放射源的活度为 A = 4.0 × 10⁶ Bq，衰变常数 λ = 2.0 × 10⁻⁴ s⁻¹，则此刻样品中尚未衰变的放射性核数 N 为：",
+    "options": [
+      "800",
+      "5.0 × 10⁻¹¹",
+      "2.0 × 10⁸",
+      "2.0 × 10¹⁰（由 N = A / λ 算得）"
+    ],
+    "correctIndex": 3,
+    "explanation": "由活度基本关系 A = λN，得 N = A / λ = (4.0×10⁶) / (2.0×10⁻⁴) = 2.0 × 10¹⁰。"
+  },
+  {
+    "id": "u5_q25",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 1,
+    "prompt": "引力场强度 g 的定义及其在距球对称天体质量 M 中心距离 r 处的表达式为：",
+    "options": [
+      "单位质量所受万有引力 g = F/m = GM/r²（单位 N kg⁻¹ 或 m s⁻²）",
+      "单位质量所具有的引力势能 g = −GM/r",
+      "万有引力常数 G 与质量 M 的乘积",
+      "物体在轨道上运动一周的时间"
+    ],
+    "correctIndex": 0,
+    "explanation": "引力场强度是矢量，方向指向中心天体，大小 g = F/m = GM/r²，量纲 N kg⁻¹ 与 m s⁻² 完全等效。"
+  },
+  {
+    "id": "u5_q26",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 1,
+    "prompt": "为什么以无穷远处为零势点时，任意有限距离 r 处的引力势 V_grav = −GM/r 恒为【负值】？",
+    "options": [
+      "因为天体质量 M 是负数",
+      "因为万有引力永远是吸引力，将单位质量从该点拉至无穷远必须克服引力做正功（到达无穷远才升至 0）",
+      "因为万有引力可以是斥力",
+      "因为引力常数 G 是负数"
+    ],
+    "correctIndex": 1,
+    "explanation": "引力只吸引不排斥，无穷远处势能最高（设为 0），故一切处于引力势阱内的有限位置引力势必小于零。"
+  },
+  {
+    "id": "u5_q27",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 1,
+    "prompt": "比较点电荷静电场与质点万有引力场，下列关于二者【根本差异】的说法正确的是：",
+    "options": [
+      "只有静电场满足平方反比律，引力场不满足",
+      "引力场是标量场，静电场是矢量场",
+      "引力永远是吸引力（仅正质量），而静电力既有吸引也有排斥（存在正负两种电荷）",
+      "静电场没有等势面，只有引力场有等势面"
+    ],
+    "correctIndex": 2,
+    "explanation": "两者形式高度相似（均满足 1/r² 场强与 1/r 势），核心区别在于质量只有一种故引力恒吸，电荷分正负故静电力可吸可斥且可被屏蔽。"
+  },
+  {
+    "id": "u5_q28",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 1,
+    "prompt": "地球半径为 R，地表重力场强为 g。一颗卫星运行在距地心距离为 2R（即距地表高度 R）的圆轨道上，其所在处的引力场强为：",
+    "options": [
+      "g",
+      "0.5g",
+      "0",
+      "0.25g（按 1/r² 衰减，距离加倍场强变为 1/4）"
+    ],
+    "correctIndex": 3,
+    "explanation": "注意公式 g = GM/r² 中的 r 是到【地心】的距离！r 由 R 增至 2R，场强变为 g/2² = 0.25g（绝非 0！）。"
+  },
+  {
+    "id": "u5_q29",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 2,
+    "prompt": "行星绕恒星做圆周运动，将万有引力等于向心力 GMm/r² = mω²r 与 ω = 2π/T 联立，可导出开普勒第三定律：",
+    "options": [
+      "T² = (4π² / GM) r³，即 T² ∝ r³",
+      "T = (2π / GM) r",
+      "T³ ∝ r²",
+      "T² ∝ 1/r³"
+    ],
+    "correctIndex": 0,
+    "explanation": "GM/r² = (2π/T)² r ⇒ T² = (4π²/GM) r³，轨道半径越大公转周期越长。"
+  },
+  {
+    "id": "u5_q30",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 2,
+    "prompt": "地球同步静止卫星（Geostationary satellite）必须同时满足哪些轨道条件？",
+    "options": [
+      "任意倾斜极地轨道，周期 12 小时",
+      "位于赤道正上方、自西向东与地球同向旋转、周期精确等于地球自转周期（约 24 小时）且轨道半径固定唯一",
+      "贴近地球表面 200 km 高度以减小信号延迟",
+      "周期越短越好，质量必须大于 10 吨"
+    ],
+    "correctIndex": 1,
+    "explanation": "静止相对地面要求：赤道平面内 + 同向旋转 + 周期 24 h（故由开普勒第三定律，其轨道高度固定在约 3.6×10⁴ km，与卫星质量无关）。"
+  },
+  {
+    "id": "u5_q31",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 2,
+    "prompt": "圆轨道卫星的轨道速率表达式为 v = √(GM/r)。若卫星从低轨道变轨进入更高的圆轨道运行，其稳定后的轨道速率与引力势能分别如何变化？",
+    "options": [
+      "速率增大，引力势能减小",
+      "速率与引力势能均增大",
+      "速率减小（动能减小），但引力势能增大（变得不那么负），且总机械能增大",
+      "速率不变，引力势能增大"
+    ],
+    "correctIndex": 2,
+    "explanation": "高轨 r 增大 ⇒ v = √(GM/r) 减小；引力势能 Ep = −GMm/r 升高（更接近 0）；总能 E = −GMm/(2r) 升高，需火箭点火做正功。"
+  },
+  {
+    "id": "u5_q32",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 2,
+    "prompt": "太空站在低地球轨道匀速绕地飞行，宇航员在舱内呈现“失重”飘浮状态，正确的物理解释是：",
+    "options": [
+      "太空站处于真空中，地球对宇航员完全没有万有引力",
+      "宇航员质量在太空中变成了零",
+      "地球引力与月球引力恰好完全抵消",
+      "地球仍对宇航员施加约 90% 地表大小的引力，但该引力全部用于提供向心加速度，宇航员与舱壁同步自由落体故无支持力"
+    ],
+    "correctIndex": 3,
+    "explanation": "视重等于支持力 N；太空站与宇航员均以相同向心加速度 a = g' 绕地“自由下落”，彼此间接触支持力 N = 0。"
+  },
+  {
+    "id": "u5_q33",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 3,
+    "prompt": "行星 B 的轨道半径是行星 A 绕同一恒星轨道半径的 4 倍。根据开普勒第三定律，行星 B 的公转周期是行星 A 的几倍？",
+    "options": [
+      "8 倍（因为 T ∝ r^(3/2) = 4^(3/2) = 8）",
+      "4 倍",
+      "2 倍",
+      "16 倍"
+    ],
+    "correctIndex": 0,
+    "explanation": "(T_B / T_A)² = (r_B / r_A)³ = 4³ = 64 ⇒ T_B / T_A = √64 = 8。"
+  },
+  {
+    "id": "u5_q34",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 3,
+    "prompt": "在两相邻位置之间，质量为 m 的探测器克服引力上升 Δr，其引力势变化为 ΔV_grav。则该过程外力至少做的功 W 与引力场强 g 的关系正确的是：",
+    "options": [
+      "W = ΔV_grav / m，且 g 等于 V–r 图像面积",
+      "W = m ΔV_grav，且引力场强大小等于引力势梯度的负值（g = −dV_grav / dr）",
+      "W = m g / r",
+      "引力势差 ΔV_grav 是矢量，与路径有关"
+    ],
+    "correctIndex": 1,
+    "explanation": "引力是保守力，做功与路径无关 W = mΔV_grav；引力势梯度 dV/dr 反映场强大小，曲线越陡处引力场越强。"
+  },
+  {
+    "id": "u5_q35",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 3,
+    "prompt": "从半径为 R、质量为 M 的行星表面无阻力发射探测器的逃逸速度（Escape velocity，恰好抵达无穷远且速度为零）表达式为：",
+    "options": [
+      "√(GM/R)",
+      "GM/R",
+      "√(2GM/R)",
+      "2GM/R²"
+    ],
+    "correctIndex": 2,
+    "explanation": "机械能守恒：½mv² + (−GMm/R) = 0 ⇒ v_esc = √(2GM/R)，与探测器质量无关。"
+  },
+  {
+    "id": "u5_q36",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_gravity",
+    "difficulty": 3,
+    "prompt": "若两颗不同质量的卫星运行在绕地球的【同一半径 r】圆轨道上，比较它们的线速度 v、周期 T 及所受万有引力 F：",
+    "options": [
+      "质量更大的卫星运行速率更快、周期更短",
+      "质量更小的卫星运行速率更快",
+      "三者全部相同",
+      "两卫星的线速度 v 与周期 T 完全相同，但质量更大的卫星所受地球万有引力 F 更大"
+    ],
+    "correctIndex": 3,
+    "explanation": "由 GMm/r² = mv²/r 可见卫星质量 m 在求 v 与 T 时约去，但所受实际引力 F = GMm/r² 正比于卫星质量 m。"
+  },
+  {
+    "id": "u5_q37",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 1,
+    "prompt": "简谐振动（SHM）的严格定义条件（a–x 关系）是：",
+    "options": [
+      "加速度 a 与离开平衡位置的位移 x 成正比，且方向始终与位移相反指向平衡位置（a = −ω²x）",
+      "速度 v 与位移 x 成正比且同向",
+      "加速度恒定不变且方向向下",
+      "周期 T 与振幅 A 成正比"
+    ],
+    "correctIndex": 0,
+    "explanation": "a = −ω²x 的两大核心要素：①a ∝ x；②负号表示加速度恒指向平衡位置；作 a–x 图为过原点的负斜率直线，斜率 = −ω²。"
+  },
+  {
+    "id": "u5_q38",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 1,
+    "prompt": "做简谐振动的物体经过【平衡位置（x = 0）】的瞬间，其速度大小与加速度大小分别为：",
+    "options": [
+      "速度为零，加速度最大",
+      "速度达到最大（v_max = ωA），加速度为零",
+      "速度与加速度同时达到最大",
+      "速度与加速度同时为零"
+    ],
+    "correctIndex": 1,
+    "explanation": "平衡位置处 x = 0 ⇒ 回复力与加速度 a = −ω²x = 0，而势能全数转为动能，速度达最大值 ωA。"
+  },
+  {
+    "id": "u5_q39",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 1,
+    "prompt": "关于理想无阻尼简谐振动的动能 Ek、势能 Ep 与总机械能 E_total 随位移 x 的变化，正确的是：",
+    "options": [
+      "最大位移端点（x = ±A）处动能最大、势能为零",
+      "总机械能随时间呈正弦周期波动",
+      "总机械能恒定不变；端点处 Ep 最大 Ek = 0，平衡位置处 Ek 最大 Ep = 0，每振动一个周期动能达到两次最大值",
+      "一个完整周期内动能只出现一次峰值"
+    ],
+    "correctIndex": 2,
+    "explanation": "因左右经过平衡位置两次，动能与势能的振荡频率均为位移频率的 2 倍，且 Ek + Ep = E_total = 常数。"
+  },
+  {
+    "id": "u5_q40",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 1,
+    "prompt": "对于小摆角单摆周期 T = 2π√(l/g)，若将摆球质量加倍并将摆长 l 增大到原来的 4 倍，则单摆新周期变为原来的：",
+    "options": [
+      "4 倍",
+      "8 倍",
+      "0.5 倍",
+      "2 倍（与摆球质量无关，仅 T ∝ √l）"
+    ],
+    "correctIndex": 3,
+    "explanation": "单摆周期公式 T = 2π√(l/g) 中不含质量 m；l 变为 4 倍，则 T 变为 √4 = 2 倍。"
+  },
+  {
+    "id": "u5_q41",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 2,
+    "prompt": "若将弹簧振子从地球表面搬到重力加速度仅为地球 1/6 的月球表面（弹簧 k 与物块质量 m 不变），弹簧振子的简谐振动周期 T 将：",
+    "options": [
+      "保持完全不变（因 T = 2π√(m/k) 与重力加速度 g 无关）",
+      "增大为地球上的 √6 倍",
+      "减小为地球上的 1/√6",
+      "变为无穷大，无法振动"
+    ],
+    "correctIndex": 0,
+    "explanation": "重力只改变竖直弹簧的静止平衡位置，而不改变劲度系数 k 与惯性质量 m，因此弹簧振子周期在月球甚至太空站均不变！"
+  },
+  {
+    "id": "u5_q42",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 2,
+    "prompt": "发生【共振（Resonance）】的条件及其能量特征是：",
+    "options": [
+      "驱动频率远大于固有频率时能量传输最大",
+      "外部周期驱动力的频率 f 等于振动系统的固有频率 f₀ 时，系统从驱动源吸收能量的速率最大，稳态振幅达到峰值",
+      "只有完全没有外力驱动的自由振动才叫共振",
+      "共振与阻尼大小毫无关系"
+    ],
+    "correctIndex": 1,
+    "explanation": "当 f_driving = f₀ 时发生共振，能量传递效率最高、稳态振幅达峰。"
+  },
+  {
+    "id": "u5_q43",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 2,
+    "prompt": "对比轻阻尼（Light damping）与重阻尼（Heavy damping）受迫振动的“振幅–驱动频率”共振曲线，增加阻尼会使共振峰发生什么变化？",
+    "options": [
+      "峰值更高、更尖锐，且峰值频率右移",
+      "峰值高度不变，仅宽度变窄",
+      "峰值显著降低、曲线变得平缓宽阔，且峰值对应的频率略微向低频左移",
+      "曲线变成一条直线"
+    ],
+    "correctIndex": 2,
+    "explanation": "Edexcel IAL 经典读图考点：增大阻尼 → ①全频段振幅均下降（尤其共振峰大幅压低）；②峰变宽变钝；③共振峰值频率略微减小（左移）。"
+  },
+  {
+    "id": "u5_q44",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 2,
+    "prompt": "汽车减震器与指针式电表通常设计成【临界阻尼（Critical damping）】，其核心优点在于：",
+    "options": [
+      "让系统持续剧烈摆动以储存更多能量",
+      "完全锁死机械结构使其无法移动",
+      "使振动振幅随时间指数放大",
+      "系统受扰后能以最短时间回到平衡位置，且不会越过平衡位置产生多余来回振荡"
+    ],
+    "correctIndex": 3,
+    "explanation": "轻阻尼会来回余震，过阻尼回归太慢，临界阻尼恰好在无超调前提下最快归零。"
+  },
+  {
+    "id": "u5_q45",
+    "kind": "mcq",
+    "topic": "u5_oscillations",
+    "source": "handcrafted",
+    "difficulty": 3,
+    "prompt": "已知一简谐振子位移方程为 x = A cos(ωt)。则其速度 v(t) 与加速度 a(t) 相对位移 x(t) 的相位关系分别是：",
+    "options": [
+      "速度超前位移 π/2（90°），加速度与位移反相（相差 π 或 180°）",
+      "速度与位移同相，加速度滞后 π/2",
+      "三者相位完全相同",
+      "速度与位移反相，加速度与位移同相"
+    ],
+    "correctIndex": 0,
+    "explanation": "x = A cos(ωt)，v = −ωA sin(ωt) = ωA cos(ωt + π/2)，a = −ω²A cos(ωt) = ω²A cos(ωt + π)。"
+  },
+  {
+    "id": "u5_q46",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 3,
+    "prompt": "在抗震高楼中安装延性金属阻尼器（Ductile metal dampers）以防止地震引发灾难性共振，其物理吸能机制是：",
+    "options": [
+      "利用金属的高弹性使大楼越晃越快",
+      "地震强震时延性金属超越弹性极限发生塑性形变，将大楼的振动机械能不可逆地转化为热能（内能）耗散，从而压低共振振幅",
+      "靠电磁屏蔽直接反射地震横波",
+      "使建筑固有频率变为零"
+    ],
+    "correctIndex": 1,
+    "explanation": "Edexcel WPH15 明确考点（Point 153）：塑性屈服（plastic deformation）不可逆地把振动动能耗散为热能，降低结构共振峰值。"
+  },
+  {
+    "id": "u5_q47",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 3,
+    "prompt": "在 CP16 利用受迫弹簧振子共振测定未知质量 m 的实验中，为了尽量减小测量误差，下列做法最关键的是：",
+    "options": [
+      "在水中浸没振子以引入极大阻尼",
+      "只用最大步长 2 Hz 粗略扫频一次",
+      "保持轻阻尼并在最大振幅附近以极小频率步长精细微调扫频，定位尖锐共振峰 f₀，并记录基准振幅标尺且避免视差",
+      "随意更换不同劲度系数的弹簧而无需测定 k"
+    ],
+    "correctIndex": 2,
+    "explanation": "轻阻尼使共振峰尖锐易定位；精细扫频锁定 f₀ 后由 f₀ = (1/2π)√(k/m) 精确反解未知质量 m。"
+  },
+  {
+    "id": "u5_q48",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_oscillations",
+    "difficulty": 3,
+    "prompt": "简谐振子做自由轻阻尼振动时，振幅随时间呈指数衰减，但若阻尼很轻，其振动周期 T 将：",
+    "options": [
+      "随振幅减小而迅速缩短至零",
+      "随振幅减小而增大一倍",
+      "变为随机无规律数值",
+      "几乎保持恒定不变（等时性近似维持）"
+    ],
+    "correctIndex": 3,
+    "explanation": "轻阻尼自由振动中振幅按指数包络线衰减，但相邻波峰间隔（周期 T）几乎保持恒定。"
+  },
+  {
+    "id": "u5_q49",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 1,
+    "prompt": "根据维恩位移定律（λ_max T = 2.898 × 10⁻³ m K），与表面温度较低的红色恒星相比，表面温度极高的蓝白色恒星其黑体辐射峰值波长 λ_max 会：",
+    "options": [
+      "显著更短（偏向蓝紫光端）",
+      "显著更长（偏向红外端）",
+      "完全相同",
+      "与表面温度 T 成正比增大"
+    ],
+    "correctIndex": 0,
+    "explanation": "λ_max ∝ 1/T，温度 T 越高，黑体辐射曲线的峰值波长越短（且总辐射功率急剧升高）。"
+  },
+  {
+    "id": "u5_q50",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 1,
+    "prompt": "由斯特藩-玻尔兹曼定律 L = 4πr²σT⁴，若恒星 A 与恒星 B 表面温度 T 相同，但恒星 A 的半径是恒星 B 的 3 倍，则恒星 A 的光度 L_A 是 L_B 的：",
+    "options": [
+      "3 倍",
+      "9 倍（L ∝ r²）",
+      "27 倍",
+      "81 倍"
+    ],
+    "correctIndex": 1,
+    "explanation": "表面温度 T 相同时，光度 L 与表面积 4πr² 成正比，半径增至 3 倍则光度增至 3² = 9 倍。"
+  },
+  {
+    "id": "u5_q51",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 1,
+    "prompt": "在标准赫罗图（Hertzsprung–Russell diagram）中，纵轴向上光度 L 递增，横轴温度 T 【从左向右递减】。下列各类恒星在图上的典型区域对应正确的是：",
+    "options": [
+      "白矮星位于右上角，红巨星位于左下角",
+      "红巨星位于左上角，白矮星位于右下角",
+      "主序带从左上斜贯至右下；红巨星/红超巨星位于右上方（低温大半径高光度）；白矮星位于左下方（高温小半径低光度）",
+      "所有恒星均聚在左下角"
+    ],
+    "correctIndex": 2,
+    "explanation": "HR 图最大易错点是横轴反向（左热右冷）：右上角冷而极亮→半径巨大的红巨星；左下角热而暗→体积微小的白矮星。"
+  },
+  {
+    "id": "u5_q52",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 1,
+    "prompt": "天文学中利用【标准烛光（Standard candle，如造父变星或 Ia 型超新星）】测定遥远星系距离 d 的核心步骤是：",
+    "options": [
+      "直接用雷达向星系发射电磁波测回波时间",
+      "利用地球公转半年的三角视差角直接读出",
+      "仅凭星系颜色即可算出距离",
+      "通过已知内在光度 L 与地球上测得的辐射照度（光强）I，代入平方反比律 I = L / (4πd²) 反解距离 d"
+    ],
+    "correctIndex": 3,
+    "explanation": "标准烛光的本质是已知绝对光度 L；结合实测光通量密度 I 即可由 d = √(L/(4πI)) 测距（远超三角视差极限）。"
+  },
+  {
+    "id": "u5_q53",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 2,
+    "prompt": "为什么【三角视差法（Trigonometric parallax）】只适用于测量邻近恒星（通常几百光年以内），而无法用于测量遥远星系？",
+    "options": [
+      "遥远天体的视差角极其微小，低于望远镜角分辨率极限，测量相对误差过大",
+      "遥远星系不发光",
+      "地球公转轨道半径在测量远星时会消失",
+      "光速在遥远空间变为零"
+    ],
+    "correctIndex": 0,
+    "explanation": "视差角 p ∝ 1/d，距离极远时视差角小到无法与仪器误差及大气湍流分辨，必须改用标准烛光或红移。"
+  },
+  {
+    "id": "u5_q54",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 2,
+    "prompt": "一颗与太阳质量相近的恒星耗尽核心氢燃料离开主序带后，其完整的晚期演化路径为：",
+    "options": [
+      "主序星 → 蓝超巨星 → 超新星爆发 → 黑洞",
+      "主序星 → 红巨星 → 抛射行星状星云 → 留下一颗逐渐冷却的白矮星",
+      "主序星 → 中子星 → 红巨星",
+      "主序星直接熄灭消失为暗能量"
+    ],
+    "correctIndex": 1,
+    "explanation": "类太阳低/中质量恒星不会爆发为核坍缩超新星，而是膨胀为红巨星，外层扩散成行星状星云，核心演化为白矮星。"
+  },
+  {
+    "id": "u5_q55",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 2,
+    "prompt": "大爆炸宇宙学的重要观测证据之一是遥远星系光谱普遍呈现【红移（Redshift）】，且符合哈勃定律 v = H₀d。这说明：",
+    "options": [
+      "所有星系正高速冲向银河系中心",
+      "银河系是宇宙唯一的几何绝对中心",
+      "宇宙空间本身正在整体膨胀，距离越远的星系退行速度越快，逆推回去表明宇宙起源于高温高密的大爆炸起点",
+      "红光在真空中比蓝光传播得慢"
+    ],
+    "correctIndex": 2,
+    "explanation": "星系红移反映空间度规膨胀导致光波被拉长，v ∝ d 在任意星系观测者看来均成立，并非银河系特殊居中。"
+  },
+  {
+    "id": "u5_q56",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 2,
+    "prompt": "利用哈勃常数 H₀ 估算宇宙年龄时，近似公式 t ≈ 1 / H₀ 隐含了哪项简化假设？",
+    "options": [
+      "假设宇宙从未膨胀过",
+      "假设所有恒星质量完全相等",
+      "假设宇宙膨胀速率一直指数增大",
+      "假设自大爆炸以来星系始终以当前恒定退行速率 v 匀速膨胀（忽略引力减速或暗能量加速）"
+    ],
+    "correctIndex": 3,
+    "explanation": "由匀速关系 t = d/v 且 v = H₀d 立即得 t = 1/H₀；且由于距离测量的不确定度，H₀ 的误差直接限制了宇宙年龄的精确度。"
+  },
+  {
+    "id": "u5_q57",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 3,
+    "prompt": "天文学家观测漩涡星系外缘恒星的公转速率时发现：随着距星系中心距离 r 增大，外缘恒星速率并未按可见物质预测那样以 1/√r 下降，反而几乎保持平坦恒定。这一现象为下列哪种存在提供了强有力证据？",
+    "options": [
+      "暗物质（Dark matter）：不发光但提供大量额外万有引力以束缚高速外缘恒星",
+      "星系中心不存在万有引力",
+      "真空光速随距离增大",
+      "星系外缘全是白矮星"
+    ],
+    "correctIndex": 0,
+    "explanation": "由 v = √(GM(r)/r)，外缘 v 保持平坦说明包络质量 M(r) 随 r 持续增大，远超可见发光恒星与气体质量，指向暗物质晕。"
+  },
+  {
+    "id": "u5_q58",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 3,
+    "prompt": "对遥远 Ia 型超新星的观测发现，它们的实际亮度比按匀速或引力减速膨胀模型预测的【更暗】（即距离比预期更远）。这一突破性发现表明：",
+    "options": [
+      "宇宙正在迅速收缩坍缩",
+      "宇宙的膨胀正在加速（归因于所谓“暗能量”的斥力效应）",
+      "Ia 型超新星完全不能发光",
+      "哈勃常数实际上等于零"
+    ],
+    "correctIndex": 1,
+    "explanation": "远超新星更暗→距离更大→膨胀速度并非因引力减速，反而在加速膨胀，天体物理将其驱动源称为暗能量（Dark energy）。"
+  },
+  {
+    "id": "u5_q59",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 3,
+    "prompt": "恒星甲的表面温度是恒星乙的 2 倍，半径是恒星乙的 ½ 倍。根据斯特藩-玻尔兹曼定律 L = 4πr²σT⁴，恒星甲与恒星乙的光度比 L_甲 / L_乙 为：",
+    "options": [
+      "1",
+      "2",
+      "4（r² 变为 ¼，而 T⁴ 变为 16，乘积为 4）",
+      "8"
+    ],
+    "correctIndex": 2,
+    "explanation": "L_甲 / L_乙 = (r_甲/r_乙)² × (T_甲/T_乙)⁴ = (½)² × 2⁴ = (1/4) × 16 = 4。"
+  },
+  {
+    "id": "u5_q60",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "u5_cosmology",
+    "difficulty": 3,
+    "prompt": "关于宇宙未来命运（开放无限膨胀、临界平坦、闭合大挤压）为何至今仍难以单凭普通物质密度完全定案，最核心的原因是：",
+    "options": [
+      "无法测量地球质量",
+      "三角视差公式只在太阳系内不成立",
+      "哈勃定律不适用于遥远星系",
+      "决定临界密度的宇宙平均总密度中，绝大多数由不发光且性质未明的暗物质与暗能量构成，其精确占比和演化规律存在显著不确定性"
+    ],
+    "correctIndex": 3,
+    "explanation": "Edexcel WPH15 压轴思辨考点：宇宙命运取决于实际平均密度 ρ 与临界密度 ρ_c 的比较，但暗物质/暗能量难以直接观测导致总密度和状态方程仍存不确定性。"
+  }
+]

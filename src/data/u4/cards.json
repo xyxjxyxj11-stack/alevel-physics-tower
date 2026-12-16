@@ -1,0 +1,866 @@
+[
+  {
+    "id": "u4_card_lorentz_arc",
+    "name": "洛伦兹偏转击",
+    "category": "attack",
+    "rarity": "starter",
+    "topic": "u4_magnetic_induction",
+    "physicsNote": "带电粒子受垂直于速度与磁场的洛伦兹力 F = Bqv 偏转。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "造成 6 点伤害。",
+      "baseEffects": [{ "type": "damage", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 9 点伤害。",
+      "baseEffects": [{ "type": "damage", "value": 9 }]
+    }
+  },
+  {
+    "id": "u4_card_faraday_cage",
+    "name": "法拉第屏蔽网",
+    "category": "defense",
+    "rarity": "starter",
+    "topic": "u4_electric_fields",
+    "physicsNote": "静电平衡时金属空腔内部电场强度 E = 0，完美屏蔽外界静电场。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "获得 5 点缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 5 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 8 }]
+    }
+  },
+  {
+    "id": "u4_card_cap_discharge",
+    "name": "电容瞬时放电",
+    "category": "attack",
+    "rarity": "starter",
+    "topic": "u4_capacitance",
+    "physicsNote": "电容器极板瞬间泄放静电能 E = ½CV²，同时提升攻击动量。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 7 点伤害，获得 1 层动量。",
+      "chargeHint": "蓄力答对：再造成 7 点伤害并额外 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 10 点伤害，获得 2 层动量。",
+      "chargeHint": "蓄力答对：再造成 10 点伤害并额外 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_lenz_damper",
+    "name": "楞次感应阻尼",
+    "category": "defense",
+    "rarity": "starter",
+    "topic": "u4_magnetic_induction",
+    "physicsNote": "感应电流的磁场总是阻碍引起它的磁通量变化（能量守恒体现）。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 6 点缓冲层与 1 回合延时缓冲（减伤 25%）。",
+      "chargeHint": "蓄力答对：额外 +6 缓冲层并延长 +1 回合减伤",
+      "baseEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 9 点缓冲层与 2 回合延时缓冲（减伤 25%）。",
+      "chargeHint": "蓄力答对：额外 +8 缓冲层并延长 +1 回合减伤",
+      "baseEffects": [
+        { "type": "buffer", "value": 9 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_centripetal_whip",
+    "name": "向心力甩击",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u4_further_mech",
+    "physicsNote": "向心加速度 a = v²/r = ω²r 指向圆心，切向速度保持不变。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 8 点伤害。",
+      "chargeHint": "蓄力答对：再造成 8 点伤害并抽 1 张牌",
+      "baseEffects": [{ "type": "damage", "value": 8 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 11 点伤害。",
+      "chargeHint": "蓄力答对：再造成 11 点伤害并抽 1 张牌",
+      "baseEffects": [{ "type": "damage", "value": 11 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 11 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_2d_vector_clash",
+    "name": "二维矢量碰击",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u4_further_mech",
+    "physicsNote": "二维碰撞中 x 与 y 两个正交方向上的总动量分别守恒。",
+    "canCharge": false,
+    "base": {
+      "cost": 2,
+      "description": "造成 14 点伤害，对目标施加 2 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "damage", "value": 14 },
+        { "type": "apply_damping", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 18 点伤害，对目标施加 3 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_damping", "value": 3 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_coulomb_repel",
+    "name": "库仑静电斥射",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u4_electric_fields",
+    "physicsNote": "平方反比律 F = Q₁Q₂/(4πε₀r²)，距离减半时静电力增至 4 倍。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 9 点伤害。",
+      "chargeHint": "蓄力答对：再造成 9 点伤害并施加 1 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 9 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 12 点伤害。",
+      "chargeHint": "蓄力答对：再造成 12 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 12 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 12 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_equipotential",
+    "name": "等势面护壁",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "u4_electric_fields",
+    "physicsNote": "电场线处处垂直于等势面，沿等势面移动电荷电场力不做功。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层。",
+      "chargeHint": "蓄力答对：额外 +8 缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 8 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 11 点缓冲层。",
+      "chargeHint": "蓄力答对：额外 +11 缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 11 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 11 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_rc_time_const",
+    "name": "时间常数储能",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "u4_capacitance",
+    "physicsNote": "经一个时间常数 τ = RC，充电达 63%，放电降至 37%（1/e）。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 6 点缓冲层与 4 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +5 缓冲层与 +5 弹性储能",
+      "baseEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "gain_elastic_store", "value": 5 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层与 6 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +7 缓冲层与 +6 弹性储能",
+      "baseEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_eddy_brake",
+    "name": "涡流电磁制动",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "u4_magnetic_induction",
+    "physicsNote": "金属板切割磁感线产生闭合涡流，受反向磁力显著减速。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "获得 7 点缓冲层，对目标施加 1 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "apply_damping", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 10 点缓冲层，对目标施加 2 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "apply_damping", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_flux_cut",
+    "name": "磁通切割脉冲",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u4_magnetic_induction",
+    "physicsNote": "法拉第定律：ε = Δ(NΦ)/Δt，磁通链变化越快电动势越大。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 6 点伤害，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外造成 6 点伤害并 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 9 点伤害，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外造成 8 点伤害并 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_thermionic_beam",
+    "name": "热电子束齐射",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u4_particle_physics",
+    "physicsNote": "加热阴极释放自由电子，经高压阳极加速获得动能 eV = ½mv²。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "对所有敌人造成 6 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 6 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 6 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "对所有敌人造成 9 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 9 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 9 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 9 }]
+    }
+  },
+  {
+    "id": "u4_card_alpha_scatter",
+    "name": "金箔 α 散射点破",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u4_particle_physics",
+    "physicsNote": "极少数 α 粒子大角度反冲，证明原子核体积极小、质量集中且带正电。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 5 点伤害，施加 1 回合应力集中（易伤 +50%）。",
+      "chargeHint": "蓄力答对：再造成 5 点伤害并额外 +2 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 5 },
+        { "type": "apply_stress", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 5 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 8 点伤害，施加 2 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 7 点伤害并额外 +2 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "apply_stress", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_debroglie_ping",
+    "name": "德布罗意短波探测",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u4_particle_physics",
+    "physicsNote": "λ = h/p，提升粒子动量以缩短波长至核子尺度（~10⁻¹⁵ m）。",
+    "canCharge": false,
+    "base": {
+      "cost": 0,
+      "description": "造成 4 点伤害，获得 1 层动量。",
+      "baseEffects": [
+        { "type": "damage", "value": 4 },
+        { "type": "gain_momentum", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "造成 7 点伤害，获得 2 层动量。",
+      "baseEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_ground_sync",
+    "name": "接地电位归零",
+    "category": "skill",
+    "rarity": "common",
+    "topic": "u4_electric_fields",
+    "physicsNote": "将导体外壳接地设为零电势参考点，消除静电荷积累风险。",
+    "canCharge": true,
+    "base": {
+      "cost": 0,
+      "description": "获得 4 点缓冲层。",
+      "chargeHint": "蓄力答对：获得 1 点能量并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 4 }],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "获得 7 点缓冲层。",
+      "chargeHint": "蓄力答对：获得 1 点能量并抽 2 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 7 }],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "draw", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_dielectric_lock",
+    "name": "电介质恒荷锁存",
+    "category": "power",
+    "rarity": "uncommon",
+    "topic": "u4_capacitance",
+    "physicsNote": "断开电源后极板电荷 Q 守恒，每回合跨回合维持稳定静电屏障。",
+    "canCharge": false,
+    "grantsInertia": true,
+    "base": {
+      "cost": 1,
+      "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 6 缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 10 缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 10 }]
+    }
+  },
+  {
+    "id": "u4_card_linac_drift",
+    "name": "直线加速器漂移管",
+    "category": "power",
+    "rarity": "uncommon",
+    "topic": "u4_particle_physics",
+    "physicsNote": "交变频率恒定、漂移管长度依 L ∝ √n 递增，粒子每过缝隙同步加速。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "本场战斗每回合开始多抽 1 张牌并获得 +3 缓冲层。",
+      "chargeHint": "蓄力答对：立即获得 8 点缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "gain_terminal_velocity", "value": 1 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "本场战斗每回合开始多抽 1 张牌并获得 +3 缓冲层。",
+      "chargeHint": "蓄力答对：立即获得 10 点缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "gain_terminal_velocity", "value": 1 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_fleming_lh",
+    "name": "左手定则正交击",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "u4_magnetic_induction",
+    "physicsNote": "弗莱明左手定则：磁场 B、电流 I、磁力 F 三者两两正交。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "造成 14 点伤害，施加 1 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 12 点伤害并额外 +1 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 14 },
+        { "type": "apply_stress", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 12 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 18 点伤害，施加 2 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 15 点伤害并额外 +1 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_stress", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 15 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_cap_surge_dump",
+    "name": "全容电荷倾泻",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "u4_capacitance",
+    "physicsNote": "将电容器积蓄的全部静电防护势能一次性转化为高压脉冲冲击。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "先获得 3 点缓冲层，再造成等同于你当前缓冲层的伤害。",
+      "baseEffects": [
+        { "type": "buffer", "value": 3 },
+        { "type": "damage_from_buffer", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "先获得 7 点缓冲层，再造成等同于你当前缓冲层的伤害。",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "damage_from_buffer", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_bubble_spiral",
+    "name": "气泡室螺旋电离",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "u4_particle_physics",
+    "physicsNote": "粒子因电离液氢持续失能，动量减小令 r = p/(Bq) 收缩形成向内螺旋。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "对目标施加 6 层湍流涡旋（回合末持续电离掉血）。",
+      "chargeHint": "蓄力答对：再叠加 6 层持续掉血",
+      "baseEffects": [{ "type": "apply_turbulence", "value": 6 }],
+      "chargeBonusEffects": [{ "type": "apply_turbulence", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "对目标施加 9 层持续掉血。",
+      "chargeHint": "蓄力答对：再叠加 8 层持续掉血",
+      "baseEffects": [{ "type": "apply_turbulence", "value": 9 }],
+      "chargeBonusEffects": [{ "type": "apply_turbulence", "value": 8 }]
+    }
+  },
+  {
+    "id": "u4_card_angular_boost",
+    "name": "角速度同步谐振",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "u4_further_mech",
+    "physicsNote": "ω = 2πf 锁定高频圆周旋转，大幅累积进攻动量。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 3 层动量，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外 +3 动量并回复 1 点能量",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "energy", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 4 层动量，抽 2 张牌。",
+      "chargeHint": "蓄力答对：额外 +4 动量并回复 1 点能量",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 4 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "gain_momentum", "value": 4 },
+        { "type": "energy", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_radial_field_wall",
+    "name": "径向势阱壁垒",
+    "category": "defense",
+    "rarity": "uncommon",
+    "topic": "u4_electric_fields",
+    "physicsNote": "点电荷电势 V = Q/(4πε₀r) 随距离反比衰减，越近球心势垒越陡。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "获得 14 点缓冲层与 4 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +10 缓冲层与 1 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "获得 18 点缓冲层与 6 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +12 缓冲层与 1 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 18 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 12 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_conservation_audit",
+    "name": "量子数守恒核验",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "u4_particle_physics",
+    "physicsNote": "逐项核验电荷 Q、重子数 B、轻子数 L 守恒，瞬间识破禁戒衰变。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 5 点缓冲层，抽 2 张牌。",
+      "chargeHint": "蓄力答对：立即回复 2 点能量",
+      "baseEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "energy", "value": 2 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 7 点缓冲层，抽 3 张牌。",
+      "chargeHint": "蓄力答对：立即回复 2 点能量",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "draw", "value": 3 }
+      ],
+      "chargeBonusEffects": [{ "type": "energy", "value": 2 }]
+    }
+  },
+  {
+    "id": "u4_card_banked_track",
+    "name": "倾斜弯道弹射",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "u4_further_mech",
+    "physicsNote": "倾斜路面支持力的水平分力 N sinθ 提供向心力，无须依赖静摩擦。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "造成 10 点伤害，获得 1 层动量并抽 1 张牌。",
+      "baseEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 1 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 13 点伤害，获得 2 层动量并抽 1 张牌。",
+      "baseEffects": [
+        { "type": "damage", "value": 13 },
+        { "type": "gain_momentum", "value": 2 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_cyclotron_overdrive",
+    "name": "回旋加速器满载轰击",
+    "category": "attack",
+    "rarity": "rare",
+    "topic": "u4_particle_physics",
+    "physicsNote": "双 D 形盒内 f = Bq/(2πm) 与半径无关，粒子螺旋加速至最高能级射出。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "造成 20 点伤害。",
+      "chargeHint": "蓄力答对：再造成 18 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 20 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 25 点伤害。",
+      "chargeHint": "蓄力答对：再造成 22 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 25 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 22 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_pair_annihilation",
+    "name": "正反粒子湮灭暴击",
+    "category": "attack",
+    "rarity": "rare",
+    "topic": "u4_particle_physics",
+    "physicsNote": "电子与正电子湮灭释放一对反向高能 γ 光子，严格守恒能量与动量。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "对所有敌人造成 14 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 14 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 14 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 14 }]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "对所有敌人造成 18 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 18 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 18 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 18 }]
+    }
+  },
+  {
+    "id": "u4_card_lnv_cascade",
+    "name": "对数线性放电级联",
+    "category": "skill",
+    "rarity": "rare",
+    "topic": "u4_capacitance",
+    "physicsNote": "ln V = ln V₀ − t/(RC) 呈直线，斜率精确等于 −1/(RC)。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "先获得 2 层动量，再使你当前动量层数翻倍（上限 25）。",
+      "chargeHint": "蓄力答对：立即追加一次 10 点伤害",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 2 },
+        { "type": "multiply_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "damage", "value": 10 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "先获得 3 层动量，再使你当前动量层数翻倍（上限 25）。",
+      "chargeHint": "蓄力答对：立即追加一次 14 点伤害",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "multiply_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "damage", "value": 14 }]
+    }
+  },
+  {
+    "id": "u4_card_supercond_coil",
+    "name": "超导闭合磁笼",
+    "category": "power",
+    "rarity": "rare",
+    "topic": "u4_magnetic_induction",
+    "physicsNote": "零电阻超导线圈锁住磁通链 NΦ，跨回合保留防护并蓄满电磁储能。",
+    "canCharge": false,
+    "grantsInertia": true,
+    "base": {
+      "cost": 2,
+      "description": "获得 1 层惯性保持（跨回合保留缓冲）、10 点缓冲层与 8 点弹性储能。",
+      "baseEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "gain_elastic_store", "value": 8 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "获得 1 层惯性保持、14 点缓冲层与 12 点弹性储能。",
+      "baseEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_elastic_store", "value": 12 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_transformer_boost",
+    "name": "理想变压器升压",
+    "category": "skill",
+    "rarity": "rare",
+    "topic": "u4_magnetic_induction",
+    "physicsNote": "交变磁通经叠片铁芯无损耦合，Vp/Vs = Np/Ns 高效增压供能。",
+    "canCharge": true,
+    "exhaustOnPlay": true,
+    "base": {
+      "cost": 1,
+      "description": "消耗。回复 2 点能量并抽 2 张牌。",
+      "chargeHint": "蓄力答对：再抽 2 张牌并获 +6 弹性储能",
+      "baseEffects": [
+        { "type": "energy", "value": 2 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "draw", "value": 2 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "消耗。回复 2 点能量并抽 2 张牌。",
+      "chargeHint": "蓄力答对：再抽 2 张牌并获 +8 弹性储能",
+      "baseEffects": [
+        { "type": "energy", "value": 2 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "draw", "value": 2 },
+        { "type": "gain_elastic_store", "value": 8 }
+      ]
+    }
+  },
+  {
+    "id": "u4_card_quark_confinement",
+    "name": "强相互作用夸克屏障",
+    "category": "defense",
+    "rarity": "rare",
+    "topic": "u4_particle_physics",
+    "physicsNote": "胶子传递强相互作用将夸克紧束缚于重子/介子内，难以撕裂。",
+    "canCharge": true,
+    "exhaustOnPlay": true,
+    "base": {
+      "cost": 2,
+      "description": "消耗。获得 16 点缓冲层并回复 5 点生命。",
+      "chargeHint": "蓄力答对：再获 12 点缓冲层与 2 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 16 },
+        { "type": "heal", "value": 5 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 12 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "消耗。获得 20 点缓冲层并回复 7 点生命。",
+      "chargeHint": "蓄力答对：再获 14 点缓冲层与 2 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 20 },
+        { "type": "heal", "value": 7 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ]
+    }
+  }
+]

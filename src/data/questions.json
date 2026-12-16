@@ -1,0 +1,2018 @@
+[
+  {
+    "id": "WPH11_Q001",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 1,
+    "prompt": "在国际单位制（SI）中，力（Newton, N）用基本单位（SI base units）应表示为：",
+    "options": [
+      "kg m s⁻²",
+      "kg m⁻¹ s⁻²",
+      "kg m² s⁻²",
+      "kg m s⁻¹"
+    ],
+    "correctIndex": 0,
+    "explanation": "由 F = ma，质量单位为 kg，加速度单位为 m s⁻²，故 1 N = 1 kg m s⁻²。"
+  },
+  {
+    "id": "WPH11_Q002",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 1,
+    "prompt": "下列四组物理量中，全部属于矢量（vectors）的一组是：",
+    "options": [
+      "位移、速率、加速度、力",
+      "位移、速度、动量、冲量",
+      "动量、动能、重力、位移",
+      "力矩、功、冲量、压强"
+    ],
+    "correctIndex": 1,
+    "explanation": "位移、速度、动量、冲量均既有大小又有方向；速率、动能、功、压强均为标量。"
+  },
+  {
+    "id": "WPH11_Q003",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 1,
+    "prompt": "词头 G（giga）与 μ（micro）对应的 10 的幂次分别是：",
+    "options": [
+      "10⁹ 与 10⁻⁶",
+      "10⁹ 与 10⁻⁹",
+      "10⁶ 与 10⁻⁶",
+      "10¹² 与 10⁻³"
+    ],
+    "correctIndex": 0,
+    "explanation": "SI 词头中 G（吉）= 10⁹，M = 10⁶，μ（微）= 10⁻⁶，n（纳）= 10⁻⁹。"
+  },
+  {
+    "id": "WPH11_Q004",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 1,
+    "prompt": "使用未归零（存在 +0.04 mm 零误差）的螺旋测微器多次测量金属丝直径并取平均值，该零误差属于：",
+    "options": [
+      "系统误差，多测几次取平均即可消除",
+      "系统误差，取平均值无法消除",
+      "随机误差，取平均值可以消除",
+      "视差误差，属于随机波动"
+    ],
+    "correctIndex": 1,
+    "explanation": "未归零会使每次读数恒定偏大 +0.04 mm，属于系统误差（systematic error），求平均值不能消除，必须从读数中减去零误差。"
+  },
+  {
+    "id": "WPH11_Q005",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 1,
+    "prompt": "某同学向北走 6.0 m，再向东走 8.0 m。他的合位移大小为：",
+    "options": [
+      "48.0 m",
+      "10.0 m",
+      "2.0 m",
+      "14.0 m"
+    ],
+    "correctIndex": 1,
+    "explanation": "正北与正东互相垂直，合位移大小 s = √(6.0² + 8.0²) = 10.0 m（14.0 m 是路程）。"
+  },
+  {
+    "id": "WPH11_Q006",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 1,
+    "prompt": "功与能量的单位焦耳（J）用 SI 基本单位表示为：",
+    "options": [
+      "kg m⁻¹ s⁻¹",
+      "kg m² s⁻²",
+      "kg m s⁻²",
+      "kg m² s⁻³"
+    ],
+    "correctIndex": 1,
+    "explanation": "由 W = Fs，1 J = 1 N × 1 m = (kg m s⁻²) × m = kg m² s⁻²。"
+  },
+  {
+    "id": "WPH11_Q007",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 2,
+    "prompt": "压强（Pa）与杨氏模量（E）具有相同的单位，用 SI 基本单位可统一表示为：",
+    "options": [
+      "kg m⁻² s⁻²",
+      "kg m⁻¹ s⁻²",
+      "kg m² s⁻³",
+      "kg m s⁻²"
+    ],
+    "correctIndex": 1,
+    "explanation": "应变 ε 无量纲，故杨氏模量与应力、压强同单位：1 Pa = 1 N m⁻² = (kg m s⁻²) × m⁻² = kg m⁻¹ s⁻²。"
+  },
+  {
+    "id": "WPH11_Q008",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 2,
+    "prompt": "功率单位瓦特（W）用 SI 基本单位表示为：",
+    "options": [
+      "kg m⁻¹ s⁻²",
+      "kg m² s⁻²",
+      "kg m s⁻³",
+      "kg m² s⁻³"
+    ],
+    "correctIndex": 3,
+    "explanation": "1 W = 1 J s⁻¹ = (kg m² s⁻²) × s⁻¹ = kg m² s⁻³。"
+  },
+  {
+    "id": "WPH11_Q009",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 2,
+    "prompt": "大小分别为 5 N 和 12 N 的两个共点力作用在同一物体上，其合力大小不可能为：",
+    "options": [
+      "7 N",
+      "13 N",
+      "17 N",
+      "5 N"
+    ],
+    "correctIndex": 3,
+    "explanation": "两共点力合力范围为 |F₁ − F₂| ≤ F ≤ F₁ + F₂，即 7 N ≤ F ≤ 17 N，故不可能为 5 N。"
+  },
+  {
+    "id": "WPH11_Q010",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 2,
+    "prompt": "斜向右上方的拉力 F = 20 N 与水平方向夹角为 60°，其水平分量与竖直分量分别为：",
+    "options": [
+      "20 N，11.5 N",
+      "10 N，10 N",
+      "17.3 N，10 N",
+      "10 N，17.3 N"
+    ],
+    "correctIndex": 3,
+    "explanation": "水平分量 F_x = 20 cos 60° = 10 N；竖直分量 F_y = 20 sin 60° ≈ 17.3 N。"
+  },
+  {
+    "id": "WPH11_Q011",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 2,
+    "prompt": "读取量筒内液面或指针贴近刻度尺的位置时，为减小视差（parallax error），正确做法是：",
+    "options": [
+      "加快读数速度减少液面蒸发",
+      "改用分度值更大的粗刻度尺",
+      "从斜上方俯视连续读三次取中位数",
+      "视线与刻度面垂直并与液面凹面底齐平"
+    ],
+    "correctIndex": 3,
+    "explanation": "视线垂直于刻度标尺（可借助平面镜消除重影）并与弯月面底部水平对齐，可直接消除视差误差。"
+  },
+  {
+    "id": "WPH11_Q012",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 2,
+    "prompt": "用米尺测得长度 L = (200 ± 2) mm，该测量值的百分比不确定度（percentage uncertainty）为：",
+    "options": [
+      "0.5%",
+      "2%",
+      "1%",
+      "4%"
+    ],
+    "correctIndex": 2,
+    "explanation": "百分比不确定度 = (2 / 200) × 100% = 1%。"
+  },
+  {
+    "id": "WPH11_Q013",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 3,
+    "prompt": "流体动力黏度 η 由斯托克斯公式 F = 6πηrv 定义，则 η 的 SI 基本单位表示为：",
+    "options": [
+      "kg m⁻² s⁻¹",
+      "kg m⁻¹ s⁻¹",
+      "kg m⁻¹ s⁻²",
+      "kg m s⁻¹"
+    ],
+    "correctIndex": 1,
+    "explanation": "η = F / (6πrv)，单位为 N / (m × m s⁻¹) = (kg m s⁻²) / (m² s⁻¹) = kg m⁻¹ s⁻¹（即 Pa s）。"
+  },
+  {
+    "id": "WPH11_Q014",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 3,
+    "prompt": "测定金属丝横截面积 A = πd²/4 时，若直径 d 的百分比不确定度为 3%，则面积 A 的百分比不确定度为：",
+    "options": [
+      "6%",
+      "3%",
+      "1.5%",
+      "9%"
+    ],
+    "correctIndex": 0,
+    "explanation": "幂次传播规则：A ∝ d²，故面积的百分比不确定度 = 2 × (%U of d) = 2 × 3% = 6%。"
+  },
+  {
+    "id": "WPH11_Q015",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 3,
+    "prompt": "用螺旋测微器测金属丝直径：闭合时存在 −0.02 mm 负零误差，测量金属丝时读数为 1.24 mm，则真实直径为：",
+    "options": [
+      "1.24 mm",
+      "1.22 mm",
+      "1.20 mm",
+      "1.26 mm"
+    ],
+    "correctIndex": 3,
+    "explanation": "真实值 = 测量读数 − 零误差 = 1.24 − (−0.02) = 1.26 mm。"
+  },
+  {
+    "id": "WPH11_Q016",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 3,
+    "prompt": "由 v² = 2gh 计算重力加速度 g = v²/(2h)。若 v 的百分比不确定度为 2%，h 的百分比不确定度为 1%，则 g 的百分比不确定度为：",
+    "options": [
+      "3%",
+      "5%",
+      "2%",
+      "4%"
+    ],
+    "correctIndex": 1,
+    "explanation": "乘除与幂次不确定度相加：%U(g) = 2 × %U(v) + %U(h) = 2 × 2% + 1% = 5%。"
+  },
+  {
+    "id": "WPH11_Q017",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 3,
+    "prompt": "质点以恒定速率 6.0 m s⁻¹ 向东运动，经短暂碰撞后以 6.0 m s⁻¹ 向西运动。其速度变化量 Δv 的大小为：",
+    "options": [
+      "0 m s⁻¹",
+      "6.0 m s⁻¹",
+      "12.0 m s⁻¹",
+      "8.5 m s⁻¹"
+    ],
+    "correctIndex": 2,
+    "explanation": "取向东为正，u = +6.0 m s⁻¹，v = −6.0 m s⁻¹，矢量差 Δv = v − u = −12.0 m s⁻¹，大小为 12.0 m s⁻¹。"
+  },
+  {
+    "id": "WPH11_Q018",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "quantities_vectors",
+    "difficulty": 3,
+    "prompt": "在实验数据处理中，绘制 y 对 x 的拟合直线时发现数据点紧密落在直线上但不过原点（理论应过原点），这最可能表明：",
+    "options": [
+      "仪器分度值过大导致随机抖动",
+      "随机误差很大，但没有系统误差",
+      "随机误差很小，但存在恒定系统误差",
+      "精密度很低，但准确度很高"
+    ],
+    "correctIndex": 2,
+    "explanation": "数据点离散度小说明精密度高（随机误差小）；整体平移产生非零截距说明存在系统误差（如零点偏移）。"
+  },
+  {
+    "id": "WPH11_Q019",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 1,
+    "prompt": "在位移-时间（s–t）图像中，图线在某时刻切线的斜率（gradient）表示该时刻的：",
+    "options": [
+      "平均路程",
+      "瞬时速度",
+      "合外力冲量",
+      "瞬时加速度"
+    ],
+    "correctIndex": 1,
+    "explanation": "s–t 图像的斜率 Δs/Δt 定义为速度（velocity），包含正负方向。"
+  },
+  {
+    "id": "WPH11_Q020",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 1,
+    "prompt": "在速度-时间（v–t）图像中，图线与时间轴所围成的有向面积表示：",
+    "options": [
+      "加速度变化量",
+      "合外力做功",
+      "平均速率",
+      "位移（displacement）"
+    ],
+    "correctIndex": 3,
+    "explanation": "v–t 图线下面积 ∫v dt 表示位移（时间轴上方为正位移，下方为负位移）。"
+  },
+  {
+    "id": "WPH11_Q021",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 1,
+    "prompt": "匀变速直线运动公式（SUVAT equations）成立的前提条件是：",
+    "options": [
+      "物体初速度必须为零",
+      "加速度大小与方向均保持恒定",
+      "物体不受任何阻力且必须水平运动",
+      "物体速率始终增大"
+    ],
+    "correctIndex": 1,
+    "explanation": "SUVAT 方程仅适用于直线且恒定加速度（constant acceleration）的运动阶段。"
+  },
+  {
+    "id": "WPH11_Q022",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 1,
+    "prompt": "将小球竖直向上抛出（忽略空气阻力），小球到达最高点那一瞬间：",
+    "options": [
+      "瞬时速度与加速度均为零",
+      "瞬时速度为零，加速度方向刚要由上变下",
+      "加速度达到整个过程中的最小值",
+      "瞬时速度为零，加速度大小为 9.81 m s⁻² 竖直向下"
+    ],
+    "correctIndex": 3,
+    "explanation": "最高点瞬时 v = 0，但小球仍只受重力，加速度全程恒为 g = 9.81 m s⁻² 竖直向下。"
+  },
+  {
+    "id": "WPH11_Q023",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 1,
+    "prompt": "运动员沿周长 400 m 的环形跑道跑完一整圈回到起点，用时 50 s。此全过程的平均速度大小为：",
+    "options": [
+      "8.0 m s⁻¹",
+      "4.0 m s⁻¹",
+      "200 m s⁻¹",
+      "0 m s⁻¹"
+    ],
+    "correctIndex": 3,
+    "explanation": "回到起点则总位移 s = 0，平均速度 = 总位移 / 时间 = 0 m s⁻¹（8.0 m s⁻¹ 是平均速率）。"
+  },
+  {
+    "id": "WPH11_Q024",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 1,
+    "prompt": "平抛运动（忽略空气阻力）中，物体在水平方向和竖直方向的分运动分别是：",
+    "options": [
+      "水平匀减速运动，竖直匀加速运动",
+      "水平匀速直线运动，竖直自由落体运动",
+      "水平匀速运动，竖直匀速运动",
+      "水平与竖直均为匀加速直线运动"
+    ],
+    "correctIndex": 1,
+    "explanation": "不计空气阻力时水平方向不受力（a_x = 0，匀速），竖直方向只受重力（a_y = g，自由落体）。"
+  },
+  {
+    "id": "WPH11_Q025",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 2,
+    "prompt": "同一高度同时以 5 m s⁻¹ 和 10 m s⁻¹ 水平抛出甲、乙两颗钢球（忽略空气阻力），则：",
+    "options": [
+      "两球同时落地，乙的水平射程是甲的 2 倍",
+      "两球同时落地，且落地时速度矢量方向相同",
+      "甲球先落地，两球落地速率相等",
+      "乙球更晚落地，水平射程大于甲的 2 倍"
+    ],
+    "correctIndex": 0,
+    "explanation": "下落时间 t = √(2h/g) 仅由高度决定，故两球同时落地；水平射程 x = v₀t，与初速度成正比。"
+  },
+  {
+    "id": "WPH11_Q026",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 2,
+    "prompt": "在 Core Practical 1（电磁铁释放钢球敲开活门测重力加速度 g）中，若电磁铁断电后存在剩磁延迟释放，会导致测得的 t 与算出的 g 分别：",
+    "options": [
+      "计时 t 偏大，算出的 g 偏大",
+      "对 t 和 g 均无影响",
+      "计时 t 偏大，算出的 g 偏小",
+      "计时 t 偏小，算出的 g 偏大"
+    ],
+    "correctIndex": 2,
+    "explanation": "断电即开始计时但小球延迟下落，使记录时间 t 偏大；由 g = 2h/t²，t 偏大会导致算出的 g 系统性偏小。"
+  },
+  {
+    "id": "WPH11_Q027",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 2,
+    "prompt": "汽车以速率 v 行驶时紧急制动，在恒定最大制动力下的刹车距离（braking distance）为 d。若车速提高到 2v（同一路面），刹车距离将变为：",
+    "options": [
+      "√2 d",
+      "4d",
+      "2d",
+      "8d"
+    ],
+    "correctIndex": 1,
+    "explanation": "由 v² = 2ad（末速为零，a 恒定），刹车距离 d = v²/(2a) ∝ v²，速率加倍则刹车距离变为 4 倍（注意反应距离才是 2 倍）。"
+  },
+  {
+    "id": "WPH11_Q028",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 2,
+    "prompt": "取竖直向下为正方向，弹性小球从空中自由下落与坚硬地面发生短暂反弹后上升（不计空气阻力）。其 v–t 图像空中段的斜率特征是：",
+    "options": [
+      "下落段与上升段斜率大小不同且符号相反",
+      "下落段与上升段为两条平行的倾斜直线，斜率均为 +g",
+      "上升段为开口向下的抛物线",
+      "下落段斜率为 +g，上升段斜率为 −g"
+    ],
+    "correctIndex": 1,
+    "explanation": "规定向下为正，空中无论下落（v > 0）还是反弹上升（v < 0），加速度均恒为 +g，故两段直线平行且斜率同为 +9.81 m s⁻²。"
+  },
+  {
+    "id": "WPH11_Q029",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 2,
+    "prompt": "雨滴在静止空气中从高空由静止下落，直至达到终端速度。此过程中雨滴的加速度 a 与速率 v 的变化情况是：",
+    "options": [
+      "a 逐渐增大到恒定值，v 均匀增大",
+      "a 从 g 逐渐减小到 0，v 持续增大至恒定值",
+      "a 减小时 v 也随之减小",
+      "a 始终等于 9.81 m s⁻² 不变"
+    ],
+    "correctIndex": 1,
+    "explanation": "空气阻力随 v 增大而增大，合外力 mg − F_drag 减小，故 a 由 g 减小至 0；只要 a > 0，速率 v 就继续增大直至恒定终端速度。"
+  },
+  {
+    "id": "WPH11_Q030",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 2,
+    "prompt": "小球以初速度 u、仰角 θ 斜向上抛出（不计空气阻力），在最高点处小球的速率为：",
+    "options": [
+      "u sin θ",
+      "u cos θ",
+      "0",
+      "u"
+    ],
+    "correctIndex": 1,
+    "explanation": "最高点竖直分速度 v_y = 0，但水平分速度保持 u_x = u cos θ 不变，故最高点速率为 u cos θ。"
+  },
+  {
+    "id": "WPH11_Q031",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 3,
+    "prompt": "在测重力加速度 g 的自由落体实验中，测得多组下落高度 h 与时间 t，若以 h 为纵轴、t² 为横轴作图，拟合直线的斜率等于：",
+    "options": [
+      "g",
+      "2g",
+      "√(2g)",
+      "g / 2"
+    ],
+    "correctIndex": 3,
+    "explanation": "由 h = ½gt² 可知 h 对 t² 成正比，直线斜率 gradient = Δh / Δ(t²) = ½g。"
+  },
+  {
+    "id": "WPH11_Q032",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 3,
+    "prompt": "质点从静止出发沿直线运动，前 T 时间内加速度为 +a，紧接着后 T 时间内加速度为 −a。则在 t = 2T 时刻质点：",
+    "options": [
+      "瞬时速度为 0，且位于正方向最远位移 aT² 处",
+      "位于距起点 ½aT² 处且向负方向运动",
+      "恰好回到出发点，速度为 0",
+      "总位移为 0，总路程为 aT²"
+    ],
+    "correctIndex": 0,
+    "explanation": "0~T 加速至 v = aT，位移 ½aT²；T~2T 仍向正方向减速至 0，位移又是 ½aT²，故 t = 2T 时停在 +aT² 最远处，尚未折返。"
+  },
+  {
+    "id": "WPH11_Q033",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 3,
+    "prompt": "打点计时器电源频率为 50 Hz，纸带上每相邻两个计数点之间还有 4 个打出的点未画出。若相邻三段计数点间距依次为 4.00 cm、6.00 cm、8.00 cm，则小车加速度为：",
+    "options": [
+      "2.0 m s⁻²",
+      "5.0 m s⁻²",
+      "20 m s⁻²",
+      "0.20 m s⁻²"
+    ],
+    "correctIndex": 0,
+    "explanation": "每 5 个间隔为一个计数周期 T = 5 × 0.02 s = 0.10 s；恒差 Δx = 2.00 cm = 0.020 m，由 a = Δx / T² = 0.020 / 0.10² = 2.0 m s⁻²。"
+  },
+  {
+    "id": "WPH11_Q034",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 3,
+    "prompt": "若考虑空气阻力，将石块竖直向上抛出再落回原抛出点。比较上升阶段与下降阶段：",
+    "options": [
+      "上升时平均加速度大于 g，落回原点的速率小于抛出初速率",
+      "上升时间大于下降时间，落回速率等于初速率",
+      "上升与下降时间相等，但落回速率减小",
+      "上升时加速度小于 g，下降时加速度大于 g"
+    ],
+    "correctIndex": 0,
+    "explanation": "上升时重力与阻力同向下，a_up = g + F_d/m > g；下降时阻力向上，a_down = g − F_d/m < g；全程克服阻力做功，落回动能减小，上升用时更短。"
+  },
+  {
+    "id": "WPH11_Q035",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 3,
+    "prompt": "在相同初速率 u 下（忽略空气阻力，水平地面），斜抛仰角取 30° 与取 60° 相比：",
+    "options": [
+      "两者最大高度相等，飞行时间相等",
+      "30° 的水平射程更大，最大高度更低",
+      "两者水平射程相等，但 60° 的飞行时间更长、最大高度更高",
+      "60° 的水平射程更大，飞行时间相同"
+    ],
+    "correctIndex": 2,
+    "explanation": "射程 R = u² sin(2θ)/g，sin 60° = sin 120° 故射程相同；飞行时间 2u sinθ/g 与最大高度 u² sin²θ/(2g) 均随 θ 增大而增大。"
+  },
+  {
+    "id": "WPH11_Q036",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "kinematics",
+    "difficulty": 3,
+    "prompt": "某汽车总停车距离（stopping distance = thinking distance + braking distance）。若司机疲劳导致反应时间加倍，同时车速保持不变，则：",
+    "options": [
+      "反应距离与刹车距离同时加倍",
+      "反应距离加倍，刹车距离不变",
+      "总停车距离必定严格加倍",
+      "反应距离不变，刹车距离变为 4 倍"
+    ],
+    "correctIndex": 1,
+    "explanation": "反应距离 = v × t_reaction，反应时间加倍则反应距离加倍；刹车距离 v²/(2a) 取决于车速与路面摩擦，保持不变。"
+  },
+  {
+    "id": "WPH11_Q037",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 1,
+    "prompt": "一本书静止放在水平桌面上。根据牛顿第三定律，与“书所受地球重力”构成作用力与反作用力（Newton 3rd Law pair）的是：",
+    "options": [
+      "桌面受到的地球重力",
+      "桌面对书向上的支持力",
+      "书对桌面向下的压力",
+      "书对地球向上的万有引力"
+    ],
+    "correctIndex": 3,
+    "explanation": "牛顿第三定律配对力必须性质相同、作用在两个相互作用的物体上：地球吸引书 ↔ 书吸引地球（桌面对书的支持力与重力是同一物体上的平衡力）。"
+  },
+  {
+    "id": "WPH11_Q038",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 1,
+    "prompt": "物体在三个共面力作用下处于平移平衡状态（translational equilibrium），将这三个力矢量首尾相接平移后必然构成：",
+    "options": [
+      "直角开口折线",
+      "合力不为零的平行四边形",
+      "闭合的矢量三角形",
+      "对角线相等的矩形"
+    ],
+    "correctIndex": 2,
+    "explanation": "平衡条件 ΣF = 0 等价于所有作用力矢量首尾相连形成闭合多边形（三力时为闭合三角形）。"
+  },
+  {
+    "id": "WPH11_Q039",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 1,
+    "prompt": "关于物体的重心（centre of gravity），下列说法正确的是：",
+    "options": [
+      "只有静止的物体才有重心，加速运动时重心消失",
+      "可以视为物体所受全部重力集中等效作用的一点，且可能位于物体材料外部",
+      "月面引力减小时，均匀圆环的重心位置会发生偏移",
+      "重心必定位于物体的几何中心且必须在材料实体内部"
+    ],
+    "correctIndex": 1,
+    "explanation": "重心是全部重力合力的等效作用点；例如均匀圆环或 L 形尺的重心就位于空心/材料外部。"
+  },
+  {
+    "id": "WPH11_Q040",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 1,
+    "prompt": "力矩（moment of a force）关于某支点的严格定义是：",
+    "options": [
+      "力的大小乘以支点到该力作用线的垂直距离",
+      "力的大小乘以力作用的时间",
+      "力的大小乘以支点到施力点的直线总长度",
+      "力的大小除以接触面积"
+    ],
+    "correctIndex": 0,
+    "explanation": "M = F × d⊥，其中 d⊥ 必须是转轴/支点到力作用线（line of action）的垂直力臂。"
+  },
+  {
+    "id": "WPH11_Q041",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 1,
+    "prompt": "跳伞员张开降落伞后以 5.0 m s⁻¹ 竖直匀速下降。此时跳伞员与伞整体所受空气阻力大小：",
+    "options": [
+      "小于其总重力",
+      "大于其总重力",
+      "为零",
+      "精确等于其总重力"
+    ],
+    "correctIndex": 3,
+    "explanation": "匀速直线运动加速度 a = 0，由牛顿第一/第二定律 ΣF = 0，向上阻力等于向下总重力。"
+  },
+  {
+    "id": "WPH11_Q042",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 1,
+    "prompt": "质量为 60 kg 的学生站在电梯内的体重计上（取 g = 9.81 m s⁻²）。当电梯匀速上升时，地板对学生的支持力约为：",
+    "options": [
+      "469 N",
+      "0 N",
+      "709 N",
+      "589 N"
+    ],
+    "correctIndex": 3,
+    "explanation": "匀速上升时 a = 0，支持力 R = mg = 60 × 9.81 = 588.6 N ≈ 589 N。"
+  },
+  {
+    "id": "WPH11_Q043",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 2,
+    "prompt": "质量 50 kg 的乘客站在电梯内，当电梯以 a = 2.0 m s⁻² 竖直向上加速（或向下减速）时，地板对乘客的支持力 R 为（取 g = 9.81 m s⁻²）：",
+    "options": [
+      "100 N",
+      "591 N",
+      "491 N",
+      "391 N"
+    ],
+    "correctIndex": 1,
+    "explanation": "取向上为正：R − mg = ma ⇒ R = m(g + a) = 50 × (9.81 + 2.0) = 590.5 N ≈ 591 N。"
+  },
+  {
+    "id": "WPH11_Q044",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 2,
+    "prompt": "均匀直木棒长 2.0 m、重 40 N，左端为光滑铰链支点 O。在右端施加竖直向上的力 F 使木棒水平平衡，则 F 大小为：",
+    "options": [
+      "10 N",
+      "80 N",
+      "40 N",
+      "20 N"
+    ],
+    "correctIndex": 3,
+    "explanation": "均匀木棒重心在 1.0 m 中点处。对 O 取矩：40 × 1.0 = F × 2.0 ⇒ F = 20 N。"
+  },
+  {
+    "id": "WPH11_Q045",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 2,
+    "prompt": "物块静止在倾角为 θ 的粗糙斜面上。斜面对物块的垂直支持力 N 与静摩擦力 f 的大小分别为：",
+    "options": [
+      "N = mg，f = mg tan θ",
+      "N = mg cos θ，f = mg sin θ",
+      "N = mg / cos θ，f = mg sin θ",
+      "N = mg sin θ，f = mg cos θ"
+    ],
+    "correctIndex": 1,
+    "explanation": "静止时垂直斜面平衡 N = mg cos θ，沿斜面平衡 f = mg sin θ。"
+  },
+  {
+    "id": "WPH11_Q046",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 2,
+    "prompt": "质量 2.0 kg 与 3.0 kg 的两滑块用轻绳连接置于光滑水平面上，用 15 N 水平力拉 3.0 kg 滑块向前，轻绳张力 T 为：",
+    "options": [
+      "15 N",
+      "9.0 N",
+      "6.0 N",
+      "7.5 N"
+    ],
+    "correctIndex": 2,
+    "explanation": "整体加速度 a = 15 / (2.0 + 3.0) = 3.0 m s⁻²；隔离后方 2.0 kg 滑块得 T = m₁a = 2.0 × 3.0 = 6.0 N。"
+  },
+  {
+    "id": "WPH11_Q047",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 2,
+    "prompt": "刚体在平面内处于完全静力平衡（complete equilibrium）必须同时满足的两个条件是：",
+    "options": [
+      "顺时针力矩大于逆时针力矩，且竖直合力为零",
+      "作用力个数必须为偶数且重心在几何中心",
+      "合外力为零，且物体速率为非零常数",
+      "合外力为零，且关于任意一点的合力矩为零"
+    ],
+    "correctIndex": 3,
+    "explanation": "刚体平衡需同时无平动加速度（ΣF = 0）和无转动角加速度（关于任一点 ΣM = 0）。"
+  },
+  {
+    "id": "WPH11_Q048",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 2,
+    "prompt": "绘制受力分析图（free-body force diagram）时，按 Edexcel IAL 规范应当只画出：",
+    "options": [
+      "动量矢量、速度矢量与作用力矢量混画在一起",
+      "重力、支持力以及一个独立的“合外力 ma 箭头”共存于同图",
+      "物体受到的力以及它对地面施加的压力",
+      "被研究物体自身所受到的各个外力，不可画它施予别物的力或惯性假想力"
+    ],
+    "correctIndex": 3,
+    "explanation": "隔离体受力图严禁混画施予其他物体的反作用力，也不可将合外力 ma 作为额外一个独立受力重复画入。"
+  },
+  {
+    "id": "WPH11_Q049",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 3,
+    "prompt": "长 4.0 m、重 200 N 的均匀横梁水平架在两端支座 A、B 上。把一个重 600 N 的箱子放在距左端 A 为 1.0 m 处，左支座 A 承受的支持力 R_A 为：",
+    "options": [
+      "450 N",
+      "250 N",
+      "650 N",
+      "550 N"
+    ],
+    "correctIndex": 3,
+    "explanation": "以右端 B 为支点取力矩平衡：R_A × 4.0 = 200 × 2.0 + 600 × 3.0 = 2200 N m ⇒ R_A = 550 N（R_B = 250 N）。"
+  },
+  {
+    "id": "WPH11_Q050",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 3,
+    "prompt": "重为 W 的吊灯由两根对称轻绳悬挂，两绳与竖直方向夹角均为 θ。若慢慢拉大两挂点间距使 θ 增大（趋近 90°），每根绳中的张力 T 将：",
+    "options": [
+      "随 sin θ 增大而减小",
+      "先减小到零再增大",
+      "保持 W / 2 不变",
+      "随 cos θ 减小而急剧增大（T = W / (2 cos θ)）"
+    ],
+    "correctIndex": 3,
+    "explanation": "竖直平衡：2T cos θ = W ⇒ T = W / (2 cos θ)。当 θ → 90° 时 cos θ → 0，张力趋于无穷大，极易拉断。"
+  },
+  {
+    "id": "WPH11_Q051",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 3,
+    "prompt": "定滑轮两侧用轻绳悬挂 m₁ = 3.0 kg 与 m₂ = 1.0 kg 的两重物（不计滑轮质量与摩擦，g = 9.81 m s⁻²），释放后系统的加速度大小为：",
+    "options": [
+      "9.81 m s⁻²",
+      "6.54 m s⁻²",
+      "4.91 m s⁻²",
+      "2.45 m s⁻²"
+    ],
+    "correctIndex": 2,
+    "explanation": "阿特伍德机模型：(m₁ − m₂)g = (m₁ + m₂)a ⇒ a = (2.0 / 4.0) × 9.81 = 4.905 ≈ 4.91 m s⁻²。"
+  },
+  {
+    "id": "WPH11_Q052",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 3,
+    "prompt": "工程车缓慢倾斜平板测试箱体倾覆临界角：底宽越宽、重心越低的箱子更不易翻倒，其物理本质是：",
+    "options": [
+      "重心越低，地面支持力始终大于重力",
+      "底面积越大，箱子受到的地面静摩擦系数越大",
+      "重心低会使箱子总质量减小",
+      "需要倾斜更大角度，重力作用线才会越过支撑底面边缘产生倾覆力矩"
+    ],
+    "correctIndex": 3,
+    "explanation": "只要重力作用线仍在支撑底面（base area）以内，重力矩就使箱子回正；越过边缘支点后重力矩才反转为倾覆力矩。"
+  },
+  {
+    "id": "WPH11_Q053",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 3,
+    "prompt": "用绳竖直向上提拉质量 m 的水桶，水桶以加速度 a 向下做减速运动（仍在下降但越来越慢）。此时绳的拉力 T 满足：",
+    "options": [
+      "T = mg",
+      "T = ma",
+      "T = m(g − a) < mg",
+      "T = m(g + a) > mg"
+    ],
+    "correctIndex": 3,
+    "explanation": "向下减速意味着加速度方向竖直向上！取向上为正，T − mg = ma ⇒ T = m(g + a) > mg（处于超重状态）。"
+  },
+  {
+    "id": "WPH11_Q054",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "forces_newton",
+    "difficulty": 3,
+    "prompt": "门把手长 0.15 m，用 30 N 的力以与把手成 30° 角斜推把手（力与门轴垂直平面平行），该力对把手转轴产生的力矩为：",
+    "options": [
+      "3.90 N m",
+      "2.25 N m",
+      "1.50 N m",
+      "4.50 N m"
+    ],
+    "correctIndex": 1,
+    "explanation": "垂直于把手的有效分力为 F sin 30° = 15 N，力矩 M = 0.15 × 30 sin 30° = 2.25 N m。"
+  },
+  {
+    "id": "WPH11_Q055",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 1,
+    "prompt": "系统总动量守恒（conservation of linear momentum）的严格适用条件是：",
+    "options": [
+      "两物体碰撞后不能粘在一起",
+      "碰撞过程中没有机械能转化为热能",
+      "系统所受合外力为零",
+      "碰撞两物体质量必须相等"
+    ],
+    "correctIndex": 2,
+    "explanation": "由 ΣF_ext = Δp_total / Δt，只要系统所受合外力为零，无论弹性还是完全非弹性碰撞，总动量都守恒。"
+  },
+  {
+    "id": "WPH11_Q056",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 1,
+    "prompt": "在力-时间（F–t）图像中，图线与时间轴围成的面积代表的物理量是：",
+    "options": [
+      "冲量（即动量变化量 Δp）",
+      "合外力所做的功 W",
+      "弹性应变能",
+      "平均功率 P"
+    ],
+    "correctIndex": 0,
+    "explanation": "∫F dt 定义为力的冲量（impulse），由牛顿第二定律等于物体的动量变化量 Δp（单位 N s 或 kg m s⁻¹）。"
+  },
+  {
+    "id": "WPH11_Q057",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 1,
+    "prompt": "汽车安全气囊与车头溃缩缓冲区（crumple zone）在撞击时保护乘员的核心物理原理是：",
+    "options": [
+      "使碰撞变为完全弹性碰撞从而反弹吸能",
+      "增大冲击力 F 以缩短危险持续时间",
+      "在动量变化 Δp 一定时延长制动时间 Δt，从而减小乘员所受平均冲击力 F",
+      "直接减小撞车前汽车的初动量"
+    ],
+    "correctIndex": 2,
+    "explanation": "人从车速 v 停到 0 的 Δp = −mv 固定，由 F = Δp / Δt，延长作用时间 Δt 能成倍降低平均作用力 F。"
+  },
+  {
+    "id": "WPH11_Q058",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 1,
+    "prompt": "区分弹性碰撞（elastic collision）与非弹性碰撞（inelastic collision）的唯一判据是：",
+    "options": [
+      "碰撞前后系统的总动量是否守恒",
+      "碰撞接触时间是否小于 0.01 s",
+      "碰撞前后系统的总动能是否相等",
+      "碰撞后两物体运动方向是否相反"
+    ],
+    "correctIndex": 2,
+    "explanation": "只要无外力，两类碰撞总动量均守恒；唯有总动能守恒的碰撞才是弹性碰撞。"
+  },
+  {
+    "id": "WPH11_Q059",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 1,
+    "prompt": "原本静止在光滑冰面上的步枪水平射出一颗子弹，忽略空气阻力，发射瞬间枪与子弹组成的系统：",
+    "options": [
+      "枪与子弹获得的速率大小相等",
+      "总动量大于零，总动能为零",
+      "总动量仍为零，总动能大于零",
+      "枪与子弹获得的动能大小相等"
+    ],
+    "correctIndex": 2,
+    "explanation": "初总动量为零，枪后坐动量与子弹前冲动量等大反向，矢量和仍为零；化学能转化为两者正值动能，总动能 > 0。"
+  },
+  {
+    "id": "WPH11_Q060",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 1,
+    "prompt": "动量的单位 kg m s⁻¹ 与下列哪个单位在物理量纲上完全等价？",
+    "options": [
+      "kg m² s⁻²",
+      "N s",
+      "J s⁻¹",
+      "N m"
+    ],
+    "correctIndex": 1,
+    "explanation": "1 N s = (1 kg m s⁻²) × s = 1 kg m s⁻¹，故冲量单位 N s 与动量单位等价。"
+  },
+  {
+    "id": "WPH11_Q061",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 2,
+    "prompt": "质量 0.20 kg 的小球以 10 m s⁻¹ 垂直撞向墙壁并以 8.0 m s⁻¹ 反向弹回。小球动量变化量的大小为：",
+    "options": [
+      "3.6 kg m s⁻¹",
+      "0.40 kg m s⁻¹",
+      "1.6 kg m s⁻¹",
+      "2.0 kg m s⁻¹"
+    ],
+    "correctIndex": 0,
+    "explanation": "取初速度方向为正，u = +10 m s⁻¹，v = −8.0 m s⁻¹，|Δp| = m|v − u| = 0.20 × |−8.0 − 10| = 3.6 kg m s⁻¹。"
+  },
+  {
+    "id": "WPH11_Q062",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 2,
+    "prompt": "质量为 m 的滑块 A 以速度 u 与静止的等质量滑块 B 在光滑气垫导轨上发生一维完全弹性正碰，碰后：",
+    "options": [
+      "A 静止，B 以速度 u 向前运动",
+      "A 与 B 均以 u/2 同向运动",
+      "A 以 −u/2 反弹，B 以 u/2 前进",
+      "A 以 −u 反弹，B 保持静止"
+    ],
+    "correctIndex": 0,
+    "explanation": "一维等质量完全弹性正碰会发生“速度交换”：v_A = 0，v_B = u，同时满足动量守恒与动能守恒。"
+  },
+  {
+    "id": "WPH11_Q063",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 2,
+    "prompt": "牛顿第二定律更普遍的形式写作合外力 F = Δp / Δt，相比 F = ma，前者的突出优势是：",
+    "options": [
+      "证明了力与动量方向永远相同",
+      "只适用于匀加速直线运动，无需考虑矢量方向",
+      "同样适用于质量随时间变化的系统（如喷气火箭或落沙传送带）",
+      "消除了时间测量的不确定度"
+    ],
+    "correctIndex": 2,
+    "explanation": "F = Δ(mv)/Δt 是牛顿第二定律的原始普适定义；只有当质量 m 恒定时才能化简为 F = ma。"
+  },
+  {
+    "id": "WPH11_Q064",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 2,
+    "prompt": "高压水枪以恒定质量流量 Δm/Δt = 4.0 kg s⁻¹、流速 v = 15 m s⁻¹ 垂直冲击竖直石墙，水撞墙后沿墙面散开（法向末速度视为 0），水柱对石墙的平均冲击力为：",
+    "options": [
+      "15 N",
+      "60 N",
+      "450 N",
+      "3.75 N"
+    ],
+    "correctIndex": 1,
+    "explanation": "由 F = Δp / Δt = (Δm / Δt) × v = 4.0 × 15 = 60 N。"
+  },
+  {
+    "id": "WPH11_Q065",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 2,
+    "prompt": "甲、乙两物体动量大小相等（p₁ = p₂），已知甲的质量是乙的 4 倍（m₁ = 4m₂），则甲与乙的动能之比 Ek₁ : Ek₂ 为：",
+    "options": [
+      "1 : 16",
+      "4 : 1",
+      "1 : 2",
+      "1 : 4"
+    ],
+    "correctIndex": 3,
+    "explanation": "由动能与动量关系 Ek = p² / (2m)，当 p 相同时 Ek ∝ 1/m，故 Ek₁ : Ek₂ = m₂ : m₁ = 1 : 4。"
+  },
+  {
+    "id": "WPH11_Q066",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 2,
+    "prompt": "两辆实验小车迎面相撞：m₁ = 2.0 kg 以 +5.0 m s⁻¹ 向右，m₂ = 3.0 kg 以 −4.0 m s⁻¹ 向左，相撞后锁死在一起。碰后共同速度为：",
+    "options": [
+      "2.2 m s⁻¹ 向左",
+      "0.40 m s⁻¹ 向右",
+      "0.40 m s⁻¹ 向左",
+      "4.4 m s⁻¹ 向右"
+    ],
+    "correctIndex": 2,
+    "explanation": "取向右为正：p_total = 2.0×(+5.0) + 3.0×(−4.0) = 10 − 12 = −2.0 kg m s⁻¹；v = −2.0 / 5.0 = −0.40 m s⁻¹（向左）。"
+  },
+  {
+    "id": "WPH11_Q067",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 3,
+    "prompt": "静止于光滑水平面上的放射性原子核衰变分裂为质量比 m₁ : m₂ = 1 : 3 的两个碎片。两碎片飞出瞬间的动能之比 Ek₁ : Ek₂ 为：",
+    "options": [
+      "9 : 1",
+      "1 : 3",
+      "3 : 1",
+      "1 : 9"
+    ],
+    "correctIndex": 2,
+    "explanation": "衰变前后总动量为 0，两碎片动量大小相等 |p₁| = |p₂|；由 Ek = p²/(2m)，质量轻的碎片获得更大动能，Ek₁ : Ek₂ = m₂ : m₁ = 3 : 1。"
+  },
+  {
+    "id": "WPH11_Q068",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 3,
+    "prompt": "质量为 m 的小球以速率 v 粘在静止的质量为 m 的靶块上（完全非弹性碰撞）。此碰撞过程中损失的机械能占碰前总动能的比例为：",
+    "options": [
+      "100%",
+      "50%",
+      "25%",
+      "75%"
+    ],
+    "correctIndex": 1,
+    "explanation": "碰前 Ek₀ = ½mv²；动量守恒得碰后共同速度 v/2，碰后总动能 Ek₁ = ½(2m)(v/2)² = ¼mv² = 0.5 Ek₀，故损失 50%。"
+  },
+  {
+    "id": "WPH11_Q069",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 3,
+    "prompt": "力 F 随时间 t 从 0 均匀线性增加到峰值 F_max 后又均匀降回 0，总历时 Δt（呈三角形脉冲）。该脉冲赋予物体的冲量大小为：",
+    "options": [
+      "½ F_max Δt",
+      "¼ F_max Δt",
+      "2 F_max Δt",
+      "F_max Δt"
+    ],
+    "correctIndex": 0,
+    "explanation": "F–t 图像下方三角形面积即为冲量：Impulse = ½ × 底 Δt × 高 F_max。"
+  },
+  {
+    "id": "WPH11_Q070",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 3,
+    "prompt": "甲、乙两滑块动能相等（Ek₁ = Ek₂），且 m₁ = 9m₂。则甲与乙的动量大小之比 p₁ : p₂ 为：",
+    "options": [
+      "81 : 1",
+      "3 : 1",
+      "9 : 1",
+      "1 : 3"
+    ],
+    "correctIndex": 1,
+    "explanation": "由 p = √(2m Ek)，当 Ek 相等时 p ∝ √m，故 p₁ : p₂ = √9 : 1 = 3 : 1。"
+  },
+  {
+    "id": "WPH11_Q071",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 3,
+    "prompt": "二维桌面冰球碰撞中，运动冰球 A 斜碰静止冰球 B 后向偏左上方飞出，若无外力摩擦，则冰球 B 飞出的动量矢量必须满足：",
+    "options": [
+      "沿 A 碰前的原直线方向飞出",
+      "与 A 碰后动量的横向（垂直于初速度方向）分量等大反向",
+      "与 A 碰后动量方向严格垂直",
+      "大小等于 A 碰前的全部动量"
+    ],
+    "correctIndex": 1,
+    "explanation": "二维动量守恒在正交两轴分别成立：碰前横向总动量为 0，故碰后 p_Ay + p_By = 0，两球横向动量分量必等大反向。"
+  },
+  {
+    "id": "WPH11_Q072",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "momentum",
+    "difficulty": 3,
+    "prompt": "判断一次实验记录的一维碰撞数据是否“物理上可能发生（无外部供能）”时，必须同时满足的两条底线是：",
+    "options": [
+      "总速率之和相等，且碰后总动能大于碰前总动能",
+      "只需总动量大小相等，碰后动能可任意增大",
+      "只需总动能守恒，动量方向可以改变",
+      "总动量矢量相等，且碰后总动能不超过碰前总动能"
+    ],
+    "correctIndex": 3,
+    "explanation": "无炸药/弹簧释放能量的一般被动碰撞必须满足：矢量动量守恒 Σp_before = Σp_after，且 ΣEk_after ≤ ΣEk_before（且后面滑块不会穿透前面滑块）。"
+  },
+  {
+    "id": "WPH11_Q073",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "prompt": "恒力 F 拉动物体沿水平地面发生位移 s，力 F 与位移方向的夹角为 θ，则该力所做的功 W 为：",
+    "options": [
+      "F s sin θ",
+      "F s / cos θ",
+      "F s tan θ",
+      "F s cos θ"
+    ],
+    "correctIndex": 3,
+    "explanation": "功等于力在位移方向上的投影乘以位移大小：W = Fs cos θ。"
+  },
+  {
+    "id": "WPH11_Q074",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "prompt": "人手提重箱沿水平走廊匀速行走 15 m。在此过程中，人手对箱子竖直向上的提力所做的功为：",
+    "options": [
+      "等于箱子重力乘以 15 m",
+      "等于箱子动能变化量且大于零",
+      "0 J",
+      "负功"
+    ],
+    "correctIndex": 2,
+    "explanation": "提力竖直向上，位移水平向前，夹角 θ = 90°，cos 90° = 0，故提力不做功（W = 0 J）。"
+  },
+  {
+    "id": "WPH11_Q075",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "prompt": "质量为 m 的物体速度大小从 v 增加到 3v，其平动动能变为原来的：",
+    "options": [
+      "6 倍",
+      "√3 倍",
+      "3 倍",
+      "9 倍"
+    ],
+    "correctIndex": 3,
+    "explanation": "Ek = ½mv² ∝ v²，速率变为 3 倍则动能变为 3² = 9 倍（动能增量 ΔEk 为原来的 8 倍）。"
+  },
+  {
+    "id": "WPH11_Q076",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "prompt": "功率（Power）的物理定义是：",
+    "options": [
+      "单位位移上所施加的合外力",
+      "有用功占总输入功的百分比",
+      "能量转化或力做功的快慢（P = ΔW / Δt）",
+      "物体所储存的总机械能大小"
+    ],
+    "correctIndex": 2,
+    "explanation": "功率定义为单位时间内所做的功或转化的能量 P = ΔW / Δt = ΔE / Δt。"
+  },
+  {
+    "id": "WPH11_Q077",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "prompt": "某灯泡每秒消耗 60 J 电能，其中 48 J 转化为热能散失、12 J 转化为可见光能。该照明灯泡的发光效率为：",
+    "options": [
+      "25%",
+      "12%",
+      "80%",
+      "20%"
+    ],
+    "correctIndex": 3,
+    "explanation": "有用输出为光能 12 J，η = (12 / 60) × 100% = 20%。"
+  },
+  {
+    "id": "WPH11_Q078",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "prompt": "将质量 2.0 kg 的重物竖直缓慢举高 3.0 m（取 g = 9.81 m s⁻²），其重力势能增量 ΔE_grav 约为：",
+    "options": [
+      "19.6 J",
+      "6.0 J",
+      "58.9 J",
+      "29.4 J"
+    ],
+    "correctIndex": 2,
+    "explanation": "ΔE_grav = mgΔh = 2.0 × 9.81 × 3.0 = 58.86 J ≈ 58.9 J。"
+  },
+  {
+    "id": "WPH11_Q079",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 2,
+    "prompt": "汽车发动机以恒定额定功率 P 行驶，所受空气与地面总阻力 F_drag 随车速 v 增大而增大。汽车达到最大最高车速 v_max 的条件是：",
+    "options": [
+      "牵引力达到最大值且远大于阻力",
+      "牵引力 F = P / v_max 减小到恰好等于总阻力 F_drag",
+      "发动机功率 P 自动降为零",
+      "汽车动能等于重力势能"
+    ],
+    "correctIndex": 1,
+    "explanation": "由 P = Fv，随车速升高牵引力 F = P/v 下降；当 F = F_drag 时合外力为零（a = 0），达到最高巡航速度 v_max = P / F_drag。"
+  },
+  {
+    "id": "WPH11_Q080",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 2,
+    "prompt": "质量 1.0 kg 的滑块从高 h = 5.0 m 的粗糙斜面顶端由静止滑到底端时速率为 8.0 m s⁻¹（取 g = 9.81 m s⁻²）。下滑过程中克服摩擦力做功转化为内能的数值约为：",
+    "options": [
+      "32.0 J",
+      "49.1 J",
+      "9.05 J",
+      "17.1 J"
+    ],
+    "correctIndex": 3,
+    "explanation": "初重力势能 mgΔh = 1.0×9.81×5.0 = 49.05 J；末动能 ½mv² = 0.5×1.0×64 = 32.0 J；耗散内能 = 49.05 − 32.0 = 17.05 ≈ 17.1 J。"
+  },
+  {
+    "id": "WPH11_Q081",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 2,
+    "prompt": "在变力沿直线做功的力-位移（F–x）图像中，图线与位移轴围成的面积等于：",
+    "options": [
+      "该变力在此段位移上所做的功 W",
+      "变力的平均功率 P",
+      "物体的动量变化量 Δp",
+      "材料的杨氏模量 E"
+    ],
+    "correctIndex": 0,
+    "explanation": "功的积分形式 W = ∫F dx 对应 F–x 图像下方的面积（注意区分 F–t 图面积为冲量）。"
+  },
+  {
+    "id": "WPH11_Q082",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 2,
+    "prompt": "水泵在 10 s 内将 50 kg 的水抽高 12 m（取 g = 9.81 m s⁻²），水出管口动能可忽略。水泵对水做功的有用输出功率约为：",
+    "options": [
+      "491 W",
+      "60 W",
+      "589 W",
+      "5886 W"
+    ],
+    "correctIndex": 2,
+    "explanation": "有用功 W = mgh = 50 × 9.81 × 12 = 5886 J，有用功率 P = W / t = 5886 / 10 = 588.6 W ≈ 589 W。"
+  },
+  {
+    "id": "WPH11_Q083",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 2,
+    "prompt": "单摆小球摆动过程中（忽略空气阻力），连接小球的不可伸长轻绳张力 T 对小球做功的情况是：",
+    "options": [
+      "下摆时做正功，上摆时做负功",
+      "始终不做功，因为张力方向时刻与瞬时速度方向垂直",
+      "只有在最低点瞬间做正功",
+      "全程一直做正功"
+    ],
+    "correctIndex": 1,
+    "explanation": "圆弧轨迹切线方向为瞬时速度方向，绳张力沿半径指向悬点，两者夹角恒为 90°，故张力瞬时功率 P = Tv cos 90° = 0。"
+  },
+  {
+    "id": "WPH11_Q084",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 2,
+    "prompt": "两台串联工作的能量转换装置，第一级效率为 80%，第二级效率为 50%，则整套串联系统的总效率为：",
+    "options": [
+      "130%",
+      "40%",
+      "65%",
+      "30%"
+    ],
+    "correctIndex": 1,
+    "explanation": "串联总效率等于各级效率乘积：η_total = η₁ × η₂ = 0.80 × 0.50 = 0.40 = 40%。"
+  },
+  {
+    "id": "WPH11_Q085",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 3,
+    "prompt": "质量 1200 kg 的轿车沿倾角 θ（sin θ = 0.050）的长坡以恒定速率 20 m s⁻¹ 向上行驶，所受摩擦与空气总阻力为 500 N（g = 9.81 m s⁻²）。发动机驱动轮需提供的输出功率约为：",
+    "options": [
+      "11.8 kW",
+      "245 kW",
+      "21.8 kW",
+      "10.0 kW"
+    ],
+    "correctIndex": 2,
+    "explanation": "匀速上坡牵引力 F = F_drag + mg sinθ = 500 + 1200×9.81×0.050 = 500 + 588.6 = 1088.6 N；P = Fv = 1088.6 × 20 ≈ 21772 W ≈ 21.8 kW。"
+  },
+  {
+    "id": "WPH11_Q086",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 3,
+    "prompt": "若风力发电机迎风面积 A 不变，空气柱在单位时间内流过风轮的动能正比于风速 v 的三次方（P_wind ∝ v³）。当风速变为原来的 2 倍（效率不变）时，发电输出功率变为原来的：",
+    "options": [
+      "2 倍",
+      "16 倍",
+      "4 倍",
+      "8 倍"
+    ],
+    "correctIndex": 3,
+    "explanation": "单位时间流过的空气质量 Δm/Δt = ρAv ∝ v，每千克空气动能 ½v² ∝ v²，故输入风功率 ½(Δm/Δt)v² = ½ρAv³ ∝ v³，风速加倍功率变 8 倍。"
+  },
+  {
+    "id": "WPH11_Q087",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 3,
+    "prompt": "子弹以水平初速度 v 射入固定厚木板，设木板对子弹的平均阻力恒定，穿透深度为 d。若同款子弹以 2v 射入同一极厚木板，穿透深度将变为：",
+    "options": [
+      "8d",
+      "2d",
+      "√2 d",
+      "4d"
+    ],
+    "correctIndex": 3,
+    "explanation": "由动能定理 F_resist × d = ½mv²，当平均阻力恒定时 d ∝ v²，初速率加倍则穿透深度变为 4d。"
+  },
+  {
+    "id": "WPH11_Q088",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 3,
+    "prompt": "用恒定向上拉力 F = 1.5 mg 将质量为 m 的静止重物竖直提起高度 h（忽略空气阻力）。到达高度 h 时重物的动能为：",
+    "options": [
+      "2.5 mgh",
+      "0.5 mgh",
+      "mgh",
+      "1.5 mgh"
+    ],
+    "correctIndex": 1,
+    "explanation": "拉力做功 W_F = 1.5 mgh，其中 mgh 转化为重力势能，剩余合外力做功 (1.5 mg − mg)h = 0.5 mgh 转化为动能。"
+  },
+  {
+    "id": "WPH11_Q089",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 3,
+    "prompt": "起重机电动机输入电压与电流乘积为 4.0 kW，在 5.0 s 内将 300 kg 货物由静止竖直加速提升 4.0 m，此时货物速率达 2.0 m s⁻¹（g = 9.81 m s⁻²）。此过程起重机总效率约为：",
+    "options": [
+      "59%",
+      "62%",
+      "30%",
+      "75%"
+    ],
+    "correctIndex": 1,
+    "explanation": "总输入电能 E_in = 4000 × 5.0 = 20000 J；有用机械能 = mgh + ½mv² = 300×9.81×4.0 + 0.5×300×4.0 = 11772 + 600 = 12372 J；η = 12372 / 20000 ≈ 61.9% ≈ 62%。"
+  },
+  {
+    "id": "WPH11_Q090",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "work_energy_power",
+    "difficulty": 3,
+    "prompt": "重物挂在竖直轻弹簧下端由原长静止释放直至落到最低点（未超弹性限度）。在下落全过程中：",
+    "options": [
+      "重物减少的重力势能最终全部转化为最低点弹簧的弹性应变能，最大动能出现在弹力等于重力处",
+      "最低点处重物动能最大，弹簧弹性应变能为零",
+      "弹力刚接触重物瞬间重物就开始减速",
+      "重物减少的重力势能一半变成最低点动能、一半变成弹性能"
+    ],
+    "correctIndex": 0,
+    "explanation": "最低点瞬时 v = 0，故初末动能均为 0，mgΔh_max = ½k(Δh_max)²；下落途中当 kx = mg 时加速度为零，速率与动能达到峰值。"
+  },
+  {
+    "id": "WPH11_Q091",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 1,
+    "prompt": "阿基米德原理指出：浸在静止流体中的物体所受竖直向上的上推力（upthrust）大小等于：",
+    "options": [
+      "物体下表面受到的总液体压力",
+      "被该物体排开的流体所受的重力",
+      "流体总体积所受的重力",
+      "该物体自身在空气中的重力"
+    ],
+    "correctIndex": 1,
+    "explanation": "由压强差推导可得上推力 U = ρ_fluid × g × V_displaced，即排开流体的重力。"
+  },
+  {
+    "id": "WPH11_Q092",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 1,
+    "prompt": "关于流体层流（laminar flow）的特征，下列描述正确的是：",
+    "options": [
+      "相邻流层平顺滑过互不混合，任意固定点流速不随时间突变，流线永不相交",
+      "流线频繁交叉形成大量小漩涡并伴随剧烈噪声",
+      "只发生在流速极高且遇到尖锐障碍物之后",
+      "层流中的压差阻力远大于同条件下的湍流"
+    ],
+    "correctIndex": 0,
+    "explanation": "层流（streamline/laminar flow）流层分明无横向混杂、流线平滑不相交；超过临界流速则转变为含涡旋的湍流（turbulent flow）。"
+  },
+  {
+    "id": "WPH11_Q093",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 1,
+    "prompt": "斯托克斯定律（Stokes’ law）给出小球所受黏滞阻力公式 F = 6πηrv。使用该公式必须满足的条件是：",
+    "options": [
+      "规则球体在广阔均匀流体中以较低速率做层流运动",
+      "液体中充满气泡且小球紧贴量筒内壁下滑",
+      "任意不规则粗糙石块在空气中超音速飞行",
+      "扁平圆盘在狭细细管中高速产生湍流尾迹"
+    ],
+    "correctIndex": 0,
+    "explanation": "Stokes’ law 仅适用于小刚性球体、低雷诺数层流（laminar flow）、均匀无限广流体（无管壁干扰）。"
+  },
+  {
+    "id": "WPH11_Q094",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 1,
+    "prompt": "当给甘油或润滑油等液体加热使其温度升高时，液体的动力黏度 η 以及其中下落小钢球的终端速度 v_term 将分别：",
+    "options": [
+      "黏度 η 与终端速度均保持不变",
+      "黏度 η 减小，终端速度 v_term 增大",
+      "黏度 η 增大，终端速度 v_term 减小",
+      "黏度 η 减小，终端速度 v_term 也减小"
+    ],
+    "correctIndex": 1,
+    "explanation": "液体温度升高使分子间束缚减弱，黏度 η 显著下降；由 v_term ∝ 1/η，黏滞阻力变小使小球达到更高的终端速度（注：气体黏度随升温规律相反）。"
+  },
+  {
+    "id": "WPH11_Q095",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 1,
+    "prompt": "实心铜块质量为 0.89 kg，体积为 1.0 × 10⁻⁴ m³，则该铜块的密度 ρ 为：",
+    "options": [
+      "8.9 × 10³ kg m⁻³",
+      "0.89 kg m⁻³",
+      "8.9 × 10² kg m⁻³",
+      "8.9 × 10⁴ kg m⁻³"
+    ],
+    "correctIndex": 0,
+    "explanation": "ρ = m / V = 0.89 / 1.0×10⁻⁴ = 8.9 × 10³ kg m⁻³。"
+  },
+  {
+    "id": "WPH11_Q096",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 1,
+    "prompt": "木块漂浮在水面上处于静止状态，此时木块所受上推力 U 与其重力 W 的关系是：",
+    "options": [
+      "U < W",
+      "U = 0",
+      "U > W",
+      "U = W"
+    ],
+    "correctIndex": 3,
+    "explanation": "静止漂浮时加速度为零且只受重力与上推力，故二力平衡 U = W。"
+  },
+  {
+    "id": "WPH11_Q097",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 2,
+    "prompt": "实心小钢球在深甘油柱中竖直下落达到终端速度 v_term 时，作用在钢球上的三个力的平衡关系式为：",
+    "options": [
+      "重力 W = 上推力 U + 黏滞阻力 F_drag",
+      "上推力 U = 重力 W + 黏滞阻力 F_drag",
+      "重力 W + 上推力 U = 黏滞阻力 F_drag",
+      "重力 W = 黏滞阻力 F_drag（固体在液体中无上推力）"
+    ],
+    "correctIndex": 0,
+    "explanation": "达到终端速度时合外力为零：向下仅有重力 W，向上有阿基米德上推力 U 和斯托克斯黏滞阻力 F_drag，故 W = U + F_drag。"
+  },
+  {
+    "id": "WPH11_Q098",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 2,
+    "prompt": "密度为 600 kg m⁻³ 的均匀实心木块漂浮在密度为 1000 kg m⁻³ 的清水中，木块浸入水面以下的体积占总体积的比例为：",
+    "options": [
+      "67%",
+      "40%",
+      "100%",
+      "60%"
+    ],
+    "correctIndex": 3,
+    "explanation": "漂浮时 ρ_wood V_total g = ρ_water V_sub g ⇒ V_sub / V_total = 600 / 1000 = 60%。"
+  },
+  {
+    "id": "WPH11_Q099",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 2,
+    "prompt": "在 Core Practical 2（落球法测液体黏度）中，量筒壁上的上计时橡皮筋必须位于液面以下足够深处，理由是：",
+    "options": [
+      "确保小球进入计时区间前已加速完毕并达到恒定的终端速度",
+      "避免液面表层密度为零",
+      "消除重力加速度 g 随高度的变化",
+      "使小球在计时区间内保持恒定正加速度"
+    ],
+    "correctIndex": 0,
+    "explanation": "黏度计算公式依赖匀速平衡条件 W − U = 6πηrv_term，必须等小球穿过初段加速区达到恒定终端速度后才能开始计时。"
+  },
+  {
+    "id": "WPH11_Q100",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 2,
+    "prompt": "汽车与高铁车头采用流线型（streamlined）外观设计的主要流体力学目的是：",
+    "options": [
+      "推迟气流分离与湍流尾迹的产生，减少涡旋造成的动能耗散与压差阻力",
+      "使车身周围全部变为高能量湍流以推车前进",
+      "彻底消除空气分子的动力黏度 η",
+      "增大竖直向上的阿基米德空气浮力以抵消车重"
+    ],
+    "correctIndex": 0,
+    "explanation": "流线型表面引导空气保持层流贴附，大幅缩小车尾低压湍流涡旋区，从而降低压差阻力与能量损耗。"
+  },
+  {
+    "id": "WPH11_Q101",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 2,
+    "prompt": "用绳吊着一块重 25 N 的实心石块，将其完全浸没入水中（不触底）时弹簧测力计读数变为 15 N。则石块在水中所受上推力及石块平均密度约为（ρ_水 = 1000 kg m⁻³）：",
+    "options": [
+      "上推力 10 N，石块密度 1500 kg m⁻³",
+      "上推力 15 N，石块密度 1667 kg m⁻³",
+      "上推力 10 N，石块密度 2500 kg m⁻³",
+      "上推力 40 N，石块密度 2500 kg m⁻³"
+    ],
+    "correctIndex": 2,
+    "explanation": "上推力 U = W − T = 25 − 15 = 10 N；由 W / U = (ρ_石 V g) / (ρ_水 V g) = 25 / 10 = 2.5，得 ρ_石 = 2500 kg m⁻³。"
+  },
+  {
+    "id": "WPH11_Q102",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 2,
+    "prompt": "刚释放瞬间（v = 0），完全浸没在甘油液面下的实心钢球（ρ_s > ρ_f）的初始向下加速度 a₀ 等于：",
+    "options": [
+      "g",
+      "g (ρ_f / ρ_s)",
+      "g (1 − ρ_f / ρ_s)",
+      "0"
+    ],
+    "correctIndex": 2,
+    "explanation": "v = 0 时黏滞阻力为 0，但上推力 U = ρ_f V g 已存在！故 ma₀ = ρ_s V g − ρ_f V g ⇒ a₀ = g(1 − ρ_f / ρ_s) < g。"
+  },
+  {
+    "id": "WPH11_Q103",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 3,
+    "prompt": "同种材质的两个小实心钢球甲和乙，甲的半径是乙的 2 倍（r₁ = 2r₂）。在同一宽大量筒甘油中各自达到层流终端速度时，v₁ : v₂ 为：",
+    "options": [
+      "4 : 1",
+      "8 : 1",
+      "√2 : 1",
+      "2 : 1"
+    ],
+    "correctIndex": 0,
+    "explanation": "由 (4/3)πr³(ρ_s − ρ_f)g = 6πηrv_term 可得 v_term = 2r²g(ρ_s − ρ_f)/(9η) ∝ r²，半径加倍则终端速度变为 4 倍！"
+  },
+  {
+    "id": "WPH11_Q104",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 3,
+    "prompt": "在落球法测黏度实验中，若选用的量筒内径过细（不满足无限广流体近似），管壁对流体的束缚效应会导致：",
+    "options": [
+      "测得的小球终端速度偏小，代入未修正公式算出的黏度 η 偏大",
+      "测得的小球终端速度偏大，算出的黏度 η 偏小",
+      "对测得速度与黏度均无任何系统影响",
+      "管壁使上推力消失，算出的黏度偏小"
+    ],
+    "correctIndex": 0,
+    "explanation": "狭窄管壁阻碍排开液体回流，等效阻力增大，使实测 v_term 偏小；由 η ∝ 1/v_term，未做管径修正会使算出的 η 系统性偏大。"
+  },
+  {
+    "id": "WPH11_Q105",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 3,
+    "prompt": "将体积相等的金属 A（密度 ρ₁）与金属 B（密度 ρ₂）熔合制成总体积不变的均匀合金，该合金的平均密度为：",
+    "options": [
+      "√(ρ₁ρ₂)",
+      "(ρ₁ + ρ₂) / 2",
+      "2ρ₁ρ₂ / (ρ₁ + ρ₂)",
+      "ρ₁ + ρ₂"
+    ],
+    "correctIndex": 1,
+    "explanation": "等体积 V 混合：总质量 = ρ₁V + ρ₂V，总体积 = 2V，故平均密度 = (ρ₁ + ρ₂)/2（等质量混合才是 2ρ₁ρ₂/(ρ₁+ρ₂)）。"
+  },
+  {
+    "id": "WPH11_Q106",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 3,
+    "prompt": "在甘油落球实验中测得不同半径 r 的钢球对应的终端速度 v_term。为了用线性图斜率直接求黏度 η，纵轴取 v_term 时横轴应取：",
+    "options": [
+      "1 / r",
+      "r²",
+      "r",
+      "r³"
+    ],
+    "correctIndex": 1,
+    "explanation": "因 v_term = [2g(ρ_s − ρ_f) / (9η)] r²，绘制 v_term 对 r² 的直线，其斜率 k = 2g(ρ_s − ρ_f)/(9η)，可直接线性拟合求 η。"
+  },
+  {
+    "id": "WPH11_Q107",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 3,
+    "prompt": "微小气泡（密度 ρ_air ≪ ρ_liquid）在黏稠糖浆中由底部缓慢竖直上浮达到恒定层流终端速率时，正确的受力平衡方程是：",
+    "options": [
+      "上推力 U = 气泡重力 W（上浮无黏滞阻力）",
+      "上推力 U = 气泡重力 W + 向下的黏滞阻力 6πηrv",
+      "上推力 U + 黏滞阻力 6πηrv = 气泡重力 W",
+      "黏滞阻力方向向上推动气泡上升"
+    ],
+    "correctIndex": 1,
+    "explanation": "气泡向上运动，黏滞阻力始终与相对流体运动方向相反（即竖直向下）！故向上的上推力 U 平衡向下的 W 与向下的 6πηrv。"
+  },
+  {
+    "id": "WPH11_Q108",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "fluids",
+    "difficulty": 3,
+    "prompt": "高速圆球转入湍流区后空气阻力近似满足 F_drag ∝ v²（区别于层流斯托克斯阻力 F ∝ v）。若两颗半径相同但质量 m₁ = 2m₂ 的重球在空气中各自达到湍流终端速度（空气浮力可忽略），则 v₁ : v₂ 为：",
+    "options": [
+      "√2 : 1",
+      "1 : 1",
+      "2 : 1",
+      "4 : 1"
+    ],
+    "correctIndex": 0,
+    "explanation": "湍流平衡 mg = k v² ⇒ v ∝ √m，质量为 2 倍时终端速度为 √2 倍。"
+  },
+  {
+    "id": "WPH11_Q109",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 1,
+    "prompt": "胡克定律（Hooke’s law: F = kΔx）在弹簧或金属丝拉伸中成立的严格上限点称为：",
+    "options": [
+      "断裂点（breaking point）",
+      "比例极限（limit of proportionality）",
+      "终极抗拉强度点（UTS）",
+      "塑性屈服平台末端"
+    ],
+    "correctIndex": 1,
+    "explanation": "力与伸长量严格成正比（F–Δx 图为过原点直线）的最高点定义为比例极限；弹性极限是卸载后能否恢复原长的界限，略高于或邻近比例极限。"
+  },
+  {
+    "id": "WPH11_Q110",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 1,
+    "prompt": "拉伸应变（tensile strain, ε = Δx / L）在国际单位制中的单位是：",
+    "options": [
+      "N m⁻¹",
+      "m⁻¹",
+      "Pa",
+      "无单位（无量纲比值，或写作 %）"
+    ],
+    "correctIndex": 3,
+    "explanation": "伸长量 Δx 与原长 L 的单位同为米（m），比值约去长度量纲，故应变为无量纲物理量。"
+  },
+  {
+    "id": "WPH11_Q111",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 1,
+    "prompt": "在线弹性范围内，力-伸长量（F–Δx）图像与横轴围成的三角形面积表示：",
+    "options": [
+      "材料的杨氏模量 E",
+      "储存在样品中的总弹性应变能 ΔE_el",
+      "单位体积储存的应变能密度",
+      "弹簧的劲度系数 k"
+    ],
+    "correctIndex": 1,
+    "explanation": "F–Δx 图线下面积 = ½FΔx = ΔE_el（总弹性应变能，单位 J）；注意应力-应变（σ–ε）图线下面积才是单位体积应变能（J m⁻³）。"
+  },
+  {
+    "id": "WPH11_Q112",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 1,
+    "prompt": "区分弹簧劲度系数（stiffness k）与材料杨氏模量（Young modulus E）的核心物理差异是：",
+    "options": [
+      "只有橡胶有杨氏模量，金属只有劲度系数",
+      "k 仅取决于材料本身，而 E 随金属丝长度加倍而减半",
+      "E 仅取决于材料本身种类与温度，而 k 还与样品的长度和横截面积有关",
+      "E 和 k 的单位相同，均为 N m⁻¹"
+    ],
+    "correctIndex": 2,
+    "explanation": "由 F = (EA/L)Δx 知 k = EA/L 取决于几何尺寸（A 与 L），而杨氏模量 E = σ/ε 是材料固有物性参数，不随粗细长短改变。"
+  },
+  {
+    "id": "WPH11_Q113",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 1,
+    "prompt": "玻璃或铸铁在拉伸直至断裂前几乎不发生明显的塑性形变，应力-应变图线一直接近直线直到突然崩断。这类材料称为：",
+    "options": [
+      "脆性材料（brittle material）",
+      "延展性材料（ductile material）",
+      "超塑性流体",
+      "高弹性聚合物（elastomer）"
+    ],
+    "correctIndex": 0,
+    "explanation": "几乎无塑性形变区、裂纹迅速扩展断裂是脆性材料（brittle）的典型力学特征；能拉成细丝伴随明显塑性区的为延展性材料（ductile，如纯铜）。"
+  },
+  {
+    "id": "WPH11_Q114",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 1,
+    "prompt": "劲度系数为 k = 400 N m⁻¹ 的轻弹簧受 20 N 拉力（在比例极限内），其伸长量 Δx 为：",
+    "options": [
+      "20 m",
+      "0.050 m",
+      "8000 m",
+      "0.50 m"
+    ],
+    "correctIndex": 1,
+    "explanation": "由 Δx = F / k = 20 / 400 = 0.050 m（即 5.0 cm）。"
+  },
+  {
+    "id": "WPH11_Q115",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 2,
+    "prompt": "将两根完全相同、劲度系数均为 k 的轻弹簧分别“并联”和“串联”悬挂重物，并联等效劲度系数 k_p 与串联等效劲度系数 k_s 分别为：",
+    "options": [
+      "k_p = k / 2，k_s = 2k",
+      "k_p = 2k，k_s = k",
+      "k_p = 4k，k_s = k / 4",
+      "k_p = 2k，k_s = k / 2"
+    ],
+    "correctIndex": 3,
+    "explanation": "并联共同分担拉力（同伸长量下总力加倍），k_p = 2k；串联承受同一拉力而总伸长量加倍，k_s = k / 2。"
+  },
+  {
+    "id": "WPH11_Q116",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 2,
+    "prompt": "在线弹性段内，应力-应变（σ–ε）图像的斜率与图线下方围成的面积分别代表：",
+    "options": [
+      "斜率代表极限抗拉强度，面积代表冲量",
+      "斜率代表杨氏模量 E，面积代表单位体积储存的弹性应变能",
+      "斜率代表应变能密度，面积代表杨氏模量",
+      "斜率代表劲度系数 k，面积代表总弹性应变能（单位 J）"
+    ],
+    "correctIndex": 1,
+    "explanation": "σ / ε = E 为斜率；面积 ½σε = ½(F/A)(Δx/L) = (½FΔx)/(AL) = ΔE_el / Volume，即单位体积弹性应变能（J m⁻³）。"
+  },
+  {
+    "id": "WPH11_Q117",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 2,
+    "prompt": "金属丝拉伸越过弹性极限（elastic limit）进入塑性区后再完全卸载拉力，关于卸载图线的特征正确的是：",
+    "options": [
+      "卸载线垂直竖直落向横轴，没有任何弹性回弹",
+      "卸载线近似平行于原弹性加载段，回到 F = 0 时保留非零的永久伸长量",
+      "沿原加载曲线原路退回坐标原点 (0, 0)",
+      "卸载时长度继续自动增长直至拉断"
+    ],
+    "correctIndex": 1,
+    "explanation": "塑性形变后晶体滑移不可逆（产生永久形变 permanent extension），但原子间距的弹性拉伸仍按原刚度回弹，故卸载直线近似与初始弹性线平行。"
+  },
+  {
+    "id": "WPH11_Q118",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 2,
+    "prompt": "橡胶条拉伸后卸载（未拉断，最终能回到原长），其加载曲线位于卸载曲线上方，围成一个闭合滞回环（hysteresis loop）。该闭合环所围面积表示：",
+    "options": [
+      "卸载后储存在橡胶条中的永久弹性势能",
+      "橡胶在比例极限内的杨氏模量",
+      "单次拉伸-卸载循环中转化为橡胶内能（发热）的机械能",
+      "拉断橡胶所需的最小冲量"
+    ],
+    "correctIndex": 2,
+    "explanation": "加载输入功（上曲线下面积）大于卸载释放功（下曲线下面积），两者之差（滞回环面积）在分子链内摩擦中转化为热能（正是减振垫原理）。"
+  },
+  {
+    "id": "WPH11_Q119",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 2,
+    "prompt": "在 Core Practical 3（测量金属丝杨氏模量）中，特意选用“又细又长（例如 L > 2 m、d < 0.4 mm）”的金属丝并佩戴护目镜，主要测量学原因是：",
+    "options": [
+      "细长金属丝的杨氏模量 E 比粗短同种金属棒更大",
+      "使金属丝更容易越过弹性极限进入塑性流动区",
+      "在较小安全载荷下产生足够大的伸长量 Δx，从而显著降低伸长量测量的百分比不确定度",
+      "消除金属丝横截面积对螺旋测微器零误差的影响"
+    ],
+    "correctIndex": 2,
+    "explanation": "金属 E 极高（~10¹¹ Pa），Δx = FL/(EA)，增大 L、减小 A 可放大 Δx，降低游标读数的百分比不确定度；细丝高应力易崩断故须戴护目镜。"
+  },
+  {
+    "id": "WPH11_Q120",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 2,
+    "prompt": "弹簧在弹性限度内伸长量为 x 时储存的弹性应变能为 E₀。若将其从原长拉至伸长量为 3x（仍在比例极限内），储存的弹性应变能为：",
+    "options": [
+      "9 E₀",
+      "6 E₀",
+      "3 E₀",
+      "1.5 E₀"
+    ],
+    "correctIndex": 0,
+    "explanation": "由 ΔE_el = ½kx² ∝ x²，伸长量变为 3 倍时弹性应变能变为 3² = 9 E₀。"
+  },
+  {
+    "id": "WPH11_Q121",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 3,
+    "prompt": "甲、乙两根同种钢材制成的均匀金属丝（杨氏模量 E 相同）：甲的长度是乙的 2 倍（L₁ = 2L₂），甲的直径也是乙的 2 倍（d₁ = 2d₂）。在相同小拉力 F 下，甲与乙的伸长量之比 Δx₁ : Δx₂ 为：",
+    "options": [
+      "1 : 1",
+      "1 : 2",
+      "2 : 1",
+      "1 : 4"
+    ],
+    "correctIndex": 1,
+    "explanation": "面积 A = πd²/4，故 A₁ = 4A₂；由 Δx = FL/(EA) ∝ L / d²，得 Δx₁ / Δx₂ = (2 / 1) / (2² / 1) = 2 / 4 = 1 : 2。"
+  },
+  {
+    "id": "WPH11_Q122",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 3,
+    "prompt": "应力-应变曲线上的最高峰值纵坐标称为极限抗拉应力（Ultimate Tensile Stress, UTS）。对于延展性金属，过了 UTS 点之后工程应力曲线反而略微下降直至断裂，其原因是：",
+    "options": [
+      "金属的密度在断裂前瞬间降为零",
+      "温度骤降使杨氏模量变为负数",
+      "金属内部原子间吸引力突然变成排斥力",
+      "样品局部发生剧烈“颈缩（necking）”使真实承载截面积骤减，而工程应力仍除以初始截面积 A₀"
+    ],
+    "correctIndex": 3,
+    "explanation": "工程应力定义为 F / A_original；过 UTS 后局部剧烈变细（颈缩），使维持继续拉长所需的外力 F 下降，直到在颈缩处断裂。"
+  },
+  {
+    "id": "WPH11_Q123",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 3,
+    "prompt": "在塞耳（Searle）双丝杨氏模量实验装置中，在测试丝旁紧挨着悬挂一根同种材质的对照丝（control wire），主要可以自动抵消哪两项系统误差？",
+    "options": [
+      "悬挂横梁/支架受载下沉，以及室温波动引起的热胀冷缩",
+      "视差读数误差，以及重力加速度随纬度的变化",
+      "螺旋测微器的零误差，以及砝码质量的标称误差",
+      "测试丝局部粗细不均，以及空气对砝码的上推力"
+    ],
+    "correctIndex": 0,
+    "explanation": "双丝挂于同一顶梁且处于同一室温下：顶梁下沉或温度伸长会使两丝同步下移，游标测的是两丝相对伸长差，完美抵消这两项共模系统误差。"
+  },
+  {
+    "id": "WPH11_Q124",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 3,
+    "prompt": "在金属丝直径测量中，实验规范要求沿金属丝不同位置、且在每个位置互相垂直的两个方向用螺旋测微器多次测直径 d 取平均，原因包括：",
+    "options": [
+      "金属丝截面可能略呈椭圆且沿长度粗细有微小不均，而面积 A ∝ d² 对直径误差翻倍敏感",
+      "不同位置测得的金属杨氏模量各不相同",
+      "为了把随机误差转化为恒定系统误差",
+      "螺旋测微器多测几次即可自动消除未调零的系统误差"
+    ],
+    "correctIndex": 0,
+    "explanation": "多位置正交测径可检验并平均掉椭圆度与非均匀度（随机起伏），且因 E = 4FL/(πd²Δx)，d 的不确定度在计算中会乘以 2，是实验最大误差源之一。"
+  },
+  {
+    "id": "WPH11_Q125",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 3,
+    "prompt": "同种材质、原长相同的粗丝（截面积 2A）与细丝（截面积 A）串联悬挂重物（均在比例极限内）。此时粗丝与细丝储存的弹性应变能之比 E_粗 : E_细 为：",
+    "options": [
+      "1 : 2",
+      "2 : 1",
+      "1 : 1",
+      "1 : 4"
+    ],
+    "correctIndex": 0,
+    "explanation": "串联拉力 F 相同，伸长量 Δx = FL/(EA) ∝ 1/A，故 Δx_粗 : Δx_细 = 1 : 2；由 ΔE_el = ½FΔx，细丝伸长更多，储能更多，E_粗 : E_细 = 1 : 2。"
+  },
+  {
+    "id": "WPH11_Q126",
+    "kind": "mcq",
+    "source": "handcrafted",
+    "topic": "materials",
+    "difficulty": 3,
+    "prompt": "某聚合物长带先在较小拉力下由 0 伸长 Δx，再在更大拉力下继续伸长同样的 Δx（全程未断，且斜率随拉伸变陡硬化）。比较前后两段相同伸长量 Δx 内外力所做的功 W₁ 与 W₂：",
+    "options": [
+      "两段做功之和等于零",
+      "W₂ < W₁，因为刚度增大后做功反而减少",
+      "W₂ > W₁，因为后半段平均拉力更大，F–x 图线下面积更大",
+      "W₂ = W₁，因为两段伸长量 Δx 相同"
+    ],
+    "correctIndex": 2,
+    "explanation": "外力做功等于 F–x 图线在该段 Δx 下方围成的面积；由于后一段拉力水平整体高于前一段（且斜率更陡），故后段面积 W₂ 明显大于 W₁。"
+  }
+]

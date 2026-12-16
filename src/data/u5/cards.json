@@ -1,0 +1,866 @@
+[
+  {
+    "id": "u5_card_alpha_burst",
+    "name": "α 粒子近距轰击",
+    "category": "attack",
+    "rarity": "starter",
+    "topic": "u5_nuclear",
+    "physicsNote": "氦核（⁴₂He）质量大、带 +2e 电荷，短程电离破坏力极强。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "造成 6 点伤害。",
+      "baseEffects": [{ "type": "damage", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 9 点伤害。",
+      "baseEffects": [{ "type": "damage", "value": 9 }]
+    }
+  },
+  {
+    "id": "u5_card_lead_shield",
+    "name": "铅板辐射屏蔽",
+    "category": "defense",
+    "rarity": "starter",
+    "topic": "u5_nuclear",
+    "physicsNote": "高密度铅层按指数规律 I = I₀e^(−μx) 大幅衰减 γ 射线强度。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "获得 5 点缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 5 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 8 }]
+    }
+  },
+  {
+    "id": "u5_card_shm_restore",
+    "name": "简谐回复冲刺",
+    "category": "attack",
+    "rarity": "starter",
+    "topic": "u5_oscillations",
+    "physicsNote": "回复加速度 a = −ω²x 始终指向平衡位置，过平衡点速率达最大 ωA。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 7 点伤害，获得 1 层动量。",
+      "chargeHint": "蓄力答对：再造成 7 点伤害并额外 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 10 点伤害，获得 2 层动量。",
+      "chargeHint": "蓄力答对：再造成 10 点伤害并额外 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_latent_barrier",
+    "name": "相变潜热恒温盾",
+    "category": "defense",
+    "rarity": "starter",
+    "topic": "u5_thermodynamics",
+    "physicsNote": "熔化或汽化吸收大量潜热 Q = mL 转化为分子势能，温度稳态不变。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 6 点缓冲层与 1 回合延时缓冲（减伤 25%）。",
+      "chargeHint": "蓄力答对：额外 +6 缓冲层并延长 +1 回合减伤",
+      "baseEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 9 点缓冲层与 2 回合延时缓冲（减伤 25%）。",
+      "chargeHint": "蓄力答对：额外 +8 缓冲层并延长 +1 回合减伤",
+      "baseEffects": [
+        { "type": "buffer", "value": 9 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_kinetic_pressure",
+    "name": "分子碰撞压强击",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u5_thermodynamics",
+    "physicsNote": "气体分子高频弹性撞击器壁产生压强 pV = ⅓Nm⟨c²⟩。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 8 点伤害。",
+      "chargeHint": "蓄力答对：再造成 8 点伤害并抽 1 张牌",
+      "baseEffects": [{ "type": "damage", "value": 8 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 11 点伤害。",
+      "chargeHint": "蓄力答对：再造成 11 点伤害并抽 1 张牌",
+      "baseEffects": [{ "type": "damage", "value": 11 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 11 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_critical_damping",
+    "name": "临界阻尼压制",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u5_oscillations",
+    "physicsNote": "临界阻尼以最短时间无超调归零，迅速瓦解敌方周期攻势。",
+    "canCharge": false,
+    "base": {
+      "cost": 2,
+      "description": "造成 14 点伤害，对目标施加 2 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "damage", "value": 14 },
+        { "type": "apply_damping", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 18 点伤害，对目标施加 3 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_damping", "value": 3 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_gravity_slingshot",
+    "name": "引力弹弓加速",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u5_gravity",
+    "physicsNote": "借行星引力场 F = GMm/r² 改变轨道方向并窃取轨道动能。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 9 点伤害。",
+      "chargeHint": "蓄力答对：再造成 9 点伤害并施加 1 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 9 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 12 点伤害。",
+      "chargeHint": "蓄力答对：再造成 12 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 12 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 12 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_thermal_capacity",
+    "name": "高比热容蓄热壁",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "u5_thermodynamics",
+    "physicsNote": "水的高比热容 c ≈ 4200 J kg⁻¹ K⁻¹ 吸收巨额热量而温升极微。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层。",
+      "chargeHint": "蓄力答对：额外 +8 缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 8 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 11 点缓冲层。",
+      "chargeHint": "蓄力答对：额外 +11 缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 11 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 11 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_isothermal_compress",
+    "name": "玻意耳等温压缩",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "u5_thermodynamics",
+    "physicsNote": "缓慢压缩保持温度 T 恒定，pV = 常数，积蓄高压气垫储能。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 6 点缓冲层与 4 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +5 缓冲层与 +5 弹性储能",
+      "baseEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "gain_elastic_store", "value": 5 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层与 6 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +7 缓冲层与 +6 弹性储能",
+      "baseEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_ductile_damper",
+    "name": "延性金属抗震阻尼",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "u5_oscillations",
+    "physicsNote": "建筑阻尼器利用延性金属塑性屈服耗散地震共振机械能。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "获得 7 点缓冲层，对目标施加 1 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "apply_damping", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 10 点缓冲层，对目标施加 2 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "apply_damping", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_beta_penetrate",
+    "name": "β 电子穿透脉冲",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u5_nuclear",
+    "physicsNote": "高速 β⁻ 电子可穿透数毫米铝板，持续削弱目标并加速抽牌。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 6 点伤害，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外造成 6 点伤害并 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 9 点伤害，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外造成 8 点伤害并 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_gamma_sweep",
+    "name": "γ 射线全场扫射",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u5_nuclear",
+    "physicsNote": "不带电、穿透力极强的高频电磁光子束，无视电场偏转横扫全场。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "对所有敌人造成 6 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 6 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 6 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "对所有敌人造成 9 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 9 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 9 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 9 }]
+    }
+  },
+  {
+    "id": "u5_card_wien_shift",
+    "name": "维恩蓝移灼击",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u5_cosmology",
+    "physicsNote": "维恩位移定律 λ_max T = 2.898×10⁻³ m K：高温蓝巨星辐射峰值短波集中。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 5 点伤害，施加 1 回合应力集中（易伤 +50%）。",
+      "chargeHint": "蓄力答对：再造成 5 点伤害并额外 +2 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 5 },
+        { "type": "apply_stress", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 5 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 8 点伤害，施加 2 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 7 点伤害并额外 +2 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "apply_stress", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_redshift_ping",
+    "name": "多普勒红移测速",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "u5_cosmology",
+    "physicsNote": "由 Δλ/λ ≈ v/c 迅速锁定星系退行速度，零耗起手叠动量。",
+    "canCharge": false,
+    "base": {
+      "cost": 0,
+      "description": "造成 4 点伤害，获得 1 层动量。",
+      "baseEffects": [
+        { "type": "damage", "value": 4 },
+        { "type": "gain_momentum", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "造成 7 点伤害，获得 2 层动量。",
+      "baseEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_bg_subtract",
+    "name": "本底辐射扣除",
+    "category": "skill",
+    "rarity": "common",
+    "topic": "u5_nuclear",
+    "physicsNote": "实测放射计数率前必须先测定并扣除宇宙射线与氡气本底计数。",
+    "canCharge": true,
+    "base": {
+      "cost": 0,
+      "description": "获得 4 点缓冲层。",
+      "chargeHint": "蓄力答对：获得 1 点能量并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 4 }],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "获得 7 点缓冲层。",
+      "chargeHint": "蓄力答对：获得 1 点能量并抽 2 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 7 }],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "draw", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_adiabatic_shell",
+    "name": "绝热杜瓦保温瓶",
+    "category": "power",
+    "rarity": "uncommon",
+    "topic": "u5_thermodynamics",
+    "physicsNote": "真空夹层与镀银反射面阻断热传导与辐射，每回合稳固保留防护。",
+    "canCharge": false,
+    "grantsInertia": true,
+    "base": {
+      "cost": 1,
+      "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 6 缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 10 缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 10 }]
+    }
+  },
+  {
+    "id": "u5_card_kepler_orbit",
+    "name": "开普勒同步巡航",
+    "category": "power",
+    "rarity": "uncommon",
+    "topic": "u5_gravity",
+    "physicsNote": "满足 T² = (4π²/GM)r³ 的稳定圆轨道巡航，每回合多抽牌并补盾。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "本场战斗每回合开始多抽 1 张牌并获得 +3 缓冲层。",
+      "chargeHint": "蓄力答对：立即获得 8 点缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "gain_terminal_velocity", "value": 1 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "本场战斗每回合开始多抽 1 张牌并获得 +3 缓冲层。",
+      "chargeHint": "蓄力答对：立即获得 10 点缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "gain_terminal_velocity", "value": 1 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_fission_chain",
+    "name": "重核裂变链式冲击",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "u5_nuclear",
+    "physicsNote": "铀-235 吸收热中子裂变为中等质量核，比结合能升高释放巨额核能。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "造成 14 点伤害，施加 1 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 12 点伤害并额外 +1 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 14 },
+        { "type": "apply_stress", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 12 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 18 点伤害，施加 2 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 15 点伤害并额外 +1 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_stress", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 15 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_grav_well_crush",
+    "name": "引力负势阱反击",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "u5_gravity",
+    "physicsNote": "引力势 V_grav = −GM/r 恒为负值，将积蓄的防护势阱一次释放为重击。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "先获得 3 点缓冲层，再造成等同于你当前缓冲层的伤害。",
+      "baseEffects": [
+        { "type": "buffer", "value": 3 },
+        { "type": "damage_from_buffer", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "先获得 7 点缓冲层，再造成等同于你当前缓冲层的伤害。",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "damage_from_buffer", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_exp_decay_dot",
+    "name": "指数放射性侵蚀",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "u5_nuclear",
+    "physicsNote": "放射性衰变自发且随机，活度按 A = A₀e^(−λt) 持续释放衰变能。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "对目标施加 6 层持续衰变侵蚀（回合末持续掉血）。",
+      "chargeHint": "蓄力答对：再叠加 6 层持续衰变侵蚀",
+      "baseEffects": [{ "type": "apply_turbulence", "value": 6 }],
+      "chargeBonusEffects": [{ "type": "apply_turbulence", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "对目标施加 9 层持续衰变侵蚀。",
+      "chargeHint": "蓄力答对：再叠加 8 层持续衰变侵蚀",
+      "baseEffects": [{ "type": "apply_turbulence", "value": 9 }],
+      "chargeBonusEffects": [{ "type": "apply_turbulence", "value": 8 }]
+    }
+  },
+  {
+    "id": "u5_card_resonance_drive",
+    "name": "受迫共振振幅放大",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "u5_oscillations",
+    "physicsNote": "驱动频率 f 等于系统固有频率 f₀ 时能量传递效率最大，振幅激增。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 3 层动量，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外 +3 动量并回复 1 点能量",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "energy", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 4 层动量，抽 2 张牌。",
+      "chargeHint": "蓄力答对：额外 +4 动量并回复 1 点能量",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 4 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "gain_momentum", "value": 4 },
+        { "type": "energy", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_dark_matter_halo",
+    "name": "暗物质晕引力盾",
+    "category": "defense",
+    "rarity": "uncommon",
+    "topic": "u5_cosmology",
+    "physicsNote": "不可见暗物质提供额外向心引力，使星系外缘旋转曲线保持平坦。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "获得 14 点缓冲层与 4 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +10 缓冲层与 1 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "获得 18 点缓冲层与 6 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +12 缓冲层与 1 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 18 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 12 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_standard_candle",
+    "name": "标准烛光测距校准",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "u5_cosmology",
+    "physicsNote": "借已知光度 L 的造父变星或 Ia 型超新星，由 I = L/(4πd²) 测定星系距离。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 5 点缓冲层，抽 2 张牌。",
+      "chargeHint": "蓄力答对：立即回复 2 点能量",
+      "baseEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "energy", "value": 2 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 7 点缓冲层，抽 3 张牌。",
+      "chargeHint": "蓄力答对：立即回复 2 点能量",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "draw", "value": 3 }
+      ],
+      "chargeBonusEffects": [{ "type": "energy", "value": 2 }]
+    }
+  },
+  {
+    "id": "u5_card_pendulum_swing",
+    "name": "单摆小角等时斩",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "u5_oscillations",
+    "physicsNote": "小摆角下周期 T = 2π√(l/g) 与摆球质量和振幅均无关。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "造成 10 点伤害，获得 1 层动量并抽 1 张牌。",
+      "baseEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 1 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 13 点伤害，获得 2 层动量并抽 1 张牌。",
+      "baseEffects": [
+        { "type": "damage", "value": 13 },
+        { "type": "gain_momentum", "value": 2 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_stellar_fusion",
+    "name": "恒星核聚变爆发",
+    "category": "attack",
+    "rarity": "rare",
+    "topic": "u5_nuclear",
+    "physicsNote": "极高温高密克服质子库仑斥力实现轻核聚变，单核子释放能量远超裂变。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "造成 20 点伤害。",
+      "chargeHint": "蓄力答对：再造成 18 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 20 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 25 点伤害。",
+      "chargeHint": "蓄力答对：再造成 22 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 25 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 22 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_supernova_flare",
+    "name": "超新星耀斑清场",
+    "category": "attack",
+    "rarity": "rare",
+    "topic": "u5_cosmology",
+    "physicsNote": "红超巨星核心坍缩引爆超新星，光度瞬间媲美整座星系。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "对所有敌人造成 14 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 14 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 14 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 14 }]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "对所有敌人造成 18 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 18 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 18 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 18 }]
+    }
+  },
+  {
+    "id": "u5_card_stefan_t4_surge",
+    "name": "斯特藩 T⁴ 辐射倍增",
+    "category": "skill",
+    "rarity": "rare",
+    "topic": "u5_cosmology",
+    "physicsNote": "黑体光度 L = 4πr²σT⁴，温度微升即带来四次方级辐射威能爆发。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "先获得 2 层动量，再使你当前动量层数翻倍（上限 25）。",
+      "chargeHint": "蓄力答对：立即追加一次 10 点伤害",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 2 },
+        { "type": "multiply_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "damage", "value": 10 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "先获得 3 层动量，再使你当前动量层数翻倍（上限 25）。",
+      "chargeHint": "蓄力答对：立即追加一次 14 点伤害",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "multiply_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "damage", "value": 14 }]
+    }
+  },
+  {
+    "id": "u5_card_iron56_peak",
+    "name": "铁-56 结合能峰垒",
+    "category": "power",
+    "rarity": "rare",
+    "topic": "u5_nuclear",
+    "physicsNote": "⁵⁶Fe 位于每核子结合能曲线最高峰，核结构极端稳固。",
+    "canCharge": false,
+    "grantsInertia": true,
+    "base": {
+      "cost": 2,
+      "description": "获得 1 层惯性保持（跨回合保留缓冲）、10 点缓冲层与 8 点弹性储能。",
+      "baseEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "gain_elastic_store", "value": 8 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "获得 1 层惯性保持、14 点缓冲层与 12 点弹性储能。",
+      "baseEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_elastic_store", "value": 12 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_dark_energy_exp",
+    "name": "暗能量加速膨胀",
+    "category": "skill",
+    "rarity": "rare",
+    "topic": "u5_cosmology",
+    "physicsNote": "推动宇宙加速膨胀的未知能量组分，瞬间补充操作能量与手牌。",
+    "canCharge": true,
+    "exhaustOnPlay": true,
+    "base": {
+      "cost": 1,
+      "description": "消耗。回复 2 点能量并抽 2 张牌。",
+      "chargeHint": "蓄力答对：再抽 2 张牌并获 +6 弹性储能",
+      "baseEffects": [
+        { "type": "energy", "value": 2 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "draw", "value": 2 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "消耗。回复 2 点能量并抽 2 张牌。",
+      "chargeHint": "蓄力答对：再抽 2 张牌并获 +8 弹性储能",
+      "baseEffects": [
+        { "type": "energy", "value": 2 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "draw", "value": 2 },
+        { "type": "gain_elastic_store", "value": 8 }
+      ]
+    }
+  },
+  {
+    "id": "u5_card_white_dwarf_core",
+    "name": "白矮星简并核心",
+    "category": "defense",
+    "rarity": "rare",
+    "topic": "u5_cosmology",
+    "physicsNote": "类太阳恒星晚年脱壳后残留的高温高密白矮星，极难压缩击穿。",
+    "canCharge": true,
+    "exhaustOnPlay": true,
+    "base": {
+      "cost": 2,
+      "description": "消耗。获得 16 点缓冲层并回复 5 点生命。",
+      "chargeHint": "蓄力答对：再获 12 点缓冲层与 2 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 16 },
+        { "type": "heal", "value": 5 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 12 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "消耗。获得 20 点缓冲层并回复 7 点生命。",
+      "chargeHint": "蓄力答对：再获 14 点缓冲层与 2 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 20 },
+        { "type": "heal", "value": 7 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ]
+    }
+  }
+]

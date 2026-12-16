@@ -1,0 +1,1057 @@
+[
+  {
+    "id": "card_vector_strike",
+    "name": "矢量点刺",
+    "category": "attack",
+    "rarity": "starter",
+    "topic": "quantities_vectors",
+    "physicsNote": "既有大小又有明确指向的基础作用力矢量。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "造成 6 点伤害。",
+      "baseEffects": [{ "type": "damage", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 9 点伤害。",
+      "baseEffects": [{ "type": "damage", "value": 9 }]
+    }
+  },
+  {
+    "id": "card_freebody_guard",
+    "name": "受力平衡盾",
+    "category": "defense",
+    "rarity": "starter",
+    "topic": "forces_newton",
+    "physicsNote": "合外力 ΣF = 0 时运动状态保持稳定。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "获得 5 点缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 5 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 8 }]
+    }
+  },
+  {
+    "id": "card_impulse_strike",
+    "name": "冲量打击",
+    "category": "attack",
+    "rarity": "starter",
+    "topic": "momentum",
+    "physicsNote": "冲量 FΔt = Δp，直接叠加自身动量。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 7 点伤害，获得 1 层动量。",
+      "chargeHint": "蓄力答对：伤害翻倍（再造成 7 点）并额外 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 10 点伤害，获得 2 层动量。",
+      "chargeHint": "蓄力答对：再造成 10 点伤害并额外 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_cushion_zone",
+    "name": "缓冲区（延长作用时间）",
+    "category": "defense",
+    "rarity": "starter",
+    "topic": "momentum",
+    "physicsNote": "动量变化 Δp 一定时，延长接触时间 Δt 显著降低峰值冲击力 F。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 6 点缓冲层与 1 回合延时缓冲（减伤 25%）。",
+      "chargeHint": "蓄力答对：额外 +6 缓冲层并延长 +1 回合减伤",
+      "baseEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 9 点缓冲层与 2 回合延时缓冲（减伤 25%）。",
+      "chargeHint": "蓄力答对：额外 +8 缓冲层并延长 +1 回合减伤",
+      "baseEffects": [
+        { "type": "buffer", "value": 9 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_elastic_collision",
+    "name": "弹性碰撞",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "momentum",
+    "physicsNote": "动量与总动能同时守恒的理想正碰。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 8 点伤害。",
+      "chargeHint": "蓄力答对：再造成 8 点伤害并抽 1 张牌",
+      "baseEffects": [{ "type": "damage", "value": 8 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 11 点伤害。",
+      "chargeHint": "蓄力答对：再造成 11 点伤害并抽 1 张牌",
+      "baseEffects": [{ "type": "damage", "value": 11 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 11 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_inelastic_slam",
+    "name": "完全非弹性合体",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "momentum",
+    "physicsNote": "碰后共同运动，最大比例机械能耗散为形变与内能。",
+    "canCharge": false,
+    "base": {
+      "cost": 2,
+      "description": "造成 14 点伤害，对目标施加 2 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "damage", "value": 14 },
+        { "type": "apply_damping", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 18 点伤害，对目标施加 3 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_damping", "value": 3 }
+      ]
+    }
+  },
+  {
+    "id": "card_suvat_dash",
+    "name": "匀加速冲刺",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "kinematics",
+    "physicsNote": "恒定加速度下末速度随时间线性攀升 v = u + at。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 6 点伤害，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外造成 6 点伤害并 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 9 点伤害，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外造成 8 点伤害并 +2 动量",
+      "baseEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_freefall_drop",
+    "name": "重力急坠",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "kinematics",
+    "physicsNote": "重力加速度 g = 9.81 m s⁻² 驱动自由落体势能转变为动能。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 9 点伤害。",
+      "chargeHint": "蓄力答对：再造成 9 点伤害并施加 1 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 9 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 12 点伤害。",
+      "chargeHint": "蓄力答对：再造成 12 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 12 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 12 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_vector_resolve",
+    "name": "正交分解",
+    "category": "skill",
+    "rarity": "common",
+    "topic": "forces_newton",
+    "physicsNote": "将斜向力分解为水平 F cosθ 与竖直 F sinθ 独立求解。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "获得 5 点缓冲层，抽 2 张牌。",
+      "baseEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "draw", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层，抽 2 张牌。",
+      "baseEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "draw", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_hooke_coil",
+    "name": "胡克盘簧",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "materials",
+    "physicsNote": "比例极限内 F = kΔx，受压时同步储蓄弹性应变能。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 6 点缓冲层与 4 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +5 缓冲层与 +5 弹性储能",
+      "baseEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "gain_elastic_store", "value": 5 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层与 6 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +7 缓冲层与 +6 弹性储能",
+      "baseEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ]
+    }
+  },
+  {
+    "id": "card_upthrust_float",
+    "name": "阿基米德上推",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "fluids",
+    "physicsNote": "浸入流体的物体受向上浮力等于排开流体所受重力 ρgV。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 8 点缓冲层。",
+      "chargeHint": "蓄力答对：缓冲翻倍（再 +8）并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 8 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 11 点缓冲层。",
+      "chargeHint": "蓄力答对：再 +11 缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 11 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 11 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_laminar_shield",
+    "name": "层流整流罩",
+    "category": "defense",
+    "rarity": "common",
+    "topic": "fluids",
+    "physicsNote": "平顺流线互不混杂，显著降低尾流压差阻力。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "获得 7 点缓冲层，对目标施加 1 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "apply_damping", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 10 点缓冲层，对目标施加 2 回合阻尼耗散。",
+      "baseEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "apply_damping", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_notch_stress",
+    "name": "切口应力集中",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "materials",
+    "physicsNote": "受力面积 A 骤减处拉应力 σ = F/A 急剧攀升。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "造成 5 点伤害，施加 1 回合应力集中（易伤 +50%）。",
+      "chargeHint": "蓄力答对：再造成 5 点伤害并额外 +2 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 5 },
+        { "type": "apply_stress", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 5 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 8 点伤害，施加 2 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 7 点伤害并额外 +2 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "apply_stress", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_projectile_volley",
+    "name": "平抛齐射",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "kinematics",
+    "physicsNote": "水平匀速与竖直自由落体叠加的抛物线弹道覆盖全场。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "对所有敌人造成 6 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 6 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 6 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "对所有敌人造成 9 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 9 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 9 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 9 }]
+    }
+  },
+  {
+    "id": "card_watt_burst",
+    "name": "瓦特瞬时输出",
+    "category": "attack",
+    "rarity": "common",
+    "topic": "work_energy_power",
+    "physicsNote": "零能耗快速做功脉冲 P = ΔW / Δt。",
+    "canCharge": false,
+    "base": {
+      "cost": 0,
+      "description": "造成 4 点伤害，获得 1 层动量。",
+      "baseEffects": [
+        { "type": "damage", "value": 4 },
+        { "type": "gain_momentum", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "造成 7 点伤害，获得 2 层动量。",
+      "baseEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "gain_momentum", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_zero_calibration",
+    "name": "零点归零",
+    "category": "skill",
+    "rarity": "common",
+    "topic": "quantities_vectors",
+    "physicsNote": "实验前校准仪器零误差，以零成本理顺后续工序。",
+    "canCharge": true,
+    "base": {
+      "cost": 0,
+      "description": "获得 4 点缓冲层。",
+      "chargeHint": "蓄力答对：获得 1 点能量并抽 1 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 4 }],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "获得 7 点缓冲层。",
+      "chargeHint": "蓄力答对：获得 1 点能量并抽 2 张牌",
+      "baseEffects": [{ "type": "buffer", "value": 7 }],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "draw", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_inertia_law",
+    "name": "惯性保持",
+    "category": "power",
+    "rarity": "uncommon",
+    "topic": "forces_newton",
+    "physicsNote": "牛顿第一定律：不受外力迫使时，保持原有防护稳态。",
+    "canCharge": false,
+    "grantsInertia": true,
+    "base": {
+      "cost": 1,
+      "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 6 缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 10 缓冲层。",
+      "baseEffects": [{ "type": "buffer", "value": 10 }]
+    }
+  },
+  {
+    "id": "card_terminal_velocity",
+    "name": "终端速度",
+    "category": "power",
+    "rarity": "uncommon",
+    "topic": "fluids",
+    "physicsNote": "重力与上推力、阻力三力平衡（a = 0），进入高速巡航稳态。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "本场战斗每回合开始多抽 1 张牌并获得 +3 缓冲层。",
+      "chargeHint": "蓄力答对：立即获得 8 点缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "gain_terminal_velocity", "value": 1 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "本场战斗每回合开始多抽 1 张牌并获得 +3 缓冲层。",
+      "chargeHint": "蓄力答对：立即获得 10 点缓冲层并抽 1 张牌",
+      "baseEffects": [{ "type": "gain_terminal_velocity", "value": 1 }],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_stokes_damping",
+    "name": "斯托克斯黏滞场",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "fluids",
+    "physicsNote": "层流条件下球体黏滞阻力 F = 6πηrv，令敌方攻势显著迟滞。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 6 点缓冲层，对目标施加 2 回合阻尼耗散（攻击 -25%）。",
+      "chargeHint": "蓄力答对：额外 +6 缓冲层并再 +2 回合阻尼耗散",
+      "baseEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "apply_damping", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "apply_damping", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 9 点缓冲层，对目标施加 3 回合阻尼耗散。",
+      "chargeHint": "蓄力答对：额外 +8 缓冲层并再 +2 回合阻尼耗散",
+      "baseEffects": [
+        { "type": "buffer", "value": 9 },
+        { "type": "apply_damping", "value": 3 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "apply_damping", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_torque_lever",
+    "name": "长力臂撬击",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "forces_newton",
+    "physicsNote": "力矩 M = Fd⊥，加长垂直力臂以小力撬动千钧。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "造成 14 点伤害，施加 1 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 12 点伤害并额外 +1 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 14 },
+        { "type": "apply_stress", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 12 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 18 点伤害，施加 2 回合应力集中。",
+      "chargeHint": "蓄力答对：再造成 15 点伤害并额外 +1 回合应力集中",
+      "baseEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_stress", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 15 },
+        { "type": "apply_stress", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_strain_release",
+    "name": "应变能倾泻",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "materials",
+    "physicsNote": "将全身积蓄的弹性形变防护一次性转化为冲击动能。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "先获得 3 点缓冲层，再造成等同于你当前缓冲层的伤害。",
+      "baseEffects": [
+        { "type": "buffer", "value": 3 },
+        { "type": "damage_from_buffer", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "先获得 7 点缓冲层，再造成等同于你当前缓冲层的伤害。",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "damage_from_buffer", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_reynolds_vortex",
+    "name": "湍流尾迹",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "fluids",
+    "physicsNote": "越过临界流速后涡旋持续剥离，每回合侵蚀目标结构。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "对目标施加 6 层湍流涡旋（回合末持续掉血）。",
+      "chargeHint": "蓄力答对：再叠加 6 层湍流涡旋",
+      "baseEffects": [{ "type": "apply_turbulence", "value": 6 }],
+      "chargeBonusEffects": [{ "type": "apply_turbulence", "value": 6 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "对目标施加 9 层湍流涡旋。",
+      "chargeHint": "蓄力答对：再叠加 8 层湍流涡旋",
+      "baseEffects": [{ "type": "apply_turbulence", "value": 9 }],
+      "chargeBonusEffects": [{ "type": "apply_turbulence", "value": 8 }]
+    }
+  },
+  {
+    "id": "card_momentum_conservation",
+    "name": "封闭系统守恒",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "momentum",
+    "physicsNote": "合外力为零的孤立系统内总动量矢量恒定不变。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 3 层动量，抽 1 张牌。",
+      "chargeHint": "蓄力答对：额外 +3 动量并回复 1 点能量",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "energy", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 4 层动量，抽 2 张牌。",
+      "chargeHint": "蓄力答对：额外 +4 动量并回复 1 点能量",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 4 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "gain_momentum", "value": 4 },
+        { "type": "energy", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_work_energy_loop",
+    "name": "功能转化回路",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "work_energy_power",
+    "physicsNote": "合外力所做总功精确等于系统动能与势能的改变量。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "抽 2 张牌，获得 4 点弹性储能。",
+      "chargeHint": "蓄力答对：回复 1 点能量并额外 +4 弹性储能",
+      "baseEffects": [
+        { "type": "draw", "value": 2 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "抽 3 张牌，获得 5 点弹性储能。",
+      "chargeHint": "蓄力答对：回复 1 点能量并额外 +6 弹性储能",
+      "baseEffects": [
+        { "type": "draw", "value": 3 },
+        { "type": "gain_elastic_store", "value": 5 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 1 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ]
+    }
+  },
+  {
+    "id": "card_young_rigidity",
+    "name": "高模量刚体",
+    "category": "defense",
+    "rarity": "uncommon",
+    "topic": "materials",
+    "physicsNote": "极高杨氏模量 E = σ/ε，承受巨力而应变极微。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "获得 14 点缓冲层与 4 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +10 缓冲层与 1 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "获得 18 点缓冲层与 6 点弹性储能。",
+      "chargeHint": "蓄力答对：额外 +12 缓冲层与 1 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 18 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 12 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_recoil_thruster",
+    "name": "反冲推进",
+    "category": "attack",
+    "rarity": "uncommon",
+    "topic": "forces_newton",
+    "physicsNote": "牛顿第三定律：喷射流体的作用力必伴随等大反向的反作用推力。",
+    "canCharge": false,
+    "base": {
+      "cost": 1,
+      "description": "造成 10 点伤害，获得 1 层动量并抽 1 张牌。",
+      "baseEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "gain_momentum", "value": 1 },
+        { "type": "draw", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "造成 13 点伤害，获得 2 层动量并抽 1 张牌。",
+      "baseEffects": [
+        { "type": "damage", "value": 13 },
+        { "type": "gain_momentum", "value": 2 },
+        { "type": "draw", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_crumple_chassis",
+    "name": "吸能溃缩车架",
+    "category": "defense",
+    "rarity": "uncommon",
+    "topic": "momentum",
+    "physicsNote": "可控塑性溃缩区吸收碰撞动能并大幅延长制动时间 Δt。",
+    "canCharge": false,
+    "base": {
+      "cost": 2,
+      "description": "获得 13 点缓冲层与 2 回合延时缓冲（减伤 25%）。",
+      "baseEffects": [
+        { "type": "buffer", "value": 13 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "获得 17 点缓冲层与 3 回合延时缓冲（减伤 25%）。",
+      "baseEffects": [
+        { "type": "buffer", "value": 17 },
+        { "type": "gain_cushion_turns", "value": 3 }
+      ]
+    }
+  },
+  {
+    "id": "card_dimensional_check",
+    "name": "量纲齐次核验",
+    "category": "skill",
+    "rarity": "uncommon",
+    "topic": "quantities_vectors",
+    "physicsNote": "核对等式两端 kg、m、s 指数一致，瞬间看穿伪公式漏洞。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "获得 5 点缓冲层，抽 2 张牌。",
+      "chargeHint": "蓄力答对：立即回复 2 点能量",
+      "baseEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "energy", "value": 2 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "获得 7 点缓冲层，抽 3 张牌。",
+      "chargeHint": "蓄力答对：立即回复 2 点能量",
+      "baseEffects": [
+        { "type": "buffer", "value": 7 },
+        { "type": "draw", "value": 3 }
+      ],
+      "chargeBonusEffects": [{ "type": "energy", "value": 2 }]
+    }
+  },
+  {
+    "id": "card_elastic_limit_break",
+    "name": "极限拉伸崩击",
+    "category": "attack",
+    "rarity": "rare",
+    "topic": "materials",
+    "physicsNote": "逼近极限抗拉强度 UTS 时的瞬间断裂释放巨额弹性能。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "造成 20 点伤害。",
+      "chargeHint": "蓄力答对：再造成 18 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 20 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 18 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 25 点伤害。",
+      "chargeHint": "蓄力答对：再造成 22 点伤害并施加 2 回合应力集中",
+      "baseEffects": [{ "type": "damage", "value": 25 }],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 22 },
+        { "type": "apply_stress", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_high_efficiency_engine",
+    "name": "高效率转换装置",
+    "category": "skill",
+    "rarity": "rare",
+    "topic": "work_energy_power",
+    "physicsNote": "极低耗散功率损耗，令有用输出效率 η 逼近理论上限。",
+    "canCharge": true,
+    "exhaustOnPlay": true,
+    "base": {
+      "cost": 1,
+      "description": "消耗。回复 2 点能量并抽 2 张牌。",
+      "chargeHint": "蓄力答对：额外再抽 2 张牌并获 +6 弹性储能",
+      "baseEffects": [
+        { "type": "energy", "value": 2 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "draw", "value": 2 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "消耗。回复 2 点能量并抽 2 张牌。",
+      "chargeHint": "蓄力答对：额外再抽 2 张牌并获 +8 弹性储能",
+      "baseEffects": [
+        { "type": "energy", "value": 2 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "draw", "value": 2 },
+        { "type": "gain_elastic_store", "value": 8 }
+      ]
+    }
+  },
+  {
+    "id": "card_momentum_cascade",
+    "name": "动量倍增级联",
+    "category": "skill",
+    "rarity": "rare",
+    "topic": "momentum",
+    "physicsNote": "多级质量梯度碰撞放大末级速度与冲击动量。",
+    "canCharge": true,
+    "base": {
+      "cost": 1,
+      "description": "先获得 2 层动量，再使你当前动量层数翻倍（上限 25）。",
+      "chargeHint": "蓄力答对：立即追加一次 10 点冲击伤害",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 2 },
+        { "type": "multiply_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "damage", "value": 10 }]
+    },
+    "upgraded": {
+      "cost": 1,
+      "description": "先获得 3 层动量，再使你当前动量层数翻倍（上限 25）。",
+      "chargeHint": "蓄力答对：立即追加一次 14 点冲击伤害",
+      "baseEffects": [
+        { "type": "gain_momentum", "value": 3 },
+        { "type": "multiply_momentum", "value": 2 }
+      ],
+      "chargeBonusEffects": [{ "type": "damage", "value": 14 }]
+    }
+  },
+  {
+    "id": "card_gravitational_well",
+    "name": "重力势能倾泻",
+    "category": "attack",
+    "rarity": "rare",
+    "topic": "work_energy_power",
+    "physicsNote": "高处积蓄的 ΔE_grav = mgΔh 全数转化为全场动能冲击波。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "对所有敌人造成 14 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 14 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 14 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 14 }]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "对所有敌人造成 18 点伤害。",
+      "chargeHint": "蓄力答对：对所有敌人再造成 18 点伤害",
+      "baseEffects": [{ "type": "damage_all", "value": 18 }],
+      "chargeBonusEffects": [{ "type": "damage_all", "value": 18 }]
+    }
+  },
+  {
+    "id": "card_hysteresis_armor",
+    "name": "橡胶滞回吸能",
+    "category": "defense",
+    "rarity": "rare",
+    "topic": "materials",
+    "physicsNote": "加载与卸载曲线围成的滞回环面积吸收大量振动机械能。",
+    "canCharge": true,
+    "exhaustOnPlay": true,
+    "base": {
+      "cost": 2,
+      "description": "消耗。获得 16 点缓冲层并回复 5 点生命。",
+      "chargeHint": "蓄力答对：再获 12 点缓冲层与 2 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 16 },
+        { "type": "heal", "value": 5 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 12 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "消耗。获得 20 点缓冲层并回复 7 点生命。",
+      "chargeHint": "蓄力答对：再获 14 点缓冲层与 2 回合延时缓冲",
+      "baseEffects": [
+        { "type": "buffer", "value": 20 },
+        { "type": "heal", "value": 7 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_cushion_turns", "value": 2 }
+      ]
+    }
+  },
+  {
+    "id": "card_inertia_keep",
+    "name": "并联弹簧矩阵",
+    "category": "power",
+    "rarity": "rare",
+    "topic": "materials",
+    "physicsNote": "并联等效劲度系数 k_total = k₁ + k₂，刚度与储能同步倍增。",
+    "canCharge": false,
+    "grantsInertia": true,
+    "base": {
+      "cost": 2,
+      "description": "获得 1 层惯性保持（跨回合保留缓冲）、10 点缓冲层与 8 点弹性储能。",
+      "baseEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "gain_elastic_store", "value": 8 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "获得 1 层惯性保持、14 点缓冲层与 12 点弹性储能。",
+      "baseEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_elastic_store", "value": 12 }
+      ]
+    }
+  },
+  {
+    "id": "card_power_fv_overdrive",
+    "name": "牵引功率超载",
+    "category": "attack",
+    "rarity": "rare",
+    "topic": "work_energy_power",
+    "physicsNote": "输出功率 P = Fv 推至峰值，兼具强力直击与后续动量。",
+    "canCharge": true,
+    "base": {
+      "cost": 2,
+      "description": "造成 15 点伤害，获得 4 层动量。",
+      "chargeHint": "蓄力答对：再造成 15 点伤害并回复 1 点能量",
+      "baseEffects": [
+        { "type": "damage", "value": 15 },
+        { "type": "gain_momentum", "value": 4 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 15 },
+        { "type": "energy", "value": 1 }
+      ]
+    },
+    "upgraded": {
+      "cost": 2,
+      "description": "造成 19 点伤害，获得 5 层动量。",
+      "chargeHint": "蓄力答对：再造成 19 点伤害并回复 1 点能量",
+      "baseEffects": [
+        { "type": "damage", "value": 19 },
+        { "type": "gain_momentum", "value": 5 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 19 },
+        { "type": "energy", "value": 1 }
+      ]
+    }
+  },
+  {
+    "id": "card_precision_experiment",
+    "name": "对照丝精密校准",
+    "category": "skill",
+    "rarity": "rare",
+    "topic": "quantities_vectors",
+    "physicsNote": "双丝对照抵消温漂与横梁弯曲，以零能耗换取高质量实验收益。",
+    "canCharge": true,
+    "exhaustOnPlay": true,
+    "base": {
+      "cost": 0,
+      "description": "消耗。获得 5 点缓冲层并抽 2 张牌。",
+      "chargeHint": "蓄力答对：回复 2 点能量并回复 4 点生命",
+      "baseEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "draw", "value": 2 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 2 },
+        { "type": "heal", "value": 4 }
+      ]
+    },
+    "upgraded": {
+      "cost": 0,
+      "description": "消耗。获得 8 点缓冲层并抽 3 张牌。",
+      "chargeHint": "蓄力答对：回复 2 点能量并回复 6 点生命",
+      "baseEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "draw", "value": 3 }
+      ],
+      "chargeBonusEffects": [
+        { "type": "energy", "value": 2 },
+        { "type": "heal", "value": 6 }
+      ]
+    }
+  }
+]

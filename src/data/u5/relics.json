@@ -1,0 +1,102 @@
+[
+  {
+    "id": "u5_relic_geiger_tube",
+    "name": "盖革-弥勒计数管",
+    "topic": "u5_nuclear",
+    "rarity": "starter",
+    "price": 0,
+    "description": "每回合打出的第 1 张攻击牌额外造成 +3 伤害。",
+    "physicsNote": "薄云母窗精准捕捉每次电离脉冲，扣除本底后首击必中要害。",
+    "effectTag": "first_attack_plus3"
+  },
+  {
+    "id": "u5_relic_ntc_thermistor",
+    "name": "NTC 热敏电阻校准仪",
+    "topic": "u5_thermodynamics",
+    "rarity": "common",
+    "price": 135,
+    "description": "每场战斗第 1 回合额外获得 +1 能量并多抽 2 张牌。",
+    "physicsNote": "CP12 标定负温度系数曲线，开局迅速进入理想温控状态。",
+    "effectTag": "turn1_draw2_energy1"
+  },
+  {
+    "id": "u5_relic_bourdon_gauge",
+    "name": "布尔登气体压强表",
+    "topic": "u5_thermodynamics",
+    "rarity": "common",
+    "price": 125,
+    "description": "所有限时答题时间 +5 秒；每次答对题目额外获得 +3 缓冲层。",
+    "physicsNote": "CP14 缓慢压缩并待热平衡后读表，从容不迫、误差极低。",
+    "effectTag": "quiz_time_plus5_block3"
+  },
+  {
+    "id": "u5_relic_resonance_fork",
+    "name": "共振标准音叉",
+    "topic": "u5_oscillations",
+    "rarity": "elite",
+    "price": 175,
+    "description": "战斗开始获得 +2 动量；回合结束时你的动量层数不再衰减。",
+    "physicsNote": "极低阻尼维持固有频率 f₀ 持久共鸣，攻势动量绵延不绝。",
+    "effectTag": "momentum_no_decay_start2"
+  },
+  {
+    "id": "u5_relic_lead_collimator",
+    "name": "铅质准直防护筒",
+    "topic": "u5_nuclear",
+    "rarity": "common",
+    "price": 130,
+    "description": "每场战斗开始获得 +6 缓冲层与 +4 弹性储能。",
+    "physicsNote": "CP15 吸收实验标配厚铅屏蔽壳，开局即构筑可靠防辐射壁垒。",
+    "effectTag": "start_block6_store4"
+  },
+  {
+    "id": "u5_relic_prism_spectro",
+    "name": "高色散星光光谱仪",
+    "topic": "u5_cosmology",
+    "rarity": "elite",
+    "price": 180,
+    "description": "【应力集中】增伤提升至 +80%；击破考点护盾时额外造成 +8 共振伤害。",
+    "physicsNote": "从吸收暗线精准解析 Δλ/λ 红移与黑体温度，直击弱点。",
+    "effectTag": "stress_80_shatter_plus8"
+  },
+  {
+    "id": "u5_relic_kepler_orrery",
+    "name": "开普勒行星仪",
+    "topic": "u5_gravity",
+    "rarity": "common",
+    "price": 130,
+    "description": "每场战斗开始时，对所有敌人施加 2 回合【阻尼耗散】（攻击伤害 -25%）。",
+    "physicsNote": "平方反比引力场锁定轨道节奏，令敌方开场攻势大幅迟滞。",
+    "effectTag": "start_enemy_damping2"
+  },
+  {
+    "id": "u5_relic_cepheid_catalog",
+    "name": "造父变星周期星表",
+    "topic": "u5_cosmology",
+    "rarity": "elite",
+    "price": 185,
+    "description": "每回合首次答题正确时，立即回复 1 点能量并抽 1 张牌。",
+    "physicsNote": "凭光变周期直读绝对光度 L，每一次准确校准都带来能量回馈。",
+    "effectTag": "first_quiz_energy1_draw1"
+  },
+  {
+    "id": "u5_relic_liquid_n2",
+    "name": "液氮低温恒温杜瓦",
+    "topic": "u5_thermodynamics",
+    "rarity": "shop",
+    "price": 145,
+    "description": "拾取时最大生命 +12 并回血 12；休息点回血比例提升至 36%。",
+    "physicsNote": "77 K 沸腾潜热恒温保护，大幅提升实验体最大生命与休整效率。",
+    "effectTag": "maxhp12_rest36"
+  },
+  {
+    "id": "u5_relic_hubble_scope",
+    "name": "哈勃深空巡天镜",
+    "topic": "u5_cosmology",
+    "rarity": "shop",
+    "price": 150,
+    "description": "每场战斗胜利后回复 5 点生命，并额外获得 +12 实验经费。",
+    "physicsNote": "穿越大气湍流观测百亿光年红移星系，科研回报丰厚。",
+    "effectTag": "win_heal5_gold12"
+  }
+]

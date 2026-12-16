@@ -1,0 +1,179 @@
+[
+  {
+    "id": "enemy_friction_imp",
+    "name": "摩擦怪",
+    "tier": "normal",
+    "topic": "forces_newton",
+    "minFloor": 1,
+    "maxFloor": 6,
+    "maxHp": 36,
+    "physicsNote": "粗糙接触面上的滑动摩擦，持续消耗滑块动能。",
+    "moves": [
+      { "id": "m1", "name": "粗糙刮擦", "intent": "attack", "damage": 7 },
+      { "id": "m2", "name": "静摩擦抱死", "intent": "attack_defend", "damage": 5, "buffer": 5 }
+    ]
+  },
+  {
+    "id": "enemy_parallax_wisp",
+    "name": "视差幽影",
+    "tier": "normal",
+    "topic": "quantities_vectors",
+    "minFloor": 1,
+    "maxFloor": 6,
+    "maxHp": 32,
+    "physicsNote": "视线未垂直刻度尺引发的读数偏移，干扰出牌准度。",
+    "moves": [
+      { "id": "m1", "name": "斜视偏折", "intent": "debuff_attack", "damage": 5, "applyPlayerDamping": 1 },
+      { "id": "m2", "name": "刻度错位", "intent": "attack", "damage": 8 }
+    ]
+  },
+  {
+    "id": "enemy_air_drag_blob",
+    "name": "空气阻力团",
+    "tier": "normal",
+    "topic": "fluids",
+    "minFloor": 2,
+    "maxFloor": 9,
+    "maxHp": 46,
+    "physicsNote": "随速率增大的迎风阻力，既能叠盾又能削弱冲击。",
+    "moves": [
+      { "id": "m1", "name": "迎风裹挟", "intent": "attack_defend", "damage": 6, "buffer": 7 },
+      { "id": "m2", "name": "高速尾流", "intent": "multi_attack", "damage": 5, "hits": 2 }
+    ]
+  },
+  {
+    "id": "enemy_zero_drift",
+    "name": "零点漂移体",
+    "tier": "normal",
+    "topic": "quantities_vectors",
+    "minFloor": 3,
+    "maxFloor": 10,
+    "maxHp": 48,
+    "physicsNote": "仪器未归零导致每轮固定叠加常数偏差。",
+    "moves": [
+      { "id": "m1", "name": "零点偏移", "intent": "defend_buff", "buffer": 6, "gainStrength": 1 },
+      { "id": "m2", "name": "累积偏差冲撞", "intent": "attack", "damage": 8 }
+    ]
+  },
+  {
+    "id": "enemy_systematic_error",
+    "name": "系统误差兽",
+    "tier": "normal",
+    "topic": "quantities_vectors",
+    "minFloor": 4,
+    "maxFloor": 12,
+    "maxHp": 58,
+    "physicsNote": "求平均值无法消除的单向恒定误差，越拖越危险。",
+    "moves": [
+      { "id": "m1", "name": "单向偏置", "intent": "debuff_attack", "damage": 7, "applyPlayerDamping": 1 },
+      { "id": "m2", "name": "系统放大", "intent": "defend_buff", "buffer": 7, "gainStrength": 1 },
+      { "id": "m3", "name": "失真重击", "intent": "attack", "damage": 11 }
+    ]
+  },
+  {
+    "id": "enemy_turbulent_eddy",
+    "name": "湍流漩涡体",
+    "tier": "normal",
+    "topic": "fluids",
+    "minFloor": 6,
+    "maxFloor": 14,
+    "maxHp": 64,
+    "physicsNote": "流线交叉破裂形成不规则涡流，造成多段高频冲击。",
+    "moves": [
+      { "id": "m1", "name": "乱流连击", "intent": "multi_attack", "damage": 4, "hits": 3 },
+      { "id": "m2", "name": "涡核卷吸", "intent": "attack_defend", "damage": 9, "buffer": 8 }
+    ]
+  },
+  {
+    "id": "enemy_plastic_golem",
+    "name": "塑性形变傀儡",
+    "tier": "normal",
+    "topic": "materials",
+    "minFloor": 7,
+    "maxFloor": 14,
+    "maxHp": 66,
+    "physicsNote": "越过弹性极限后的永久形变躯壳，护甲极厚。",
+    "moves": [
+      { "id": "m1", "name": "屈服硬化", "intent": "defend_buff", "buffer": 10, "gainStrength": 1 },
+      { "id": "m2", "name": "颈缩重锤", "intent": "attack", "damage": 12 }
+    ]
+  },
+  {
+    "id": "enemy_torque_pendulum",
+    "name": "失衡力矩摆",
+    "tier": "normal",
+    "topic": "forces_newton",
+    "minFloor": 8,
+    "maxFloor": 14,
+    "maxHp": 68,
+    "physicsNote": "顺时针与逆时针力矩失衡引发剧烈摆动扫击。",
+    "moves": [
+      { "id": "m1", "name": "长力臂横扫", "intent": "attack", "damage": 13 },
+      { "id": "m2", "name": "回摆双击", "intent": "multi_attack", "damage": 6, "hits": 2 }
+    ]
+  },
+  {
+    "id": "elite_momentum_warden",
+    "name": "精英·动量守恒卫士",
+    "tier": "elite",
+    "topic": "momentum",
+    "minFloor": 5,
+    "maxFloor": 13,
+    "maxHp": 96,
+    "physicsNote": "外力为零的封闭碰撞场，自带【动量与冲量】考点护盾。",
+    "topicShield": {
+      "topic": "momentum",
+      "chargesRequired": 1,
+      "damageReductionRatio": 0.45,
+      "shatterDamageBonus": 16
+    },
+    "moves": [
+      { "id": "m1", "name": "弹性反冲", "intent": "attack_defend", "damage": 11, "buffer": 8 },
+      { "id": "m2", "name": "连环追碰", "intent": "multi_attack", "damage": 7, "hits": 2 },
+      { "id": "m3", "name": "蓄势冲量锤", "intent": "attack", "damage": 16 }
+    ]
+  },
+  {
+    "id": "elite_young_colossus",
+    "name": "精英·杨氏模量巨像",
+    "tier": "elite",
+    "topic": "materials",
+    "minFloor": 5,
+    "maxFloor": 13,
+    "maxHp": 104,
+    "physicsNote": "高刚度合金构筑体，自带【材料力学】考点护盾。",
+    "topicShield": {
+      "topic": "materials",
+      "chargesRequired": 1,
+      "damageReductionRatio": 0.45,
+      "shatterDamageBonus": 18
+    },
+    "moves": [
+      { "id": "m1", "name": "高刚度壁垒", "intent": "defend_buff", "buffer": 12, "gainStrength": 2 },
+      { "id": "m2", "name": "拉伸断裂斩", "intent": "attack", "damage": 15 },
+      { "id": "m3", "name": "残余应力震荡", "intent": "debuff_attack", "damage": 11, "applyPlayerDamping": 1 }
+    ]
+  },
+  {
+    "id": "boss_perpetual_machine",
+    "name": "终幕Boss·能量不守恒机",
+    "tier": "boss",
+    "topic": "work_energy_power",
+    "minFloor": 15,
+    "maxFloor": 15,
+    "maxHp": 142,
+    "physicsNote": "妄图凭空创造能量的违章永动机核心，拥有双层【功、能量与功率】考点护盾。",
+    "topicShield": {
+      "topic": "work_energy_power",
+      "chargesRequired": 2,
+      "damageReductionRatio": 0.35,
+      "shatterDamageBonus": 24
+    },
+    "moves": [
+      { "id": "m1", "name": "虚功脉冲", "intent": "attack_defend", "damage": 10, "buffer": 8 },
+      { "id": "m2", "name": "超额功率倾泻", "intent": "multi_attack", "damage": 5, "hits": 3 },
+      { "id": "m3", "name": "伪永动增幅", "intent": "defend_buff", "buffer": 10, "gainStrength": 2 },
+      { "id": "m4", "name": "违章护盾重校准", "intent": "recharge_shield", "damage": 11, "buffer": 6 }
+    ]
+  }
+]

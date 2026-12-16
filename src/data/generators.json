@@ -1,0 +1,332 @@
+[
+  {
+    "id": "gen_suvat_velocity",
+    "unitId": "U1",
+    "name": "匀变速直线运动末速度 (SUVAT v = u + at)",
+    "topic": "kinematics",
+    "difficulty": 1,
+    "formula": "v = u + a * t",
+    "correctUnit": "m s⁻¹",
+    "unitChoices": ["m s⁻¹", "m s⁻²", "m", "N s"]
+  },
+  {
+    "id": "gen_suvat_displacement",
+    "unitId": "U1",
+    "name": "匀加速直线运动位移 (SUVAT s = ut + ½at²)",
+    "topic": "kinematics",
+    "difficulty": 1,
+    "formula": "s = u * t + 0.5 * a * t^2",
+    "correctUnit": "m",
+    "unitChoices": ["m", "m s⁻¹", "m s⁻²", "J"]
+  },
+  {
+    "id": "gen_freefall_speed",
+    "unitId": "U1",
+    "name": "自由落体触地速率 (v² = 2gh, g = 9.81 m s⁻²)",
+    "topic": "kinematics",
+    "difficulty": 2,
+    "formula": "v = sqrt(2 * 9.81 * h)",
+    "correctUnit": "m s⁻¹",
+    "unitChoices": ["m s⁻¹", "m s⁻²", "J", "N"]
+  },
+  {
+    "id": "gen_newton_second",
+    "unitId": "U1",
+    "name": "合外力与牛顿第二定律 (ΣF = ma)",
+    "topic": "forces_newton",
+    "difficulty": 1,
+    "formula": "a = (F_drive - F_drag) / m",
+    "correctUnit": "m s⁻²",
+    "unitChoices": ["m s⁻²", "m s⁻¹", "N", "kg m s⁻¹"]
+  },
+  {
+    "id": "gen_incline_component",
+    "unitId": "U1",
+    "name": "光滑斜面重力下滑分力 (F = mg sinθ)",
+    "topic": "forces_newton",
+    "difficulty": 2,
+    "formula": "F_parallel = m * 9.81 * sin(theta)",
+    "correctUnit": "N",
+    "unitChoices": ["N", "J", "m s⁻²", "Pa"]
+  },
+  {
+    "id": "gen_momentum_collision",
+    "unitId": "U1",
+    "name": "一维完全非弹性碰撞末速度 (动量守恒)",
+    "topic": "momentum",
+    "difficulty": 2,
+    "formula": "v = (m1 * u1 + m2 * u2) / (m1 + m2)",
+    "correctUnit": "m s⁻¹",
+    "unitChoices": ["m s⁻¹", "N s", "J", "m s⁻²"]
+  },
+  {
+    "id": "gen_impulse_force",
+    "unitId": "U1",
+    "name": "动量定理与平均冲击力 (FΔt = Δp)",
+    "topic": "momentum",
+    "difficulty": 2,
+    "formula": "F = m * (v - u) / dt",
+    "correctUnit": "N",
+    "unitChoices": ["N", "N s", "J", "W"]
+  },
+  {
+    "id": "gen_kinetic_energy",
+    "unitId": "U1",
+    "name": "平动动能计算 (Ek = ½mv²)",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "formula": "Ek = 0.5 * m * v^2",
+    "correctUnit": "J",
+    "unitChoices": ["J", "W", "N", "N s"]
+  },
+  {
+    "id": "gen_power_traction",
+    "unitId": "U1",
+    "name": "机车恒速牵引输出功率 (P = Fv)",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "formula": "P = F * v",
+    "correctUnit": "W",
+    "unitChoices": ["W", "J", "N", "Pa"]
+  },
+  {
+    "id": "gen_efficiency_pct",
+    "unitId": "U1",
+    "name": "系统能量转换效率 (η = E_out / E_in × 100%)",
+    "topic": "work_energy_power",
+    "difficulty": 1,
+    "formula": "eta = (E_useful / E_total) * 100",
+    "correctUnit": "%",
+    "unitChoices": ["%", "J", "W", "N"]
+  },
+  {
+    "id": "gen_hooke_elastic_energy",
+    "unitId": "U1",
+    "name": "金属丝/弹簧弹性应变能 (ΔE_el = ½FΔx)",
+    "topic": "materials",
+    "difficulty": 2,
+    "formula": "E_el = 0.5 * F * (dx_mm / 1000)",
+    "correctUnit": "J",
+    "unitChoices": ["J", "N m⁻¹", "Pa", "N"]
+  },
+  {
+    "id": "gen_young_modulus",
+    "unitId": "U1",
+    "name": "金属丝拉伸杨氏模量 (E = FL / AΔx，以 GPa 计)",
+    "topic": "materials",
+    "difficulty": 3,
+    "formula": "E_GPa = (F * L) / ((A_mm2 * 1e-6) * (dx_mm * 1e-3)) / 1e9",
+    "correctUnit": "GPa",
+    "unitChoices": ["GPa", "Pa", "N m⁻¹", "J"]
+  },
+  {
+    "id": "gen_density_upthrust",
+    "unitId": "U1",
+    "name": "流体阿基米德上推力 (U = ρgV, g = 9.81 m s⁻²)",
+    "topic": "fluids",
+    "difficulty": 2,
+    "formula": "U = rho * 9.81 * V",
+    "correctUnit": "N",
+    "unitChoices": ["N", "Pa", "kg m⁻³", "J"]
+  },
+  {
+    "id": "gen_u4_circular_speed",
+    "unitId": "U4",
+    "name": "匀速圆周运动线速度 (v = ωr)",
+    "topic": "u4_further_mech",
+    "difficulty": 1,
+    "formula": "v = omega * r",
+    "correctUnit": "m s⁻¹",
+    "unitChoices": ["m s⁻¹", "rad s⁻¹", "m s⁻²", "N"]
+  },
+  {
+    "id": "gen_u4_centripetal_force",
+    "unitId": "U4",
+    "name": "向心力计算 (F = mv²/r)",
+    "topic": "u4_further_mech",
+    "difficulty": 1,
+    "formula": "F = m * v^2 / r",
+    "correctUnit": "N",
+    "unitChoices": ["N", "J", "m s⁻²", "N m"]
+  },
+  {
+    "id": "gen_u4_uniform_efield",
+    "unitId": "U4",
+    "name": "平行板匀强电场强度 (E = V/d)",
+    "topic": "u4_electric_fields",
+    "difficulty": 1,
+    "formula": "E = V / (d_mm / 1000)",
+    "correctUnit": "V m⁻¹",
+    "unitChoices": ["V m⁻¹", "V m", "N C", "J"]
+  },
+  {
+    "id": "gen_u4_coulomb_force",
+    "unitId": "U4",
+    "name": "真空库仑静电力 (F = kQ₁Q₂/r²)",
+    "topic": "u4_electric_fields",
+    "difficulty": 2,
+    "formula": "F = 8.99e9 * (q1_uC * 1e-6) * (q2_uC * 1e-6) / r^2",
+    "correctUnit": "N",
+    "unitChoices": ["N", "N C⁻¹", "J", "V"]
+  },
+  {
+    "id": "gen_u4_capacitor_energy",
+    "unitId": "U4",
+    "name": "电容器储存静电能 (E = ½CV²)",
+    "topic": "u4_capacitance",
+    "difficulty": 1,
+    "formula": "E = 0.5 * (C_mF * 1e-3) * V^2",
+    "correctUnit": "J",
+    "unitChoices": ["J", "C", "F", "W"]
+  },
+  {
+    "id": "gen_u4_rc_tau",
+    "unitId": "U4",
+    "name": "RC 回路时间常数 (τ = RC)",
+    "topic": "u4_capacitance",
+    "difficulty": 1,
+    "formula": "tau = (R_kOhm * 1e3) * (C_uF * 1e-6)",
+    "correctUnit": "s",
+    "unitChoices": ["s", "Hz", "Ω", "F"]
+  },
+  {
+    "id": "gen_u4_cap_discharge_v",
+    "unitId": "U4",
+    "name": "电容器指数放电电压 (V = V₀e^(-t/RC))",
+    "topic": "u4_capacitance",
+    "difficulty": 3,
+    "formula": "V = V0 * exp(-t / (R * C))",
+    "correctUnit": "V",
+    "unitChoices": ["V", "C", "J", "A"]
+  },
+  {
+    "id": "gen_u4_magnetic_wire",
+    "unitId": "U4",
+    "name": "通电直导线安培力 (F = BIl sinθ)",
+    "topic": "u4_magnetic_induction",
+    "difficulty": 2,
+    "formula": "F = B * I * l * sin(theta)",
+    "correctUnit": "N",
+    "unitChoices": ["N", "T", "Wb", "V"]
+  },
+  {
+    "id": "gen_u4_faraday_emf",
+    "unitId": "U4",
+    "name": "法拉第电磁感应电动势 (ε = NΔΦ/Δt)",
+    "topic": "u4_magnetic_induction",
+    "difficulty": 2,
+    "formula": "emf = N * dB * (A_cm2 * 1e-4) / dt",
+    "correctUnit": "V",
+    "unitChoices": ["V", "Wb", "T", "A"]
+  },
+  {
+    "id": "gen_u4_particle_ke_ev",
+    "unitId": "U4",
+    "name": "加速电场中带电粒子动能增量 (Ek = qV，以 keV 计)",
+    "topic": "u4_particle_physics",
+    "difficulty": 1,
+    "formula": "Ek_keV = z * V_kV",
+    "correctUnit": "keV",
+    "unitChoices": ["keV", "J", "V", "C"]
+  },
+  {
+    "id": "gen_u5_specific_heat",
+    "unitId": "U5",
+    "name": "比热容吸放热计算 (Q = mcΔθ，以 kJ 计)",
+    "topic": "u5_thermodynamics",
+    "difficulty": 1,
+    "formula": "Q_kJ = (m * c * dT) / 1000",
+    "correctUnit": "kJ",
+    "unitChoices": ["kJ", "J kg⁻¹ K⁻¹", "W", "K"]
+  },
+  {
+    "id": "gen_u5_latent_heat",
+    "unitId": "U5",
+    "name": "相变潜热计算 (Q = mL，以 kJ 计)",
+    "topic": "u5_thermodynamics",
+    "difficulty": 1,
+    "formula": "Q_kJ = m * L_kJ_per_kg",
+    "correctUnit": "kJ",
+    "unitChoices": ["kJ", "kJ kg⁻¹", "W", "Pa"]
+  },
+  {
+    "id": "gen_u5_boyle_law",
+    "unitId": "U5",
+    "name": "理想气体玻意耳等温定律 (p₁V₁ = p₂V₂)",
+    "topic": "u5_thermodynamics",
+    "difficulty": 1,
+    "formula": "p2 = p1 * V1 / V2",
+    "correctUnit": "kPa",
+    "unitChoices": ["kPa", "dm³", "J", "K"]
+  },
+  {
+    "id": "gen_u5_pressure_law_kelvin",
+    "unitId": "U5",
+    "name": "等容查理/压强定律与开尔文温标 (p₁/T₁ = p₂/T₂)",
+    "topic": "u5_thermodynamics",
+    "difficulty": 2,
+    "formula": "p2 = p1 * (t2_C + 273) / (t1_C + 273)",
+    "correctUnit": "kPa",
+    "unitChoices": ["kPa", "K", "J", "N"]
+  },
+  {
+    "id": "gen_u5_halflife_activity",
+    "unitId": "U5",
+    "name": "放射性半衰期活度衰减 (A = A₀ / 2ⁿ)",
+    "topic": "u5_nuclear",
+    "difficulty": 1,
+    "formula": "A = A0 / (2^n)",
+    "correctUnit": "Bq",
+    "unitChoices": ["Bq", "s", "MeV", "kg"]
+  },
+  {
+    "id": "gen_u5_decay_constant",
+    "unitId": "U5",
+    "name": "衰变常数与半衰期换算 (λ = ln2 / t½)",
+    "topic": "u5_nuclear",
+    "difficulty": 2,
+    "formula": "lambda = ln(2) / t_half",
+    "correctUnit": "s⁻¹",
+    "unitChoices": ["s⁻¹", "s", "MeV", "J"]
+  },
+  {
+    "id": "gen_u5_binding_energy_mev",
+    "unitId": "U5",
+    "name": "质量亏损与核结合能 (ΔE = Δm × 931.5 MeV)",
+    "topic": "u5_nuclear",
+    "difficulty": 2,
+    "formula": "dE_MeV = dm_u * 931.5",
+    "correctUnit": "MeV",
+    "unitChoices": ["MeV", "u", "N", "Bq"]
+  },
+  {
+    "id": "gen_u5_shm_amax",
+    "unitId": "U5",
+    "name": "简谐振动最大加速度 (a_max = ω²A)",
+    "topic": "u5_oscillations",
+    "difficulty": 1,
+    "formula": "a_max = omega^2 * (A_cm / 100)",
+    "correctUnit": "m s⁻²",
+    "unitChoices": ["m s⁻²", "m s⁻¹", "rad s⁻¹", "Hz"]
+  },
+  {
+    "id": "gen_u5_spring_period",
+    "unitId": "U5",
+    "name": "弹簧振子简谐周期 (T = 2π√(m/k))",
+    "topic": "u5_oscillations",
+    "difficulty": 2,
+    "formula": "T = 2 * pi * sqrt(m / k)",
+    "correctUnit": "s",
+    "unitChoices": ["s", "Hz", "N m⁻¹", "m s⁻¹"]
+  },
+  {
+    "id": "gen_u5_doppler_velocity",
+    "unitId": "U5",
+    "name": "星系光谱红移与退行速率 (v = c Δλ/λ)",
+    "topic": "u5_cosmology",
+    "difficulty": 2,
+    "formula": "v_km_s = 3.00e5 * (dLambda / lambda)",
+    "correctUnit": "km s⁻¹",
+    "unitChoices": ["km s⁻¹", "nm", "W m⁻²", "K"]
+  }
+]

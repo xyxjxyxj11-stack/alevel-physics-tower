@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>物理刷题爬塔：U1 / U4 / U5 实验手稿</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100dvw;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #27303F;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #stage-root {
+      width: 100dvw;
+      height: 100dvh;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 430px auto 840px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <main id="stage-root">
+    <canvas id="game-canvas" aria-label="A-Level 物理刷题爬塔实验手稿游戏画布"></canvas>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

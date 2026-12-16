@@ -1,0 +1,141 @@
+[
+  {
+    "id": "u5_event_heating_plateau",
+    "title": "CP13 热学台：冰块熔化的温度–时间平台",
+    "topic": "u5_thermodynamics",
+    "diagramType": "heating_curve",
+    "scenario": "恒功率电热丝持续加热碎冰。图像在 0 °C 处出现一段完全水平的平台，随后进入液态水斜坡上升阶段。",
+    "options": [
+      {
+        "label": "批注：平台期吸收的潜热只增加分子势能（打破晶格），分子平均动能与温度均不变",
+        "detail": "准确判读（升级 1 张卡牌并获得 +25 经费）",
+        "onPass": {
+          "upgradeRandomCard": true,
+          "goldDelta": 25,
+          "resultText": "教科书级热力学表述！助教为你升级了 1 张手稿并发放 25 经费。"
+        }
+      },
+      {
+        "label": "挑战一道比热容 / 理想气体计算附加题",
+        "detail": "答对获得 1 件实验遗物；答错损耗 8 点生命",
+        "requiresQuiz": true,
+        "quizTopic": "u5_thermodynamics",
+        "onPass": {
+          "gainRelic": true,
+          "resultText": "热力学计算分毫不差！你解锁了一件全新热核器材（遗物）。"
+        },
+        "onFail": {
+          "hpDelta": -8,
+          "goldDelta": 15,
+          "resultText": "温度单位换算稍有偏差（已收入错题本），整理装置耗费 8 点精力，得 15 经费。"
+        }
+      },
+      {
+        "label": "关掉加热器防止干烧并稍作休息",
+        "detail": "安全规范：回复 10 点生命",
+        "onPass": {
+          "hpDelta": 10,
+          "resultText": "规范断电降温，平稳回复 10 点生命。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "u5_event_gm_decay",
+    "title": "CP15 辐射室：盖革管测铅板 γ 吸收",
+    "topic": "u5_nuclear",
+    "diagramType": "decay_curve",
+    "scenario": "辐射屏蔽柜内放着一个 γ 放射源与多片不同厚度的铅片。仪器在未放放射源时仍每分钟记录约 24 次脉冲。",
+    "options": [
+      {
+        "label": "先长时测量本底计数率，再把每次有源计数率减去本底并做 ln C–x 线性拟合",
+        "detail": "严谨规范：最大生命 +6 并回复 8 点生命",
+        "onPass": {
+          "maxHpDelta": 6,
+          "hpDelta": 8,
+          "resultText": "扣除本底并拉长计数时间极大压低了随机涨落误差！最大生命 +6。"
+        }
+      },
+      {
+        "label": "完成一道半衰期 / 核结合能附加题",
+        "detail": "答对获 1 张进阶/稀有卡 + 35 经费；答错扣 10 生命但升级 1 张牌",
+        "requiresQuiz": true,
+        "quizTopic": "u5_nuclear",
+        "onPass": {
+          "gainRandomCard": true,
+          "goldDelta": 35,
+          "resultText": "λ = ln 2 / t½ 推导精准！你收获一张高阶核物理手稿与 35 经费。"
+        },
+        "onFail": {
+          "hpDelta": -10,
+          "upgradeRandomCard": true,
+          "resultText": "半衰期次数算少了一轮（已收入错题本），扣 10 生命但复盘升级 1 张牌。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "u5_event_resonance_rig",
+    "title": "CP16 振动台：受迫弹簧振子的共振峰",
+    "topic": "u5_oscillations",
+    "diagramType": "resonance_curve",
+    "scenario": "信号发生器驱动弹簧振子上下振动，你在纸上绘出两条振幅–频率曲线：轻阻尼尖峰高耸，重阻尼峰低平且峰值略微左移。",
+    "options": [
+      {
+        "label": "在轻阻尼下精细扫频锁定共振峰 f₀，用 m = k / (4π²f₀²) 精准反推未知质量",
+        "detail": "CP16 满分方案：升级 1 张卡牌并回复 6 点生命",
+        "onPass": {
+          "upgradeRandomCard": true,
+          "hpDelta": 6,
+          "resultText": "共振峰值极其敏锐，你用极小误差测出未知质量！升级 1 张卡牌并回血 6。"
+        }
+      },
+      {
+        "label": "挑战一道简谐振动 SHM 定量附加题",
+        "detail": "答对获得 +60 实验经费；答错获 +20 基础经费",
+        "requiresQuiz": true,
+        "quizTopic": "u5_oscillations",
+        "onPass": {
+          "goldDelta": 60,
+          "resultText": "a = −ω²x 与周期公式信手拈来！收获 +60 实验经费。"
+        },
+        "onFail": {
+          "goldDelta": 20,
+          "resultText": "振幅单位 cm 忘转 m（已收入错题本），获得 +20 基础经费。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "u5_event_hr_observatory",
+    "title": "天文穹顶：赫罗图（HR Diagram）恒星演化路",
+    "topic": "u5_cosmology",
+    "diagramType": "hr_diagram",
+    "scenario": "天文台光板上展开一张标准赫罗图：纵轴为相对光度 L/L☉（对数刻度），横轴为表面温度 T（从左向右递减！）。",
+    "options": [
+      {
+        "label": "沿类太阳恒星轨迹标注：主序带 → 右上方红巨星 → 左下方高温低光度白矮星",
+        "detail": "精确星图：获得 +35 经费并回复 6 点生命",
+        "onPass": {
+          "goldDelta": 35,
+          "hpDelta": 6,
+          "resultText": "谨记 HR 图横轴左热右冷！你的演化标注赢得天文台长赞赏，获 35 经费并回血 6。"
+        }
+      },
+      {
+        "label": "解答一道恒星辐射 / 哈勃定律附加题赢取遗物",
+        "detail": "答对直接获得 1 件实验遗物；答错消耗 25 经费",
+        "requiresQuiz": true,
+        "quizTopic": "u5_cosmology",
+        "onPass": {
+          "gainRelic": true,
+          "resultText": "斯特藩-玻尔兹曼定律与标准烛光全对！赢得一件珍藏观测遗物。"
+        },
+        "onFail": {
+          "goldDelta": -25,
+          "resultText": "红巨星位于右上角而非左上角（已收入错题本），支付 25 经费校准星图。"
+        }
+      }
+    ]
+  }
+]

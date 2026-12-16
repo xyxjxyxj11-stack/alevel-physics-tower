@@ -1,0 +1,102 @@
+[
+  {
+    "id": "u4_relic_hall_probe",
+    "name": "霍尔磁通探针",
+    "topic": "u4_magnetic_induction",
+    "rarity": "starter",
+    "price": 0,
+    "description": "每回合打出的第 1 张攻击牌额外造成 +3 伤害。",
+    "physicsNote": "探针面垂直磁感线放置以测得最大磁通密度 B，首击精准锁靶。",
+    "effectTag": "first_attack_plus3"
+  },
+  {
+    "id": "u4_relic_oscilloscope",
+    "name": "双踪示波器",
+    "topic": "u4_capacitance",
+    "rarity": "common",
+    "price": 135,
+    "description": "每场战斗第 1 回合额外获得 +1 能量并多抽 2 张牌。",
+    "physicsNote": "高速扫描实时捕获 RC 毫秒级指数充放电波形，抢占先手。",
+    "effectTag": "turn1_draw2_energy1"
+  },
+  {
+    "id": "u4_relic_dee_chamber",
+    "name": "同步高频 D 形盒",
+    "topic": "u4_particle_physics",
+    "rarity": "common",
+    "price": 125,
+    "description": "所有限时答题时间 +5 秒；每次答对题目额外获得 +3 缓冲层。",
+    "physicsNote": "交变电场频率精准锁定 f = Bq/(2πm)，从容完成每一次加速。",
+    "effectTag": "quiz_time_plus5_block3"
+  },
+  {
+    "id": "u4_relic_cloud_chamber",
+    "name": "液氢气泡室",
+    "topic": "u4_particle_physics",
+    "rarity": "elite",
+    "price": 175,
+    "description": "战斗开始获得 +2 动量；回合结束时你的动量层数不再衰减。",
+    "physicsNote": "磁场中带电粒子径迹曲率直接揭示动量 p = Bqr 与电荷正负。",
+    "effectTag": "momentum_no_decay_start2"
+  },
+  {
+    "id": "u4_relic_van_de_graaff",
+    "name": "范德格拉夫起电机",
+    "topic": "u4_electric_fields",
+    "rarity": "common",
+    "price": 130,
+    "description": "每场战斗开始获得 +6 缓冲层与 +4 弹性储能。",
+    "physicsNote": "金属球壳表面积累高电势静电荷，开局即具备强力静电势能储备。",
+    "effectTag": "start_block6_store4"
+  },
+  {
+    "id": "u4_relic_solenoid_core",
+    "name": "软铁叠片螺线管",
+    "topic": "u4_magnetic_induction",
+    "rarity": "elite",
+    "price": 180,
+    "description": "【应力集中】增伤提升至 +80%；击破考点护盾时额外造成 +8 共振伤害。",
+    "physicsNote": "绝缘硅钢叠片极大削减涡流热耗并成倍放大磁通密度 B。",
+    "effectTag": "stress_80_shatter_plus8"
+  },
+  {
+    "id": "u4_relic_gold_foil",
+    "name": "卢瑟福金箔靶",
+    "topic": "u4_particle_physics",
+    "rarity": "common",
+    "price": 130,
+    "description": "每场战斗开始时，对所有敌人施加 2 回合【阻尼耗散】（攻击伤害 -25%）。",
+    "physicsNote": "极薄单晶金箔确保 α 粒子只发生单次库仑散射，削弱敌方初攻。",
+    "effectTag": "start_enemy_damping2"
+  },
+  {
+    "id": "u4_relic_superconduct_ring",
+    "name": "超导粒子储存环",
+    "topic": "u4_further_mech",
+    "rarity": "elite",
+    "price": 185,
+    "description": "每回合首次答题正确时，立即回复 1 点能量并抽 1 张牌。",
+    "physicsNote": "高能质子束在环形同步轨道内持续循环待命，随时补能抽牌。",
+    "effectTag": "first_quiz_energy1_draw1"
+  },
+  {
+    "id": "u4_relic_scintillator",
+    "name": "硫化锌闪烁屏",
+    "topic": "u4_particle_physics",
+    "rarity": "shop",
+    "price": 145,
+    "description": "拾取时最大生命 +12 并回血 12；休息点回血比例提升至 36%。",
+    "physicsNote": "暗室荧光点精确计数散射粒子，大幅增强实验体持久续航。",
+    "effectTag": "maxhp12_rest36"
+  },
+  {
+    "id": "u4_relic_quark_chart",
+    "name": "标准模型粒子谱图",
+    "topic": "u4_particle_physics",
+    "rarity": "shop",
+    "price": 150,
+    "description": "每场战斗胜利后回复 5 点生命，并额外获得 +12 实验经费。",
+    "physicsNote": "三代夸克与轻子一目了然，战后复盘事半功倍、经费充裕。",
+    "effectTag": "win_heal5_gold12"
+  }
+]

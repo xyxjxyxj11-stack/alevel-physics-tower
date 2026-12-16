@@ -1,0 +1,15 @@
+{
+  "description": "A-Level 物理刷题爬塔（WPH11/14/15 多单元自由组合）微信小游戏",
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "enhance": false,
+    "minified": true,
+    "newFeature": true
+  },
+  "compileType": "game",
+  "libVersion": "3.5.0",
+  "appid": "touristappid",
+  "projectname": "alevel-wph11-physics-tower",
+  "condition": {}
+}

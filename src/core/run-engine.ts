@@ -2,7 +2,8 @@ import { createBattleState, type GameCatalog, hasRelicEffect } from './battle-en
 import { validateQuizSubmission } from './generators.js';
 import { generateTowerMap } from './map-gen.js';
 import { getDailyDateKey, getDailySeedString, SeededRng } from './prng.js';
-import { drawQuestion } from './question-engine.js';
+import { getCatalogForUnit } from './catalog.js';
+import { drawQuestion, makeReviewQuestion } from './question-engine.js';
 import {
   getUnitModeMeta,
   type CardInstance,
@@ -44,19 +45,26 @@ export function addCardToDeck(run: RunState, defId: string, upgraded = false): C
   return inst;
 }
 
-export function addRelicToRun(run: RunState, relicId: string, catalog?: GameCatalog): void {
-  if (run.relicIds.includes(relicId)) return;
+export function availableRelics(run: RunState, catalog: GameCatalog) {
+  const seen = new Set(catalog.relics.filter((r) => run.relicIds.includes(r.id)).map((r) => r.effectTag ?? r.id));
+  return catalog.relics.filter((r) => {
+    const key = r.effectTag ?? r.id;
+    if (r.rarity === 'starter' || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function addRelicToRun(run: RunState, relicId: string, catalog = getCatalogForUnit(run.unitId)): boolean {
+  const def = catalog.relics.find((r) => r.id === relicId);
+  if (!def || run.relicIds.includes(relicId) ||
+      (def.effectTag && hasRelicEffect(run, catalog, def.effectTag))) return false;
   run.relicIds.push(relicId);
-  const def = catalog?.relics.find((r) => r.id === relicId);
-  const isMaxHpRelic =
-    def?.effectTag === 'maxhp12_rest36' ||
-    relicId === 'relic_plummet_line' ||
-    relicId === 'u4_relic_scintillator' ||
-    relicId === 'u5_relic_liquid_n2';
-  if (isMaxHpRelic) {
+  if (def.effectTag === 'maxhp12_rest36') {
     run.maxHp += 12;
     run.hp = Math.min(run.maxHp, run.hp + 12);
   }
+  return true;
 }
 
 export function createNewRun(opts: CreateRunOptions, _catalog: GameCatalog): RunState {
@@ -212,10 +220,8 @@ function buildShopState(run: RunState, catalog: GameCatalog, rng: SeededRng): Sh
     };
   });
 
-  const availableRelics = catalog.relics.filter(
-    (r) => r.rarity !== 'starter' && !run.relicIds.includes(r.id),
-  );
-  const relics = rng.sample(availableRelics, 2).map((r) => ({
+  const pool = availableRelics(run, catalog);
+  const relics = rng.sample(pool, 2).map((r) => ({
     relicId: r.id,
     price: r.price,
     sold: false,
@@ -255,9 +261,7 @@ export function proceedAfterBattleVictory(run: RunState, catalog: GameCatalog): 
     const rewardCards = rollRewardCards(run, catalog, rng, isElite);
     let relicDroppedId: string | null = null;
     if (isElite) {
-      const unowned = catalog.relics.filter(
-        (r) => r.rarity !== 'starter' && !run.relicIds.includes(r.id),
-      );
+      const unowned = availableRelics(run, catalog);
       if (unowned.length > 0) {
         relicDroppedId = rng.pick(unowned).id;
       }
@@ -331,7 +335,8 @@ export function pickRewardCard(run: RunState, cardUid: string): void {
 }
 
 export function finishRewardPhase(run: RunState, catalog?: GameCatalog): void {
-  if (run.reward && !run.reward.goldClaimed) {
+  if (run.phase !== 'reward' || !run.reward) return;
+  if (!run.reward.goldClaimed) {
     claimRewardGold(run);
   }
   if (run.reward && run.reward.relicDroppedId && !run.reward.relicClaimed) {
@@ -361,10 +366,10 @@ export function drawRestReviewQuestion(
   wrongNotebook: readonly WrongQuestionRecord[],
   catalog: GameCatalog,
 ): { question: Question; fromNotebook: boolean } {
-  const unmastered = wrongNotebook.filter((w) => !w.mastered);
+  const unmastered = run.isDailyChallenge ? [] : wrongNotebook.filter((w) => !w.mastered);
   if (unmastered.length > 0) {
     return withRunRng(run, (rng) => ({
-      question: rng.pick(unmastered).question,
+      question: makeReviewQuestion(rng.pick(unmastered).question, rng),
       fromNotebook: true,
     }));
   }
@@ -404,7 +409,7 @@ export function submitRestReviewAndUpgrade(
 }
 
 export function leaveRestPhase(run: RunState): void {
-  if (run.phase !== 'rest') return;
+  if (run.phase !== 'rest' || run.upgradePending) return;
   run.phase = 'map';
 }
 
@@ -422,9 +427,9 @@ export function buyShopRelic(run: RunState, relicId: string, catalog?: GameCatal
   if (run.phase !== 'shop' || !run.shop) return false;
   const item = run.shop.relics.find((r) => r.relicId === relicId && !r.sold);
   if (!item || run.gold < item.price) return false;
+  if (!addRelicToRun(run, item.relicId, catalog)) return false;
   run.gold -= item.price;
   item.sold = true;
-  addRelicToRun(run, item.relicId, catalog);
   return true;
 }
 
@@ -481,9 +486,7 @@ export function applyEventOutcome(
   }
   if (outcome.gainRelic) {
     withRunRng(run, (rng) => {
-      const unowned = catalog.relics.filter(
-        (r) => r.rarity !== 'starter' && !run.relicIds.includes(r.id),
-      );
+      const unowned = availableRelics(run, catalog);
       if (unowned.length > 0) {
         addRelicToRun(run, rng.pick(unowned).id, catalog);
       }

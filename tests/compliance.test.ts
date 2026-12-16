@@ -74,7 +74,7 @@ describe('MVP Content Volume, WeChat Package Size, License & Originality Complia
     for (const r of all.relics) expect(RELIC_SPRITES[r.id], `Missing relic sprite: ${r.id}`).toBeDefined();
     for (const e of all.enemies) expect(ENEMY_SPRITES[e.id], `Missing enemy sprite: ${e.id}`).toBeDefined();
 
-    expect(GENERATOR_METAS.length).toBe(33);
+    expect(GENERATOR_METAS.length).toBe(39);
   });
 
   it('contains zero third-party game names, verbatim past paper strings, or secrets in src/', () => {

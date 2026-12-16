@@ -2,6 +2,7 @@ import { drawSprite } from '../assets/cc0-atlas.js';
 import { getCardDef, getCardStats, type GameCatalog } from '../core/battle-engine.js';
 import { getCardSprite } from './sprite-map.js';
 import {
+  inferBaseUnitFromTopic, getUnitModeMeta, type PhysicsTopic,
   type CardInstance,
   type Question,
   type QuizSubmission,
@@ -38,6 +39,7 @@ export interface ActiveQuizUiState {
 }
 
 export interface QuizFeedbackUiState {
+  topic: PhysicsTopic;
   title: string;
   result: QuizValidationResult;
   onContinue: () => void;
@@ -328,7 +330,7 @@ export function renderQuizFeedbackModal(
 
   ctx.fillStyle = PALETTE.inkSoft;
   ctx.font = `600 13px ${FONT_SANS}`;
-  ctx.fillText('WPH11 物理要点解析：', box.x + 16, box.y + 106 + ansH);
+  ctx.fillText(`${getUnitModeMeta(inferBaseUnitFromTopic(fb.topic)).code} · 物理解析`, box.x + 16, box.y + 106 + ansH);
   ctx.fillStyle = PALETTE.ink;
   ctx.font = `400 13px ${FONT_SANS}`;
   drawWrappedText(

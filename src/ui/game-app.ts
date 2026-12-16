@@ -12,8 +12,8 @@ import {
 } from '../core/battle-engine.js';
 import { getCatalogForUnit } from '../core/catalog.js';
 import { GENERATOR_METAS, validateQuizSubmission } from '../core/generators.js';
-import { getDailyDateKey, getDailySeedString } from '../core/prng.js';
-import { drawQuestion } from '../core/question-engine.js';
+import { getDailyDateKey, getDailySeedString, SeededRng } from '../core/prng.js';
+import { drawQuestion, makeReviewQuestion } from '../core/question-engine.js';
 import {
   applyEventOutcome,
   buyShopCard,
@@ -44,6 +44,7 @@ import {
   type PhysicsBaseUnitId,
   type PhysicsUnitId,
   type QuizSubmission,
+  type Question,
   type RunState,
   toggleBaseUnitInMode,
   TOPIC_LABELS,
@@ -54,7 +55,8 @@ import {
   loadLeaderboard,
   loadProfile,
   loadWrongBook,
-  markWrongQuestionMastered,
+  recordReviewSuccess,
+  inCurrentWeek,
   type PlayerProfile,
   readUrlChallengeParams,
   recordWrongQuestionToStorage,
@@ -118,7 +120,7 @@ export class PhysicsTowerGameApp {
   private seedPresetIdx = 0;
   private urlChallengeSeed: string | null = null;
   private leaderboardDailyOnly = false;
-  private leaderboardFilterClass = true;
+  private leaderboardFilterClass = false;
 
   private selectedHandCardUid: string | null = null;
   private selectedEnemyUid: string | null = null;
@@ -203,7 +205,7 @@ export class PhysicsTowerGameApp {
   }
 
   public start(): void {
-    this.resize(
+    if (typeof window !== 'undefined') this.resize(
       typeof window !== 'undefined' ? window.innerWidth : 430,
       typeof window !== 'undefined' ? window.innerHeight : 840,
       typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 2,
@@ -246,7 +248,7 @@ export class PhysicsTowerGameApp {
       // Native Mobile / WeChat portrait screen: fill full width & dynamic height
       this.logicalW = 430;
       this.logicalH = Math.round(430 * targetAspect);
-      this.scale = cssW / this.logicalW;
+      this.scale = Math.min(cssW / this.logicalW, cssH / this.logicalH);
     }
 
     this.offsetX = Math.round((cssW - this.logicalW * this.scale) / 2);
@@ -262,7 +264,7 @@ export class PhysicsTowerGameApp {
   }
 
   public handlePointerMove(cssX: number, cssY: number): void {
-    if (this.dragStartY === null) return;
+    if (this.dragStartY === null || this.activeQuiz || this.quizFeedback) return;
     const pt = this.toLogical(cssX, cssY);
     const dy = this.dragStartY - pt.y;
     if (Math.abs(dy) > 8) {
@@ -292,6 +294,7 @@ export class PhysicsTowerGameApp {
       ) {
         vibrateTap();
         sound.playTap();
+        this.hitZones = [];
         z.onClick();
         return;
       }
@@ -299,6 +302,7 @@ export class PhysicsTowerGameApp {
   }
 
   public handleWheel(deltaY: number): void {
+    if (this.activeQuiz || this.quizFeedback) return;
     if (this.deckModal) {
       this.deckModal.scrollY = Math.max(0, this.deckModal.scrollY + deltaY * 0.6);
     } else if (this.screen === 'run' && this.run?.phase === 'map') {
@@ -309,6 +313,7 @@ export class PhysicsTowerGameApp {
   public handleKeyDown(key: string): void {
     if (this.quizFeedback) {
       if (key === 'Enter' || key === ' ') {
+        this.hitZones = [];
         this.quizFeedback.onContinue();
       }
       return;
@@ -461,6 +466,7 @@ export class PhysicsTowerGameApp {
     ctx.restore();
 
     if (this.deckModal) {
+      this.hitZones = [];
       renderDeckModal(
         ctx,
         w,
@@ -471,9 +477,11 @@ export class PhysicsTowerGameApp {
       );
     }
     if (this.activeQuiz) {
+      this.hitZones = [];
       renderQuizModal(ctx, w, h, this.activeQuiz, (r, fn) => this.addHit(r, fn));
     }
     if (this.quizFeedback) {
+      this.hitZones = [];
       renderQuizFeedbackModal(ctx, w, h, this.quizFeedback, (r, fn) => this.addHit(r, fn));
     }
 
@@ -872,13 +880,13 @@ export class PhysicsTowerGameApp {
       ctx.fillStyle = item.mastered ? '#14532D' : '#991B1B';
       ctx.font = `700 11.5px ${FONT_SANS}`;
       ctx.fillText(
-        `${item.mastered ? '✓ 已攻克' : `待复习 (错 ${item.wrongCount} 次)`} · ${TOPIC_LABELS[item.question.topic]}`,
+        `${item.mastered ? '✓ 已掌握' : item.correctedOn ? '待隔日复测' : `待复习 (错 ${item.wrongCount} 次)`} · ${TOPIC_LABELS[item.question.topic]}`,
         box.x + 10,
         box.y + 19,
       );
 
       const retryBtn: Rect = { x: box.x + box.w - 86, y: box.y + 3, w: 78, h: 22 };
-      drawButton(ctx, retryBtn, '重做消错', 'charge', false, 11);
+      drawButton(ctx, retryBtn, '再练一次', 'charge', false, 11);
       this.addHit(retryBtn, () => {
         this.openStandaloneReviewQuiz(item.question);
       });
@@ -891,7 +899,7 @@ export class PhysicsTowerGameApp {
       ctx.font = `400 11px ${FONT_SANS}`;
       drawWrappedText(
         ctx,
-        `解析：${item.question.explanation}`,
+        item.mastered ? '已经通过隔日复测' : item.correctedOn ? '改对了，次日或以后再答对一次即可掌握。' : '独立作答后查看解析，隔日再测加深记忆。',
         box.x + 10,
         box.y + 50 + ph,
         box.w - 20,
@@ -923,10 +931,11 @@ export class PhysicsTowerGameApp {
     ctx.fillText(`${this.wrongBookPage + 1} / ${maxPage + 1}`, w / 2, h - 25);
   }
 
-  private openStandaloneReviewQuiz(question: RunState['battle'] extends null ? never : any): void {
+  private openStandaloneReviewQuiz(original: Question): void {
+    const question = makeReviewQuestion(original, new SeededRng(Date.now()));
     this.activeQuiz = {
       title: '错题本专项重做',
-      subtitle: '答对即可将该题标记为【已攻克】',
+      subtitle: '先独立作答，隔日再答对才算掌握',
       question,
       totalSec: 25,
       remainingSec: 25,
@@ -935,14 +944,15 @@ export class PhysicsTowerGameApp {
       onSubmit: (sub: QuizSubmission) => {
         this.activeQuiz = null;
         const res = validateQuizSubmission(question, sub);
-        if (res.correct) {
-          sound.playCorrect();
-          markWrongQuestionMastered(question.prompt, this.selectedUnit);
-        } else {
+        const mastered = res.correct && recordReviewSuccess(question);
+        if (res.correct) sound.playCorrect();
+        else {
           sound.playWrong();
+          recordWrongQuestionToStorage(question, formatSubmissionSummary(question, sub));
         }
         this.quizFeedback = {
-          title: res.correct ? '复盘正确！已标记为攻克' : '仍需留意关键概念',
+          title: mastered ? '通过隔日复测 · 已掌握' : res.correct ? '已改对 · 请隔日再测' : '仍需留意关键概念',
+          topic: question.topic,
           result: res,
           onContinue: () => {
             this.quizFeedback = null;
@@ -964,7 +974,7 @@ export class PhysicsTowerGameApp {
     ctx.textAlign = 'left';
     ctx.fillStyle = PALETTE.ink;
     ctx.font = `700 17px ${FONT_SANS}`;
-    ctx.fillText(`${unitMeta.shortLabel} · 挑战榜`, 122, top + 23);
+    ctx.fillText(`${unitMeta.shortLabel} · 本机战绩`, 122, top + 23);
 
     const tabW = (w - 46 - 8) / 2;
     const t1: Rect = { x: 26, y: top + 44, w: tabW, h: 34 };
@@ -972,7 +982,7 @@ export class PhysicsTowerGameApp {
     drawButton(
       ctx,
       t1,
-      this.leaderboardDailyOnly ? '范围：今日种子榜' : '范围：全部周总榜',
+      this.leaderboardDailyOnly ? '今日 · 每日挑战' : '本周 · 本机',
       'secondary',
       false,
       12,
@@ -994,7 +1004,7 @@ export class PhysicsTowerGameApp {
     });
 
     const todayKey = getDailyDateKey();
-    let entries = loadLeaderboard(this.selectedUnit);
+    let entries = loadLeaderboard(this.selectedUnit).filter((e) => inCurrentWeek(e.dateKey));
     if (this.leaderboardDailyOnly) {
       entries = entries.filter(
         (e) =>
@@ -1013,7 +1023,7 @@ export class PhysicsTowerGameApp {
       ctx.fillStyle = PALETTE.inkSoft;
       ctx.font = `500 13.5px ${FONT_SANS}`;
       ctx.textAlign = 'center';
-      ctx.fillText('当前筛选下暂无战绩，快去打一局抢占榜首！', listBox.x + listBox.w / 2, listBox.y + 80);
+      ctx.fillText('本机还没有符合条件的战绩', listBox.x + listBox.w / 2, listBox.y + 80);
     } else {
       entries.slice(0, 9).forEach((e, idx) => {
         const ry = listBox.y + 14 + idx * 48;
@@ -1320,6 +1330,7 @@ export class PhysicsTowerGameApp {
     const catalog = getCatalogForUnit(run.unitId);
     const unitMeta = getUnitModeMeta(run.unitId);
 
+    if (battle.victory && this.quizFeedback) return;
     if (battle.victory) {
       proceedAfterBattleVictory(run, catalog);
       if (run.phase === 'victory') sound.playVictory();
@@ -1920,7 +1931,7 @@ export class PhysicsTowerGameApp {
         saveActiveRun(run);
         this.quizFeedback = {
           title: val.correct ? '蓄力成功！强化效果已触发' : '蓄力未中（已按基础效果打出）',
-          result: val,
+          result: val, topic: pending.question.topic,
           onContinue: () => {
             this.quizFeedback = null;
             this.triggerCardResolutionVfx(run, cardDefId, cardUid, quizBeforeSnap, val.correct);
@@ -1944,7 +1955,7 @@ export class PhysicsTowerGameApp {
 
     this.activeQuiz = {
       title: '⚡ 击破精英/Boss 考点护盾',
-      subtitle: '0 能量消耗 · 答对击碎护盾并造成共振伤害与应力易伤！',
+      subtitle: '免费削去一层，最后一层触发共振与易伤',
       question: pending.question,
       totalSec: pending.timeLimitSec,
       remainingSec: pending.timeLimitSec,
@@ -1957,15 +1968,17 @@ export class PhysicsTowerGameApp {
             recordWrongQuestionToStorage(q, sum, run.unitId),
           ),
         );
-        if (val.correct) sound.playShieldBreak();
+        const shield = run.battle?.enemies.find((e) => e.uid === enemyUid)?.topicShield;
+        const broken = Boolean(shield?.shattered);
+        if (val.correct) broken ? sound.playShieldBreak() : sound.playCorrect();
         else sound.playWrong();
         saveActiveRun(run);
         this.quizFeedback = {
-          title: val.correct ? '考点护盾共振击破！' : '护盾暂未击穿（下回合可继续破盾）',
-          result: val,
+          title: val.correct ? broken ? '考点护盾共振击破！' : `削去一层 · 还剩 ${shield?.chargesRemaining} 层` : '护盾暂未击穿（下回合可继续破盾）',
+          result: val, topic: pending.question.topic,
           onContinue: () => {
             this.quizFeedback = null;
-            if (val.correct) {
+            if (val.correct && broken) {
               const pos = this.lastEnemyCoords.get(enemyUid) ?? { x: 280, y: 185 };
               const enemy = run.battle?.enemies.find((e) => e.uid === enemyUid);
               this.vfx.triggerHit(enemyUid, enemy?.hp ?? 0);
@@ -2192,7 +2205,7 @@ export class PhysicsTowerGameApp {
         if (res.correct) {
           run.stats.questionsCorrect += 1;
           sound.playCorrect();
-          if (fromNotebook) markWrongQuestionMastered(question.prompt, run.unitId);
+          if (fromNotebook) recordReviewSuccess(question);
         } else {
           sound.playWrong();
           recordWrongQuestionToStorage(question, formatSubmissionSummary(question, sub), run.unitId);
@@ -2201,6 +2214,7 @@ export class PhysicsTowerGameApp {
 
         this.quizFeedback = {
           title: res.correct ? '复习通过！请选择要升级的卡牌' : '复习未通过（已更新至错题本）',
+          topic: question.topic,
           result: res,
           onContinue: () => {
             this.quizFeedback = null;
@@ -2463,7 +2477,7 @@ export class PhysicsTowerGameApp {
                 saveActiveRun(run);
                 this.quizFeedback = {
                   title: val.correct ? '实验判定成功！' : '实验出现偏差（已记入错题本）',
-                  result: val,
+                  result: val, topic: q.topic,
                   onContinue: () => {
                     this.quizFeedback = null;
                   },

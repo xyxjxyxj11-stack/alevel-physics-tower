@@ -130,7 +130,7 @@ async function buildAll(): Promise<void> {
 const sharedCanvas = wx.getSharedCanvas();
 const ctx = sharedCanvas.getContext('2d');
 
-function drawFriendRank(list) {
+function drawFriendRank(list, key) {
   if (!ctx) return;
   const w = sharedCanvas.width || 360;
   const h = sharedCanvas.height || 480;
@@ -145,7 +145,7 @@ function drawFriendRank(list) {
     const y = 60 + idx * 46;
     let score = 0;
     try {
-      const kv = (item.KVDataList || []).find((k) => k.key === 'wph11_best_score');
+      const kv = (item.KVDataList || []).find((k) => k.key === key);
       if (kv) score = JSON.parse(kv.value).wxgame.score || 0;
     } catch (e) {}
     ctx.fillStyle = '#1E293B';
@@ -157,16 +157,16 @@ function drawFriendRank(list) {
 }
 
 wx.onMessage((data) => {
-  if (data && (data.type === 'SHOW_FRIEND_RANK' || data.type === 'UPDATE_SCORE')) {
+  if (data && data.key && (data.type === 'SHOW_FRIEND_RANK' || data.type === 'UPDATE_SCORE')) {
     wx.getFriendCloudStorage({
-      keyList: ['wph11_best_score'],
+      keyList: [data.key],
       success: (res) => {
         const sorted = (res.data || []).sort((a, b) => {
           const sa = Number((a.KVDataList?.[0]?.value && JSON.parse(a.KVDataList[0].value)?.wxgame?.score) || 0);
           const sb = Number((b.KVDataList?.[0]?.value && JSON.parse(b.KVDataList[0].value)?.wxgame?.score) || 0);
           return sb - sa;
         });
-        drawFriendRank(sorted);
+        drawFriendRank(sorted, data.key);
       }
     });
   }

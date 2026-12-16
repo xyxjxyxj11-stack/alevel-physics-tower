@@ -83,6 +83,12 @@ function independentPhysicsExpected(genId: string, p: Record<string, number>): n
       return p.omega! * p.omega! * (p.aCm! / 100);
     case 'gen_u5_spring_period':
       return 2 * Math.PI * Math.sqrt(p.m! / p.k!);
+    case 'gen_vector_resultant': return Math.sqrt(p.x!**2+p.y!**2);
+    case 'gen_lift_work': return p.m!*9.81*p.h! + p.drag!*p.h!;
+    case 'gen_u4_cap_ratio': return (2*p.e1!/(p.v1!**2)) * p.v2!**2/2;
+    case 'gen_u4_induction_current': return p.turns!*p.flux!*1e-3/(p.dt!*p.ohms!);
+    case 'gen_u5_gravity_field': return p.g0! / (p.r! * p.r!);
+    case 'gen_u5_orbit_speed': return Math.sqrt(p.gm!*1e12 / ((p.radius!+p.height!)*1e6))/1000;
     case 'gen_u5_doppler_velocity':
       return C_LIGHT_KM_S * (p.dLambdaNm! / p.lambdaNm!);
 
@@ -91,13 +97,13 @@ function independentPhysicsExpected(genId: string, p: Record<string, number>): n
   }
 }
 
-describe('Parameterized Physics Generators (U1×13 + U4×10 + U5×10 = 33,000 checks)', () => {
-  it('has 33 generators across U1 (13), U4 (10), U5 (10) with Edexcel IAL constants', () => {
+describe('Parameterized Physics Generators (U1×15 + U4×12 + U5×12 = 39,000 checks)', () => {
+  it('has 39 generators across U1 (15), U4 (12), U5 (12) with Edexcel IAL constants', () => {
     expect(G_IAL).toBe(9.81);
-    expect(GENERATOR_METAS.length).toBe(33);
-    expect(GENERATOR_METAS.filter((g) => g.unitId === 'U1').length).toBe(13);
-    expect(GENERATOR_METAS.filter((g) => g.unitId === 'U4').length).toBe(10);
-    expect(GENERATOR_METAS.filter((g) => g.unitId === 'U5').length).toBe(10);
+    expect(GENERATOR_METAS.length).toBe(39);
+    expect(GENERATOR_METAS.filter((g) => g.unitId === 'U1').length).toBe(15);
+    expect(GENERATOR_METAS.filter((g) => g.unitId === 'U4').length).toBe(12);
+    expect(GENERATOR_METAS.filter((g) => g.unitId === 'U5').length).toBe(12);
   });
 
   for (const meta of GENERATOR_METAS) {

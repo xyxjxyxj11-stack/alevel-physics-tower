@@ -13,6 +13,7 @@ import {
 
 const FAST_CHARGE_GENERATORS = new Set<string>([
   // U1
+  'gen_vector_resultant',
   'gen_suvat_velocity',
   'gen_suvat_displacement',
   'gen_newton_second',
@@ -28,6 +29,7 @@ const FAST_CHARGE_GENERATORS = new Set<string>([
   'gen_u4_magnetic_wire',
   'gen_u4_particle_ke_ev',
   // U5
+  'gen_u5_gravity_field',
   'gen_u5_specific_heat',
   'gen_u5_latent_heat',
   'gen_u5_boyle_law',
@@ -74,43 +76,28 @@ export function drawQuestion(opts: DrawQuestionOptions): Question {
     enabledUnits = inferred.size > 0 ? [...inferred] : ['U1'];
   }
 
-  const unitGenerators = GENERATOR_METAS.filter((g) => enabledUnits.includes(g.unitId));
-
-  // Candidate generators matching topic (if specified) and suitability for fast 10s charge
-  let candidateGens = unitGenerators.filter((g) => {
-    if (topic && g.topic !== topic) return false;
-    if (purpose === 'charge_card' && !FAST_CHARGE_GENERATORS.has(g.id)) return false;
-    return g.difficulty <= Math.min(3, targetDiff + 1);
-  });
-
-  if (candidateGens.length === 0 && topic) {
-    candidateGens = unitGenerators.filter((g) => g.topic === topic);
-  }
-  if (candidateGens.length === 0 && purpose !== 'topic_shield') {
-    candidateGens =
-      purpose === 'charge_card'
-        ? unitGenerators.filter((g) => FAST_CHARGE_GENERATORS.has(g.id))
-        : [...unitGenerators];
-  }
-
-  // Candidate handcrafted MCQs
+  // Topic and unit are hard constraints. Relax difficulty and recency only
+  // inside this pool, even after a full rotation through the questions.
+  const pool = opts.handcraftedBank.filter((q) =>
+    enabledUnits.includes(inferBaseUnitFromTopic(q.topic)) && (!topic || topic === q.topic),
+  );
   const usedSet = new Set(opts.usedQuestionIds);
-  let candidateMcqs = opts.handcraftedBank.filter((q) => {
-    if (usedSet.has(q.id)) return false;
-    if (topic && q.topic !== topic) return false;
-    return Math.abs(q.difficulty - targetDiff) <= 1;
-  });
+  const fresh = pool.filter((q) => !usedSet.has(q.id));
+  // Bound repeat distance when a small topic runs out of fresh items.
+  const recent = new Set(opts.usedQuestionIds.slice(-Math.min(8, Math.max(1, pool.length - 1))));
+  const recycled = pool.filter((q) => !recent.has(q.id));
+  const available = fresh.length ? fresh : recycled.length ? recycled : pool;
+  const nearby = available.filter((q) => Math.abs(q.difficulty - targetDiff) <= 1);
+  const candidateMcqs = nearby.length ? nearby : available;
 
-  if (candidateMcqs.length === 0 && topic) {
-    candidateMcqs = opts.handcraftedBank.filter((q) => !usedSet.has(q.id) && q.topic === topic);
-  }
-  if (candidateMcqs.length === 0) {
-    candidateMcqs = opts.handcraftedBank.filter((q) =>
-      topic ? q.topic === topic : !usedSet.has(q.id),
-    );
-  }
-  if (candidateMcqs.length === 0) {
-    candidateMcqs = [...opts.handcraftedBank];
+  const genPool = GENERATOR_METAS.filter((g) =>
+    enabledUnits.includes(g.unitId) && (!topic || g.topic === topic),
+  );
+  const eligible = genPool.filter((g) => purpose !== 'charge_card' || FAST_CHARGE_GENERATORS.has(g.id));
+  const matched = eligible.filter((g) => Math.abs(g.difficulty - targetDiff) <= 1);
+  const candidateGens = matched.length ? matched : eligible.length || pool.length ? eligible : genPool;
+  if (!candidateGens.length && !candidateMcqs.length) {
+    throw new Error(`No in-scope question for ${enabledUnits.join('+')} / ${topic ?? 'all'}`);
   }
 
   // Parameterized primary (~55%), handcrafted secondary (~45%)
@@ -132,7 +119,7 @@ export function drawQuestion(opts: DrawQuestionOptions): Question {
   return shuffleMcqOptionsDeterministically(picked, rng);
 }
 
-function shuffleMcqOptionsDeterministically(q: McqQuestion, rng: SeededRng): McqQuestion {
+export function shuffleMcqOptionsDeterministically(q: McqQuestion, rng: SeededRng): McqQuestion {
   const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
   const shuffled = rng.shuffle(indexed);
   const newCorrect = shuffled.findIndex((item) => item.isCorrect) as 0 | 1 | 2 | 3;
@@ -141,4 +128,26 @@ function shuffleMcqOptionsDeterministically(q: McqQuestion, rng: SeededRng): Mcq
     options: [shuffled[0]!.text, shuffled[1]!.text, shuffled[2]!.text, shuffled[3]!.text],
     correctIndex: newCorrect,
   };
+}
+/** Re-test the same concept. Numeric items get fresh data, MCQs keep
+ * their stem and get a new answer order. Never mutate the stored example. */
+export function makeReviewQuestion(original: Question, rng: SeededRng): Question {
+  if (original.kind === 'numeric' && original.generatorId &&
+      GENERATOR_METAS.some((g) => g.id === original.generatorId && g.topic === original.topic)) {
+    for (let i = 0; i < 12; i++) {
+      const { question } = runGeneratorById(original.generatorId, rng, i + 1);
+      if (question.prompt !== original.prompt) return question;
+    }
+  }
+  if (original.kind === 'mcq') {
+    const shuffled = shuffleMcqOptionsDeterministically(original, rng);
+    if (shuffled.correctIndex === original.correctIndex) {
+      const i = shuffled.correctIndex;
+      const j = ((i + 1 + rng.int(0, 2)) % 4) as McqQuestion['correctIndex'];
+      [shuffled.options[i], shuffled.options[j]] = [shuffled.options[j]!, shuffled.options[i]!];
+      shuffled.correctIndex = j;
+    }
+    return shuffled;
+  }
+  return { ...original };
 }

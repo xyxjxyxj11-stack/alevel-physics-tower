@@ -1,3 +1,4 @@
+import { getCatalogForUnit } from '../core/catalog.js';
 import { getDailyDateKey } from '../core/prng.js';
 import {
   BASE_UNIT_ORDER,
@@ -15,20 +16,37 @@ import {
 
 declare const wx: any;
 
-const KEY_LEADERBOARD = 'wph11_tower_leaderboard_v1';
-const KEY_PROFILE = 'wph11_tower_profile_v1';
+const KEY_LEADERBOARD = 'ial_tower_scores_v2';
+const KEY_PROFILE = 'ial_tower_profile_v2';
 
 function activeRunKey(unitId: PhysicsUnitId): string {
-  if (unitId === 'U1') return 'wph11_tower_active_run_v1';
-  if (unitId === 'U4') return 'wph14_tower_active_run_v1';
-  if (unitId === 'U5') return 'wph15_tower_active_run_v1';
-  return `wph_combo_${unitId.replace(/\+/g, '_').toLowerCase()}_active_run_v1`;
+  if (unitId === 'U1') return 'wph11_tower_active_run_v2';
+  if (unitId === 'U4') return 'wph14_tower_active_run_v2';
+  if (unitId === 'U5') return 'wph15_tower_active_run_v2';
+  return `wph_combo_${unitId.replace(/\+/g, '_').toLowerCase()}_active_run_v2`;
 }
 
-function wrongBookKeyForBase(baseUnit: PhysicsBaseUnitId): string {
-  if (baseUnit === 'U4') return 'wph14_tower_wrong_book_v1';
-  if (baseUnit === 'U5') return 'wph15_tower_wrong_book_v1';
-  return 'wph11_tower_wrong_book_v1';
+function wrongBookKeyForBase(unit: PhysicsBaseUnitId): string {
+  return `wph1${unit.slice(1)}_tower_wrong_book_v2`;
+}
+
+// Only copy portable data. V1 saves remain playable under the archived URL.
+// Resolve revised fixed questions by ID so old answers cannot reappear.
+function readNotebook(unit: PhysicsBaseUnitId): WrongQuestionRecord[] {
+  const key = wrongBookKeyForBase(unit);
+  const current = storageGet<WrongQuestionRecord[] | null>(key, null);
+  if (Array.isArray(current)) return current;
+  const legacy = storageGet<WrongQuestionRecord[]>(key.replace(/v2$/, 'v1'), []);
+  const bank = getCatalogForUnit(unit).questions;
+  const migrated: WrongQuestionRecord[] = [];
+  for (const item of Array.isArray(legacy) ? legacy : []) {
+    if (!item?.question?.prompt) continue;
+    const q = item.question;
+    const updated = q.kind === 'mcq' ? bank.find((c) => c.id === q.id) : q;
+    if (updated) migrated.push({ ...item, question: updated, mastered: false, correctedOn: undefined });
+  }
+  storageSet(key, migrated);
+  return migrated;
 }
 
 export function normalizeUnitId(raw?: string | null): PhysicsUnitId | undefined {
@@ -131,7 +149,7 @@ export function saveActiveRun(run: RunState | null, unitIdFallback: PhysicsUnitI
 }
 
 export function loadProfile(): PlayerProfile {
-  const saved = storageGet<Partial<PlayerProfile>>(KEY_PROFILE, {});
+  const saved = storageGet<Partial<PlayerProfile>>(KEY_PROFILE, storageGet('wph11_tower_profile_v1', {}));
   const selectedUnit = normalizeUnitId(saved.selectedUnit) ?? 'U1';
   const meta = getUnitModeMeta(selectedUnit);
   return {
@@ -155,15 +173,14 @@ export function saveProfile(profile: PlayerProfile): void {
  */
 export function loadWrongBook(unitMode: PhysicsUnitId = 'U1'): WrongQuestionRecord[] {
   const bases = parseUnitMode(unitMode);
-  if (bases.length === 1) {
-    return storageGet<WrongQuestionRecord[]>(wrongBookKeyForBase(bases[0]!), []);
-  }
-  const merged: WrongQuestionRecord[] = [];
-  for (const b of bases) {
-    merged.push(...storageGet<WrongQuestionRecord[]>(wrongBookKeyForBase(b), []));
-  }
-  merged.sort((a, b) => b.lastTimestamp - a.lastTimestamp);
-  return merged;
+  return bases.flatMap(readNotebook).sort((a, b) =>
+    Number(a.mastered) - Number(b.mastered) || b.lastTimestamp - a.lastTimestamp,
+  );
+}
+
+function sameQuestion(a: Question, b: Question): boolean {
+  // One entry per skill for parameterized questions, per ID for fixed items.
+  return a.generatorId ? a.generatorId === b.generatorId : a.id === b.id;
 }
 
 export function recordWrongQuestionToStorage(
@@ -171,125 +188,37 @@ export function recordWrongQuestionToStorage(
   userAnswerSummary: string,
   _unitModeHint?: PhysicsUnitId,
 ): void {
-  const baseUnit = inferBaseUnitFromTopic(question.topic);
-  const key = wrongBookKeyForBase(baseUnit);
-  const list = storageGet<WrongQuestionRecord[]>(key, []);
-  const existing = list.find((item) => item.question.prompt === question.prompt);
-  if (existing) {
-    existing.wrongCount += 1;
-    existing.mastered = false;
-    existing.lastTimestamp = Date.now();
-    existing.userAnswerSummary = userAnswerSummary;
-  } else {
-    list.unshift({
-      question,
-      wrongCount: 1,
-      mastered: false,
-      lastTimestamp: Date.now(),
-      userAnswerSummary,
-    });
-  }
-  if (list.length > 80) {
-    list.length = 80;
-  }
-  storageSet(key, list);
+  const unit = inferBaseUnitFromTopic(question.topic);
+  const list = readNotebook(unit);
+  const prior = list.find((item) => sameQuestion(item.question, question));
+  const item: WrongQuestionRecord = {
+    question, userAnswerSummary, lastTimestamp: Date.now(),
+    wrongCount: (prior?.wrongCount ?? 0) + 1, mastered: false,
+  };
+  storageSet(wrongBookKeyForBase(unit), [item, ...list.filter((v) => v !== prior)].slice(0, 80));
 }
 
-export function markWrongQuestionMastered(prompt: string, unitMode?: PhysicsUnitId): void {
-  const bases = unitMode ? parseUnitMode(unitMode) : [...BASE_UNIT_ORDER];
-  for (const b of bases) {
-    const key = wrongBookKeyForBase(b);
-    const list = storageGet<WrongQuestionRecord[]>(key, []);
-    const target = list.find((item) => item.question.prompt === prompt);
-    if (target) {
-      target.mastered = true;
-      storageSet(key, list);
-    }
-  }
+export function recordReviewSuccess(question: Question, today = getDailyDateKey()): boolean {
+  const unit = inferBaseUnitFromTopic(question.topic);
+  const list = readNotebook(unit);
+  const target = list.find((r) => sameQuestion(r.question, question));
+  if (!target) return false;
+  target.correctedOn ??= today;
+  target.mastered = target.mastered || target.correctedOn < today;
+  storageSet(wrongBookKeyForBase(unit), list);
+  return target.mastered;
 }
-
-const PRESET_CLASSMATES: LeaderboardEntry[] = [
-  {
-    id: 'preset_u1_1',
-    unitId: 'U1',
-    playerName: 'Newton助教',
-    score: 2180,
-    floorReached: 15,
-    accuracyPct: 92,
-    seedString: 'WPH11-DEMO',
-    dateKey: getDailyDateKey(),
-    classCode: 'WPH11-A班',
-    victory: true,
-  },
-  {
-    id: 'preset_u1_2',
-    unitId: 'U1',
-    playerName: 'Stokes学长',
-    score: 1840,
-    floorReached: 15,
-    accuracyPct: 83,
-    seedString: 'WPH11-DEMO',
-    dateKey: getDailyDateKey(),
-    classCode: 'WPH11-A班',
-    victory: true,
-  },
-  {
-    id: 'preset_u4_1',
-    unitId: 'U4',
-    playerName: 'Faraday助教',
-    score: 2240,
-    floorReached: 15,
-    accuracyPct: 94,
-    seedString: 'WPH14-DEMO',
-    dateKey: getDailyDateKey(),
-    classCode: 'WPH14-A班',
-    victory: true,
-  },
-  {
-    id: 'preset_u5_1',
-    unitId: 'U5',
-    playerName: 'Boltzmann助教',
-    score: 2290,
-    floorReached: 15,
-    accuracyPct: 95,
-    seedString: 'WPH15-DEMO',
-    dateKey: getDailyDateKey(),
-    classCode: 'WPH15-A班',
-    victory: true,
-  },
-  {
-    id: 'preset_u45_1',
-    unitId: 'U4+U5',
-    playerName: 'Maxwell学霸',
-    score: 2380,
-    floorReached: 15,
-    accuracyPct: 96,
-    seedString: 'WPH14+15-DEMO',
-    dateKey: getDailyDateKey(),
-    classCode: 'A2物理-联考A班',
-    victory: true,
-  },
-  {
-    id: 'preset_all_1',
-    unitId: 'U1+U4+U5',
-    playerName: 'Feynman全科王',
-    score: 2490,
-    floorReached: 15,
-    accuracyPct: 97,
-    seedString: 'IAL-ALL-DEMO',
-    dateKey: getDailyDateKey(),
-    classCode: 'IAL物理-全科A班',
-    victory: true,
-  },
-];
 
 export function loadLeaderboard(unitId?: PhysicsUnitId): LeaderboardEntry[] {
   const saved = storageGet<LeaderboardEntry[]>(KEY_LEADERBOARD, []);
-  const base = saved.length > 0 ? saved : [...PRESET_CLASSMATES];
-  if (!unitId) return base;
-  const filtered = base.filter((e) => (e.unitId ?? 'U1') === unitId);
-  if (filtered.length > 0) return filtered;
-  return PRESET_CLASSMATES.filter((e) => e.unitId === unitId);
+  return Array.isArray(saved) ? saved.filter((e) => e && !e.id.startsWith('preset_') &&
+    (!unitId || e.unitId === unitId)) : [];
+}
+
+export function inCurrentWeek(dateKey: string, now = new Date()): boolean {
+  const monday = new Date(now);
+  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  return dateKey >= getDailyDateKey(monday) && dateKey <= getDailyDateKey(now);
 }
 
 export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile): LeaderboardEntry {
@@ -334,7 +263,7 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
         ],
       });
       wx.getOpenDataContext?.()?.postMessage?.({
-        type: 'UPDATE_SCORE',
+        type: 'UPDATE_SCORE', key: `${unitKey}_best_score`,
         score: run.score,
         floor: run.floor,
         accuracyPct,
@@ -356,6 +285,8 @@ export function buildShareUrl(
   if (!window.location.protocol.startsWith('http')) return null;
   try {
     const url = new URL(window.location.href);
+    url.hash = '';
+    url.search = '';
     if (unitId) url.searchParams.set('unit', serializeUnitQueryParam(unitId));
     if (seedString) url.searchParams.set('seed', seedString);
     if (classCode) url.searchParams.set('class', classCode);

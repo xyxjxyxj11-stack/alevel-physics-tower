@@ -328,5 +328,65 @@
     "formula": "v_km_s = 3.00e5 * (dLambda / lambda)",
     "correctUnit": "km s⁻¹",
     "unitChoices": ["km s⁻¹", "nm", "W m⁻²", "K"]
+  },
+  {
+    "id": "gen_vector_resultant",
+    "unitId": "U1",
+    "name": "直角分量的合力",
+    "topic": "quantities_vectors",
+    "difficulty": 1,
+    "formula": "F = √(Fx² + Fy²)",
+    "correctUnit": "N",
+    "unitChoices": ["N", "N m", "N s", "m s⁻²"]
+  },
+  {
+    "id": "gen_lift_work",
+    "unitId": "U1",
+    "name": "恒速提升与额外阻力",
+    "topic": "work_energy_power",
+    "difficulty": 3,
+    "formula": "W = (mg + F)h",
+    "correctUnit": "J",
+    "unitChoices": ["J", "N", "W", "kg"]
+  },
+  {
+    "id": "gen_u4_cap_ratio",
+    "unitId": "U4",
+    "name": "电压与储能的二次关系",
+    "topic": "u4_capacitance",
+    "difficulty": 3,
+    "formula": "E2 = E1 (V2/V1)²",
+    "correctUnit": "mJ",
+    "unitChoices": ["mJ", "mC", "mV", "mW"]
+  },
+  {
+    "id": "gen_u4_induction_current",
+    "unitId": "U4",
+    "name": "感应电流与磁通链",
+    "topic": "u4_magnetic_induction",
+    "difficulty": 3,
+    "formula": "I = N ΔΦ / (R Δt)",
+    "correctUnit": "A",
+    "unitChoices": ["A", "V", "Wb", "T"]
+  },
+  {
+    "id": "gen_u5_gravity_field",
+    "unitId": "U5",
+    "name": "从表面场强推算引力",
+    "topic": "u5_gravity",
+    "difficulty": 1,
+    "formula": "g = g0 (R/r)²",
+    "correctUnit": "N kg⁻¹",
+    "unitChoices": ["N kg⁻¹", "J kg⁻¹", "N", "m s⁻¹"]
+  },
+  {
+    "id": "gen_u5_orbit_speed",
+    "unitId": "U5",
+    "name": "圆轨道速度",
+    "topic": "u5_gravity",
+    "difficulty": 3,
+    "formula": "v = √(GM/r)",
+    "correctUnit": "km s⁻¹",
+    "unitChoices": ["km s⁻¹", "km s⁻²", "N kg⁻¹", "km"]
   }
 ]

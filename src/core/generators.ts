@@ -57,6 +57,13 @@ export function runGeneratorById(
   const unitChoices = shuffleUnits(meta.unitChoices, rng);
   const qid = `${generatorId}_${seqIndex}_${rng.int(1000, 9999)}`;
 
+  const numerical = (params: Record<string,number>, value: number, prompt: string, explanation: string): GeneratedQuestionBundle => ({
+    params,
+    question: {id: qid, kind:'numeric', source:'generator', generatorId, topic:meta.topic,
+      difficulty:meta.difficulty, prompt, explanation, numericAnswer:roundSig(value,6),
+      tolerancePct:0.02, correctUnit:meta.correctUnit, unitChoices},
+  });
+
   switch (generatorId) {
     case 'gen_suvat_velocity': {
       const u = rng.int(2, 18);
@@ -187,7 +194,7 @@ export function runGeneratorById(
       const m2 = rng.int(1, 6);
       const totalM = m1 + m2;
       const vTarget = rng.int(2, 8);
-      const u2 = rng.int(0, 2);
+      const u2 = rng.int(0, Math.min(2, vTarget - 1));
       // Choose u1 so (m1*u1 + m2*u2) is realistic and positive
       const u1 = Number(((vTarget * totalM - m2 * u2) / m1).toFixed(1));
       const vExact = (m1 * u1 + m2 * u2) / totalM;
@@ -590,7 +597,7 @@ export function runGeneratorById(
           generatorId,
           topic: meta.topic,
           difficulty: meta.difficulty,
-          prompt: `匝数 N = ${n}、截面积 A = ${aCm2} cm² 的线圈垂直置于磁场中，Δt = ${dt} s 内磁感应强度均匀变化 ΔB = ${dB} T（1 cm² = 10⁻⁴ m²），求感应电动势大小 ε。`,
+          prompt: `匝数 N = ${n}、截面积 A = ${aCm2} cm² 的线圈平面垂直于匀强磁场，Δt = ${dt} s 内磁感应强度均匀变化 ΔB = ${dB} T（1 cm² = 10⁻⁴ m²），求感应电动势大小 ε。`,
           numericAnswer: roundSig(emf, 4),
           tolerancePct: 0.02,
           correctUnit: meta.correctUnit,
@@ -782,7 +789,7 @@ export function runGeneratorById(
           generatorId,
           topic: meta.topic,
           difficulty: meta.difficulty,
-          prompt: `某核反应的质量亏损 Δm = ${dmU} u（已知 1 u 相当于 931.5 MeV/c²），求释放的能量 ΔE（以 MeV 为单位）。`,
+          prompt: `某放能核反应的反应前后静止质量差 Δm = ${dmU} u（已知 1 u 相当于 931.5 MeV/c²），求释放的能量 ΔE（以 MeV 为单位）。`,
           numericAnswer: roundSig(deMev, 4),
           tolerancePct: 0.02,
           correctUnit: meta.correctUnit,
@@ -851,7 +858,7 @@ export function runGeneratorById(
           generatorId,
           topic: meta.topic,
           difficulty: meta.difficulty,
-          prompt: `某遥远星系的氢谱线实验室波长 λ = ${lambdaNm} nm，观测红移量 Δλ = ${dLambdaNm} nm（取光速 c = 3.00 × 10⁵ km s⁻¹），求退行速率 v。`,
+          prompt: `用低红移近似，某星系一条谱线的实验室波长 λ = ${lambdaNm} nm，观测红移量 Δλ = ${dLambdaNm} nm（取光速 c = 3.00 × 10⁵ km s⁻¹），求退行速率 v。`,
           numericAnswer: roundSig(vKmS, 4),
           tolerancePct: 0.02,
           correctUnit: meta.correctUnit,
@@ -861,6 +868,47 @@ export function runGeneratorById(
       };
     }
 
+    case 'gen_vector_resultant': {
+      const n = rng.int(1, 9);
+      const x = 3 * n, y = 4 * n;
+      return numerical({ x, y }, Math.hypot(x, y),
+        `一个物体只受到两个互相垂直的力，大小为 ${x} N 和 ${y} N。求合力大小。`,
+        `垂直分量用勾股定理合成，F=√(${x}²+${y}²)=${5*n} N。`);
+    }
+    case 'gen_lift_work': {
+      const m = rng.int(2, 8), drag = rng.int(2, 6), h = rng.int(2, 6);
+      const work = (m * G_IAL + drag) * h;
+      return numerical({m, drag, h}, work,
+        `电机竖直匀速提升 ${m} kg 货物 ${h} m，另有 ${drag} N 向下阻力。取 g=9.81 m s⁻²，求拉力做的功。`,
+        `匀速时拉力为 mg+阻力。W=(${m}×9.81+${drag})×${h}=${roundSig(work,2)} J。`);
+    }
+    case 'gen_u4_cap_ratio': {
+      const v1 = rng.pick([4,8,12,16]), v2 = v1 * rng.pick([0.25,0.5,1.5]);
+      const e1 = 16 * rng.int(2, 8), e2 = e1 * (v2/v1)**2;
+      return numerical({v1, v2, e1}, e2,
+        `某理想电容器在 ${v1} V 时储能 ${e1} mJ。电容不变，电压调至 ${v2} V 后的储能是多少（用 mJ）？`,
+        `由 E=½CV²，储能之比是电压比的平方，E₂=${e1}×(${v2}/${v1})²=${e2} mJ。`);
+    }
+    case 'gen_u4_induction_current': {
+      const turns = 100*rng.int(1,5), flux = rng.int(1,5), dt = rng.pick([0.1,0.2,0.5]), ohms = rng.pick([2,4,5,10]);
+      const emf = turns*flux/1000/dt;
+      return numerical({turns,flux,dt,ohms}, emf/ohms,
+        `一个 ${turns} 匝闭合线圈总电阻 ${ohms} Ω，每匝磁通在 ${dt} s 内均匀减少 ${flux} mWb。忽略自感，求感应电流大小。`,
+        `电动势大小 NΔΦ/Δt=${roundSig(emf)} V，其中 1 mWb=10⁻³ Wb。再除以电阻得 ${roundSig(emf/ohms)} A。`);
+    }
+    case 'gen_u5_gravity_field': {
+      const g0 = rng.pick([4,8,12,16,20,24]), r = rng.pick([2,3,4]);
+      return numerical({g0,r}, g0/r**2,
+        `球形行星表面的引力场强为 ${g0} N kg⁻¹。在距行星中心 ${r} 倍行星半径处，场强大小为多少？`,
+        `由 g=GM/r²，距离为表面半径的 ${r} 倍，场强大小为 ${g0}/${r}²≈${roundSig(g0/r**2)} N kg⁻¹。`);
+    }
+    case 'gen_u5_orbit_speed': {
+      const radius = rng.pick([4,5,6,8]), height = rng.int(1,4), r = radius+height;
+      const gm = rng.pick([3,4,5,6,7])**2 * r;
+      return numerical({gm,radius,height}, Math.sqrt(gm/r),
+        `行星半径 ${radius}000 km，GM=${gm}000 km³ s⁻²。卫星在距表面 ${height}000 km 高处做圆周运动，求速率（用 km s⁻¹）。`,
+        `轨道半径为 ${r}000 km。由 GMm/r²=mv²/r，有 v=√(${gm}/${r})=${Math.sqrt(gm/r)} km s⁻¹。`);
+    }
     default:
       throw new Error(`Unhandled generatorId: ${generatorId}`);
   }

@@ -211,7 +211,7 @@ export const PHYSICS_UNITS: Record<PhysicsUnitId, PhysicsUnitMeta> = {
     code: 'IAL-ALL',
     shortLabel: '全科 U1+U4+U5',
     title: 'IAL 物理全科：U1+U4+U5',
-    subtitle: '3 单元大乱斗 · 96张牌 · 30遗物 · 246题 + 33生成器',
+    subtitle: '3 单元大乱斗 · 96张牌 · 30遗物 · 246题 + 39生成器',
     chalkFormulas: 'ΣF=ma   F=Bqv   V=V₀e^(-t/RC)   a=-ω²x   L=4πr²σT⁴',
     bossName: '全科随机终幕Boss',
     bossSprite: 'boss_perpetual',
@@ -640,6 +640,8 @@ export interface ShopState {
 export interface WrongQuestionRecord {
   question: Question;
   wrongCount: number;
+  /** Calendar date of the first successful retrieval after the last mistake. */
+  correctedOn?: string;
   mastered: boolean;
   lastTimestamp: number;
   userAnswerSummary: string;
@@ -699,6 +701,7 @@ export interface RunState {
   shop: ShopState | null;
   activeEvent: { def: LabEventDef; outcomeText: string | null; pendingOptionIndex: number | null } | null;
   restCompleted: boolean;
+  upgradePending?: boolean;
   stats: RunStats;
   score: number;
 }

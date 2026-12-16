@@ -57,7 +57,7 @@ npm run export:questions
 
 ## 使用免费像素编辑器
 
-在 macOS 安装 [Pixelorama](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.4) 后，双击 [打开美术工程.command](art/打开美术工程.command)。角色工程含三位机器人、三位首领和空白特效层。卡牌工程含 16 个独立图标和空白特效层。参考线标出每个图块的边界。两个工程均为单帧图集，战斗运动由游戏代码控制。
+在 macOS 安装 [Pixelorama](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.4) 后，双击 [打开美术工程.command](art/打开美术工程.command)，两个工程会在同一个新窗口中打开。请避免在多个窗口同时修改同一份文件。角色工程含三位机器人、三位首领和空白特效层。卡牌工程含 16 个独立图标和空白特效层。参考线标出每个图块的边界。两个工程均为单帧图集，战斗运动由游戏代码控制。
 
 原始图集在 `art/original`，可编辑工程在 `art`。修改后导出整张 PNG，保留原有网格、顺序与角色透明背景。网页和小游戏构建读取 `src/assets/team.png`（960×640）和 `src/assets/cards.jpg`（640×640）。手动替换对应的压缩图，再执行 `npm run build`。如需从原图重建工程，运行 `node scripts/pack-art.mjs cards /tmp/cards.pxo` 或将 cards 换为 crew。脚本依赖 FFmpeg、sips、zip、unzip，验证每层合成结果并拒绝覆盖已有文件。
 

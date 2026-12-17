@@ -204,5 +204,7 @@ export function getEnemySprite(defId: string): SpriteKey {
 }
 
 export function getRelicSprite(relicId: string): SpriteKey {
-  return RELIC_SPRITES[relicId] ?? 'rel_caliper';
+  return relicId.startsWith('elite_medal_')
+    ? 'rel_shield_crest'
+    : (RELIC_SPRITES[relicId] ?? 'rel_caliper');
 }

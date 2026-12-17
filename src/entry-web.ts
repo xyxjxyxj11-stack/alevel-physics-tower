@@ -1,5 +1,5 @@
 import { openClassroom } from './platform/classroom.js';
-import { openRoom } from './platform/peer.js';
+import { openQuickRoom } from './platform/online.js';
 import { newerGame, registerBuild, studentEntry, type WebBuild } from './platform/student-updates.js';
 import { PhysicsTowerGameApp, type PlayChoice } from './ui/game-app.js';
 
@@ -16,7 +16,10 @@ function bootstrapWeb(initial: WebBuild): void {
   let version = initial.version;
   let checking: Promise<void> | undefined;
   const info = document.documentElement.dataset;
-  const invite = location.hash.startsWith('#duo=') ? location.hash.slice(5, 10005) : undefined;
+  const classroom = !!document.querySelector('meta[name=physics-classroom]');
+  const invite = classroom
+    ? /^#desk=(\d{6})$/.exec(location.hash)?.[1]
+    : /^#duo=(\d{6}|PT2O[ZR][a-zA-Z0-9_-]{1,10000})$/.exec(location.hash)?.[1];
   if (invite)
     try {
       history.replaceState(null, '', location.pathname + location.search);
@@ -156,7 +159,11 @@ registerBuild(
     version: 'v' + __VERSION__,
     create(canvas) {
       const app = new PhysicsTowerGameApp(canvas);
-      app.enableRooms(document.querySelector('meta[name=physics-classroom]') ? openClassroom : openRoom);
+      const desk = !!document.querySelector('meta[name=physics-classroom]');
+      app.enableRooms(
+        desk ? openClassroom : openQuickRoom,
+        desk ? 'local' : location.protocol === 'file:' ? 'manual' : 'online',
+      );
       return app;
     },
   },

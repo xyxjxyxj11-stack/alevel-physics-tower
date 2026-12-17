@@ -9,13 +9,14 @@
 ## 两种玩法
 
 - 单人爬塔共 15 层。进阶、稀有和升级牌固定带闪电。初始、普通牌每回合随机点亮。闪电牌答对有加成，答错保留基础效果。
-- 双人挑战共 5 关。两人轮流领队，独立牌组，共用生命和护盾。可以送盾、补能或把题交给队友。支持同屏、浏览器局域网直连和可选的教师电脑六位码教室。
+- 双人挑战共 5 关。两人轮流领队，独立牌组，共用生命和护盾。可以送盾、补能或把题交给队友。网页版支持扫码、邀请链接或六位码，也保留同屏、手动直连及教师电脑的局域网教室。
+- 击败精英立即获得遗物。单人跳过选牌仍保留奖励，双人共享一件，两人分别选牌。
 - 研习档适合第一次玩，标准档是默认难度，进阶和 A★ 档增强首领。每日挑战固定使用标准档，同一单元组合使用当天同一初始种子。行动不同会改变后续抽牌和出题。
 - 首页或战斗中打开「机制」。选牌后优先显示相关规则，点战斗里的状态可查本局数值。数值为游戏平衡设计，物理含义以题目中的条件和解析为准。
 
 ## 版本、进度和使用边界
 
-[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/) 和 [v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
+[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/)、[v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/) 和 [v2.1.2](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.2/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
 
 v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版本保存。首次读取各单元时复制可识别的旧错题，沿用兼容的个人偏好，保留原始记录。原版的未完成局可在原设备和浏览器打开原版网址继续。清理本地网站数据会丢失进度。局域网、公开网址和本地文件使用不同的浏览器存储空间。
 
@@ -28,6 +29,7 @@ v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版
 - [U1 力学与材料](docs/WPH11-题库审核清单.md)
 - [U4 进阶力学、场与粒子](docs/WPH14-题库审核清单.md)
 - [U5 热学、核物理、引力、振动与宇宙学](docs/WPH15-题库审核清单.md)
+- v2.2.0 增加[扫码和六位码联机](docs/双人挑战课堂使用.md)、断线续邀和精英遗物。沿用单人进度，首次读取旧双人存档按原规则回放，后续进度另存。
 - v2.1.2 学生网页入口自动检查正式版，支持旧标签页和原部署包。规则及存档格式沿用 v2.1.1。
 - v2.1.1 精简答题、接力和错题本界面，保留 v2.1.0 的规则和存档。
 - [v2.1.0 闪电牌、机制说明与验收数据](docs/闪电牌-v2.1.0.md)

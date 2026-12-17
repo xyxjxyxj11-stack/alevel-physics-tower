@@ -1,4 +1,4 @@
-const { assert, errs } = require('./common.cjs');
+const { assert, errs, shot, refresh } = require('./common.cjs');
 
 // The first round uses real touches in desk.cjs. Then use the same client
 // controller as the UI, following the seeded bot through a real local room.
@@ -9,6 +9,7 @@ module.exports = async function replay(host, guest) {
   const players = [host, guest];
   const t = resumeTeam(await host.evaluate(() => window.__WPH11_APP__.team.session.save));
   const rng = new SeededRng('qa-coop');
+  let checkedRelic = false;
   while (!['victory', 'defeat'].includes(t.phase)) {
     duoBot(t, 1, rng);
     const { seat, action } = t.save.moves.at(-1);
@@ -23,8 +24,22 @@ module.exports = async function replay(host, guest) {
         assert.equal(actual === JSON.stringify(t), true, 'Team state at move ' + revision);
       }),
     );
+    if (!checkedRelic && t.phase === 'rewards' && t.elite) {
+      assert(
+        t.eliteRelicId &&
+          t.players.every((r) => r.relicIds.filter((id) => id === t.eliteRelicId).length === 1),
+      );
+      await Promise.all(
+        players.map(async (p, i) => {
+          await refresh(p);
+          await shot(p, 'relay-relic-' + i);
+        }),
+      );
+      checkedRelic = true;
+    }
   }
+  assert(checkedRelic);
   assert.equal(t.phase, 'victory');
   assert.deepEqual(errs, []);
-  console.log('Entire classroom session in sync', t.stage + 1, 'stages', t.save.moves.length, 'actions');
+  console.log('Entire co-op session in sync', t.stage + 1, 'stages', t.save.moves.length, 'actions');
 };

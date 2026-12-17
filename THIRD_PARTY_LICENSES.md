@@ -3,6 +3,7 @@
 ## 1. 发布包与素材记录（`dist/wxgame` 与 `dist/web`）
 
 - 游戏以 TypeScript 编写，使用 Canvas 2D 与 Web Audio。package.json 未引入第三方运行时包。
+- v2.2.0 由浏览器原生 WebSocket、WebRTC 与本地二维码编码器实现邀请。网页快速联机使用 PeerJS 的 PeerServer Cloud 公共配对服务和 Google STUN 地址探测。未打包第三方联机 SDK 或二维码脚本。
 - 封面、机器人、三位首领、战斗背景和卡牌图标在本次改版中使用图像生成工具制作。原始图集与 Pixelorama 工程存于私有库 art 目录。
 - 旧版保留的部分敌人、地图和遗物图块取自 src/assets/cc0-atlas.ts。按该文件原有来源记录，素材为 OpenGameArt 的 Dungeon Crawl 32x32 tiles，许可标注为 CC0 1.0。
 - Pixelorama、FFmpeg、pngquant 和 macOS 自带图像工具仅用于素材准备。各工具的程序文件不随游戏分发。

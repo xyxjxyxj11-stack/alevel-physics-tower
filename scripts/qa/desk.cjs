@@ -11,13 +11,17 @@ const { assert, launch, page, read, tap, shot, refresh, errs } = require('./comm
     }
     await tap(host, '建房');
     await tap(guest, '加入');
-    await host.waitForFunction(() => document.querySelector('#classroom output')?.value.match(/^\d{6}$/));
+    await host.waitForFunction(() =>
+      document.querySelector('#classroom output')?.value.match(/^\d{6}$/),
+    );
     const code = await host.locator('#classroom output').textContent();
-    await guest.locator('#classroom input').fill('000000');
-    await guest.locator('#classroom div button').click();
+    const url = await host.getByLabel('邀请链接', { exact: true }).inputValue();
+    assert.equal(url, new URL(host.url()).origin + '/#desk=' + code);
+    await shot(host, 'desk-qr');
+    await guest.locator('#classroom .entry input').fill('000000');
     await guest.getByText('房间不存在或已满').waitFor({ timeout: 2500 });
-    await guest.locator('#classroom input').fill(code);
-    await guest.locator('#classroom div button').click();
+    if (process.env.QA_FULL) await guest.goto(url);
+    else await guest.locator('#classroom .entry input').fill(code);
     await Promise.all(
       [host, guest].map(async (p, i) => {
         await p

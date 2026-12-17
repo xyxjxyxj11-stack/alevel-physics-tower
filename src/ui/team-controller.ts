@@ -14,8 +14,8 @@ import {
 } from '../core/team.js';
 import { recordWrongQuestionToStorage, storageGet, storageSet } from '../platform/adapter.js';
 
-const KEY = 'ial_duo_save_v2_lightning';
-const RULESET = 'lightning-2.1.0';
+const KEY = 'ial_duo_save_v2_relics';
+const RULESET = 'elite-2.2.0';
 export class TeamController {
   public session: TeamSession | null = null;
   public wire: PeerWire | null = null;
@@ -28,9 +28,13 @@ export class TeamController {
   public report: (msg: string) => void = () => {};
   public saved = storageGet<TeamSave | null>(
     KEY,
-    storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+    storageGet(
+      'ial_duo_save_v2_lightning',
+      storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+    ),
   );
   private lastSync = 0;
+  private handshake?: ReturnType<typeof setTimeout>;
 
   start(config: TeamConfig) {
     this.leave();
@@ -48,8 +52,10 @@ export class TeamController {
     }
   }
   leave() {
-    this.wire?.close();
+    clearTimeout(this.handshake);
+    const wire = this.wire;
     this.wire = null;
+    wire?.close();
     this.seat = null;
     this.session = null;
     this.waiting = false;
@@ -57,8 +63,10 @@ export class TeamController {
     this.deadline = 0;
   }
   offline() {
-    this.wire?.close();
+    clearTimeout(this.handshake);
+    const wire = this.wire;
     this.wire = null;
+    wire?.close();
     this.seat = null;
     this.waiting = false;
     this.disconnected = false;
@@ -66,7 +74,7 @@ export class TeamController {
   }
   connect(host: boolean, config: TeamConfig, invite?: string, resume = false) {
     if (!this.openRoom) {
-      this.report('请用网页版在同一 Wi-Fi 组队');
+      this.report('请打开网页版联机');
       return;
     }
     this.openRoom(
@@ -77,6 +85,9 @@ export class TeamController {
         this.seat = host ? 0 : 1;
         const fail = () => {
           if (this.wire !== wire) return;
+          clearTimeout(this.handshake);
+          this.wire = null;
+          if (!this.session) this.seat = null;
           wire.close();
           this.waiting = false;
           this.disconnected = true;
@@ -84,9 +95,10 @@ export class TeamController {
           this.onChange(false);
         };
         wire.lost = fail;
+        this.handshake = setTimeout(fail, 12000);
         const sendInit = () => {
           if (!this.session) return;
-          const { config, moves, legacyMoves, preLightningMoves } = this.session.save;
+          const { config, moves, legacyMoves, preLightningMoves, preRelicMoves } = this.session.save;
           wire.send({
             type: 'init',
             version: 2,
@@ -94,6 +106,7 @@ export class TeamController {
             rules: RULESET,
             legacyMoves,
             preLightningMoves,
+            preRelicMoves,
           });
           for (let i = 0; i < moves.length; i += 60)
             wire.send({ type: 'history', at: i, moves: moves.slice(i, i + 60) });
@@ -110,7 +123,16 @@ export class TeamController {
             return;
           }
           if (host) {
-            if (msg.type === 'hello') {
+            if (msg.type === 'hello' && !this.session) {
+              // Matching a code alone cannot overwrite a previous save.
+              clearTimeout(this.handshake);
+              try {
+                this.session = resume && this.saved ? resumeTeam(this.saved) : makeTeam(config);
+              } catch {
+                fail();
+                return;
+              }
+              this.update(true);
               sendInit();
               return;
             }
@@ -133,6 +155,7 @@ export class TeamController {
               moves: [],
               legacyMoves: msg.legacyMoves,
               preLightningMoves: msg.preLightningMoves,
+              preRelicMoves: msg.preRelicMoves,
             };
             return;
           }
@@ -148,7 +171,13 @@ export class TeamController {
             return;
           }
           if (msg.type === 'ready' && restoring && msg.at === restoring.moves.length) {
-            this.session = resumeTeam(restoring);
+            clearTimeout(this.handshake);
+            try {
+              this.session = resumeTeam(restoring);
+            } catch {
+              fail();
+              return;
+            }
             restoring = null;
             this.update(true);
             this.alignTimer(msg.remaining);
@@ -172,15 +201,7 @@ export class TeamController {
           this.update(false, msg.action);
           this.alignTimer(msg.remaining);
         };
-        if (host) {
-          try {
-            this.session = resume && this.saved ? resumeTeam(this.saved) : makeTeam(config);
-          } catch {
-            fail();
-            return;
-          }
-          this.update(true);
-        } else wire.send({ type: 'hello', rules: RULESET });
+        if (!host) wire.send({ type: 'hello', rules: RULESET });
       },
       invite,
     );

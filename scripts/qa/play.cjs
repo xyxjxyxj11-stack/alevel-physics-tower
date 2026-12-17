@@ -19,7 +19,17 @@ const info = (p) =>
       r = t ? t.players[t.active] : a.run;
     return {
       r,
-      t: t ? { active: t.active, leader: t.leader, assist: t.assisted, synergy: t.synergy } : null,
+      t: t
+        ? {
+            active: t.active,
+            leader: t.leader,
+            eliteRelicId: t.eliteRelicId,
+            elite: t.elite,
+            relics: t.players.map((v) => v.relicIds),
+            assist: t.assisted,
+            synergy: t.synergy,
+          }
+        : null,
       handPage: a.handPage,
       deck: a.deckModal?.mode,
       next:
@@ -102,6 +112,13 @@ async function step(p, s, k) {
     return;
   }
   if (s.phase === 'rewards') {
+    if (t.elite) {
+      assert(
+        t.eliteRelicId &&
+          t.relics.every((ids) => ids.filter((id) => id === t.eliteRelicId).length === 1),
+      );
+      await take(p, 'elite-relic');
+    }
     await take(p, 'loot');
     if (s.health < 45) await tap(p, /跳过选牌/);
     else await tap(p, s.zones[2]);
@@ -189,6 +206,10 @@ async function step(p, s, k) {
     return;
   }
   if (s.phase === 'reward') {
+    if (r.reward.relicDroppedId) {
+      assert(r.reward.relicClaimed && r.relicIds.includes(r.reward.relicDroppedId));
+      await take(p, 'elite-relic');
+    }
     await take(p, 'loot');
     if (!r.reward.cardPicked && r.deck.length < 18) {
       const v = r.reward.cardChoices,

@@ -15,6 +15,7 @@ import {
   type Question,
   type QuizSubmission,
   type QuizValidationResult,
+  type RelicDef,
   type RunState,
   type ShopState,
   type WrongQuestionRecord,
@@ -59,12 +60,28 @@ export function availableRelics(run: RunState, catalog: GameCatalog) {
   });
 }
 
+// A long expedition may exhaust an entire unit's unique equipment.
+const medalPrefix = 'elite_medal_';
+export function rewardRelic(catalog: GameCatalog, id: string | null): RelicDef | undefined {
+  if (!id) return;
+  if (/^elite_medal_\d+$/.test(id))
+    return {
+      id,
+      name: '精英勋章',
+      topic: 'quantities_vectors',
+      rarity: 'elite',
+      price: 0,
+      description: '生命上限 +4，回复 4 点生命。',
+      physicsNote: '已集齐本局可用遗物。',
+    };
+  return catalog.relics.find((r) => r.id === id);
+}
 export function addRelicToRun(
   run: RunState,
   relicId: string,
   catalog = getCatalogForUnit(run.unitId),
 ): boolean {
-  const def = catalog.relics.find((r) => r.id === relicId);
+  const def = rewardRelic(catalog, relicId);
   if (
     !def ||
     run.relicIds.includes(relicId) ||
@@ -72,9 +89,10 @@ export function addRelicToRun(
   )
     return false;
   run.relicIds.push(relicId);
-  if (def.effectTag === 'maxhp12_rest36') {
-    run.maxHp += 12;
-    run.hp = Math.min(run.maxHp, run.hp + 12);
+  const gain = def.effectTag === 'maxhp12_rest36' ? 12 : relicId.startsWith(medalPrefix) ? 4 : 0;
+  if (gain) {
+    run.maxHp += gain;
+    run.hp = Math.min(run.maxHp, run.hp + gain);
   }
   return true;
 }
@@ -254,7 +272,7 @@ export function proceedAfterBattleVictory(run: RunState, catalog: GameCatalog): 
   }
   const currentNode = run.mapNodes.find((n) => n.id === run.currentNodeId);
   const isBoss = currentNode?.type === 'boss' || run.floor >= 15;
-  const isElite = currentNode?.type === 'elite';
+  const isElite = currentNode?.type === 'elite' || run.battle.enemies.some((e) => e.tier === 'elite');
 
   run.battle = null;
 
@@ -275,9 +293,7 @@ export function proceedAfterBattleVictory(run: RunState, catalog: GameCatalog): 
     let relicDroppedId: string | null = null;
     if (isElite) {
       const unowned = availableRelics(run, catalog);
-      if (unowned.length > 0) {
-        relicDroppedId = rng.pick(unowned).id;
-      }
+      relicDroppedId = unowned.length ? rng.pick(unowned).id : medalPrefix + run.floor;
     }
 
     run.reward = {
@@ -289,6 +305,7 @@ export function proceedAfterBattleVictory(run: RunState, catalog: GameCatalog): 
       relicClaimed: false,
     };
     run.phase = 'reward';
+    claimRewardRelic(run, catalog);
   });
 }
 

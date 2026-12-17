@@ -20,6 +20,8 @@ import {
   applyEventOutcome,
   buyShopCard,
   buyShopRelic,
+  claimRewardRelic,
+  rewardRelic,
   computeRunScore,
   createNewRun,
   drawRestReviewQuestion,
@@ -56,6 +58,7 @@ import {
   type MapNodeType,
   type PhysicsUnitId,
   type Question,
+  type RelicDef,
   type QuizSubmission,
   type RunState,
 } from '../core/types.js';
@@ -134,7 +137,7 @@ type Popup = {
   content: string;
   action?: Tap;
   cta?: string;
-  noCancel?: boolean;
+  alternate?: { label: string; action: Tap };
 };
 type Deck = { title: string; cards: CardInstance[]; mode: 'view' | 'remove' | 'upgrade'; page: number };
 const tileNames: Record<MapNodeType, string> = {
@@ -275,6 +278,14 @@ export class PhysicsTowerGameApp {
         this.clearAction();
         this.screen = 'run';
         this.scrollToMap();
+        if (
+          this.run.phase === 'reward' &&
+          this.run.reward?.relicDroppedId &&
+          !this.run.reward.relicClaimed
+        ) {
+          claimRewardRelic(this.run);
+          saveActiveRun(this.run);
+        }
         if (this.run.battle?.pendingQuiz) this.showPending(this.run);
         return;
       case 'lobby':
@@ -306,12 +317,21 @@ export class PhysicsTowerGameApp {
       }
     }
   }
-  public enableRooms(open: OpenRoom) {
+  private roomMode: 'online' | 'local' | 'manual' = 'online';
+  public enableRooms(open: OpenRoom, mode: 'online' | 'local' | 'manual' = 'online') {
     this.team.openRoom = open;
+    this.roomMode = mode;
   }
   public acceptInvitation(invitation: string) {
     this.screen = 'lobby';
-    this.team.connect(false, this.teamConfig(), invitation);
+    const join = () => this.team.connect(false, this.teamConfig(), invitation);
+    if (!this.team.saved) return join();
+    this.popup = {
+      title: '加入队友的房间？',
+      content: '连接成功后，队友的进度会替换本机组队存档。单人进度不变。',
+      cta: '加入房间',
+      action: join,
+    };
   }
   public waitingSince: number | null = null;
   public start() {
@@ -550,9 +570,13 @@ export class PhysicsTowerGameApp {
     const close = () => {
       this.popup = null;
     };
-    if (d.action && !d.noCancel) p.button('取消', 37, y + height - 67, 117, 47, close);
+    if (d.action)
+      p.button(d.alternate?.label ?? '取消', 37, y + height - 67, 117, 47, () => {
+        close();
+        d.alternate?.action();
+      });
     if (d.rules) p.button('机制说明', 37, y + height - 67, 117, 47, () => this.explain(d.rules));
-    const wide = !d.rules && (!d.action || d.noCancel);
+    const wide = !d.rules && !d.action;
     p.button(
       d.cta ?? '知道了',
       wide ? 37 : 164,
@@ -830,50 +854,67 @@ export class PhysicsTowerGameApp {
     const saved = this.team.saved;
     const bottom = p.h - 70;
     const start = bottom - (saved ? 61 : 0);
-    const ranks = start - 76;
-    const artH = Math.min(206, Math.max(94, (ranks - y) * 0.37));
+    const online = !!this.team.openRoom;
+    const height = Math.min(110, Math.max(82, (start - y) * 0.15));
+    const actionY = start - height - 16;
+    const ranks = online ? actionY - 62 : start - 68;
+    const artH = Math.min(284, Math.max(105, (ranks - y) * 0.44));
     p.stage(unitIndex(parseUnitMode(this.selectedUnit)[0]!), y, artH);
-    const size = Math.min(130, artH * 0.83);
-    p.tile(0, 154 - size / 2, y + artH * 0.9 - size + Math.sin(p.time * 2) * 2, size, true);
-    p.tile(1, 267 - size / 2, y + artH * 0.9 - size + Math.cos(p.time * 2) * 2, size, true);
-    p.center('先锋　 × 　守望', y + artH + 8, 20, C.gold, 750);
-    p.center(this.selectedUnit + '　/　五关接力　/　两副独立牌组', y + artH + 38, 14, C.soft, 500);
-    const Y = y + artH + 60;
-    p.rect(17, Y, 396, ranks - Y - 14, C.panel, C.line);
+    const size = Math.min(166, artH * 0.84);
+    p.tile(0, 145 - size / 2, y + artH * 0.9 - size + Math.sin(p.time * 2) * 2, size, true);
+    p.tile(1, 279 - size / 2, y + artH * 0.9 - size + Math.cos(p.time * 2) * 2, size, true);
+    p.center('先锋　 × 　守望', y + artH + 6, 21, C.gold, 750);
+    p.center(this.selectedUnit + '　/　五关接力　/　共享生命', y + artH + 38, 14, C.soft, 550);
+    const Y = y + artH + 64;
+    const guideHeight = ranks - Y - 23;
+    p.rect(17, Y, 396, guideHeight, C.panel, C.line);
     const steps = [
-      ['轮流领队', '先手 3 能量，后手 2 能量。'],
-      ['协作支援', '共享生命和护盾，答对攒协作点。'],
-      ['答题接力', '每轮一次，倒计时继续。'],
+      ['轮流领队', '先手 3 能量，后手 2 能量'],
+      ['协作支援', '答对攒协作点，换护盾或能量'],
+      ['答题接力', '每轮一次，共用倒计时'],
     ];
     steps.forEach(([lead, txt], i) => {
-      const yy = Y + ((ranks - Y - 14) / 3) * (i + 0.5);
-      p.label(lead!, 31, yy, 14, C.teal, 700, 'left', 69);
-      p.label(txt!, 111, yy, 14, C.ink, 550, 'left', 287);
+      const yy = Y + (guideHeight / 3) * (i + 0.5);
+      if (i) p.rect(34, Y + (i * guideHeight) / 3, 362, 1, '#28415c', '', 0);
+      p.label(lead!, 36, yy, 15, C.teal, 700, 'left', 68);
+      p.label(txt!, 126, yy, 14.5, C.ink, 550, 'left', 269);
     });
     this.rankSelector(p, ranks);
-    p.center(
-      RULES[this.rank].name +
-        '档 · ' +
-        (this.team.openRoom ? '同屏接力或同一 Wi-Fi 双设备' : '本机双人轮流操作'),
-      ranks + 58,
-      13,
-      C.soft,
-      500,
-    );
+    if (online) {
+      const manual = this.roomMode === 'manual';
+      for (const host of [true, false]) {
+        const x = host ? 17 : 220,
+          mid = actionY + height / 2;
+        const color = host ? C.gold : C.teal;
+        p.rect(x, actionY + 4, 193, height, host ? '#ab6e39' : '#25726a', '', 15);
+        p.rect(x, actionY, 193, height, color, '#ffffff66', 15);
+        const cx = x + 35;
+        p.rect(cx - 19, mid - 19, 38, 38, C.dark, '', 9);
+        if (host) {
+          p.rect(cx - 11, mid - 2, 22, 4, color, '', 1);
+          p.rect(cx - 2, mid - 11, 4, 22, color, '', 1);
+        } else {
+          for (let j = 0; j < 9; j++)
+            p.rect(cx - 11 + (j % 3) * 8, mid - 11 + Math.floor(j / 3) * 8, 5.5, 5.5, color, '', 1);
+        }
+        p.label(host ? '创建房间' : '加入房间', x + 68, mid - 11, 19, C.dark, 800, 'left', 117);
+        const desc = manual ? (host ? '复制邀请' : '粘贴邀请') : host ? '分享二维码' : '输入六位码';
+        p.label(desc, x + 68, mid + 15, 14, host ? '#62451e' : '#155356', 650, 'left', 117);
+        p.zone(host ? '建房' : '加入', x, actionY, 193, height, () =>
+          this.beforePlay(host ? 'host' : 'join'),
+        );
+      }
+    }
     p.button(
       '同屏组队　›',
       17,
       start,
-      this.team.openRoom ? 174 : 396,
+      396,
       49,
       () => this.beforePlay('sameScreen'),
-      C.gold,
+      online ? 'plain' : C.gold,
       16,
     );
-    if (this.team.openRoom) {
-      p.button('建房', 200, start, 103, 49, () => this.beforePlay('host'), C.teal, 15);
-      p.button('加入', 312, start, 101, 49, () => this.beforePlay('join'), 'plain', 15);
-    }
     if (saved) {
       p.button(
         '同屏续玩 · ' + saved.config.unitId,
@@ -1075,11 +1116,11 @@ export class PhysicsTowerGameApp {
     c.restore();
     p.line(18, end + 4, 412, end + 4);
     const cat = getCatalogForUnit(r.unitId);
-    p.label('器材', 17, end + 29, 13, C.muted, 600);
+    p.label('遗物', 17, end + 29, 13, C.muted, 600);
     const relics = r.relicIds;
-    relics.slice(0, 8).forEach((id, i) => {
+    relics.slice(-8).forEach((id, i) => {
       const x = 62 + 44 * i,
-        def = cat.relics.find((q) => q.id === id);
+        def = rewardRelic(cat, id);
       p.rect(x, end + 12, 38, 36, C.panel, C.line, 9);
       drawSprite(c, getRelicSprite(id), x + 5, end + 16, 28, 28);
       if (def)
@@ -1345,17 +1386,33 @@ export class PhysicsTowerGameApp {
     this.page = 0;
     saveActiveRun(r);
   }
+  private relicText(relic: RelicDef, team: boolean) {
+    if (team && relic.effectTag === 'win_heal5_gold12') return '每场战斗胜利后，全队回复 5 点生命。';
+    if (team && relic.effectTag === 'maxhp12_rest36') return '全队生命上限 +12，回复 12 点生命。';
+    return relic.description;
+  }
+  private relicPanel(p: Paint, y: number, relic: RelicDef, team: boolean) {
+    p.rect(16, y, 398, 87, '#282438', '#b38a53', 14);
+    p.rect(28, y + 17, 53, 53, '#15182b', '#78613f', 11);
+    drawSprite(p.c, getRelicSprite(relic.id), 32, y + 21, 45, 45);
+    p.label(relic.name, 93, y + 22, 17, C.gold, 750, 'left', 205);
+    p.label(team ? '全队遗物' : '精英遗物', 400, y + 22, 13, C.teal, 650, 'right', 93);
+    p.para(this.relicText(relic, team), 93, y + 48, 306, 13.5, C.ink, 19, 2, 550);
+  }
   private reward(p: Paint, r: RunState) {
     const w = r.reward!,
       cat = getCatalogForUnit(r.unitId);
     const y = p.top + 65;
-    const relic = cat.relics.find((v) => v.id === w.relicDroppedId);
-    p.center('战斗胜利', y + 23, 29, C.gold, 800);
-    p.center('经费 +' + w.goldEarned + (relic ? '　/　获得 ' + relic.name : ''), y + 60, 14, C.soft);
+    const relic = rewardRelic(cat, w.relicDroppedId);
     if (relic) {
-      p.center(relic.description, y + 88, 13, C.teal, 550);
+      p.label('击败精英', 18, y + 18, 23, C.gold, 800);
+      p.label('经费 +' + w.goldEarned, 411, y + 18, 16, C.soft, 650, 'right', 172);
+      this.relicPanel(p, y + 46, relic, false);
+    } else {
+      p.center('战斗胜利', y + 23, 29, C.gold, 800);
+      p.center('经费 +' + w.goldEarned, y + 60, 14, C.soft);
     }
-    const first = y + 125,
+    const first = y + (relic ? 174 : 125),
       end = p.h - 96;
     p.label(w.cardPicked ? '已加入牌组' : '选牌', 17, first - 17, 16, C.ink, 650);
     if (!w.cardPicked) {
@@ -1829,13 +1886,22 @@ export class PhysicsTowerGameApp {
       b = r.battle,
       pend = b?.pendingQuiz;
     this.hitZones = [];
-    if (ctrl.disconnected) {
+    if (ctrl.disconnected && t.phase !== 'victory' && t.phase !== 'defeat') {
       this.popup = {
-        title: '直连已中断',
-        content: '双方各自保留了已确认的行动。可以继续同屏玩，或暂存回首页后重新邀请。',
-        cta: '转为同屏',
-        noCancel: true,
-        action: () => ctrl.offline(),
+        title: '连接已中断',
+        content:
+          ctrl.seat === 0
+            ? '进度已保存。重新邀请队友，继续本局。'
+            : '进度已保存。输入房主的新房间码继续。',
+        cta: ctrl.seat === 0 ? '重新邀请' : '重新加入',
+        alternate: { label: '转为同屏', action: () => ctrl.offline() },
+        action: () => {
+          const host = ctrl.seat === 0;
+          this.clearAction();
+          ctrl.leave();
+          this.screen = 'lobby';
+          ctrl.connect(host, t.save.config, undefined, host);
+        },
       };
       return;
     }
@@ -1928,6 +1994,16 @@ export class PhysicsTowerGameApp {
           1.08 * size,
           true,
         );
+      r.relicIds.slice(1).forEach((id, i) => {
+        const relic = rewardRelic(getCatalogForUnit(r.unitId), id);
+        const x = 22 + i * 45;
+        p.rect(x, y + 57, 40, 40, C.deep, C.gold, 10);
+        drawSprite(p.c, getRelicSprite(id), x + 4, y + 61, 32, 32);
+        if (relic)
+          p.zone('遗物 ' + relic.name, x, y + 57, 40, 40, () => {
+            this.popup = { title: '全队遗物 · ' + relic.name, content: this.relicText(relic, true) };
+          });
+      });
       const first = y + artH + 76;
       p.center(STAGES[t.stage]!, first, 24, C.gold, 750);
       p.center(t.message, first + 31, 14, C.soft);
@@ -1949,7 +2025,7 @@ export class PhysicsTowerGameApp {
         p.tile(emblem[e.topic], 27, top + (H - 63) / 2, 54);
         p.label(e.name.replace('终幕Boss·', ''), 93, top + H * 0.3, 16, C.ink, 700, 'left', 213);
         p.label(
-          elite ? '高风险 · 必出稀有牌' : boss ? '最终决战 · 共享胜负' : TOPIC_LABELS[e.topic],
+          elite ? '精英 · 全队遗物 + 稀有牌' : boss ? '最终决战 · 共享胜负' : TOPIC_LABELS[e.topic],
           93,
           top + H * 0.58,
           13,
@@ -1973,9 +2049,16 @@ export class PhysicsTowerGameApp {
       });
       p.center(isMine ? '下一关交换领队' : '队友正在选路', p.h - 32, 14, C.soft, 500);
     } else {
-      p.label('选择补给', 17, y + 72, 22, C.gold, 750);
-      p.label(t.message, 17, y + 106, 14, C.soft, 500, 'left', 396);
-      const first = y + 134,
+      const relic = rewardRelic(getCatalogForUnit(r.unitId), t.eliteRelicId);
+      if (relic) {
+        p.label('击败精英', 17, y + 63, 21, C.gold, 750);
+        p.label('协作 ' + t.synergy + '/3', 411, y + 63, 14, C.soft, 650, 'right', 181);
+        this.relicPanel(p, y + 86, relic, true);
+      } else {
+        p.label('选择补给', 17, y + 72, 22, C.gold, 750);
+        p.label(t.message, 17, y + 106, 14, C.soft, 500, 'left', 396);
+      }
+      const first = y + (relic ? 188 : 134),
         slot = Math.min(151, (p.h - first - 91) / 3);
       t.rewards[t.active].forEach((id, i) => {
         const cat = getCatalogForUnit(r.unitId),

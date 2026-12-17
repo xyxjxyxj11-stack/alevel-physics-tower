@@ -11,7 +11,13 @@ import {
 import { getCatalogForUnit } from './catalog.js';
 import { RANKS, RULES, type Rank } from './difficulty.js';
 import { SeededRng } from './prng.js';
-import { addCardToDeck, createNewRun, withRunRng } from './run-engine.js';
+import {
+  addCardToDeck,
+  addRelicToRun,
+  availableRelics,
+  createNewRun,
+  withRunRng,
+} from './run-engine.js';
 import {
   parseUnitMode,
   PHYSICS_UNITS,
@@ -46,6 +52,8 @@ export type TeamSave = {
   legacyMoves?: number;
   // Only moves recorded before v2.1.0 can request a quiz without a lightning bolt.
   preLightningMoves?: number;
+  // Do not add buffs to battles already played on releases through v2.1.2.
+  preRelicMoves?: number;
 };
 export type TeamSession = {
   save: TeamSave;
@@ -67,6 +75,7 @@ export type TeamSession = {
     answer: QuizSubmission;
   } | null;
   elite: boolean;
+  eliteRelicId: string | null;
   rewards: [string[], string[]];
   message: string;
 };
@@ -111,6 +120,7 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
       moves: [],
       legacyMoves: 0,
       preLightningMoves: 0,
+      preRelicMoves: 0,
     },
     players: [create(0), create(1)],
     stats: [emptyStats(), emptyStats()],
@@ -124,6 +134,7 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
     answering: null,
     feedback: null,
     elite: false,
+    eliteRelicId: null,
     rewards: [[], []],
     message: '双人接力 · 共用生命与护盾，各自构筑牌组',
   };
@@ -153,13 +164,17 @@ export function routeOptions(t: TeamSession) {
 function enter(t: TeamSession, def: EnemyDef) {
   const catalog = getCatalogForUnit(t.save.config.unitId);
   t.elite = def.tier === 'elite';
+  t.eliteRelicId = null;
   const enemy = { ...def, maxHp: Math.round(def.maxHp * (def.tier === 'boss' ? 1.13 : 1.18)) };
   for (const p of t.players) {
     p.phase = 'battle';
     p.floor = FLOORS[t.stage]!;
     p.battle = withRunRng(p, (rng) => createBattleState(p, [enemy], catalog, rng));
     p.battle.cooperative = true;
-    p.battle.energy = p.battle.maxEnergy = p === t.players[t.leader] ? 3 : 2;
+    // Preserve a first-turn energy bonus after assigning the asymmetric base energies.
+    const bonusEnergy = p.battle.energy - p.battle.maxEnergy;
+    p.battle.maxEnergy = p === t.players[t.leader] ? 3 : 2;
+    p.battle.energy = p.battle.maxEnergy + bonusEnergy;
   }
   t.phase = 'battle';
   t.active = t.leader;
@@ -205,6 +220,27 @@ function finishFight(t: TeamSession) {
   }
   if (t.elite) t.synergy = Math.min(3, t.synergy + 1);
   t.message = t.elite ? '击败精英 · 稀有卡保底，协作点 +1' : '突破成功 · 双方各选一项补给';
+}
+
+function awardEliteRelic(t: TeamSession) {
+  if (
+    !t.elite ||
+    t.phase !== 'rewards' ||
+    t.eliteRelicId ||
+    t.save.moves.length < (t.save.preRelicMoves ?? 0)
+  )
+    return;
+  const { seed, unitId } = t.save.config;
+  const cat = getCatalogForUnit(unitId);
+  const other = new Set(availableRelics(t.players[1], cat).map((r) => r.id));
+  // No shops or currency in co-op. Both members own one copy of the same effect.
+  const choices = availableRelics(t.players[0], cat).filter(
+    (r) => other.has(r.id) && r.effectTag !== 'species' && r.effectTag !== 'survey',
+  );
+  if (!choices.length) return;
+  const drop = new SeededRng(seed + '-team-relic-' + t.stage).pick(choices);
+  for (const player of t.players) addRelicToRun(player, drop.id, cat);
+  t.eliteRelicId = drop.id;
 }
 
 function endTurn(t: TeamSession) {
@@ -395,6 +431,7 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
     mate.hp = p.hp;
   } else return false;
   t.save.moves.push({ seat, action });
+  awardEliteRelic(t);
   return true;
 }
 
@@ -408,6 +445,10 @@ export function resumeTeam(save: TeamSave): TeamSession {
   const preLightning = save.preLightningMoves ?? save.moves.length;
   if (!Number.isInteger(preLightning) || preLightning < legacy || preLightning > save.moves.length)
     throw Error('无效的蓄力回放范围');
+  const preRelic = save.preRelicMoves ?? save.moves.length;
+  if (!Number.isInteger(preRelic) || preRelic < 0 || preRelic > save.moves.length)
+    throw Error('无效的遗物回放范围');
+  t.save.preRelicMoves = preRelic;
   t.save.legacyMoves = legacy;
   t.save.preLightningMoves = preLightning;
   for (const { seat, action } of save.moves) {

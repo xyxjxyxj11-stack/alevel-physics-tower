@@ -572,6 +572,7 @@ export interface BattleState {
   pendingQuiz: PendingQuiz | null;
   firstAttackUsedThisTurn: boolean;
   quizAnsweredThisTurn: number;
+  /** Display and v2.0.0 save compatibility only. Never gates play. */
   chargesUsed: number;
   damageThisTurn: number;
   discharged: boolean;

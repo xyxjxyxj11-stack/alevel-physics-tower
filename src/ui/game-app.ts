@@ -691,7 +691,7 @@ export class PhysicsTowerGameApp {
       title: '第一次登塔',
       content: [
         '先选择一个或多个单元，建议从研习开始。地图上的亮点是可到达的下一站。',
-        '点手牌后可直接打出，也可答题蓄力。答错保留基础效果。计算题选单位，允许 ±2% 误差。输入 3e5 表示 3 × 10⁵。',
+        '每张可蓄力牌都能答题。回合内不限次，答错仍有基础效果。计算题选单位，允许 ±2% 误差。输入 3e5 表示 3 × 10⁵。',
         'U1 积累动量增加攻击。U4 充电到 4 档再放电，额外伤害等于电压档数的平方。U5 每回合切换相位，平衡位强化相位攻击，端点强化相位防御。',
         '精英和首领有考点护盾。每回合免费尝试一次，最后一层破碎时触发易伤。留意敌人招式下的化解提示。',
         '每日挑战统一标准难度。错题第一次改对后，隔日再对一次算掌握。',
@@ -1222,7 +1222,9 @@ export class PhysicsTowerGameApp {
               : '护盾击碎 · 共振'
             : '本轮未破盾'
           : result.correct
-            ? '蓄力成功'
+            ? r.battle!.quizStreak > 1
+              ? '蓄力成功 · 连对 ' + r.battle!.quizStreak + ' 题'
+              : '蓄力成功'
             : '已打出基础效果';
         if (shield && result.correct && !remaining) sound.playShieldBreak();
         this.selectedHandCardUid = null;
@@ -1728,11 +1730,15 @@ export class PhysicsTowerGameApp {
       const { question, result, answer, seat } = t.feedback;
       const enemy = b?.enemies[0],
         shield = enemy?.topicShield;
-      const title = result.correct
-        ? shield && shield.chargesRemaining > 0
-          ? '答对 · 剩 ' + shield.chargesRemaining + ' 层护盾'
-          : '答对 · 协作补给'
-        : '未答对 · 继续配合';
+      const title = t.feedback.charged
+        ? result.correct
+          ? '蓄力成功 · 已答对 ' + t.stats[seat].correct + ' 题'
+          : '已打出基础效果'
+        : result.correct
+          ? shield && shield.chargesRemaining > 0
+            ? '答对 · 剩 ' + shield.chargesRemaining + ' 层护盾'
+            : '护盾击碎 · 共振'
+          : '本轮未破盾';
       this.activeQuiz = null;
       this.feedbackDelay = performance.now() + 240;
       this.quizFeedback = {
@@ -1754,7 +1760,13 @@ export class PhysicsTowerGameApp {
       this.quiz(
         q,
         ROLES[actor] + ' · ' + (pend.purpose === 'topic_shield' ? '破盾' : '蓄力'),
-        t.relayed ? '已交接，沿用本题的倒计时' : '答对增加协作点，队友可用来支援',
+        actor !== t.active
+          ? '已交接，沿用本题的倒计时'
+          : t.synergy < 3
+            ? '答对增加协作点，队友可用来支援'
+            : pend.purpose === 'charge_card'
+              ? '协作点已满，答对仍能强化这张牌'
+              : '协作点已满，答对仍能削去一层护盾',
         pend.timeLimitSec,
         (sub) => ctrl.act({ type: 'answer', answer: sub }),
       );

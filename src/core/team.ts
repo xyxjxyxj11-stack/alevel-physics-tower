@@ -38,7 +38,13 @@ export type TeamAction =
   | { type: 'reward'; index: number }
   | { type: 'shield' | 'pass' | 'relay' | 'continue' };
 export type TeamMove = { seat: Seat; action: TeamAction };
-export type TeamSave = { version: 2; config: TeamConfig; moves: TeamMove[] };
+export type TeamSave = {
+  version: 2;
+  config: TeamConfig;
+  moves: TeamMove[];
+  // The prefix imported from v2.0.0 retains its shuffle order on every replay.
+  legacyMoves?: number;
+};
 export type TeamSession = {
   save: TeamSave;
   players: [RunState, RunState];
@@ -53,6 +59,7 @@ export type TeamSession = {
   answering: Seat | null;
   feedback: {
     seat: Seat;
+    charged: boolean;
     question: Question;
     result: QuizValidationResult;
     answer: QuizSubmission;
@@ -96,7 +103,7 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
     return run;
   };
   return {
-    save: { version: 2, config: { unitId, seed, rank }, moves: [] },
+    save: { version: 2, config: { unitId, seed, rank }, moves: [], legacyMoves: 0 },
     players: [create(0), create(1)],
     stats: [emptyStats(), emptyStats()],
     stage: 0,
@@ -318,6 +325,7 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
       } else {
         if (action.type !== 'answer') return false;
         const question = b.pendingQuiz.question,
+          charged = b.pendingQuiz.purpose === 'charge_card',
           answer = action.answer;
         if (
           !answer ||
@@ -335,15 +343,18 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
               !question.unitChoices.includes(answer.selectedUnit ?? ''))
         )
           return false;
-        const result = withRunRng(p, (rng) => resolveBattleQuiz(p, answer, cat, rng));
+        const legacy = t.save.moves.length < (t.save.legacyMoves ?? 0);
+        const result = withRunRng(p, (rng) => resolveBattleQuiz(p, answer, cat, rng, undefined, legacy));
         stats.attempts++;
         if (result.correct) {
           stats.correct++;
           t.synergy = Math.min(3, t.synergy + 1);
         }
         t.answering = null;
-        t.feedback = { seat, question, result, answer };
-        t.message = result.correct ? '答题成功 · 协作点已补充' : '已结算 · 下回合继续配合';
+        t.feedback = { seat, charged, question, result, answer };
+        t.message = result.correct
+          ? ROLES[seat] + '已答对 ' + stats.correct + ' 题 · 协作点 ' + t.synergy + '/3'
+          : '已记入错题本，后续出牌仍可答题';
       }
     } else if (action.type === 'pass') {
       endTurn(t);
@@ -375,6 +386,9 @@ export function resumeTeam(save: TeamSave): TeamSession {
   if (save?.version !== 2 || !Array.isArray(save.moves) || save.moves.length > 1600)
     throw Error('队伍记录不兼容');
   const t = makeTeam(save.config);
+  const legacy = save.legacyMoves ?? save.moves.length;
+  if (!Number.isInteger(legacy) || legacy < 0 || legacy > save.moves.length) throw Error('无效的回放范围');
+  t.save.legacyMoves = legacy;
   for (const { seat, action } of save.moves) {
     if (!teamStep(t, seat, action)) throw Error('组队记录无法还原');
   }

@@ -1,4 +1,4 @@
-import { chargeLeft, forecast, RANKS, type Rank } from '../src/core/difficulty.js';
+import { forecast, RANKS, type Rank } from '../src/core/difficulty.js';
 import { describe, expect, it } from 'vitest';
 import {
   endPlayerTurn,
@@ -151,7 +151,7 @@ function simulateFullRunBot(
             .filter((e) => e.hp > 0)
             .sort((e1, e2) => e1.hp - e2.hp)[0];
 
-          const wantCharge = useQuizzes && def.canCharge && chargeLeft(run,b)>0;
+          const wantCharge = useQuizzes && def.canCharge;
           const res = withRunRng(run, (rng) =>
             playCard(run, chosen.uid, wantCharge, target?.uid, catalog, rng),
           );

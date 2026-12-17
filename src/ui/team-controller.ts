@@ -12,14 +12,10 @@ import {
   type TeamConfig,
   type TeamSave,
 } from '../core/team.js';
-import {
-  recordWrongQuestionToStorage,
-  storageGet,
-  storageRemove,
-  storageSet,
-} from '../platform/adapter.js';
+import { recordWrongQuestionToStorage, storageGet, storageSet } from '../platform/adapter.js';
 
-const KEY = 'ial_duo_save_v2';
+const KEY = 'ial_duo_save_v2_unlimited';
+const RULESET = 'charge-2.0.1';
 export class TeamController {
   public session: TeamSession | null = null;
   public wire: PeerWire | null = null;
@@ -30,7 +26,7 @@ export class TeamController {
   public disconnected = false;
   public onChange: (newGame: boolean, last?: TeamAction) => void = () => {};
   public report: (msg: string) => void = () => {};
-  public saved = storageGet<TeamSave | null>(KEY, null);
+  public saved = storageGet<TeamSave | null>(KEY, storageGet('ial_duo_save_v2', null));
   private lastSync = 0;
 
   start(config: TeamConfig) {
@@ -87,8 +83,8 @@ export class TeamController {
         wire.lost = fail;
         const sendInit = () => {
           if (!this.session) return;
-          const { config, moves } = this.session.save;
-          wire.send({ type: 'init', version: 2, config });
+          const { config, moves, legacyMoves } = this.session.save;
+          wire.send({ type: 'init', version: 2, config, rules: RULESET, legacyMoves });
           for (let i = 0; i < moves.length; i += 60)
             wire.send({ type: 'history', at: i, moves: moves.slice(i, i + 60) });
           wire.send({ type: 'ready', at: moves.length, remaining: this.remaining() });
@@ -98,6 +94,11 @@ export class TeamController {
         let restoring: TeamSave | null = null;
         wire.receive = (msg) => {
           if (!msg || typeof msg !== 'object' || this.wire !== wire) return;
+          if (msg.type === (host ? 'hello' : 'init') && msg.rules !== RULESET) {
+            fail();
+            this.report('双方游戏版本不同，请刷新至同一版本再组队');
+            return;
+          }
           if (host) {
             if (msg.type === 'hello') {
               sendInit();
@@ -116,7 +117,7 @@ export class TeamController {
             return;
           }
           if (msg.type === 'init' && msg.version === 2 && !this.session) {
-            restoring = { version: 2, config: msg.config, moves: [] };
+            restoring = { version: 2, config: msg.config, moves: [], legacyMoves: msg.legacyMoves };
             return;
           }
           if (
@@ -163,7 +164,7 @@ export class TeamController {
             return;
           }
           this.update(true);
-        } else wire.send({ type: 'hello' });
+        } else wire.send({ type: 'hello', rules: RULESET });
       },
       invite,
     );
@@ -213,7 +214,8 @@ export class TeamController {
     }
     if (t.phase === 'victory' || t.phase === 'defeat') {
       this.saved = null;
-      storageRemove(KEY);
+      // Do not resurrect a previously imported v2.0.0 game on reload.
+      storageSet(KEY, null);
     } else {
       this.saved = t.save;
       storageSet(KEY, t.save);

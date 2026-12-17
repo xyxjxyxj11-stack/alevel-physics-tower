@@ -1,5 +1,5 @@
 import { validateQuizSubmission } from './generators.js';
-import { chargeLeft, enemyHealth, forecast, questionTime } from './difficulty.js';
+import { enemyHealth, forecast, questionTime } from './difficulty.js';
 import { SeededRng } from './prng.js';
 import { drawQuestion } from './question-engine.js';
 import type {
@@ -510,8 +510,6 @@ export function playCard(
   }
 
   if (useCharge && def.canCharge) {
-    if (chargeLeft(run, battle) <= 0)
-      return { startedQuiz: false, error: '本回合蓄力次数已用完，可直接出牌' };
     battle.chargesUsed++;
     const question = drawQuestion({
       unitId: run.unitId,
@@ -534,7 +532,8 @@ export function playCard(
   }
 
   // Direct play without quiz
-  consumeCardFromHand(battle, handIdx, def, stats.cost, run, catalog);
+  consumeCardFromHand(battle, handIdx, stats.cost, run, catalog);
+  putPlayedCard(battle, cardInst, def);
   if (def.grantsInertia || def.id === 'card_inertia_law' || def.id === 'card_inertia_keep') {
     battle.playerStatuses.inertia += 1;
   }
@@ -555,22 +554,22 @@ export function playCard(
 function consumeCardFromHand(
   battle: BattleState,
   handIdx: number,
-  def: CardDef,
   cost: number,
   run: RunState,
   catalog: GameCatalog,
-): CardInstance {
+): void {
   battle.playsThisTurn++;
   if (battle.playsThisTurn === 3 && hasRelicEffect(run, catalog, 'pressure')) battle.playerBuffer += 3;
   battle.energy -= cost;
-  const [removed] = battle.hand.splice(handIdx, 1);
-  if (!removed) throw new Error('Failed to remove card from hand');
+  battle.hand.splice(handIdx, 1);
+}
+
+function putPlayedCard(battle: BattleState, removed: CardInstance, def: CardDef) {
   if (def.exhaustOnPlay || def.category === 'power') {
     battle.exhaustPile.push(removed);
   } else {
     battle.discardPile.push(removed);
   }
-  return removed;
 }
 
 export function startTopicShieldQuiz(
@@ -622,6 +621,7 @@ export function resolveBattleQuiz(
   catalog: GameCatalog,
   rng: SeededRng,
   recordWrong?: WrongQuestionRecorder,
+  legacyDraw = false,
 ): QuizValidationResult {
   const battle = run.battle;
   if (!battle || !battle.pendingQuiz) {
@@ -672,7 +672,10 @@ export function resolveBattleQuiz(
       const cardInst = battle.hand[handIdx]!;
       const def = getCardDef(catalog, cardInst.defId);
       const stats = getCardStats(def, cardInst.upgraded);
-      consumeCardFromHand(battle, handIdx, def, stats.cost, run, catalog);
+      consumeCardFromHand(battle, handIdx, stats.cost, run, catalog);
+      // Hold the resolving card out of its own draw, including draws from relics.
+      // Previously recorded co-op actions need the exact old shuffle order.
+      if (legacyDraw) putPlayedCard(battle, cardInst, def);
 
       if (def.grantsInertia || def.id === 'card_inertia_law' || def.id === 'card_inertia_keep') {
         battle.playerStatuses.inertia += 1;
@@ -711,6 +714,7 @@ export function resolveBattleQuiz(
       } else {
         logBattle(battle, `蓄力未命中，【${def.name}】按基础效果结算（无额外惩罚）。`);
       }
+      if (!legacyDraw) putPlayedCard(battle, cardInst, def);
     }
   } else if (pending.purpose === 'topic_shield' && pending.targetEnemyUid) {
     const enemy = battle.enemies.find((e) => e.uid === pending.targetEnemyUid && e.hp > 0);

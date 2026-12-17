@@ -162,6 +162,8 @@ async function step(p, s, k) {
       await refresh(p);
       const st = await read(p);
       const canCharge = st.zones.includes('答题蓄力');
+      assert.equal(canCharge, !!hand[0].d.canCharge, 'Every affordable chargeable card offers a quiz');
+      if (b.chargesUsed >= 2 && canCharge) await take(p, 'third-charge');
       if (alive.length > 1) await take(p, 'double');
       if (alive[0].tier === 'boss') await take(p, 'boss-detail');
       await tap(p, canCharge ? '答题蓄力' : '直接打出');
@@ -231,6 +233,7 @@ async function step(p, s, k) {
         await take(p, 'finish');
         console.log('finished', s.phase, s.floor, s.health, 'actions', k, 'seen', [...used]);
         assert.equal(s.phase, 'victory');
+        assert.ok(used.has('third-charge'), 'Expected three charges on the same turn');
         await tap(p, '返回首页');
         if (!team) {
           await tap(p, /错题本/);

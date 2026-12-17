@@ -10,25 +10,22 @@ export const RULES = {
     name: '研习',
     hp: 0.93,
     attack: 0.93,
-    charge: 2,
     timer: 32,
     score: 0.75,
-    hint: '慢速答题 · 每回合可蓄力 2 次',
+    hint: '答题时间更长 · 蓄力不限次',
   },
   standard: {
     name: '标准',
     hp: 1.17,
     attack: 1.23,
-    charge: 1,
     timer: 17,
     score: 1,
-    hint: '敌人加强 · 每回合可蓄力 1 次',
+    hint: '敌人加强 · 蓄力不限次',
   },
   advanced: {
     name: '进阶',
     hp: 1.23,
     attack: 1.3,
-    charge: 1,
     timer: 15,
     score: 1.3,
     hint: '精英加压 · 首领进入强化阶段',
@@ -37,7 +34,6 @@ export const RULES = {
     name: 'A★',
     hp: 1.29,
     attack: 1.37,
-    charge: 1,
     timer: 14,
     score: 1.65,
     hint: '首领多一层护盾 · 敌人后期强化',
@@ -45,9 +41,6 @@ export const RULES = {
 } as const;
 export function questionTime(run: RunState, q: Question, shield = false): number {
   return RULES[run.rank].timer + (shield ? 5 : 0) + (q.kind === 'numeric' ? 10 + q.difficulty * 3 : 0);
-}
-export function chargeLeft(run: RunState, battle: BattleState): number {
-  return Math.max(0, RULES[run.rank].charge - battle.chargesUsed);
 }
 export function enemyHealth(run: RunState, def: EnemyDef): number {
   const rise = run.rank === 'star' ? run.floor / 160 : 0;

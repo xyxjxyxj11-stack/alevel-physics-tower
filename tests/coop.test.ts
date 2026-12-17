@@ -7,7 +7,7 @@ import {
   playCard,
   resolveBattleQuiz,
 } from '../src/core/battle-engine.js';
-import { bossTactic, chargeLeft, forecast, RANKS } from '../src/core/difficulty.js';
+import { bossTactic, forecast, RANKS } from '../src/core/difficulty.js';
 import { createNewRun } from '../src/core/run-engine.js';
 import { SeededRng } from '../src/core/prng.js';
 import { makeTeam, partner, resumeTeam, teamStep, teamActor } from '../src/core/team.js';
@@ -105,18 +105,21 @@ describe('战斗核心', () => {
     }
   });
 
-  it('limits boosted plays without blocking ordinary actions or charging twice', () => {
+  it('allows another charge after a missed quiz and never consumes one card twice', () => {
     const { run, b, cat, target, rng } = fight('U4');
     const card = b.hand.find((c) => getCardDef(cat, c.defId).canCharge)!;
     playCard(run, card.uid, true, target.uid, cat, rng);
     const q = b.pendingQuiz!.question;
     resolveBattleQuiz(run, { kind: q.kind, timedOut: true }, cat, rng);
-    expect(chargeLeft(run, b)).toBe(0);
-    const next = b.hand[0]!;
-    expect(playCard(run, next.uid, true, target.uid, cat, rng).error).toBeTruthy();
-    expect(playCard(run, next.uid, false, target.uid, cat, rng).error).toBeUndefined();
-    endPlayerTurn(run, cat, rng);
-    expect(chargeLeft(run, b)).toBe(1);
+    expect(playCard(run, card.uid, true, target.uid, cat, rng).error).toBeTruthy();
+    const next = b.hand.find((c) => getCardDef(cat, c.defId).canCharge)!;
+    expect(playCard(run, next.uid, true, target.uid, cat, rng).startedQuiz).toBe(true);
+    expect(playCard(run, next.uid, false, target.uid, cat, rng).error).toBeTruthy();
+    resolveBattleQuiz(run, { kind: b.pendingQuiz!.question.kind, timedOut: true }, cat, rng);
+    expect(run.stats.chargeAttempts).toBe(2);
+    expect(b.playsThisTurn).toBe(2);
+    const last = b.hand[0]!;
+    expect(playCard(run, last.uid, false, target.uid, cat, rng).error).toBeUndefined();
   });
 });
 

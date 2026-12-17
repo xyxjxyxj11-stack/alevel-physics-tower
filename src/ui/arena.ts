@@ -1,7 +1,7 @@
 import { drawSprite } from '../assets/cc0-atlas.js';
 import { getCardDef, getCardStats, hasRelicEffect } from '../core/battle-engine.js';
 import { getCatalogForUnit } from '../core/catalog.js';
-import { bossTactic, chargeLeft, forecast } from '../core/difficulty.js';
+import { bossTactic, forecast } from '../core/difficulty.js';
 import { ROLES, partner, type TeamSession } from '../core/team.js';
 import { inferBaseUnitFromTopic, parseUnitMode, type RunState } from '../core/types.js';
 import { C, Paint, color, emblem, kind, unitIndex, type Tap } from './paint.js';
@@ -211,7 +211,7 @@ export function drawArena(p: Paint, a: Arena) {
       i < b.energy ? '#ffedb8' : '#536b88',
     );
   p.label(String(b.energy), 165, energyY + 23, 17, C.gold, 700, 'right', 24, true);
-  p.label('蓄力 ' + chargeLeft(r, b) + ' 次', 181, energyY + 23, 13.5, C.teal, 700);
+  p.label('蓄力不限次', 181, energyY + 23, 13.5, C.teal, 700);
   const pages = Math.ceil(b.hand.length / 5);
   if (pages > 1)
     p.button(
@@ -265,12 +265,12 @@ export function drawArena(p: Paint, a: Arena) {
       C.teal,
     );
     p.button(
-      !d.canCharge ? '无需蓄力' : chargeLeft(r, b) ? '答题蓄力' : '蓄力用完',
+      d.canCharge ? '答题蓄力' : '无需蓄力',
       150,
       buttonY,
       132,
       48,
-      ok && d.canCharge && chargeLeft(r, b) ? () => a.cast(chosen.uid, true) : undefined,
+      ok && d.canCharge ? () => a.cast(chosen.uid, true) : undefined,
       C.gold,
     );
   } else {
@@ -289,7 +289,9 @@ export function drawArena(p: Paint, a: Arena) {
         ? t.message
         : active.length > 1
           ? '点击敌人切换目标。蓄力答错仍保留基础效果。'
-          : '直接打出无需作答，答题蓄力可触发额外效果。',
+          : b.chargesUsed > 0
+            ? '本回合已蓄力 ' + b.chargesUsed + ' 次，每次答对都能强化出牌。'
+            : '每次蓄力答对都有加成，答错仍有基础效果。',
       29,
       detailY + 53,
       370,

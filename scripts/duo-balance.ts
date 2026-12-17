@@ -1,4 +1,4 @@
-import { chargeLeft, forecast, RANKS, type Rank } from '../src/core/difficulty.js';
+import { forecast, RANKS, type Rank } from '../src/core/difficulty.js';
 import { getCardDef, getCardStats } from '../src/core/battle-engine.js';
 import { getCatalogForUnit } from '../src/core/catalog.js';
 import { SeededRng } from '../src/core/prng.js';
@@ -57,7 +57,7 @@ export function duoBot(t: TeamSession, accuracy: number, rng: SeededRng, elite =
       else if (aid && t.synergy >= 1 && need >= 6) go({ type: 'aid', resource: 'guard' });
       else if (afford.length) {
         const { c, def } = afford[0]!;
-        go({ type: 'play', uid: c.uid, charge: !!accuracy && def.canCharge && chargeLeft(run, b) > 0 });
+        go({ type: 'play', uid: c.uid, charge: !!accuracy && def.canCharge });
       } else go({ type: 'pass' });
     }
   }

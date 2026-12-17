@@ -1,4 +1,4 @@
-import { drawSprite } from '../assets/cc0-atlas.js';
+import { drawDuel } from './duel.js';
 import {
   canChargeCard,
   getCardDef,
@@ -18,7 +18,6 @@ import {
 } from '../core/types.js';
 import { shortCardText, shortBonusText } from './card-text.js';
 import { C, Paint, color, emblem, kind, unitIndex, type Tap } from './paint.js';
-import { getEnemySprite } from './sprite-map.js';
 import type { VfxManager } from './vfx.js';
 
 export interface Arena {
@@ -46,12 +45,16 @@ export function drawArena(p: Paint, a: Arena) {
     cat = getCatalogForUnit(r.unitId),
     ps = b.playerStatuses,
     t = a.team;
-  const { h, top, time, c } = p;
+  const { h, top } = p;
   const active = b.enemies.filter((e) => e.hp > 0);
   const foe = active.find((e) => e.uid === a.selectedEnemyUid) ?? active[0] ?? b.enemies[0]!;
-  const region = unitIndex(inferBaseUnitFromTopic(foe.topic));
+  const clip = a.vfx.clip;
+  const victim =
+    clip && !clip.incoming
+      ? clip.run.battle!.enemies.find((e) => e.uid === clip.beats[0]?.enemy)
+      : undefined;
+  const region = unitIndex(inferBaseUnitFromTopic((victim ?? foe).topic));
   const targetShield = foe.topicShield && !foe.topicShield.shattered ? foe.topicShield : null;
-  const ally = t?.active ?? 0;
   const phaseBonus = hasRelicEffect(r, cat, 'tuning') ? 6 : 3;
   const buttonY = h - 65;
   const tileH = Math.min(145, Math.max(88, Math.round((h - top - 600) * 0.2) + 88));
@@ -63,34 +66,11 @@ export function drawArena(p: Paint, a: Arena) {
   const stateY = aidY - 62;
   const sceneTop = top + 48,
     sceneH = stateY - sceneTop;
-  p.stage(region, sceneTop, sceneH);
   const base = sceneTop + sceneH * 0.84;
-  const heroAnim = a.vfx.getEntityAnim('hero', r.hp);
-  function shadow(x: number, y: number, w: number) {
-    c.save();
-    c.translate(x, y);
-    c.scale(1, 0.2);
-    p.dot(0, 0, w, '#02091d94');
-    c.restore();
-  }
-  // A pair of distinct silhouettes in co-op, active player in front.
-  function hero(id: number, x: number, size: number, front = true) {
-    const y = base + size * 0.05;
-    shadow(x, y - 4, size * 0.36);
-    const lift = Math.sin(time * 2.8 + id) * 1.5;
-    if (front && b.playerBuffer) {
-      p.dot(x, y - size * 0.42, size * 0.51, '#3bceff20', '#77e7ff99', heroAnim.shieldPulse ? 3 : 1.5);
-    }
-    p.tile(id, x - size / 2 + (front ? heroAnim.lungeX : 0), y - size * 0.93 + lift, size, true);
-  }
-  const size = Math.min(134, sceneH * 0.55);
   const units = parseUnitMode(r.unitId);
-  const heroId = t ? unitIndex(units[ally ? units.length - 1 : 0]!) : region;
-  if (t) {
-    const mateId = unitIndex(units[ally ? 0 : units.length - 1]!);
-    hero(mateId === heroId ? (heroId + 1) % 3 : mateId, 42, size * 0.63, false);
-  }
-  hero(heroId, t ? 100 : 82, size);
+  const visual = a.vfx.enemies(active.length ? active : [foe]);
+  const buffer = a.vfx.buffer(b.playerBuffer);
+  drawDuel(p, a.vfx.clip, units, t, visual, buffer, region, sceneTop, sceneH);
   p.rect(10, sceneTop + 7, 116, 52, '#071327da', '#6e91b066', 10);
   p.label(
     t ? ROLES[t.active] + '行动' : '第 ' + b.turn + ' 回合',
@@ -102,24 +82,15 @@ export function drawArena(p: Paint, a: Arena) {
     'left',
     96,
   );
-  p.label('护盾 ' + b.playerBuffer, 20, sceneTop + 44, 15, C.blue, 800, 'left', 96);
-  const visual = active.length ? active : [foe];
+  p.label('护盾 ' + buffer, 20, sceneTop + 44, 15, C.blue, 800, 'left', 96);
   for (let i = 0; i < visual.length; i++) {
     const e = visual[i]!,
       n = visual.length;
     const X = n === 2 ? 215 + i * 142 : 324;
-    const anim = a.vfx.getEntityAnim(e.uid, e.hp);
-    const intent = forecast(r, b, e);
-    const Y = base;
-    const sz = Math.min(sceneH * 0.57, e.tier === 'boss' ? 162 : e.tier === 'elite' ? 116 : 86);
-    const boss = e.tier === 'boss';
-    const selected = n > 1 && e === foe;
-    shadow(X, Y - 3, sz * 0.34);
-    const offset = Math.sin(time * 2.3 + i) * 2;
-    if (e.topicShield && !e.topicShield.shattered)
-      p.dot(X, Y - sz * 0.46, sz * 0.52, '#d8abff1a', '#dfbdffbd', 2);
-    if (boss) p.tile(region + 3, X - sz / 2 + anim.lungeX, Y - sz * 0.94 + offset, sz, true);
-    else drawSprite(c, getEnemySprite(e.defId), X - sz / 2 + anim.lungeX, Y - sz + offset, sz, sz, true);
+    // Forecast the same move as the hand panel, even during a counterattack.
+    const next = active.find((v) => v.uid === e.uid) ?? e;
+    const intent = forecast(r, b, next);
+    const selected = n > 1 && e.uid === foe.uid;
     const bw = n === 2 ? 131 : 174;
     const bx = X - bw / 2,
       by = sceneTop + 7;
@@ -130,8 +101,8 @@ export function drawArena(p: Paint, a: Arena) {
     const effect = intent.hits ? '攻 ' + value : '强化';
     p.label(
       effect +
-        (e.nextMove.buffer ? '  盾+' + e.nextMove.buffer : '') +
-        (e.nextMove.gainStrength ? '  力+' + e.nextMove.gainStrength : '') +
+        (next.nextMove.buffer ? '  盾+' + next.nextMove.buffer : '') +
+        (next.nextMove.gainStrength ? '  力+' + next.nextMove.gainStrength : '') +
         (intent.enraged ? '  强化' : ''),
       bx + 9,
       by + 35,
@@ -154,8 +125,16 @@ export function drawArena(p: Paint, a: Arena) {
       w - 8,
       true,
     );
-    p.bar(X - w / 2 + 7, base + 16, w - 14, 5, e.hp, e.maxHp, C.red);
-    if (a.canAct) p.zone('目标 ' + name, bx, sceneTop, bw, sceneH, () => a.target(e.uid));
+    const trace = clip?.beats.find((h) => h.enemy === e.uid && h.lost && h.kind !== 'retaliation');
+    const age = trace && clip ? clip.age - trace.at : -1;
+    if (trace && age >= 0 && age < 0.32 && !clip?.reduced) {
+      const lag = trace.lost * Math.min(1, (0.32 - age) / 0.215);
+      p.bar(X - w / 2 + 7, base + 16, w - 14, 5, e.hp + lag, e.maxHp, '#ffdf96');
+      if (e.hp > 0)
+        p.rect(X - w / 2 + 7, base + 16, Math.max(5, ((w - 14) * e.hp) / e.maxHp), 5, C.red, '', 2.5);
+    } else p.bar(X - w / 2 + 7, base + 16, w - 14, 5, e.hp, e.maxHp, C.red);
+    if (a.canAct && active.some((v) => v.uid === e.uid))
+      p.zone('目标 ' + name, bx, sceneTop, bw, sceneH, () => a.target(e.uid));
   }
   const total = active.reduce((n, e) => n + forecast(r, b, e).total, 0);
   const tactic = bossTactic(foe, b);

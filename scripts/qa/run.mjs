@@ -17,11 +17,13 @@ async function check(name, args = [], full = false) {
 }
 try {
   const selection = process.argv[2] || 'all';
-  if (!['all', 'smoke', 'room', 'play', 'rules'].includes(selection)) throw Error('Invalid QA group');
+  if (!['all', 'smoke', 'room', 'play', 'rules', 'combat'].includes(selection))
+    throw Error('Invalid QA group');
   if (['all', 'smoke'].includes(selection)) {
     await check('web');
     await check('wx');
   }
+  if (['all', 'combat'].includes(selection)) await check('combat');
   if (['all', 'rules'].includes(selection)) await check('mechanics');
   if (['all', 'room'].includes(selection)) {
     await check('desk');

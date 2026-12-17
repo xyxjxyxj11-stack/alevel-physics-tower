@@ -83,6 +83,17 @@ const { resolve } = require('node:path');
     await shot(p, 'wx-route');
     const saved = await p.evaluate(() => JSON.parse(memo.get('ial_duo_save_v2_relics')));
     assert.equal(saved.config.unitId, 'U4+U5');
+    await touch('出发');
+    await touch('送 5 盾');
+    await p.waitForFunction(() => window.texts.some(([s]) => s === '护盾 8'), null, { timeout: 2200 });
+    await shot(p, 'wx-shield');
+    await touch('交给队友');
+    await touch('全队结束');
+    await p.waitForFunction(() => window.texts.some(([s]) => s.includes('2轮')), null, {
+      timeout: 2200,
+    });
+    await refresh(p);
+    await shot(p, 'wx-battle');
     await p.evaluate(() => {
       hide();
       resizeWX({ windowWidth: 375, windowHeight: 812 });

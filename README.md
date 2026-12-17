@@ -16,7 +16,7 @@
 
 ## 版本、进度和使用边界
 
-[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/)、[v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/)、[v2.1.2](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.2/) 和 [v2.2.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.0/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
+[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/)、[v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/)、[v2.1.2](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.2/)、[v2.2.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.0/) 和 [v2.2.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.1/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
 
 v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版本保存。首次读取各单元时复制可识别的旧错题，沿用兼容的个人偏好，保留原始记录。原版的未完成局可在原设备和浏览器打开原版网址继续。清理本地网站数据会丢失进度。局域网、公开网址和本地文件使用不同的浏览器存储空间。
 
@@ -29,6 +29,7 @@ v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版
 - [U1 力学与材料](docs/WPH11-题库审核清单.md)
 - [U4 进阶力学、场与粒子](docs/WPH14-题库审核清单.md)
 - [U5 热学、核物理、引力、振动与宇宙学](docs/WPH15-题库审核清单.md)
+- v2.3.0 加入机器人出拳、怪物扑击、首领专属动作和命中音效。格挡、连击、破盾、持续伤害和击败分别显示。支持系统的减少动态效果设置，沿用 v2.2.1 的规则、联机协议和存档。
 - v2.2.1 修复触屏确认后误触新弹窗的问题，保留 v2.2.0 的联机协议和存档。
 - v2.2.0 增加[扫码和六位码联机](docs/双人挑战课堂使用.md)、断线续邀和精英遗物。沿用单人进度，首次读取旧双人存档按原规则回放，后续进度另存。
 - v2.1.2 学生网页入口自动检查正式版，支持旧标签页和原部署包。规则及存档格式沿用 v2.1.1。
@@ -62,11 +63,13 @@ npm run duo:balance -- 250
 npm run export:questions
 ```
 
+单独验证战斗动画时，构建后运行 `node scripts/qa/run.mjs combat`。19 个场景各以完整和减少动态效果两种模式回放，按帧检查伤害目标、格挡、生命值和奖励页切换。
+
 浏览器测试自动启动并关闭回环地址的临时服务。指定 `QA_OUTPUT` 可保存截图。课堂用局域网服务需要手动运行 `npm run classroom` 或双击 `启动双人教室.command`。
 
 ## 使用免费像素编辑器
 
-在 macOS 安装 [Pixelorama](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.4) 后，双击 [打开美术工程.command](art/打开美术工程.command)，两个工程会在同一个新窗口中打开。请避免在多个窗口同时修改同一份文件。角色工程含三位机器人、三位首领和空白特效层。卡牌工程含 16 个独立图标和空白特效层。参考线标出每个图块的边界。两个工程均为单帧图集，战斗运动由游戏代码控制。
+在 macOS 安装 [Pixelorama](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.4) 后，双击 [打开美术工程.command](art/打开美术工程.command)，两个工程会在同一个新窗口中打开。请避免在多个窗口同时修改同一份文件。角色工程含三位机器人、三位首领和空白特效层。卡牌工程含 16 个独立图标和空白特效层。参考线标出每个图块的边界。两个工程均为单帧图集。关节和轮廓坐标由 `src/ui/fighters.ts` 按 320 像素图块定位。修改手臂、靴子或围巾的位置后，请同时检查挥拳和格挡时的衔接。
 
 原始图集在 `art/original`，可编辑工程在 `art`。修改后导出整张 PNG，保留原有网格、顺序与角色透明背景。网页和小游戏构建读取 `src/assets/team.png`（960×640）和 `src/assets/cards.jpg`（640×640）。手动替换对应的压缩图，再执行 `npm run build`。如需从原图重建工程，运行 `node scripts/pack-art.mjs cards /tmp/cards.pxo` 或将 cards 换为 crew。脚本依赖 FFmpeg、sips、zip、unzip，验证每层合成结果并拒绝覆盖已有文件。
 

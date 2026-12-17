@@ -86,6 +86,19 @@ const { assert, launch, page, read, tap, shot, refresh, errs } = require('./comm
     assert.equal((await read(guest)).active, 1);
     await tap(guest, '全队结束');
     await sync();
+    // A pass by the second player animates the counterattack on both peers.
+    const moves = await Promise.all(
+      [host, guest].map((p) =>
+        p.evaluate(() => {
+          const clip = window.__WPH11_APP__.vfx.clip;
+          return clip?.incoming
+            ? clip.beats.map(({ kind, enemy, lost, blocked }) => ({ kind, enemy, lost, blocked }))
+            : [];
+        }),
+      ),
+    );
+    assert(moves[0].length > 0);
+    assert.deepEqual(moves[0], moves[1]);
     const now = await read(host);
     console.log('ordered', now.revision, 'turn', now.turn, 'hp', now.ally, 'actor', now.active);
     assert.equal(now.turn, 2);

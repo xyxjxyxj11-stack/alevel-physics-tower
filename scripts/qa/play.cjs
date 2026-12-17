@@ -260,6 +260,8 @@ async function step(p, s, k) {
       await tap(p, /同屏组队/);
     } else await tap(p, /同题挑战/);
     for (let k = 0; k < 1050; k++) {
+      // A terminal hit briefly keeps the old arena visible with input disabled.
+      await p.waitForFunction(() => !window.__WPH11_APP__.vfx.finishing, null, { timeout: 2500 });
       const s = await read(p);
       if (['defeat', 'victory'].includes(s.phase)) {
         await refresh(p);

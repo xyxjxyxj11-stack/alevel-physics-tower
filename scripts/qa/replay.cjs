@@ -31,6 +31,7 @@ module.exports = async function replay(host, guest) {
       );
       await Promise.all(
         players.map(async (p, i) => {
+          await p.waitForFunction(() => !window.__WPH11_APP__.vfx.finishing, null, { timeout: 2500 });
           await refresh(p);
           await shot(p, 'relay-relic-' + i);
         }),

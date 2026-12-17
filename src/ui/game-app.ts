@@ -202,7 +202,6 @@ export class PhysicsTowerGameApp {
   private dragMoved = false;
   private startedOn = '';
   private team = new TeamController();
-  private latestHealth: [number, number, number] | null = null;
   private feedbackDelay = 0;
   private pendingVictory = 0;
   private submitted = '';
@@ -375,6 +374,7 @@ export class PhysicsTowerGameApp {
   }
   private modalId() {
     if (this.popup) return 'dialog';
+    if (this.vfx.finishing) return 'impact';
     if (this.quizFeedback) return 'feedback';
     if (this.activeQuiz) return 'quiz';
     if (this.deckModal) return 'deck';
@@ -455,8 +455,11 @@ export class PhysicsTowerGameApp {
     if (typeof requestAnimationFrame === 'function') this.rafId = requestAnimationFrame(this.loop);
   };
   private update(dt: number) {
+    const finishing = this.vfx.finishing;
     this.vfx.update(dt);
     if (this.screen === 'team') {
+      if (finishing && !this.vfx.finishing && this.team.session?.phase === 'victory')
+        sound.playVictory();
       this.team.tick();
       if (this.activeQuiz) this.activeQuiz.remainingSec = this.team.remaining() / 1000;
       return;
@@ -477,8 +480,9 @@ export class PhysicsTowerGameApp {
     )
       return;
     if (r.battle?.victory && r.phase === 'battle') {
-      if (!this.pendingVictory) this.pendingVictory = performance.now() + 430;
-      if (performance.now() >= this.pendingVictory) {
+      // A live finisher already provides its own hold. Only resumed victories lack one.
+      if (!this.pendingVictory) this.pendingVictory = performance.now() + (this.vfx.finishing ? 0 : 430);
+      if (performance.now() >= this.pendingVictory && !this.vfx.finishing) {
         this.pendingVictory = 0;
         proceedAfterBattleVictory(r, getCatalogForUnit(r.unitId));
         this.clearAction();
@@ -516,16 +520,23 @@ export class PhysicsTowerGameApp {
     this.hitZones = [];
     const p = new Paint(c, this.logicalH, this.safeTop, time, this.hitZones);
     p.sky();
-    const shake = this.vfx.getShakeOffset();
     c.save();
-    c.translate(shake.ox, shake.oy);
-    if (this.screen === 'home') this.home(p);
+    const clip = this.vfx.clip;
+    if (
+      clip?.finishing &&
+      (this.screen === 'team' || this.screen === 'run') &&
+      !this.activeQuiz &&
+      !this.quizFeedback
+    ) {
+      this.hud(p, clip.run, clip.team);
+      this.arena(p, clip.run, clip.team);
+      p.targets.length = 0;
+    } else if (this.screen === 'home') this.home(p);
     else if (this.screen === 'lobby') this.lobby(p);
     else if (this.screen === 'run' && this.run) this.solo(p, this.run);
     else if (this.screen === 'team' && this.team.session) this.renderTeam(p, this.team.session);
     else if (this.screen === 'wrong_book') this.notebook(p);
     else if (this.screen === 'leaderboard') this.records(p);
-    this.vfx.render(c, 430, p.h);
     c.restore();
     if (this.deckModal) {
       p.targets.length = 0;
@@ -590,7 +601,7 @@ export class PhysicsTowerGameApp {
       C.teal,
     );
   }
-  private clearAction() {
+  private clearAction(preserveMotion = false) {
     this.toastUntilMs = 0;
     this.handPage = 0;
     this.selectedHandCardUid = null;
@@ -600,8 +611,7 @@ export class PhysicsTowerGameApp {
     this.deckModal = null;
     this.popup = null;
     this.pendingVictory = 0;
-    this.vfx.clearAll();
-    this.latestHealth = null;
+    if (!preserveMotion) this.vfx.clearAll();
     this.hitZones = [];
   }
   private back() {
@@ -936,7 +946,17 @@ export class PhysicsTowerGameApp {
       ? '第 ' + (t.stage + 1) + '/5 关'
       : (r.unitId === 'U1+U4+U5' ? '全科' : r.unitId) + ' · ' + r.floor + '/15';
     p.label(title, 15, y + 20, 14, C.ink, 750, 'left', 106);
-    p.label('♥ ' + r.hp + '/' + r.maxHp, 128, y + 20, 14.5, C.red, 750, 'left', 84, true);
+    p.label(
+      '♥ ' + this.vfx.heroHp(r.hp) + '/' + r.maxHp,
+      128,
+      y + 20,
+      14.5,
+      C.red,
+      750,
+      'left',
+      84,
+      true,
+    );
     if (t)
       p.label(
         (this.team.seat === null ? '同屏' : ROLES[this.team.seat]) +
@@ -1191,9 +1211,9 @@ export class PhysicsTowerGameApp {
           this.team.act({ type: 'pass' });
           return;
         }
-        this.snapshot(r);
+        this.vfx.watch(r);
         withRunRng(r, (rng) => endPlayerTurn(r, getCatalogForUnit(r.unitId), rng));
-        this.animate(r);
+        this.vfx.play({ type: 'pass' });
         this.selectedHandCardUid = null;
         this.handPage = 0;
         saveActiveRun(r);
@@ -1259,39 +1279,9 @@ export class PhysicsTowerGameApp {
       rules: { run: r, enemy: e, card: inst, def: card ?? undefined },
     };
   }
-  private snapshot(r: RunState) {
-    this.latestHealth = r.battle
-      ? [r.hp, r.battle.playerBuffer, r.battle.enemies.reduce((n, e) => n + e.hp, 0)]
-      : null;
-  }
-  private animate(r: RunState) {
-    const b = r.battle,
-      old = this.latestHealth;
-    if (!b || !old) return;
-    const dmg = old[2] - b.enemies.reduce((n, e) => n + e.hp, 0);
-    const y = this.safeTop + Math.min(225, (this.logicalH - this.safeTop - 460) * 0.6);
-    const X = b.enemies.length > 1 && b.enemies[1]?.uid !== this.selectedEnemyUid ? 216 : 324;
-    if (dmg > 0) {
-      this.vfx.triggerLunge('hero', 1, r.hp);
-      this.vfx.spawnSlash(X, y);
-      this.vfx.spawnBurst(X, y, C.gold, 18, 'spark');
-      this.vfx.spawnFloat('−' + dmg, X, y - 20, C.gold, 25);
-      this.vfx.triggerShake(Math.min(4, dmg * 0.15), 0.16);
-    }
-    if (old[0] > r.hp) {
-      this.vfx.triggerHit('hero', r.hp);
-      this.vfx.spawnFloat('−' + (old[0] - r.hp), 91, y, C.red, 23);
-      this.vfx.triggerShake(5, 0.18);
-    }
-    if (b.playerBuffer > old[1]) {
-      this.vfx.spawnRing(90, y + 18, 58, C.blue);
-      this.vfx.spawnFloat('+' + (b.playerBuffer - old[1]), 80, y, C.blue, 21);
-    }
-    this.snapshot(r);
-  }
   private cast(r: RunState, uid: string, charge: boolean, shield = false) {
     const cat = getCatalogForUnit(r.unitId);
-    this.snapshot(r);
+    this.vfx.watch(r);
     const result = withRunRng(r, (rng) =>
       shield
         ? startTopicShieldQuiz(r, uid, cat, rng)
@@ -1304,9 +1294,8 @@ export class PhysicsTowerGameApp {
     saveActiveRun(r);
     if (result.startedQuiz) this.showPending(r);
     else {
-      sound.playCard();
       this.selectedHandCardUid = null;
-      this.animate(r);
+      this.vfx.play({ type: 'play', uid });
     }
   }
   private quiz(
@@ -1334,6 +1323,7 @@ export class PhysicsTowerGameApp {
     };
   }
   private showPending(r: RunState) {
+    this.vfx.watch(r);
     const pending = r.battle!.pendingQuiz!,
       cat = getCatalogForUnit(r.unitId);
     const shield = pending.purpose === 'topic_shield',
@@ -1357,10 +1347,9 @@ export class PhysicsTowerGameApp {
             ? '蓄力成功 · 连对 ' + r.battle!.quizStreak + ' 题'
             : '蓄力成功'
           : '已打出基础效果';
-      if (shield && result.correct && !remaining) sound.playShieldBreak();
       this.selectedHandCardUid = null;
       saveActiveRun(r);
-      this.feedback(q, sub, title, () => this.animate(r));
+      this.feedback(q, sub, title, () => this.vfx.play({ type: 'answer', correct: result.correct }));
     });
   }
   private feedback(q: Question, sub: QuizSubmission, title: string, after?: Tap) {
@@ -1880,11 +1869,22 @@ export class PhysicsTowerGameApp {
       t = ctrl.session;
     if (!t) return;
     this.screen = 'team';
-    if (fresh || action?.type === 'route' || action?.type === 'pass' || t.phase !== 'battle')
-      this.clearAction();
     const r = t.players[t.active],
       b = r.battle,
       pend = b?.pendingQuiz;
+    // The same committed move runs here on both peers. A quiz resolves under
+    // its overlay, but its attack starts only after the answer is dismissed.
+    if (!fresh && !pend && !t.feedback && action) {
+      if (action.type === 'continue')
+        this.vfx.play({ type: 'answer', correct: !!this.quizFeedback?.result.correct });
+      else if (action.type === 'play' || action.type === 'aid') this.vfx.play(action);
+      else if (action.type === 'pass') this.vfx.play({ type: 'pass' });
+    }
+    if (fresh || action?.type === 'route' || action?.type === 'pass' || t.phase !== 'battle')
+      this.clearAction(
+        !fresh && (action?.type === 'pass' || (this.vfx.finishing && action?.type !== 'reward')),
+      );
+    if (b && t.phase === 'battle' && !t.feedback) this.vfx.watch(r, t);
     this.hitZones = [];
     if (ctrl.disconnected && t.phase !== 'victory' && t.phase !== 'defeat') {
       this.popup = {
@@ -1954,11 +1954,8 @@ export class PhysicsTowerGameApp {
       this.activeQuiz!.remainingSec = ctrl.remaining() / 1000;
     } else {
       this.activeQuiz = null;
-      if (action?.type === 'play' || action?.type === 'continue' || action?.type === 'aid')
-        this.animate(r);
-      this.snapshot(r);
     }
-    if (t.phase === 'victory') sound.playVictory();
+    if (t.phase === 'victory' && !this.vfx.finishing) sound.playVictory();
   }
   private renderTeam(p: Paint, t: TeamSession) {
     const r = t.players[t.active],

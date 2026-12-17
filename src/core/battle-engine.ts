@@ -1,3 +1,4 @@
+import { noteImpact } from './impacts.js';
 import { validateQuizSubmission } from './generators.js';
 import { enemyHealth, forecast, questionTime } from './difficulty.js';
 import { SeededRng } from './prng.js';
@@ -352,6 +353,7 @@ function applyDamageToEnemy(
   const absorbed = Math.min(enemy.buffer, finalDmg);
   enemy.buffer -= absorbed;
   const hpLoss = finalDmg - absorbed;
+  noteImpact(battle, 'strike', enemy.uid, Math.min(hpLoss, enemy.hp), absorbed);
   battle.damageThisTurn += Math.min(hpLoss, enemy.hp);
   enemy.hp = Math.max(0, enemy.hp - hpLoss);
 
@@ -789,6 +791,7 @@ export function resolveBattleQuiz(
             enemy.topicShield.shatterDamageBonus +
             (hasRelicEffect(run, catalog, 'stress_80_shatter_plus8') ? 8 : 0);
           enemy.statuses.stressTurns += 2;
+          noteImpact(battle, 'break', enemy.uid, Math.min(enemy.hp, bonusDmg));
           battle.damageThisTurn += Math.min(enemy.hp, bonusDmg);
           enemy.hp = Math.max(0, enemy.hp - bonusDmg);
           logBattle(
@@ -801,6 +804,7 @@ export function resolveBattleQuiz(
           }
           checkBattleVictory(run, battle, catalog);
         } else {
+          noteImpact(battle, 'crack', enemy.uid, Math.min(enemy.hp, 8));
           battle.damageThisTurn += Math.min(enemy.hp, 8);
           enemy.hp = Math.max(0, enemy.hp - 8);
           if (enemy.hp === 0) {
@@ -877,10 +881,12 @@ export function resolveEnemyTurn(
         const blocked = Math.min(battle.playerBuffer, dmg);
         battle.playerBuffer -= blocked;
         const hpLoss = dmg - blocked;
+        if (run.hp > 0) noteImpact(battle, 'retaliation', enemy.uid, Math.min(run.hp, hpLoss), blocked);
         run.hp = Math.max(0, run.hp - hpLoss);
       }
       logBattle(battle, `${enemy.name} 施放【${move.name}】！`);
     } else {
+      noteImpact(battle, 'brace', enemy.uid);
       logBattle(battle, `${enemy.name} 施放【${move.name}】。`);
     }
 
@@ -902,6 +908,7 @@ export function resolveEnemyTurn(
     // End-of-enemy-turn turbulence DoT
     if (enemy.statuses.turbulence > 0 || enemy.statuses.decay > 0) {
       const tick = ongoingDamage(enemy);
+      if (tick) noteImpact(battle, 'ongoing', enemy.uid, Math.min(enemy.hp, tick));
       enemy.hp = Math.max(0, enemy.hp - tick);
       enemy.statuses.decay = remainingDecay(enemy.statuses.decay);
       enemy.statuses.turbulence = Math.max(0, enemy.statuses.turbulence - 1);

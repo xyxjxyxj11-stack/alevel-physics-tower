@@ -1,0 +1,365 @@
+import type { PhysicsBaseUnitId, EnemyInstance } from '../core/types.js';
+import type { TeamSession } from '../core/team.js';
+import { Paint, unitIndex } from './paint.js';
+import type { Beat, Clip } from './vfx.js';
+import { robot, monster, fistPoint } from './fighters.js';
+import {
+  amount,
+  beam,
+  burst,
+  clamp,
+  dust,
+  ease,
+  focus,
+  glow,
+  palettes,
+  shield,
+  wake,
+} from './strike-art.js';
+
+const RED = palettes[3],
+  BLUE = palettes[4],
+  LIME = palettes[5];
+const TAU = 2 * Math.PI;
+function latest<T>(list: T[], matches: (item: T) => boolean): T | undefined {
+  for (let i = list.length - 1; i >= 0; i--) if (matches(list[i]!)) return list[i];
+}
+
+// A single move has a pull-back, acceleration, held contact, and a longer return.
+// Pause the pose for a few frames at contact without stopping input or the quiz.
+function motion(start: number, at: number, end: number, age: number, heavy: boolean, reduced: boolean) {
+  const t = age - at,
+    span = at - start;
+  const wind = ease((age - start) / (span * 0.55)) * (1 - ease((t + span * 0.45) / (span * 0.45)));
+  const rush = ease((t + span * 0.48) / (span * 0.48));
+  const back = ease((age - end - (heavy ? 0.09 : 0.052)) / (heavy ? 0.25 : 0.207));
+  const travel = rush * (1 - back);
+  return {
+    wind: reduced ? 0 : wind,
+    travel: reduced ? 0 : travel,
+    jab: reduced ? 0 : ease((t + 0.073) / 0.073) * (1 - ease((age - end - 0.055) / 0.163)),
+    lift: reduced ? 0 : Math.sin(Math.PI * rush) + 0.6 * Math.sin(Math.PI * back),
+  };
+}
+function reaction(h: Beat | undefined, age: number, reduced: boolean) {
+  const t = h ? age - h.at : -1;
+  const ko = h?.lethal && t >= 0 ? clamp(t / 0.39) : 0;
+  const bump =
+    !h || t < 0 || reduced
+      ? 0
+      : (1 - ease((t - 0.064) / 0.23)) * (0.69 + 0.31 * ease(t / 0.058)) * h.power;
+  const recoil = h?.lost ? bump : 0;
+  const kick = reduced ? 0 : recoil + (ko ? ko * 0.96 : 0);
+  return {
+    kick,
+    bump,
+    fall: reduced ? 0 : ko,
+    alpha: 1 - ease((ko - 0.49) / 0.51),
+    flash: t >= 0 ? clamp(1 - t / 0.12) : 0,
+  };
+}
+function shadow(p: Paint, x: number, y: number, w: number) {
+  const c = p.c;
+  c.save();
+  c.translate(x, y);
+  c.scale(1, 0.19);
+  p.dot(0, 0, w, '#02091d9e');
+  c.restore();
+}
+function renderActor(
+  p: Paint,
+  x: number,
+  y: number,
+  angle: number,
+  scaleX: number,
+  scaleY: number,
+  alpha: number,
+  flash: number,
+  paint: () => void,
+) {
+  if (alpha <= 0) return;
+  const c = p.c;
+  c.save();
+  c.globalAlpha *= alpha;
+  c.translate(x, y);
+  c.rotate(angle);
+  c.scale(scaleX, scaleY);
+  paint();
+  if (flash > 0.02) {
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha *= flash * 0.8;
+    paint();
+  }
+  c.restore();
+}
+
+export function drawDuel(
+  p: Paint,
+  clip: Clip | undefined,
+  units: PhysicsBaseUnitId[],
+  team: TeamSession | null | undefined,
+  enemies: EnemyInstance[],
+  buffer: number,
+  region: number,
+  top: number,
+  height: number,
+) {
+  const { c, time } = p,
+    age = clip?.age ?? 0,
+    beats = clip?.beats ?? [];
+  const reduced = clip?.reduced ?? false;
+  const base = top + height * 0.84,
+    size = Math.min(134, height * 0.55);
+  const heroX = team ? 100 : 82;
+  const ally = clip?.team?.active ?? team?.active;
+  const id = team ? unitIndex(units[ally ? units.length - 1 : 0]!) : region;
+  const mateId = unitIndex(units[ally ? 0 : units.length - 1]!);
+  const unit = clip?.unit ?? id,
+    pal = palettes[unit]!;
+  const charged = !!clip?.charged;
+  const inbound = beats.filter((b) => b.kind === 'retaliation');
+  const outgoing = beats.filter((b) => b.kind === 'strike' || b.kind === 'break' || b.kind === 'crack');
+  const primary = outgoing[0],
+    last = outgoing[outgoing.length - 1];
+  const targets = enemies.map((enemy, i) => {
+    const x = enemies.length === 2 ? 215 + i * 142 : 324;
+    const boss = enemy.tier === 'boss',
+      elite = enemy.tier === 'elite';
+    const s = Math.min(height * 0.57, boss ? 162 : elite ? 116 : 86);
+    return { enemy, x, s, boss, elite, tx: x - s * 0.21, ty: base - s * 0.48 };
+  });
+  const aim = targets.find((t) => t.enemy.uid === primary?.enemy);
+  const body = latest(inbound, (h) => h.at <= age);
+  const recoil = reaction(body, age, reduced);
+  const parry = body?.blocked ? recoil.bump : 0;
+  const swing = motion(0, primary?.at ?? 1, last?.at ?? 1, age, charged, reduced || !primary);
+  const { wind, travel, jab, lift } = swing;
+  const multi = outgoing.length > 1;
+  const rear = !!aim && targets.length === 2 && aim === targets[1];
+  const ranged =
+    rear || multi || (charged && unit !== 0) || primary?.kind === 'break' || primary?.kind === 'crack';
+  const hand = fistPoint(id, size, wind, jab, ranged);
+  const reach = fistPoint(id, size, 0, 1, ranged);
+  const targetX = aim ? aim.tx - reach.x - heroX : 0;
+  const dx = (ranged ? Math.min(targetX, 30) : targetX) * travel;
+  const dy = !ranged && aim ? (aim.ty - base - reach.y) * travel : 0;
+  const hx = heroX + dx - 14 * wind - 19 * recoil.kick - 6 * parry;
+  const hy = base + dy - (charged ? 18 : 11) * lift - 8 * recoil.kick + recoil.fall ** 2 * 23;
+  const fists = { x: hx + hand.x, y: hy + hand.y };
+  const recent = latest(beats, (b) => b.at <= age);
+  const elapsed = recent ? age - recent.at : 1;
+  const weight = recent && recent.kind !== 'brace' && recent.kind !== 'ongoing' ? recent.power : 0;
+  const shake = reduced ? 0 : weight * 3.7 * (1 - clamp(elapsed / 0.156)) ** 2;
+  const side = recent?.kind === 'retaliation' ? -1 : 1;
+  c.save();
+  c.beginPath();
+  c.rect(0, top, 430, height);
+  c.clip();
+  c.translate(shake * side * Math.cos(elapsed * 118), -shake * 0.58 * Math.cos(elapsed * 90));
+  p.stage(region, top, height);
+  if (!reduced && clip) {
+    const shade = clamp(
+      (charged ? 0.28 : 0.14) * wind + weight * 0.21 * (1 - ease((elapsed - 0.035) / 0.186)),
+    );
+    if (shade > 0) {
+      c.fillStyle = 'rgba(5,5,27,' + shade + ')';
+      c.fillRect(-6, top, 442, height);
+    }
+  }
+  if (team) {
+    const aid = clip?.aid && !reduced ? Math.sin(Math.PI * clamp(age / 0.34)) : 0;
+    shadow(p, 42, base - 4, size * 0.22);
+    renderActor(p, 42, base - 2 - aid * 5, 0.1 * aid, 1, 1, 1, 0, () =>
+      robot(p, mateId === id ? (id + 1) % 3 : mateId, size * 0.63, 0, aid, 0, 0),
+    );
+    if (aid) beam(p, 60, base - 30, heroX, base - 51, 1, age, aid * 0.7);
+  }
+
+  const hero = () => {
+    const block = clip?.guard && !reduced ? ease(age / 0.09) * (1 - ease((age - 0.12) / 0.24)) : 0;
+    const brace = clamp(block + parry);
+    const bob = (1 - clamp(travel + wind + recoil.bump)) * Math.sin(time * 2.8 + id) * 1.4;
+    shadow(p, hx + 5, base - 2, size * 0.36);
+    if (primary && !reduced) {
+      dust(p, heroX + 4, base - 6, -1, age - primary.at * 0.55);
+      if (!ranged && dx > 4) {
+        const trail = clamp((age - primary.at * 0.56) * 18) * clamp((primary.at + 0.151 - age) * 7);
+        wake(p, hx + 20, hy - size * 0.365, dx + 50, trail, pal);
+        if (trail > 0.03)
+          for (let k = 2; k >= 1; k--)
+            renderActor(p, hx - dx * 0.21 * k, hy + k * 3, 0, 1, 1, trail * (0.29 - 0.073 * k), 0, () =>
+              robot(p, id, size, 0, jab, 0, 0),
+            );
+      }
+    }
+    const draw = () => robot(p, id, size, wind, jab, recoil.kick, brace, ranged);
+    renderActor(
+      p,
+      hx,
+      hy + bob,
+      -recoil.fall * 0.67,
+      1 + 0.07 * wind - 0.07 * recoil.bump,
+      1 - 0.09 * wind + 0.035 * recoil.bump,
+      recoil.alpha,
+      reduced ? 0 : recoil.flash,
+      draw,
+    );
+    const middle = hy - size * 0.409;
+    if (buffer > 0 || parry || block > 0)
+      shield(p, hx + 5, middle, size * 0.51 + brace * 4, '#77e7ff', brace);
+    if (clip && !beats.length) {
+      const u = clamp(age / 0.36);
+      if (!reduced) {
+        const ink = clip.guard ? BLUE : LIME;
+        glow(p, hx, middle, size * 0.52, ink[0], Math.sin(u * Math.PI) * 0.57);
+        c.save();
+        c.globalAlpha *= 1 - u;
+        p.dot(hx, middle, size * (0.22 + u * 0.44), '#ffffff00', ink[1], 3 * (1 - u));
+        c.restore();
+      }
+    }
+    if (primary && wind > 0.02) focus(p, fists.x + 3, fists.y, wind * (charged ? 1 : 0.6), pal);
+  };
+
+  const foes = () => {
+    for (const [i, { x, s, enemy: e, boss, elite }] of targets.entries()) {
+      const own = beats.filter((h) => h.enemy === e.uid);
+      const attacks = own.filter((h) => h.kind === 'retaliation');
+      const first = attacks[0],
+        end = attacks[attacks.length - 1];
+      const brace = own.find((h) => h.kind === 'brace');
+      const buff = brace && !reduced ? Math.sin(clamp((age - brace.at + 0.13) / 0.375) * Math.PI) : 0;
+      const hit = latest(own, (h) => h.at <= age && h.kind !== 'retaliation' && h.kind !== 'brace');
+      const hurt = reaction(hit, age, reduced);
+      const move = motion(
+        Math.max(0, (first?.at ?? 0) - 0.245),
+        first?.at ?? 1,
+        end?.at ?? 1,
+        age,
+        boss || elite,
+        reduced || !first,
+      );
+      const cast = region !== 0 && (boss || elite || /spark|heat_leak|phantom|wisp|rad$/.test(e.defId));
+      const guard = buffer || body?.blocked;
+      const target = heroX + size * (guard ? 0.51 : 0.285);
+      const close = target + s * (boss ? 0.59 : 0.32);
+      const pulse = attacks.reduce((v, h) => Math.max(v, 1 - clamp(Math.abs(age - h.at) / 0.081)), 0);
+      const shift = (cast ? 20 : Math.max(0, x - close)) * move.travel;
+      const ox =
+        x -
+        shift +
+        move.wind * 14 +
+        hurt.kick * (boss ? 11 : 18) +
+        (reduced ? 0 : move.jab * (1 - pulse) * 10);
+      const jump = move.lift * (boss ? 12 : elite ? 25 : 21);
+      const offset = Math.sin(time * 2.3 + i) * 1.7 * (1 - clamp(move.travel + hurt.kick));
+      const oy =
+        base + offset - jump - 6 * move.travel - 11 * hurt.kick + 32 * hurt.fall ** 2 - 10 * buff;
+      const angle =
+        move.wind * 0.19 - (cast ? 0 : 0.21) * move.travel + hurt.kick * 0.174 + hurt.fall * 0.65;
+      const color = cast ? palettes[region]! : RED;
+      const sparkX = ox - (boss ? 0.035 : 0.21) * s,
+        sparkY = oy - s * 0.46;
+      shadow(p, ox, base - 3, s * 0.34);
+      if (first && !reduced) {
+        if (move.wind > 0) focus(p, sparkX, sparkY, move.wind, color);
+        if (!cast) {
+          const trail = clamp((age - first.at + 0.104) * 16) * clamp((first.at + 0.135 - age) * 9);
+          wake(p, ox, oy - s * 0.45, -shift - 15, trail, RED);
+          dust(p, x - 8, base - 3, 1, age - first.at + 0.112);
+        }
+      }
+      const spin = move.wind * 0.29 - (first ? ease((age - first.at + 0.1) / 0.285) * TAU : 0);
+      renderActor(
+        p,
+        ox,
+        oy,
+        angle,
+        1 + move.wind * 0.14 - hurt.bump * 0.105 + 0.04 * buff,
+        1 - move.wind * 0.18 + 0.065 * hurt.bump + 0.045 * buff,
+        hurt.alpha,
+        reduced ? 0 : hurt.flash,
+        () => monster(p, e, region, s, move.wind, move.jab, reduced ? 0 : spin),
+      );
+      if (e.topicShield && !e.topicShield.shattered && hurt.alpha > 0)
+        shield(p, ox, oy - s * 0.46, s * 0.52, '#dfbdff', hurt.bump);
+      if (buff > 0) {
+        glow(p, sparkX, sparkY, s * 0.68, BLUE[0], buff * 0.8);
+        shield(p, ox, oy - s * 0.46, s * 0.52, '#85efff', buff);
+      }
+      if (!reduced && first && cast) {
+        const a = age - first.at;
+        beam(
+          p,
+          sparkX,
+          sparkY,
+          sparkX + (target - sparkX) * ease((a + 0.069) / 0.069),
+          base - size * 0.411,
+          region,
+          age,
+          ease((a + 0.069) / 0.06) * (1 - ease((age - end!.at - 0.052) / 0.13)) * (0.7 + 0.3 * pulse),
+        );
+      }
+    }
+  };
+  if (inbound.length) {
+    hero();
+    foes();
+  } else {
+    foes();
+    hero();
+  }
+  if (clip && !reduced) {
+    for (const h of beats) {
+      const heroHit = h.kind === 'retaliation';
+      const mark = targets.find((t) => t.enemy.uid === h.enemy);
+      if (!mark || h.kind === 'brace') continue;
+      const t = age - h.at;
+      const x = heroHit ? heroX + size * (h.blocked ? 0.5 : 0.285) : mark.tx;
+      const y = heroHit ? base - size * 0.405 : mark.ty;
+      const ink = h.kind === 'ongoing' ? LIME : h.blocked && !h.lost ? BLUE : heroHit ? RED : pal;
+      if (!heroHit && h.kind !== 'ongoing' && ranged && t > -0.09 && t < 0.16) {
+        const power = ease((t + 0.09) / 0.08) * (1 - ease((t - 0.055) / 0.105));
+        const endX = fists.x + (x - fists.x) * ease((t + 0.084) / 0.084);
+        if (unit > 0)
+          beam(
+            p,
+            fists.x,
+            fists.y,
+            endX,
+            y,
+            unit,
+            t,
+            power,
+            targets[1] === mark ? Math.min(65, height * 0.18) : 0,
+          );
+        else {
+          wake(p, endX, y, endX - fists.x, power, pal);
+          glow(p, endX, y, 24, pal[0], power);
+          p.dot(endX, y, 6 * power, '#ffffde', pal[1], 1.8);
+        }
+      }
+      burst(p, x, y, h, t, ink, heroHit ? -1 : 1);
+    }
+  }
+  c.restore();
+  // Keep combat text and input targets outside the camera transform.
+  if (!clip) return;
+  if (clip.guard)
+    amount(p, heroX + 6, base - size * 0.79, '+' + clip.guard, '#9ffaff', 20, age - 0.08, reduced);
+  for (const h of beats) {
+    const t = age - h.at,
+      heroHit = h.kind === 'retaliation',
+      mark = targets.find((m) => m.enemy.uid === h.enemy);
+    if (!mark || t < 0 || t > 0.445) continue;
+    const x = heroHit
+      ? heroX + 13 + (h.index - (h.count - 1) / 2) * Math.min(47, 126 / Math.max(1, h.count - 1))
+      : mark.x;
+    const y = Math.max(top + 101, base - (heroHit ? size * 0.8 : mark.s * 0.88) - 9);
+    const ink = h.kind === 'ongoing' ? '#a0ffc9' : heroHit ? '#ff8970' : '#ffe385';
+    if (h.lost)
+      amount(p, x, y, '−' + h.lost, ink, h.count > 1 ? 20 : charged || h.lethal ? 28 : 24, t, reduced);
+    if (h.blocked)
+      amount(p, x, y + (h.lost ? 25 : 0), '盾' + h.blocked, '#98edff', h.lost ? 14 : 17, t, reduced);
+  }
+}

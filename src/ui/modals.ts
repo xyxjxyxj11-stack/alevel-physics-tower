@@ -54,30 +54,31 @@ function quizBase(p: Paint, q: Question, title: string, subtitle: string) {
   p.c.fillRect(0, 0, 430, p.h);
   p.rect(10, top, 410, p.h - top - 13, C.bg, '#547596', 18);
   p.label(title, 27, top + 30, 19, C.ink, 700, 'left', 287);
-  p.label(subtitle, 27, top + 57, 13, C.soft, 500, 'left', 370);
+  if (subtitle) p.label(subtitle, 27, top + 57, 13, C.soft, 500, 'left', 370);
+  const contentTop = subtitle ? top : top - 24;
   const code = getUnitModeMeta(inferBaseUnitFromTopic(q.topic)).code;
-  p.tag(code, 26, top + 83, 70);
-  p.label(TOPIC_LABELS[q.topic], 106, top + 96, 13.5, C.soft, 600, 'left', 221);
+  p.tag(code, 26, contentTop + 83, 70);
+  p.label(TOPIC_LABELS[q.topic], 106, contentTop + 96, 13.5, C.soft, 600, 'left', 221);
   p.label(
     '★'.repeat(q.difficulty) + '☆'.repeat(3 - q.difficulty),
     400,
-    top + 96,
+    contentTop + 96,
     14,
     C.gold,
     700,
     'right',
     62,
   );
-  return top;
+  return { top, contentTop };
 }
 export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
   const q = s.question;
-  const top = quizBase(p, q, s.title, s.subtitle);
+  const { top: titleTop, contentTop: top } = quizBase(p, q, s.title, s.subtitle);
   const urgent = s.remainingSec < 6;
   p.label(
     Math.ceil(s.remainingSec) + ' s',
     398,
-    top + 30,
+    titleTop + 30,
     20,
     urgent ? C.red : C.teal,
     800,
@@ -202,28 +203,19 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
     });
   }
   if (s.relay || s.watched)
-    p.button(
-      s.watched ? '队友正在作答' : '交给队友 · 倒计时继续',
-      24,
-      p.h - 70,
-      382,
-      41,
-      s.relay,
-      C.violet,
-      14,
-    );
+    p.button(s.watched ? '队友作答中' : '交给队友', 24, p.h - 70, 382, 41, s.relay, C.violet, 14);
 }
 
 export function renderFeedback(p: Paint, fb: QuizFeedbackUiState) {
   const q = fb.question;
   const col = fb.result.correct ? C.teal : C.red;
-  const top = quizBase(
+  const { top: titleTop, contentTop: top } = quizBase(
     p,
     q,
     fb.title,
-    fb.submitted ? '你的答案　' + fb.submitted : '核对答案，回顾关键步骤',
+    fb.submitted ? '你的答案　' + fb.submitted : '',
   );
-  p.tag(fb.result.correct ? '正确' : '待复习', 327, top + 16, 73, col, 28);
+  p.tag(fb.result.correct ? '正确' : '待复习', 327, titleTop + 16, 73, col, 28);
   const promptLines = p.para(q.prompt, 29, top + 132, 371, 15.5, C.ink, 22, 5, 600);
   const y = top + 144 + promptLines;
   p.rect(24, y, 382, 94, C.panel, C.line);

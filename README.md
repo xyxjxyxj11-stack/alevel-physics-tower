@@ -13,7 +13,7 @@
 
 ## 版本、进度和使用边界
 
-[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/) 和 [v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
+[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/) 和 [v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
 
 v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版本保存。首次读取各单元时复制可识别的旧错题，沿用兼容的个人偏好，保留原始记录。原版的未完成局可在原设备和浏览器打开原版网址继续。清理本地网站数据会丢失进度。局域网、公开网址和本地文件使用不同的浏览器存储空间。
 
@@ -26,6 +26,7 @@ v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版
 - [U1 力学与材料](docs/WPH11-题库审核清单.md)
 - [U4 进阶力学、场与粒子](docs/WPH14-题库审核清单.md)
 - [U5 热学、核物理、引力、振动与宇宙学](docs/WPH15-题库审核清单.md)
+- v2.1.1 精简答题、接力和错题本界面，保留 v2.1.0 的规则和存档。
 - [v2.1.0 闪电牌、机制说明与验收数据](docs/闪电牌-v2.1.0.md)
 - [v2.0.1 蓄力答题与验收数据](docs/蓄力答题-v2.0.1.md)
 - [v2.0.0 改版记录和验收数据](docs/V2验收.md)

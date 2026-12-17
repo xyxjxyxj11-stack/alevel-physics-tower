@@ -113,6 +113,8 @@ const marked = (p, text) => p.evaluate((s) => window.qaText.some((t) => t.includ
       await tap(p, '返回');
       await tap(p, '答题蓄力');
       assert.equal((await read(p)).popup, undefined);
+      assert.equal(await p.evaluate(() => window.__WPH11_APP__.activeQuiz.subtitle), '');
+      assert.equal(await marked(p, '答错仍按基础效果'), false);
       assert(!(await read(p)).zones.includes('机制'));
       await p.close();
       console.log(

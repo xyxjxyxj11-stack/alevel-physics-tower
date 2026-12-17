@@ -1254,36 +1254,30 @@ export class PhysicsTowerGameApp {
       cat = getCatalogForUnit(r.unitId);
     const shield = pending.purpose === 'topic_shield',
       q = pending.question;
-    this.quiz(
-      q,
-      shield ? '破解考点护盾' : '答题蓄力',
-      shield ? '免费削去一层，最后一层触发共振与易伤' : '答对获得额外效果，答错仍按基础效果出牌',
-      pending.timeLimitSec,
-      (sub) => {
-        const result = withRunRng(r, (rng) =>
-          resolveBattleQuiz(r, sub, cat, rng, (question, summary) =>
-            recordWrongQuestionToStorage(question, summary),
-          ),
-        );
-        const remaining = r.battle!.enemies.find((e) => e.uid === pending.targetEnemyUid)?.topicShield
-          ?.chargesRemaining;
-        const title = shield
-          ? result.correct
-            ? remaining
-              ? '护盾还剩 ' + remaining + ' 层'
-              : '护盾击碎 · 共振'
-            : '本轮未破盾'
-          : result.correct
-            ? r.battle!.quizStreak > 1
-              ? '蓄力成功 · 连对 ' + r.battle!.quizStreak + ' 题'
-              : '蓄力成功'
-            : '已打出基础效果';
-        if (shield && result.correct && !remaining) sound.playShieldBreak();
-        this.selectedHandCardUid = null;
-        saveActiveRun(r);
-        this.feedback(q, sub, title, () => this.animate(r));
-      },
-    );
+    this.quiz(q, shield ? '破解考点护盾' : '答题蓄力', '', pending.timeLimitSec, (sub) => {
+      const result = withRunRng(r, (rng) =>
+        resolveBattleQuiz(r, sub, cat, rng, (question, summary) =>
+          recordWrongQuestionToStorage(question, summary),
+        ),
+      );
+      const remaining = r.battle!.enemies.find((e) => e.uid === pending.targetEnemyUid)?.topicShield
+        ?.chargesRemaining;
+      const title = shield
+        ? result.correct
+          ? remaining
+            ? '护盾还剩 ' + remaining + ' 层'
+            : '护盾击碎 · 共振'
+          : '本轮未破盾'
+        : result.correct
+          ? r.battle!.quizStreak > 1
+            ? '蓄力成功 · 连对 ' + r.battle!.quizStreak + ' 题'
+            : '蓄力成功'
+          : '已打出基础效果';
+      if (shield && result.correct && !remaining) sound.playShieldBreak();
+      this.selectedHandCardUid = null;
+      saveActiveRun(r);
+      this.feedback(q, sub, title, () => this.animate(r));
+    });
   }
   private feedback(q: Question, sub: QuizSubmission, title: string, after?: Tap) {
     const result = validateQuizSubmission(q, sub);
@@ -1514,7 +1508,7 @@ export class PhysicsTowerGameApp {
             this.quiz(
               q,
               fromNotebook ? '营地 · 错题再练' : '营地 · 巩固训练',
-              '完成后消耗本次整备机会',
+              '',
               q.kind === 'numeric' ? 45 : 28,
               (sub) => {
                 const result = validateQuizSubmission(q, sub);
@@ -1838,14 +1832,11 @@ export class PhysicsTowerGameApp {
         q = pend.question;
       this.quiz(
         q,
-        ROLES[actor] + ' · ' + (pend.purpose === 'topic_shield' ? '破盾' : '蓄力'),
-        actor !== t.active
-          ? '已交接，沿用本题的倒计时'
-          : t.synergy < 3
-            ? '答对增加协作点，队友可用来支援'
-            : pend.purpose === 'charge_card'
-              ? '协作点已满，答对仍能强化这张牌'
-              : '协作点已满，答对仍能削去一层护盾',
+        ROLES[actor] +
+          (actor !== t.active ? '接力' : '') +
+          ' · ' +
+          (pend.purpose === 'topic_shield' ? '破盾' : '蓄力'),
+        '',
         pend.timeLimitSec,
         (sub) => ctrl.act({ type: 'answer', answer: sub }),
       );
@@ -2039,16 +2030,6 @@ export class PhysicsTowerGameApp {
   }
   private notebook(p: Paint) {
     const y = this.header(p, '错题本　·　' + this.selectedUnit);
-    p.para(
-      '先独立作答，再看解析。改对后隔日再测一次。计算题会换数值，选择题会换顺序。',
-      18,
-      y + 16,
-      394,
-      14,
-      C.soft,
-      21,
-      2,
-    );
     const list = this.wrongList;
     if (!list.length) {
       p.tile(15, 139, p.h * 0.3, 152, false, 32);
@@ -2058,10 +2039,10 @@ export class PhysicsTowerGameApp {
     }
     const count = 3,
       pages = Math.ceil(list.length / count);
-    const slot = (p.h - y - 154) / count;
+    const slot = (p.h - y - 96) / count;
     list.slice(this.wrongBookPage * count, (this.wrongBookPage + 1) * count).forEach((item, i) => {
       const q = item.question,
-        Y = y + 70 + i * slot;
+        Y = y + 12 + i * slot;
       p.rect(16, Y, 398, slot - 12, C.panel, C.line);
       p.tag(
         item.mastered ? '已掌握' : item.correctedOn ? '待隔日复测' : '待订正',
@@ -2092,7 +2073,7 @@ export class PhysicsTowerGameApp {
         39,
         () => {
           const test = makeReviewQuestion(q, new SeededRng(Date.now()));
-          this.quiz(test, '独立复测', '先作答，再核对解析', q.kind === 'numeric' ? 60 : 40, (sub) => {
+          this.quiz(test, '错题复测', '', q.kind === 'numeric' ? 60 : 40, (sub) => {
             const ok = validateQuizSubmission(test, sub).correct;
             const mastered = ok && recordReviewSuccess(test);
             if (!ok) recordWrongQuestionToStorage(test, formatSubmissionSummary(test, sub));

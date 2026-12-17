@@ -51,6 +51,9 @@ async function step(p, s, k) {
     return;
   }
   if (s.quiz) {
+    if (s.phase === 'battle') {
+      assert.equal(await p.evaluate(() => window.__WPH11_APP__.activeQuiz.subtitle), '');
+    }
     await take(p, 'quiz-' + s.quiz.kind);
     if (team && !used.has('handoff') && s.zones.some((v) => v.includes('交给队友'))) {
       await tap(p, /交给队友/);

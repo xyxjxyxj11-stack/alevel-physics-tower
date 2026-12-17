@@ -173,14 +173,19 @@
     "rarity": "common",
     "topic": "u5_oscillations",
     "physicsNote": "临界阻尼以最短时间无超调归零，迅速瓦解敌方周期攻势。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 2,
       "description": "伤害13，平衡位再+3，虚弱2回合",
       "baseEffects": [
         { "type": "phase_strike", "value": 13 },
         { "type": "apply_damping", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "buffer", "value": 3 }
+      ],
+      "chargeHint": "答对追加 伤害9，护盾+3"
     },
     "upgraded": {
       "cost": 2,
@@ -188,7 +193,12 @@
       "baseEffects": [
         { "type": "phase_strike", "value": 16 },
         { "type": "apply_damping", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 12 },
+        { "type": "buffer", "value": 5 }
+      ],
+      "chargeHint": "答对追加 伤害12，护盾+5"
     }
   },
   {
@@ -301,14 +311,19 @@
     "rarity": "common",
     "topic": "u5_oscillations",
     "physicsNote": "建筑阻尼器利用延性金属塑性屈服耗散地震共振机械能。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "护盾+7，端点再+3，虚弱1回合",
       "baseEffects": [
         { "type": "phase_guard", "value": 7 },
         { "type": "apply_damping", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+5，减伤25%持续1回合"
     },
     "upgraded": {
       "cost": 1,
@@ -316,7 +331,12 @@
       "baseEffects": [
         { "type": "phase_guard", "value": 10 },
         { "type": "apply_damping", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+8，减伤25%持续1回合"
     }
   },
   {
@@ -429,14 +449,18 @@
     "rarity": "common",
     "topic": "u5_cosmology",
     "physicsNote": "由 Δλ/λ ≈ v/c 迅速锁定星系退行速度，零耗起手叠动量。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 0,
       "description": "伤害4，切换相位",
       "baseEffects": [
         { "type": "damage", "value": 4 },
         { "type": "shift_phase", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 4 }
+      ],
+      "chargeHint": "答对追加 伤害4"
     },
     "upgraded": {
       "cost": 0,
@@ -444,7 +468,11 @@
       "baseEffects": [
         { "type": "damage", "value": 7 },
         { "type": "shift_phase", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 6 }
+      ],
+      "chargeHint": "答对追加 伤害6"
     }
   },
   {
@@ -489,7 +517,7 @@
     "rarity": "uncommon",
     "topic": "u5_thermodynamics",
     "physicsNote": "真空夹层与镀银反射面阻断热传导与辐射，每回合稳固保留防护。",
-    "canCharge": false,
+    "canCharge": true,
     "grantsInertia": true,
     "base": {
       "cost": 1,
@@ -497,7 +525,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 6 },
         { "type": "shift_phase", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+6，减伤25%持续1回合"
     },
     "upgraded": {
       "cost": 1,
@@ -505,7 +538,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 9 },
         { "type": "shift_phase", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 9 },
+        { "type": "gain_cushion_turns", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+9，减伤25%持续1回合"
     }
   },
   {
@@ -585,7 +623,7 @@
     "rarity": "uncommon",
     "topic": "u5_gravity",
     "physicsNote": "引力势 V_grav = −GM/r 恒为负值，将积蓄的防护势阱一次释放为重击。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "护盾+3，造成护盾×1伤害，切换相位",
@@ -593,7 +631,12 @@
         { "type": "buffer", "value": 3 },
         { "type": "damage_from_buffer", "value": 1 },
         { "type": "shift_phase", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "buffer", "value": 4 }
+      ],
+      "chargeHint": "答对追加 伤害6，护盾+4"
     },
     "upgraded": {
       "cost": 1,
@@ -602,7 +645,12 @@
         { "type": "buffer", "value": 6 },
         { "type": "damage_from_buffer", "value": 1 },
         { "type": "shift_phase", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "buffer", "value": 6 }
+      ],
+      "chargeHint": "答对追加 伤害9，护盾+6"
     }
   },
   {
@@ -754,7 +802,7 @@
     "rarity": "uncommon",
     "topic": "u5_oscillations",
     "physicsNote": "小摆角下周期 T = 2π√(l/g) 与摆球质量和振幅均无关。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "伤害9，平衡位再+3，切换相位，抽1",
@@ -762,7 +810,12 @@
         { "type": "phase_strike", "value": 9 },
         { "type": "shift_phase", "value": 1 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "buffer", "value": 3 }
+      ],
+      "chargeHint": "答对追加 伤害6，护盾+3"
     },
     "upgraded": {
       "cost": 1,
@@ -771,7 +824,12 @@
         { "type": "phase_strike", "value": 12 },
         { "type": "shift_phase", "value": 1 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "buffer", "value": 5 }
+      ],
+      "chargeHint": "答对追加 伤害9，护盾+5"
     }
   },
   {
@@ -886,7 +944,7 @@
     "rarity": "rare",
     "topic": "u5_nuclear",
     "physicsNote": "⁵⁶Fe 位于每核子结合能曲线最高峰，核结构极端稳固。",
-    "canCharge": false,
+    "canCharge": true,
     "grantsInertia": true,
     "base": {
       "cost": 2,
@@ -894,7 +952,12 @@
       "baseEffects": [
         { "type": "phase_guard", "value": 10 },
         { "type": "gain_cushion_turns", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "heal", "value": 3 }
+      ],
+      "chargeHint": "答对追加 护盾+10，回复3生命"
     },
     "upgraded": {
       "cost": 2,
@@ -902,7 +965,12 @@
       "baseEffects": [
         { "type": "phase_guard", "value": 13 },
         { "type": "gain_cushion_turns", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 13 },
+        { "type": "heal", "value": 5 }
+      ],
+      "chargeHint": "答对追加 护盾+13，回复5生命"
     }
   },
   {

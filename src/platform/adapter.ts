@@ -1,3 +1,4 @@
+import { rollTurnCharges } from '../core/battle-engine.js';
 import { RANKS, type Rank } from '../core/difficulty.js';
 import { getCatalogForUnit } from '../core/catalog.js';
 import { getDailyDateKey } from '../core/prng.js';
@@ -136,6 +137,9 @@ export function loadActiveRun(unitId: PhysicsUnitId = 'U1'): RunState | null {
   const run = storageGet<RunState | null>(activeRunKey(canonical), null);
   if (run && !run.unitId) {
     run.unitId = canonical;
+  }
+  if (run?.battle && !Array.isArray(run.battle.litCardUids)) {
+    rollTurnCharges(run, run.battle, getCatalogForUnit(canonical));
   }
   return run;
 }

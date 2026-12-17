@@ -1,5 +1,5 @@
 import { forecast, RANKS, type Rank } from '../src/core/difficulty.js';
-import { getCardDef, getCardStats } from '../src/core/battle-engine.js';
+import { canChargeCard, getCardDef, getCardStats } from '../src/core/battle-engine.js';
 import { getCatalogForUnit } from '../src/core/catalog.js';
 import { SeededRng } from '../src/core/prng.js';
 import {
@@ -57,14 +57,20 @@ export function duoBot(t: TeamSession, accuracy: number, rng: SeededRng, elite =
       else if (aid && t.synergy >= 1 && need >= 6) go({ type: 'aid', resource: 'guard' });
       else if (afford.length) {
         const { c, def } = afford[0]!;
-        go({ type: 'play', uid: c.uid, charge: !!accuracy && def.canCharge });
+        go({ type: 'play', uid: c.uid, charge: !!accuracy && canChargeCard(b, c, def) });
       } else go({ type: 'pass' });
     }
   }
   if (!moved) throw Error('Invalid simulation step: ' + t.save.moves.length);
 }
 
-export function runDuo(seed: string, unitId: PhysicsUnitId, rank: Rank, accuracy: number, elite = false) {
+export function runDuo(
+  seed: string,
+  unitId: PhysicsUnitId,
+  rank: Rank,
+  accuracy: number,
+  elite = false,
+) {
   const t = makeTeam({ unitId, seed, rank }),
     rng = new SeededRng(seed);
   while (t.phase !== 'defeat' && t.phase !== 'victory') duoBot(t, accuracy, rng, elite);

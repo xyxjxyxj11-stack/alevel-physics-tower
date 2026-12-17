@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getCatalogForUnit } from '../src/core/catalog.js';
 import {
+  canChargeCard,
   createBattleState,
   endPlayerTurn,
   getCardDef,
@@ -44,6 +45,7 @@ describe('战斗核心', () => {
       ]);
       const { run, b, target, rng } = fight('U1+U4+U5');
       b.hand = [{ uid: 'cast', defId: c.id, upgraded: false }];
+      b.litCardUids = ['cast'];
       const action = playCard(run, 'cast', c.canCharge, target.uid, cat, rng);
       expect(action.error, c.id).toBeUndefined();
       if (c.canCharge) {
@@ -107,12 +109,12 @@ describe('战斗核心', () => {
 
   it('allows another charge after a missed quiz and never consumes one card twice', () => {
     const { run, b, cat, target, rng } = fight('U4');
-    const card = b.hand.find((c) => getCardDef(cat, c.defId).canCharge)!;
+    const card = b.hand.find((c) => canChargeCard(b, c, getCardDef(cat, c.defId)))!;
     playCard(run, card.uid, true, target.uid, cat, rng);
     const q = b.pendingQuiz!.question;
     resolveBattleQuiz(run, { kind: q.kind, timedOut: true }, cat, rng);
     expect(playCard(run, card.uid, true, target.uid, cat, rng).error).toBeTruthy();
-    const next = b.hand.find((c) => getCardDef(cat, c.defId).canCharge)!;
+    const next = b.hand.find((c) => canChargeCard(b, c, getCardDef(cat, c.defId)))!;
     expect(playCard(run, next.uid, true, target.uid, cat, rng).startedQuiz).toBe(true);
     expect(playCard(run, next.uid, false, target.uid, cat, rng).error).toBeTruthy();
     resolveBattleQuiz(run, { kind: b.pendingQuiz!.question.kind, timedOut: true }, cat, rng);
@@ -156,7 +158,7 @@ describe('双人接力', () => {
     const t = makeTeam(config);
     teamStep(t, 0, { type: 'route', index: 0 });
     const b = t.players[0].battle!;
-    const uid = b.hand[0]!.uid;
+    const uid = b.hand.find((c) => b.litCardUids!.includes(c.uid))!.uid;
     teamStep(t, 0, { type: 'play', uid, charge: true });
     expect(teamStep(t, 0, { type: 'relay' })).toBe(true);
     expect(teamActor(t)).toBe(1);

@@ -1,6 +1,7 @@
 import { forecast, RANKS, type Rank } from '../src/core/difficulty.js';
 import { describe, expect, it } from 'vitest';
 import {
+  canChargeCard,
   endPlayerTurn,
   getCardDef,
   getCardStats,
@@ -151,7 +152,7 @@ function simulateFullRunBot(
             .filter((e) => e.hp > 0)
             .sort((e1, e2) => e1.hp - e2.hp)[0];
 
-          const wantCharge = useQuizzes && def.canCharge;
+          const wantCharge = useQuizzes && canChargeCard(b, chosen, def);
           const res = withRunRng(run, (rng) =>
             playCard(run, chosen.uid, wantCharge, target?.uid, catalog, rng),
           );
@@ -232,7 +233,8 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
     const n1 = getAvailableNextNodes(run)[0]!;
     enterMapNode(run, n1.id, DEFAULT_CATALOG);
     const b = run.battle!;
-    // Ensure Impulse Strike is in hand
+    // Force a lit copy of Impulse Strike for the wrong-answer test.
+    b.litCardUids!.push('TEST_CHARGE_C');
     b.hand.push({ uid: 'TEST_CHARGE_C', defId: 'card_impulse_strike', upgraded: false });
     const enemy = b.enemies[0]!;
     const hpBefore = enemy.hp;

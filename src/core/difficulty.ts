@@ -12,7 +12,7 @@ export const RULES = {
     attack: 0.93,
     timer: 32,
     score: 0.75,
-    hint: '答题时间更长 · 蓄力不限次',
+    hint: '选择题 32 秒 · 计算题加时',
   },
   standard: {
     name: '标准',
@@ -20,7 +20,7 @@ export const RULES = {
     attack: 1.23,
     timer: 17,
     score: 1,
-    hint: '敌人加强 · 蓄力不限次',
+    hint: '选择题 17 秒 · 计算题加时',
   },
   advanced: {
     name: '进阶',

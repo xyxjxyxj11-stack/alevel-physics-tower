@@ -44,7 +44,11 @@ describe('跨版本回归', () => {
     ctrl.start({ rank: 'study', unitId, seed: 'team-game-1' });
     ctrl.act({ type: 'route', index: 0 });
     const b = ctrl.session!.players[0].battle!;
-    ctrl.act({ type: 'play', uid: b.hand[0]!.uid, charge: true });
+    ctrl.act({
+      type: 'play',
+      uid: b.hand.find((c) => b.litCardUids!.includes(c.uid))!.uid,
+      charge: true,
+    });
     const deadline = ctrl.deadline;
     expect(deadline).toBeGreaterThan(Date.now());
     vi.setSystemTime(deadline + 1);

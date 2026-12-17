@@ -14,8 +14,8 @@ import {
 } from '../core/team.js';
 import { recordWrongQuestionToStorage, storageGet, storageSet } from '../platform/adapter.js';
 
-const KEY = 'ial_duo_save_v2_unlimited';
-const RULESET = 'charge-2.0.1';
+const KEY = 'ial_duo_save_v2_lightning';
+const RULESET = 'lightning-2.1.0';
 export class TeamController {
   public session: TeamSession | null = null;
   public wire: PeerWire | null = null;
@@ -26,7 +26,10 @@ export class TeamController {
   public disconnected = false;
   public onChange: (newGame: boolean, last?: TeamAction) => void = () => {};
   public report: (msg: string) => void = () => {};
-  public saved = storageGet<TeamSave | null>(KEY, storageGet('ial_duo_save_v2', null));
+  public saved = storageGet<TeamSave | null>(
+    KEY,
+    storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+  );
   private lastSync = 0;
 
   start(config: TeamConfig) {
@@ -83,8 +86,15 @@ export class TeamController {
         wire.lost = fail;
         const sendInit = () => {
           if (!this.session) return;
-          const { config, moves, legacyMoves } = this.session.save;
-          wire.send({ type: 'init', version: 2, config, rules: RULESET, legacyMoves });
+          const { config, moves, legacyMoves, preLightningMoves } = this.session.save;
+          wire.send({
+            type: 'init',
+            version: 2,
+            config,
+            rules: RULESET,
+            legacyMoves,
+            preLightningMoves,
+          });
           for (let i = 0; i < moves.length; i += 60)
             wire.send({ type: 'history', at: i, moves: moves.slice(i, i + 60) });
           wire.send({ type: 'ready', at: moves.length, remaining: this.remaining() });
@@ -117,7 +127,13 @@ export class TeamController {
             return;
           }
           if (msg.type === 'init' && msg.version === 2 && !this.session) {
-            restoring = { version: 2, config: msg.config, moves: [], legacyMoves: msg.legacyMoves };
+            restoring = {
+              version: 2,
+              config: msg.config,
+              moves: [],
+              legacyMoves: msg.legacyMoves,
+              preLightningMoves: msg.preLightningMoves,
+            };
             return;
           }
           if (
@@ -194,7 +210,13 @@ export class TeamController {
   private commit(seat: Seat, action: TeamAction) {
     if (!this.session || !teamStep(this.session, seat, action)) return false;
     this.update(false, action);
-    this.wire?.send({ type: 'commit', seat, action, at: this.revision - 1, remaining: this.remaining() });
+    this.wire?.send({
+      type: 'commit',
+      seat,
+      action,
+      at: this.revision - 1,
+      remaining: this.remaining(),
+    });
     return true;
   }
   private update(fresh: boolean, action?: TeamAction) {
@@ -214,7 +236,7 @@ export class TeamController {
     }
     if (t.phase === 'victory' || t.phase === 'defeat') {
       this.saved = null;
-      // Do not resurrect a previously imported v2.0.0 game on reload.
+      // Do not resurrect a previously imported v2.0.x game on reload.
       storageSet(KEY, null);
     } else {
       this.saved = t.save;

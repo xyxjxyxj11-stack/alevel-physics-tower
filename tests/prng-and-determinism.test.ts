@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endPlayerTurn, playCard, resolveBattleQuiz } from '../src/core/battle-engine.js';
+import { canChargeCard, getCardDef, endPlayerTurn, playCard, resolveBattleQuiz } from '../src/core/battle-engine.js';
 import { getCatalogForUnit } from '../src/core/catalog.js';
 import {
   createNewRun,
@@ -38,7 +38,7 @@ function simulateDeterministicTrace(seed: string, unitId: PhysicsUnitId = 'U1') 
     drawnHands.push(run.battle.hand.map((c) => `${c.defId}:${c.upgraded}`));
 
     const chargeCard = run.battle.hand.find((c) =>
-      catalog.cards.find((d) => d.id === c.defId)?.canCharge,
+      canChargeCard(run.battle!, c, getCardDef(catalog, c.defId)),
     );
     if (chargeCard) {
       withRunRng(run, (rng) =>

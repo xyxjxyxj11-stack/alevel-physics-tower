@@ -171,7 +171,7 @@
     "rarity": "common",
     "topic": "momentum",
     "physicsNote": "碰后共同运动，最大比例机械能耗散为形变与内能。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 2,
       "description": "伤害13，虚弱2回合，动量+2",
@@ -179,7 +179,12 @@
         { "type": "damage", "value": 13 },
         { "type": "apply_damping", "value": 2 },
         { "type": "gain_momentum", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "buffer", "value": 3 }
+      ],
+      "chargeHint": "答对追加 伤害8，护盾+3"
     },
     "upgraded": {
       "cost": 2,
@@ -188,7 +193,12 @@
         { "type": "damage", "value": 16 },
         { "type": "apply_damping", "value": 2 },
         { "type": "gain_momentum", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 11 },
+        { "type": "buffer", "value": 4 }
+      ],
+      "chargeHint": "答对追加 伤害11，护盾+4"
     }
   },
   {
@@ -266,7 +276,7 @@
     "rarity": "common",
     "topic": "forces_newton",
     "physicsNote": "将斜向力分解为水平 F cosθ 与竖直 F sinθ 独立求解。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "护盾+5，抽2，动量+1",
@@ -274,7 +284,12 @@
         { "type": "buffer", "value": 5 },
         { "type": "draw", "value": 2 },
         { "type": "gain_momentum", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 4 },
+        { "type": "gain_momentum", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+4，动量+1"
     },
     "upgraded": {
       "cost": 1,
@@ -283,7 +298,12 @@
         { "type": "buffer", "value": 8 },
         { "type": "draw", "value": 2 },
         { "type": "gain_momentum", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "gain_momentum", "value": 2 }
+      ],
+      "chargeHint": "答对追加 护盾+6，动量+2"
     }
   },
   {
@@ -361,14 +381,19 @@
     "rarity": "common",
     "topic": "fluids",
     "physicsNote": "平顺流线互不混杂，显著降低尾流压差阻力。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "获得 7 点缓冲层，对目标施加 1 回合阻尼耗散。",
       "baseEffects": [
         { "type": "buffer", "value": 7 },
         { "type": "apply_damping", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "gain_elastic_store", "value": 3 }
+      ],
+      "chargeHint": "答对追加 护盾+5，弹性储能+3"
     },
     "upgraded": {
       "cost": 1,
@@ -376,7 +401,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 10 },
         { "type": "apply_damping", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeHint": "答对追加 护盾+8，弹性储能+4"
     }
   },
   {
@@ -452,14 +482,18 @@
     "rarity": "common",
     "topic": "work_energy_power",
     "physicsNote": "零能耗快速做功脉冲 P = ΔW / Δt。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 0,
       "description": "造成 4 点伤害，获得 1 层动量。",
       "baseEffects": [
         { "type": "damage", "value": 4 },
         { "type": "gain_momentum", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 3 }
+      ],
+      "chargeHint": "答对追加 伤害3"
     },
     "upgraded": {
       "cost": 0,
@@ -467,7 +501,11 @@
       "baseEffects": [
         { "type": "damage", "value": 7 },
         { "type": "gain_momentum", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 5 }
+      ],
+      "chargeHint": "答对追加 伤害5"
     }
   },
   {
@@ -510,21 +548,31 @@
     "rarity": "uncommon",
     "topic": "forces_newton",
     "physicsNote": "牛顿第一定律：不受外力迫使时，保持原有防护稳态。",
-    "canCharge": false,
+    "canCharge": true,
     "grantsInertia": true,
     "base": {
       "cost": 1,
       "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 6 缓冲层。",
       "baseEffects": [
         { "type": "buffer", "value": 6 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeHint": "答对追加 护盾+5，弹性储能+4"
     },
     "upgraded": {
       "cost": 1,
       "description": "本场战斗每回合保留最多 8 点未消耗缓冲层；立即获 10 缓冲层。",
       "baseEffects": [
         { "type": "buffer", "value": 10 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ],
+      "chargeHint": "答对追加 护盾+8，弹性储能+6"
     }
   },
   {
@@ -637,14 +685,19 @@
     "rarity": "uncommon",
     "topic": "materials",
     "physicsNote": "将全身积蓄的弹性形变防护一次性转化为冲击动能。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "先获得 3 点缓冲层，再造成等同于你当前缓冲层的伤害。",
       "baseEffects": [
         { "type": "buffer", "value": 3 },
         { "type": "damage_from_buffer", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "gain_elastic_store", "value": 4 }
+      ],
+      "chargeHint": "答对追加 伤害6，弹性储能+4"
     },
     "upgraded": {
       "cost": 1,
@@ -652,7 +705,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 7 },
         { "type": "damage_from_buffer", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "gain_elastic_store", "value": 6 }
+      ],
+      "chargeHint": "答对追加 伤害9，弹性储能+6"
     }
   },
   {
@@ -798,7 +856,7 @@
     "rarity": "uncommon",
     "topic": "forces_newton",
     "physicsNote": "牛顿第三定律：喷射流体的作用力必伴随等大反向的反作用推力。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "伤害9，动量+2，抽1",
@@ -806,7 +864,12 @@
         { "type": "damage", "value": 9 },
         { "type": "gain_momentum", "value": 2 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 5 },
+        { "type": "gain_momentum", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害5，动量+1"
     },
     "upgraded": {
       "cost": 1,
@@ -815,7 +878,12 @@
         { "type": "damage", "value": 12 },
         { "type": "gain_momentum", "value": 2 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 8 },
+        { "type": "gain_momentum", "value": 2 }
+      ],
+      "chargeHint": "答对追加 伤害8，动量+2"
     }
   },
   {
@@ -825,14 +893,19 @@
     "rarity": "uncommon",
     "topic": "momentum",
     "physicsNote": "可控塑性溃缩区吸收碰撞动能并大幅延长制动时间 Δt。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 2,
       "description": "获得 13 点缓冲层与 2 回合延时缓冲（减伤 25%）。",
       "baseEffects": [
         { "type": "buffer", "value": 13 },
         { "type": "gain_cushion_turns", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 9 },
+        { "type": "gain_elastic_store", "value": 5 }
+      ],
+      "chargeHint": "答对追加 护盾+9，弹性储能+5"
     },
     "upgraded": {
       "cost": 2,
@@ -840,7 +913,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 17 },
         { "type": "gain_cushion_turns", "value": 3 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 12 },
+        { "type": "gain_elastic_store", "value": 7 }
+      ],
+      "chargeHint": "答对追加 护盾+12，弹性储能+7"
     }
   },
   {
@@ -1054,7 +1132,7 @@
     "rarity": "rare",
     "topic": "materials",
     "physicsNote": "并联等效劲度系数 k_total = k₁ + k₂，刚度与储能同步倍增。",
-    "canCharge": false,
+    "canCharge": true,
     "grantsInertia": true,
     "base": {
       "cost": 2,
@@ -1062,7 +1140,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 10 },
         { "type": "gain_elastic_store", "value": 8 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 10 },
+        { "type": "gain_elastic_store", "value": 8 }
+      ],
+      "chargeHint": "答对追加 护盾+10，弹性储能+8"
     },
     "upgraded": {
       "cost": 2,
@@ -1070,7 +1153,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 14 },
         { "type": "gain_elastic_store", "value": 12 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 14 },
+        { "type": "gain_elastic_store", "value": 10 }
+      ],
+      "chargeHint": "答对追加 护盾+14，弹性储能+10"
     }
   },
   {

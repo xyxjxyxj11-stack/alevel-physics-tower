@@ -44,6 +44,8 @@ export type TeamSave = {
   moves: TeamMove[];
   // The prefix imported from v2.0.0 retains its shuffle order on every replay.
   legacyMoves?: number;
+  // Only moves recorded before v2.1.0 can request a quiz without a lightning bolt.
+  preLightningMoves?: number;
 };
 export type TeamSession = {
   save: TeamSave;
@@ -103,7 +105,13 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
     return run;
   };
   return {
-    save: { version: 2, config: { unitId, seed, rank }, moves: [], legacyMoves: 0 },
+    save: {
+      version: 2,
+      config: { unitId, seed, rank },
+      moves: [],
+      legacyMoves: 0,
+      preLightningMoves: 0,
+    },
     players: [create(0), create(1)],
     stats: [emptyStats(), emptyStats()],
     stage: 0,
@@ -367,7 +375,15 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
       const target = b.enemies[0]!.uid;
       const result = withRunRng(p, (rng) =>
         action.type === 'play'
-          ? playCard(p, action.uid, action.charge, target, cat, rng)
+          ? playCard(
+              p,
+              action.uid,
+              action.charge,
+              target,
+              cat,
+              rng,
+              t.save.moves.length < (t.save.preLightningMoves ?? 0),
+            )
           : startTopicShieldQuiz(p, target, cat, rng),
       );
       if (result.error) return false;
@@ -387,8 +403,13 @@ export function resumeTeam(save: TeamSave): TeamSession {
     throw Error('队伍记录不兼容');
   const t = makeTeam(save.config);
   const legacy = save.legacyMoves ?? save.moves.length;
-  if (!Number.isInteger(legacy) || legacy < 0 || legacy > save.moves.length) throw Error('无效的回放范围');
+  if (!Number.isInteger(legacy) || legacy < 0 || legacy > save.moves.length)
+    throw Error('无效的回放范围');
+  const preLightning = save.preLightningMoves ?? save.moves.length;
+  if (!Number.isInteger(preLightning) || preLightning < legacy || preLightning > save.moves.length)
+    throw Error('无效的蓄力回放范围');
   t.save.legacyMoves = legacy;
+  t.save.preLightningMoves = preLightning;
   for (const { seat, action } of save.moves) {
     if (!teamStep(t, seat, action)) throw Error('组队记录无法还原');
   }

@@ -55,7 +55,7 @@ const { assert, launch, page, read, tap, shot, refresh, errs } = require('./comm
     await shot(host, 'desk-host');
     await tap(guest, /送 5 盾/);
     await sync();
-    await tap(host, /手牌 /);
+    await tap(host, /^手牌 .* · 可蓄力$/);
     await tap(host, '答题蓄力');
     await sync();
     const initial = await host.evaluate(() => window.__WPH11_APP__.team.deadline);

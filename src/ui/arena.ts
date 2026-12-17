@@ -1,9 +1,22 @@
 import { drawSprite } from '../assets/cc0-atlas.js';
-import { getCardDef, getCardStats, hasRelicEffect } from '../core/battle-engine.js';
+import {
+  canChargeCard,
+  getCardDef,
+  getCardStats,
+  hasFixedCharge,
+  hasRelicEffect,
+} from '../core/battle-engine.js';
 import { getCatalogForUnit } from '../core/catalog.js';
 import { bossTactic, forecast } from '../core/difficulty.js';
 import { ROLES, partner, type TeamSession } from '../core/team.js';
-import { inferBaseUnitFromTopic, parseUnitMode, type RunState } from '../core/types.js';
+import type { Mechanic } from './mechanics.js';
+import {
+  inferBaseUnitFromTopic,
+  parseUnitMode,
+  type EnemyInstance,
+  type RunState,
+} from '../core/types.js';
+import { shortCardText, shortBonusText } from './card-text.js';
 import { C, Paint, color, emblem, kind, unitIndex, type Tap } from './paint.js';
 import { getEnemySprite } from './sprite-map.js';
 import type { VfxManager } from './vfx.js';
@@ -24,6 +37,7 @@ export interface Arena {
   pass: Tap;
   aid: (resource: 'energy' | 'guard') => void;
   details: Tap;
+  explain: (enemy: EnemyInstance, topic?: Mechanic) => void;
   next: Tap;
 }
 export function drawArena(p: Paint, a: Arena) {
@@ -42,7 +56,7 @@ export function drawArena(p: Paint, a: Arena) {
   const buttonY = h - 65;
   const tileH = Math.min(145, Math.max(88, Math.round((h - top - 600) * 0.2) + 88));
   const cardsY = buttonY - tileH - 11;
-  const detailH = Math.min(161, Math.max(116, Math.round((h - top - 640) * 0.19) + 116));
+  const detailH = 109;
   const detailY = cardsY - detailH - 9;
   const energyY = detailY - 45;
   const aidY = energyY - (t ? 46 : 0);
@@ -148,20 +162,29 @@ export function drawArena(p: Paint, a: Arena) {
   const hint = tactic
     ? (tactic.met ? '✓ 已化解 · ' : '') + tactic.hint
     : foe.nextMove.name +
-      '　' +
-      (total > b.playerBuffer ? '预计失去 ' + (total - b.playerBuffer) + ' 生命' : '已挡住本轮攻击');
-  const tags: string[] = [];
-  if (units.includes('U1')) tags.push('动量 ' + ps.momentum);
-  if (units.includes('U4')) tags.push('电压 ' + ps.voltage + '/4');
+      (a.selectedHandCardUid ? '　预计失血 ' + Math.max(0, total - b.playerBuffer) : '');
+  const tags: [Mechanic, string][] = [];
+  if (units.includes('U1') || ps.momentum) tags.push(['动量', '动量 ' + ps.momentum]);
+  if (foe.statuses.decay) tags.push(['衰变', '衰变 ' + foe.statuses.decay]);
+  if (foe.statuses.turbulence) tags.push(['湍流', '湍流 ' + foe.statuses.turbulence]);
+  if (units.includes('U4')) tags.push(['电压', '电压 ' + ps.voltage + '/4']);
   if (units.includes('U5'))
-    tags.push(ps.phase === 'centre' ? '平衡位 · 攻+' + phaseBonus : '端点 · 盾+' + phaseBonus);
-  if (ps.elasticStore) tags.push('储能 ' + ps.elasticStore);
-  if (foe.statuses.stressTurns) tags.push('易伤 ' + foe.statuses.stressTurns);
-  if (ps.weakenedTurns) tags.push('虚弱');
+    tags.push(['相位', ps.phase === 'centre' ? '平衡位 +' + phaseBonus : '端点 +' + phaseBonus]);
+  if (ps.elasticStore) tags.push(['弹性储能', '储能 ' + ps.elasticStore]);
+  if (foe.statuses.stressTurns) tags.push(['易伤', '易伤 ' + foe.statuses.stressTurns]);
+  if (ps.weakenedTurns) tags.push(['虚弱', '虚弱 ' + ps.weakenedTurns]);
+  if (ps.cushionTurns) tags.push(['减伤', '减伤 ' + ps.cushionTurns]);
   const width = targetShield ? 261 : 391;
-  p.label(tags.join('　'), 17, stateY + 16, 13.5, C.teal, 650, 'left', width);
-  p.label(hint, 17, stateY + 40, 13.5, tactic?.met ? C.teal : C.soft, 500, 'left', width);
-  p.zone('战况详情', 12, stateY, width + 7, 59, a.details);
+  const limit = targetShield ? 3 : 5;
+  p.zone('战况详情', 12, stateY + 31, width + 7, 28, a.details);
+  let tx = 14;
+  for (const [id, label] of tags.slice(0, limit)) {
+    const w = Math.min(label.length > 5 ? 84 : 65, Math.floor(width / Math.min(tags.length, limit)) - 3);
+    p.tag(label, tx, stateY + 2, w, id === '衰变' || id === '湍流' ? C.violet : C.teal, 26);
+    p.zone('查看' + id, tx, stateY, w, 31, () => a.explain(foe, id));
+    tx += w + 4;
+  }
+  p.label(hint, 17, stateY + 44, 13.5, tactic?.met ? C.teal : C.soft, 500, 'left', width);
   if (targetShield) {
     const cool = targetShield.cooldownThisTurn;
     p.button(
@@ -211,7 +234,7 @@ export function drawArena(p: Paint, a: Arena) {
       i < b.energy ? '#ffedb8' : '#536b88',
     );
   p.label(String(b.energy), 165, energyY + 23, 17, C.gold, 700, 'right', 24, true);
-  p.label('蓄力不限次', 181, energyY + 23, 13.5, C.teal, 700);
+  p.button('机制', 190, energyY + 4, 78, 36, () => a.explain(foe), 'plain', 14);
   const pages = Math.ceil(b.hand.length / 5);
   if (pages > 1)
     p.button(
@@ -243,17 +266,35 @@ export function drawArena(p: Paint, a: Arena) {
     const tone = color[d.category];
     const ok = a.canAct && s.cost <= b.energy;
     p.rect(13, detailY, 404, detailH, C.panel, tone + '88', 14);
-    p.tile(emblem[d.topic], 24, detailY + 12, 49);
-    p.label(d.name + (chosen.upgraded ? ' +' : ''), 85, detailY + 23, 17, tone, 750, 'left', 246);
-    p.tag(kind[d.category] + ' ' + s.cost, 342, detailY + 10, 63, tone);
-    p.para(s.description, 85, detailY + 49, 313, 14, C.ink, 19, 2, 550);
-    const bonus = s.chargeHint?.replace(/^(蓄力答对|答对追加)[：: ]*/, '') ?? '无需答题，直接使用';
-    p.label((s.chargeHint ? '答对追加　' : '') + bonus, 25, detailY + 88, 13.5, C.teal, 600, 'left', 380);
-    const preview = s.baseEffects.find((v) => v.type === 'discharge');
-    const note = preview
-      ? '电压 ' + ps.voltage + ' 档，放电基础伤害 ' + (preview.value + ps.voltage ** 2)
-      : d.physicsNote;
-    if (detailH > 128) p.para(note, 25, detailY + 113, 380, 12.5, C.soft, 17, detailH > 146 ? 2 : 1);
+    const lit = canChargeCard(b, chosen, d);
+    const dy = detailY + (lit ? 0 : 11);
+    p.tile(emblem[d.topic], 24, dy + 12, 49);
+    p.label(
+      d.name.replace(/（.*?）/g, '') + (chosen.upgraded ? ' +' : ''),
+      85,
+      dy + 22,
+      17,
+      tone,
+      750,
+      'left',
+      246,
+    );
+    p.tag(kind[d.category] + ' ' + s.cost, 342, dy + 10, 63, tone);
+    const description = shortCardText(d, s, phaseBonus, ps.voltage);
+    p.para(description, 85, dy + 48, 313, 14, C.ink, 18, 2, 550);
+    if (lit) {
+      p.tag(hasFixedCharge(chosen, d) ? '固定蓄力' : '随机点亮', 24, detailY + 77, 70, C.gold, 22);
+      p.label(
+        '追加　' + shortBonusText(s, phaseBonus),
+        102,
+        detailY + 88,
+        13.5,
+        C.teal,
+        600,
+        'left',
+        302,
+      );
+    }
     p.zone('查看卡牌与状态', 13, detailY, 404, detailH, a.details);
     p.button(
       s.cost > b.energy ? '能量不足' : '直接打出',
@@ -265,51 +306,31 @@ export function drawArena(p: Paint, a: Arena) {
       C.teal,
     );
     p.button(
-      d.canCharge ? '答题蓄力' : '无需蓄力',
+      lit ? '答题蓄力' : '未点亮',
       150,
       buttonY,
       132,
       48,
-      ok && d.canCharge ? () => a.cast(chosen.uid, true) : undefined,
+      ok && lit ? () => a.cast(chosen.uid, true) : undefined,
       C.gold,
     );
   } else {
     p.rect(13, detailY, 404, detailH, C.panel, C.line, 14);
-    const title = !a.canAct
-      ? '等待队友行动'
-      : !b.hand.length
-        ? '手牌已用完'
-        : b.energy
-          ? '点选下方手牌'
-          : '能量耗尽，可使用零费牌';
-    p.label(title, 29, detailY + 26, 17, C.ink, 700);
-    p.label('战况详情  ›', 400, detailY + 26, 13, C.teal, 600, 'right', 100);
-    p.para(
-      t
-        ? t.message
-        : active.length > 1
-          ? '点击敌人切换目标。蓄力答错仍保留基础效果。'
-          : b.chargesUsed > 0
-            ? '本回合已蓄力 ' + b.chargesUsed + ' 次，每次答对都能强化出牌。'
-            : '每次蓄力答对都有加成，答错仍有基础效果。',
-      29,
-      detailY + 53,
-      370,
-      14,
-      C.soft,
-      19,
-      2,
-    );
-    p.label(
-      t ? '每轮两人各行动一次，随后敌人反击。' : '精英与首领的考点护盾可免费答题削弱。',
-      29,
-      detailY + detailH - 21,
-      13,
-      C.gold,
-      600,
-      'left',
-      370,
-    );
+    const title = !a.canAct ? '等待队友' : !b.hand.length ? '手牌已用完' : '本轮预估';
+    p.label(title, 29, detailY + 21, 15, C.ink, 700);
+    p.label('战况详情  ›', 400, detailY + 21, 13, C.teal, 600, 'right', 100);
+    const loss = Math.max(0, total - b.playerBuffer);
+    const forecastRows = [
+      ['敌方攻击', total, C.red],
+      ['我方护盾', b.playerBuffer, C.blue],
+      ['预计失血', loss, loss ? C.red : C.teal],
+    ] as const;
+    forecastRows.forEach(([label, value, ink], i) => {
+      const x = 82 + 133 * i;
+      if (i) p.line(x - 66, detailY + 45, x - 66, detailY + 91, C.line);
+      p.label(label, x, detailY + 51, 13, C.soft, 500, 'center', 115);
+      p.label(String(value), x, detailY + 80, 23, ink, 750, 'center', 110, true);
+    });
     p.zone('战况详情', 13, detailY, 404, detailH, a.details);
     p.button('直接打出', 13, buttonY, 129, 48, undefined);
     p.button('答题蓄力', 150, buttonY, 132, 48, undefined);
@@ -337,7 +358,12 @@ export function drawArena(p: Paint, a: Arena) {
     p.tile(emblem[d.topic], X + (76 - side) / 2, Y + 7, side);
     p.dot(X + 10, Y + 11, 11, stats.cost > b.energy ? '#7e8b9a' : tone, C.deep, 1.5);
     p.label(String(stats.cost), X + 10, Y + 12, 13, C.dark, 800, 'center', 18, true);
-    if (card.upgraded) p.label('+', X + 64, Y + 14, 18, C.gold, 800, 'center', 20);
+    const lit = canChargeCard(b, card, d);
+    if (lit) p.lightning(X + 66, Y + 11);
+    if (card.upgraded) {
+      p.dot(X + 66, Y + 31, 8, C.deep, C.gold, 1.2);
+      p.label('+', X + 66, Y + 31, 15, C.gold, 800, 'center', 14, true);
+    }
     const name = d.name.replace(/（.*?）/g, '');
     const first = Math.ceil(name.length / 2);
     const cy = Y + side + 14;
@@ -346,7 +372,8 @@ export function drawArena(p: Paint, a: Arena) {
       p.label(name.slice(first), X + 38, cy + 16, 12.5, C.ink, 650, 'center', 68);
     } else p.label(name, X + 38, cy + 7, 13, C.ink, 650, 'center', 68);
     if (sum >= 117) p.label(kind[d.category], X + 38, Y + sum - 13, 11.5, tone, 650, 'center', 60);
-    p.zone('手牌 ' + d.name, X, Y, 76, sum, () => a.select(card.uid));
+    const status = stats.cost > b.energy ? '能量不足' : lit ? '可蓄力' : '直接打出';
+    p.zone('手牌 ' + d.name + ' · ' + status, X, Y, 76, sum, () => a.select(card.uid));
   }
   p.button(
     t ? (t.active === t.leader ? '交给队友' : '全队结束') : '结束回合',

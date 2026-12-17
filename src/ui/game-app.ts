@@ -1,9 +1,11 @@
 import { drawSprite, getAtlasImage } from '../assets/cc0-atlas.js';
 import {
+  canChargeCard,
   endPlayerTurn,
   formatSubmissionSummary,
   getCardDef,
   getCardStats,
+  hasFixedCharge,
   hasRelicEffect,
   playCard,
   resolveBattleQuiz,
@@ -95,15 +97,26 @@ import {
   unitIndex,
   unitName,
   preloadArt,
+  chargeMode,
   emblem,
   type Hotspot,
   type Tap,
 } from './paint.js';
+import { shortCardText } from './card-text.js';
 import { drawArena } from './arena.js';
+import { drawGuide, guideState, type GuideContext } from './mechanics.js';
 import { TeamController } from './team-controller.js';
 
 type RootScreen = 'home' | 'run' | 'wrong_book' | 'leaderboard' | 'lobby' | 'team';
-type Popup = { title: string; content: string; action?: Tap; cta?: string; noCancel?: boolean };
+type Popup = {
+  render?: (p: Paint) => void;
+  rules?: GuideContext;
+  title: string;
+  content: string;
+  action?: Tap;
+  cta?: string;
+  noCancel?: boolean;
+};
 type Deck = { title: string; cards: CardInstance[]; mode: 'view' | 'remove' | 'upgrade'; page: number };
 const tileNames: Record<MapNodeType, string> = {
   battle: '遭遇',
@@ -124,7 +137,8 @@ const tileTone: Record<MapNodeType, string> = {
 declare const __VERSION__: string;
 const rankKey = 'ial_tower_rank_v2';
 const progress = (right: number, all: number) => (all ? Math.round((right / all) * 100) + '%' : '—');
-const alive = (r: RunState | null): r is RunState => !!r && r.phase !== 'victory' && r.phase !== 'defeat';
+const alive = (r: RunState | null): r is RunState =>
+  !!r && r.phase !== 'victory' && r.phase !== 'defeat';
 
 export class PhysicsTowerGameApp {
   private ctx: CanvasRenderingContext2D;
@@ -417,6 +431,7 @@ export class PhysicsTowerGameApp {
   }
 
   private dialog(p: Paint, d: Popup) {
+    if (d.render) return d.render(p);
     p.c.fillStyle = '#000817d9';
     p.c.fillRect(0, 0, 430, p.h);
     const height = Math.min(
@@ -431,7 +446,8 @@ export class PhysicsTowerGameApp {
       this.popup = null;
     };
     if (d.action && !d.noCancel) p.button('取消', 37, y + height - 67, 117, 47, close);
-    const wide = !d.action || d.noCancel;
+    if (d.rules) p.button('机制说明', 37, y + height - 67, 117, 47, () => this.explain(d.rules));
+    const wide = !d.rules && (!d.action || d.noCancel);
     p.button(
       d.cta ?? '知道了',
       wide ? 37 : 164,
@@ -560,6 +576,7 @@ export class PhysicsTowerGameApp {
     p.label('卡牌构筑   ·   物理闯关', 22, y + mainSize + 36, 15, C.ink, 600, 'left', 194);
     p.line(23, y + mainSize + 58, 74, y + mainSize + 58, C.gold, 2);
     p.label('WPH11   14   15', 84, y + mainSize + 58, 11.5, C.gold, 650, 'left', 134, true);
+    p.button('机制', 275, top + 3, 65, 34, () => this.explain(), 'dark', 14);
     p.button('玩法', 348, top + 3, 65, 34, () => this.guide(), 'dark', 14);
     p.label('挑战单元', 18, unitsY - 18, 18, C.ink, 700);
     p.button(
@@ -603,7 +620,7 @@ export class PhysicsTowerGameApp {
       p.label(unitName[i]!, x + 63, unitsY + 65, 13.5, selected ? C.ink : C.soft, 600, 'center', 112);
       p.zone('单元 ' + base, x, unitsY + 5, 127, 79, () => {
         const next = toggleBaseUnitInMode(id, base);
-        if (next === id) this.toast('至少保留一个单元，也可以同时选多个');
+        if (next === id) this.toast('至少保留一个单元');
         else this.unit(next);
       });
     });
@@ -686,15 +703,27 @@ export class PhysicsTowerGameApp {
       p.zone(label, x, tools, 131, 48, action);
     });
   }
+  private explain(ctx: GuideContext = {}) {
+    const previous = this.popup;
+    const guide = guideState(ctx);
+    this.popup = {
+      title: '机制说明',
+      content: '',
+      render: (p) =>
+        drawGuide(p, guide, () => {
+          this.popup = previous;
+        }),
+    };
+  }
   private guide() {
     this.popup = {
-      title: '第一次登塔',
+      title: '登塔玩法',
+      rules: {},
       content: [
-        '先选择一个或多个单元，建议从研习开始。地图上的亮点是可到达的下一站。',
-        '每张可蓄力牌都能答题。回合内不限次，答错仍有基础效果。计算题选单位，允许 ±2% 误差。输入 3e5 表示 3 × 10⁵。',
-        'U1 积累动量增加攻击。U4 充电到 4 档再放电，额外伤害等于电压档数的平方。U5 每回合切换相位，平衡位强化相位攻击，端点强化相位防御。',
-        '精英和首领有考点护盾。每回合免费尝试一次，最后一层破碎时触发易伤。留意敌人招式下的化解提示。',
-        '每日挑战统一标准难度。错题第一次改对后，隔日再对一次算掌握。',
+        '闪电牌答对有加成，答错保留基础效果。',
+        '计算题需选单位，误差 ±2%。',
+        '科学计数法　3e5 = 3 × 10⁵。',
+        '错题改对后，隔日再答对一次算掌握。',
       ].join('\n'),
     };
   }
@@ -732,14 +761,14 @@ export class PhysicsTowerGameApp {
     const Y = y + artH + 60;
     p.rect(17, Y, 396, ranks - Y - 14, C.panel, C.line);
     const steps = [
-      ['轮流领队', '领队 3 能量，队友 2 能量。两人出完牌，敌人才反击。'],
-      ['协作支援', '答对攒协作点。待机队友可花 1 点送盾，或 2 点补能量。'],
-      ['答题接力', '每轮可把一题交给队友，时间不重置。共享生命和护盾。'],
+      ['轮流领队', '先手 3 能量，后手 2 能量。'],
+      ['协作支援', '共享生命和护盾，答对攒协作点。'],
+      ['答题接力', '每轮一次，倒计时继续。'],
     ];
     steps.forEach(([lead, txt], i) => {
       const yy = Y + ((ranks - Y - 14) / 3) * (i + 0.5);
       p.label(lead!, 31, yy, 14, C.teal, 700, 'left', 69);
-      p.para(txt!, 111, yy - 9, 287, 13.5, C.ink, 19, 2);
+      p.label(txt!, 111, yy, 14, C.ink, 550, 'left', 287);
     });
     this.rankSelector(p, ranks);
     p.center(
@@ -826,7 +855,10 @@ export class PhysicsTowerGameApp {
     p.label('♥ ' + r.hp + '/' + r.maxHp, 128, y + 20, 14.5, C.red, 750, 'left', 84, true);
     if (t)
       p.label(
-        (this.team.seat === null ? '同屏' : ROLES[this.team.seat]) + ' · ' + (r.battle?.turn ?? 1) + '轮',
+        (this.team.seat === null ? '同屏' : ROLES[this.team.seat]) +
+          ' · ' +
+          (r.battle?.turn ?? 1) +
+          '轮',
         216,
         y + 20,
         13,
@@ -891,7 +923,7 @@ export class PhysicsTowerGameApp {
   }
   private map(p: Paint, r: RunState) {
     const y = p.top + 56,
-      top = y + 84,
+      top = y + 52,
       end = p.h - 93;
     p.label('登塔路线', 17, y + 13, 21, C.ink, 750);
     p.label(
@@ -900,16 +932,15 @@ export class PhysicsTowerGameApp {
         '　 /　下一站 ' +
         Math.min(15, r.floor + 1) +
         ' 层',
-      412,
+      321,
       y + 13,
       14,
       C.gold,
       650,
       'right',
-      263,
+      193,
     );
-    p.label('拖动画面查看路线，点击亮起的站点前进', 18, y + 46, 13, C.soft, 500, 'left', 296);
-    p.button('定位', 340, y + 31, 73, 34, () => this.scrollToMap(), 'dark', 13);
+    p.button('定位', 340, y - 5, 73, 36, () => this.scrollToMap(), 'dark', 13);
     p.line(18, top - 8, 412, top - 8);
     const pts = getAvailableNextNodes(r);
     const can = new Set(pts.map((n) => n.id));
@@ -1057,6 +1088,16 @@ export class PhysicsTowerGameApp {
         this.selectedHandCardUid = null;
       },
       details: () => this.battleDetails(r),
+      explain: (enemy, topic) => {
+        const card = b.hand.find((c) => c.uid === this.selectedHandCardUid);
+        this.explain({
+          run: r,
+          enemy,
+          card,
+          def: card ? getCardDef(getCatalogForUnit(r.unitId), card.defId) : undefined,
+          topic,
+        });
+      },
       cast: (uid, charge) =>
         t ? this.team.act({ type: 'play', uid, charge }) : this.cast(r, uid, charge),
       shield: (uid) => (t ? this.team.act({ type: 'shield' }) : this.cast(r, uid, false, true)),
@@ -1094,34 +1135,45 @@ export class PhysicsTowerGameApp {
           Math.round(e.topicShield.damageReductionRatio * 100) +
           '%'
         : '无考点护盾';
-    const note = [
-      card && stat ? stat.description + '\n' + (stat.chargeHint ?? '') + '\n' + card.physicsNote : '',
-      e.name + ' · ' + e.nextMove.name + '\n' + shield,
-      '敌方力量 ' +
-        e.statuses.strength +
-        '　易伤 ' +
-        e.statuses.stressTurns +
-        '　阻尼 ' +
-        e.statuses.dampingTurns +
-        '\n湍流 ' +
-        e.statuses.turbulence +
-        '　衰变 ' +
-        e.statuses.decay,
-      '动量 ' +
-        s.momentum +
-        '　储能 ' +
-        s.elasticStore +
-        '　护盾 ' +
-        b.playerBuffer +
-        '\n虚弱 ' +
-        s.weakenedTurns +
-        '　减伤 ' +
-        s.cushionTurns +
-        '　惯性 ' +
-        s.inertia,
-      ...b.battleLog.slice(-2),
-    ].filter(Boolean);
-    this.popup = { title: card?.name ?? '战况详情', content: note.join('\n') };
+    const positive = (entries: [string, number][]) =>
+      entries
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => k + ' ' + v)
+        .join('　');
+    const note =
+      card && inst && stat
+        ? [
+            stat.description,
+            (canChargeCard(b, inst, card) ? chargeMode(inst, card) : '点亮后') +
+              ' · ' +
+              (stat.chargeHint ?? ''),
+            card.physicsNote,
+          ]
+        : [
+            e.name + ' · ' + e.nextMove.name,
+            shield,
+            positive([
+              ['敌方力量', e.statuses.strength],
+              ['易伤', e.statuses.stressTurns],
+              ['阻尼', e.statuses.dampingTurns],
+              ['湍流', e.statuses.turbulence],
+              ['衰变', e.statuses.decay],
+            ]),
+            positive([
+              ['动量', s.momentum],
+              ['储能', s.elasticStore],
+              ['护盾', b.playerBuffer],
+              ['虚弱', s.weakenedTurns],
+              ['减伤', s.cushionTurns],
+              ['惯性', s.inertia],
+            ]),
+            ...b.battleLog.filter((v) => !v.startsWith('实验遭遇开始')).slice(-2),
+          ].filter(Boolean);
+    this.popup = {
+      title: card?.name ?? '战况详情',
+      content: note.join('\n'),
+      rules: { run: r, enemy: e, card: inst, def: card ?? undefined },
+    };
   }
   private snapshot(r: RunState) {
     this.latestHealth = r.battle
@@ -1262,18 +1314,13 @@ export class PhysicsTowerGameApp {
     const y = p.top + 65;
     const relic = cat.relics.find((v) => v.id === w.relicDroppedId);
     p.center('战斗胜利', y + 23, 29, C.gold, 800);
-    p.center(
-      '经费 +' + w.goldEarned + (relic ? '　/　获得 ' + relic.name : '') + '　·　离开时自动领取',
-      y + 60,
-      14,
-      C.soft,
-    );
+    p.center('经费 +' + w.goldEarned + (relic ? '　/　获得 ' + relic.name : ''), y + 60, 14, C.soft);
     if (relic) {
       p.center(relic.description, y + 88, 13, C.teal, 550);
     }
     const first = y + 125,
       end = p.h - 96;
-    p.label(w.cardPicked ? '已加入牌组' : '挑选一张牌加入牌组', 17, first - 17, 16, C.ink, 650);
+    p.label(w.cardPicked ? '已加入牌组' : '选牌', 17, first - 17, 16, C.ink, 650);
     if (!w.cardPicked) {
       const itemH = Math.min(147, (end - first - 18) / 3);
       w.cardChoices.forEach((card, i) => {
@@ -1306,7 +1353,7 @@ export class PhysicsTowerGameApp {
       p.center('现在有 ' + r.deck.length + ' 张牌', first + 221, 14, C.soft, 500);
     }
     p.button(
-      w.cardPicked ? '收下奖励，继续爬塔' : '跳过选牌，收下其他奖励',
+      w.cardPicked ? '继续爬塔' : '跳过选牌',
       16,
       p.h - 73,
       398,
@@ -1358,9 +1405,12 @@ export class PhysicsTowerGameApp {
           if (d.mode === 'view') {
             this.popup = {
               title: def.name,
+              rules: { card, def },
               content:
                 getCardStats(def, card.upgraded).description +
                 '\n' +
+                chargeMode(card, def) +
+                ' · ' +
                 (getCardStats(def, card.upgraded).chargeHint ?? '') +
                 '\n\n' +
                 def.physicsNote,
@@ -1407,7 +1457,16 @@ export class PhysicsTowerGameApp {
   private pages(p: Paint, page: number, total: number, move: (page: number) => void, y: number) {
     p.button('上一页', 22, y, 116, 41, page > 0 ? () => move(page - 1) : undefined, 'plain', 14);
     p.center(page + 1 + '  /  ' + Math.max(1, total), y + 22, 14, C.soft);
-    p.button('下一页', 292, y, 116, 41, page + 1 < total ? () => move(page + 1) : undefined, 'plain', 14);
+    p.button(
+      '下一页',
+      292,
+      y,
+      116,
+      41,
+      page + 1 < total ? () => move(page + 1) : undefined,
+      'plain',
+      14,
+    );
   }
   private rest(p: Paint, r: RunState) {
     const cat = getCatalogForUnit(r.unitId),
@@ -1422,7 +1481,7 @@ export class PhysicsTowerGameApp {
       Math.max(12, Math.round(r.maxHp * (hasRelicEffect(r, cat, 'maxhp12_rest36') ? 0.36 : 0.3))),
     );
     const available = !r.restCompleted;
-    p.center(available ? '选择一种整备方式' : '整备完成', Y + 36, 14, C.soft);
+    if (!available) p.center('整备完成', Y + 36, 14, C.soft);
     p.button(
       '休息　·　回复 ' + amount + ' 生命',
       22,
@@ -1440,14 +1499,18 @@ export class PhysicsTowerGameApp {
       16,
     );
     p.button(
-      '复习　·　答对后选择一张卡升级',
+      '复习　·　答对升级一张牌',
       22,
       Y + 143,
       386,
       56,
       available && r.deck.some((c) => !c.upgraded)
         ? () => {
-            const { question: q, fromNotebook } = drawRestReviewQuestion(r, loadWrongBook(r.unitId), cat);
+            const { question: q, fromNotebook } = drawRestReviewQuestion(
+              r,
+              loadWrongBook(r.unitId),
+              cat,
+            );
             this.quiz(
               q,
               fromNotebook ? '营地 · 错题再练' : '营地 · 巩固训练',
@@ -1474,7 +1537,7 @@ export class PhysicsTowerGameApp {
       16,
     );
     p.center(
-      r.isDailyChallenge ? '每日挑战只抽当天公共题库' : '优先复习未掌握的错题，答错本次无法升级',
+      r.isDailyChallenge ? '每日挑战只抽当天公共题库' : '优先抽取错题',
       Y + 232,
       13.5,
       C.soft,
@@ -1500,7 +1563,7 @@ export class PhysicsTowerGameApp {
       saveActiveRun(r);
       return;
     }
-    this.deckModal = { title: '点选一张升级 · 已显示升级效果', mode: 'upgrade', cards, page: 0 };
+    this.deckModal = { title: '选一张升级 · 升级后必亮', mode: 'upgrade', cards, page: 0 };
   }
   private shop(p: Paint, r: RunState) {
     const shop = r.shop!,
@@ -1536,14 +1599,22 @@ export class PhysicsTowerGameApp {
     if (this.page === 0) {
       shop.cards.forEach((item, i) => {
         const def = getCardDef(cat, item.card.defId),
-          stats = def.base,
+          stats = getCardStats(def, item.card.upgraded),
           Y = first + slot * i;
         p.rect(x, Y, w, slot - 7, C.panel, C.line);
         const side = Math.min(slot - 24, 65);
         p.tile(emblem[def.topic], x + 10, Y + 9, side);
-        p.label(def.name, x + side + 22, Y + 20, 15, C.ink, 700, 'left', w - side - 118);
+        p.label(def.name, x + side + 22, Y + 20, 15, C.ink, 700, 'left', w - side - 190);
+        p.tag(
+          chargeMode(item.card, def),
+          252,
+          Y + 9,
+          65,
+          hasFixedCharge(item.card, def) ? C.gold : C.teal,
+          22,
+        );
         p.para(
-          stats.cost + ' 费 · ' + stats.description,
+          stats.cost + ' 费 · ' + shortCardText(def, stats),
           x + side + 22,
           Y + 43,
           w - side - 120,
@@ -1555,7 +1626,15 @@ export class PhysicsTowerGameApp {
         p.zone('查看 ' + def.name, x, Y, 299, slot - 7, () => {
           this.popup = {
             title: def.name,
-            content: stats.description + '\n' + (stats.chargeHint ?? '') + '\n\n' + def.physicsNote,
+            rules: { card: item.card, def },
+            content:
+              stats.description +
+              '\n' +
+              chargeMode(item.card, def) +
+              ' · ' +
+              (stats.chargeHint ?? '') +
+              '\n\n' +
+              def.physicsNote,
           };
         });
         p.button(
@@ -1858,7 +1937,7 @@ export class PhysicsTowerGameApp {
         );
         if (isMine) p.zone('路线 ' + i, 16, top, 398, H - 10, go);
       });
-      p.center(isMine ? '由你选路，下一关交换领队' : '队友正在选路', p.h - 32, 14, C.soft, 500);
+      p.center(isMine ? '下一关交换领队' : '队友正在选路', p.h - 32, 14, C.soft, 500);
     } else {
       p.label('选择补给', 17, y + 72, 22, C.gold, 750);
       p.label(t.message, 17, y + 106, 14, C.soft, 500, 'left', 396);
@@ -1993,7 +2072,17 @@ export class PhysicsTowerGameApp {
         26,
       );
       p.label(TOPIC_LABELS[q.topic], 137, Y + 25, 13, C.soft, 600, 'left', 262);
-      p.para(q.prompt, 30, Y + 61, 362, 14.5, C.ink, 20, Math.max(2, Math.floor((slot - 104) / 20)), 550);
+      p.para(
+        q.prompt,
+        30,
+        Y + 61,
+        362,
+        14.5,
+        C.ink,
+        20,
+        Math.max(2, Math.floor((slot - 104) / 20)),
+        550,
+      );
       p.label('累计答错 ' + item.wrongCount + ' 次', 30, Y + slot - 43, 13, C.soft, 500);
       p.button(
         q.kind === 'numeric' ? '换数再练' : '重新作答',

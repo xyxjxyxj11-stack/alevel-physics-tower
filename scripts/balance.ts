@@ -1,5 +1,6 @@
 import { forecast, RANKS, type Rank } from '../src/core/difficulty.js';
 import {
+  canChargeCard,
   endPlayerTurn,
   getCardDef,
   getCardStats,
@@ -36,6 +37,7 @@ import {
 } from '../src/core/types.js';
 
 const rank: Rank = RANKS.find((r) => process.argv[3] === r) ?? 'standard';
+const preferLit = process.argv.includes('--prefer-lit');
 let kind = 'none';
 
 let numerics = 0,
@@ -139,14 +141,16 @@ function simulateFullRunBot(
               if (d.category === 'attack') return 7;
               return 4;
             };
-            return prio(db) - prio(da);
+            const diff = prio(db) - prio(da);
+            if (diff || !preferLit || !useQuizzes || kind === 'shield-longest') return diff;
+            return Number(canChargeCard(b, cb, db)) - Number(canChargeCard(b, ca, da));
           });
 
           const chosen = affordable[0]!;
           const def = getCardDef(catalog, chosen.defId);
           const target = b.enemies.filter((e) => e.hp > 0).sort((e1, e2) => e1.hp - e2.hp)[0];
 
-          const wantCharge = useQuizzes && kind !== 'shield-longest' && def.canCharge;
+          const wantCharge = useQuizzes && kind !== 'shield-longest' && canChargeCard(b, chosen, def);
           const res = withRunRng(run, (rng) =>
             playCard(run, chosen.uid, wantCharge, target?.uid, catalog, rng),
           );
@@ -206,7 +210,7 @@ function simulateFullRunBot(
   return run;
 }
 
-// npm run balance -- 500 standard [U4+U5]. Only answer policy differs within a seed.
+// npm run balance -- 500 standard U4+U5 [--prefer-lit]. Break ties using visible lightning bolts.
 const N = Number(process.argv[2] || 500);
 console.log('rank,mode,policy,runs,wins,win_percent,attempts,correct,mcqs,numerics,score_mean');
 for (const mode of ['U4+U5', 'U1+U4+U5', 'U1', 'U4', 'U5', 'U1+U4', 'U1+U5'] as const) {
@@ -234,7 +238,8 @@ for (const mode of ['U4+U5', 'U1+U4+U5', 'U1', 'U4', 'U5', 'U1+U4', 'U1+U5'] as 
       correct += a.stats.questionsCorrect;
     }
     if (mcqs + numerics !== attempts) throw new Error('question count mismatch');
-    const label = policy === 'both' ? 'accuracy-' + accuracy * 100 : policy;
+    const label =
+      (policy === 'both' ? 'accuracy-' + accuracy * 100 : policy) + (preferLit ? '-prefer-lit' : '');
     console.log(
       [
         rank,

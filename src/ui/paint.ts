@@ -1,6 +1,7 @@
 import { FONT_SANS, FONT_MONO, roundRectPath, wrapTextLines, type Rect } from './theme.js';
-import { getCardDef, getCardStats, type GameCatalog } from '../core/battle-engine.js';
-import type { CardInstance, PhysicsBaseUnitId, PhysicsTopic } from '../core/types.js';
+import { getCardDef, getCardStats, hasFixedCharge, type GameCatalog } from '../core/battle-engine.js';
+import { shortCardText, shortBonusText } from './card-text.js';
+import type { CardDef, CardInstance, PhysicsBaseUnitId, PhysicsTopic } from '../core/types.js';
 
 declare const __ART__: Record<string, string>;
 declare const wx: any;
@@ -22,6 +23,8 @@ export const C = {
   dark: '#112038',
   paper: '#fff8e9',
 };
+export const chargeMode = (card: CardInstance, def: CardDef) =>
+  hasFixedCharge(card, def) ? '固定蓄力' : '随机蓄力';
 export const color = { attack: C.red, defense: C.blue, skill: C.teal, power: C.gold };
 export const kind = { attack: '攻击', defense: '防御', skill: '技巧', power: '定律' };
 export const emblem: Record<PhysicsTopic, number> = {
@@ -261,6 +264,25 @@ export class Paint {
     c.drawImage(img, (id % n) * cell, Math.floor(id / n) * cell, cell, cell, x, y, size, size);
     c.restore();
   }
+  lightning(x: number, y: number, radius = 11) {
+    const c = this.c;
+    this.dot(x, y, radius, C.gold, C.deep, 1.6);
+    c.save();
+    c.translate(x, y);
+    c.scale(radius / 11, radius / 11);
+    c.beginPath();
+    c.moveTo(0, -8);
+    c.lineTo(5.2, -8);
+    c.lineTo(1.7, -1.8);
+    c.lineTo(6.1, -1.8);
+    c.lineTo(-2.8, 8.8);
+    c.lineTo(-1.1, 1.2);
+    c.lineTo(-5.6, 1.2);
+    c.closePath();
+    c.fillStyle = C.deep;
+    c.fill();
+    c.restore();
+  }
   cardRow(
     card: CardInstance,
     cat: GameCatalog,
@@ -292,10 +314,10 @@ export class Paint {
       width - (badge ? 70 : 8),
     );
     if (badge) this.label(badge, x + w - 12, y + 21, 13, C.gold, 700, 'right', 70);
-    const n = this.para(s.description, X, y + 44, width, 13.5, C.ink, 18, h > 90 ? 2 : 1);
+    const n = this.para(shortCardText(d, s), X, y + 44, width, 13.5, C.ink, 18, h > 90 ? 2 : 1);
     if (h >= 90 && s.chargeHint)
       this.label(
-        s.chargeHint.replace(/^蓄力答对[：:]?/, '蓄力 '),
+        chargeMode(card, d) + ' · 追加 ' + shortBonusText(s),
         X,
         Math.min(y + h - 14, y + 47 + n),
         12.5,

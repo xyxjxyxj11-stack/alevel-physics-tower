@@ -173,7 +173,7 @@
     "rarity": "common",
     "topic": "u4_further_mech",
     "physicsNote": "二维碰撞中 x 与 y 两个正交方向上的总动量分别守恒。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 2,
       "description": "伤害14，虚弱2回合，电压+1",
@@ -181,7 +181,12 @@
         { "type": "damage", "value": 14 },
         { "type": "apply_damping", "value": 2 },
         { "type": "voltage", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害9，电压+1"
     },
     "upgraded": {
       "cost": 2,
@@ -190,7 +195,12 @@
         { "type": "damage", "value": 17 },
         { "type": "apply_damping", "value": 2 },
         { "type": "voltage", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 12 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 伤害12，电压+2"
     }
   },
   {
@@ -301,7 +311,7 @@
     "rarity": "common",
     "topic": "u4_magnetic_induction",
     "physicsNote": "金属板切割磁感线产生闭合涡流，受反向磁力显著减速。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "护盾+7，虚弱1回合，电压+1",
@@ -309,7 +319,12 @@
         { "type": "buffer", "value": 7 },
         { "type": "apply_damping", "value": 1 },
         { "type": "voltage", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 5 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+5，电压+1"
     },
     "upgraded": {
       "cost": 1,
@@ -318,7 +333,12 @@
         { "type": "buffer", "value": 10 },
         { "type": "apply_damping", "value": 1 },
         { "type": "voltage", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 8 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 护盾+8，电压+2"
     }
   },
   {
@@ -431,14 +451,19 @@
     "rarity": "common",
     "topic": "u4_particle_physics",
     "physicsNote": "λ = h/p，提升粒子动量以缩短波长至核子尺度（~10⁻¹⁵ m）。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 0,
       "description": "伤害3，电压+1",
       "baseEffects": [
         { "type": "damage", "value": 3 },
         { "type": "voltage", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 3 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害3，电压+1"
     },
     "upgraded": {
       "cost": 0,
@@ -446,7 +471,12 @@
       "baseEffects": [
         { "type": "damage", "value": 6 },
         { "type": "voltage", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 5 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害5，电压+1"
     }
   },
   {
@@ -491,7 +521,7 @@
     "rarity": "uncommon",
     "topic": "u4_capacitance",
     "physicsNote": "断开电源后极板电荷 Q 守恒，每回合跨回合维持稳定静电屏障。",
-    "canCharge": false,
+    "canCharge": true,
     "grantsInertia": true,
     "base": {
       "cost": 1,
@@ -499,7 +529,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 5 },
         { "type": "voltage", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 6 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+6，电压+1"
     },
     "upgraded": {
       "cost": 1,
@@ -507,7 +542,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 8 },
         { "type": "voltage", "value": 2 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 9 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 护盾+9，电压+2"
     }
   },
   {
@@ -587,14 +627,19 @@
     "rarity": "uncommon",
     "topic": "u4_capacitance",
     "physicsNote": "将电容器积蓄的全部静电防护势能一次性转化为高压脉冲冲击。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "放电，伤害7+电压²，抽1",
       "baseEffects": [
         { "type": "discharge", "value": 7 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 6 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 伤害6，电压+2"
     },
     "upgraded": {
       "cost": 1,
@@ -602,7 +647,12 @@
       "baseEffects": [
         { "type": "discharge", "value": 10 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 9 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 伤害9，电压+2"
     }
   },
   {
@@ -754,7 +804,7 @@
     "rarity": "uncommon",
     "topic": "u4_further_mech",
     "physicsNote": "倾斜路面支持力的水平分力 N sinθ 提供向心力，无须依赖静摩擦。",
-    "canCharge": false,
+    "canCharge": true,
     "base": {
       "cost": 1,
       "description": "伤害9，电压+1，抽1",
@@ -762,7 +812,12 @@
         { "type": "damage", "value": 9 },
         { "type": "voltage", "value": 1 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 7 },
+        { "type": "voltage", "value": 1 }
+      ],
+      "chargeHint": "答对追加 伤害7，电压+1"
     },
     "upgraded": {
       "cost": 1,
@@ -771,7 +826,12 @@
         { "type": "damage", "value": 12 },
         { "type": "voltage", "value": 1 },
         { "type": "draw", "value": 1 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "damage", "value": 10 },
+        { "type": "voltage", "value": 2 }
+      ],
+      "chargeHint": "答对追加 伤害10，电压+2"
     }
   },
   {
@@ -884,7 +944,7 @@
     "rarity": "rare",
     "topic": "u4_magnetic_induction",
     "physicsNote": "零电阻超导线圈锁住磁通链 NΦ，跨回合保留防护并蓄满电磁储能。",
-    "canCharge": false,
+    "canCharge": true,
     "grantsInertia": true,
     "base": {
       "cost": 2,
@@ -892,7 +952,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 9 },
         { "type": "voltage", "value": 3 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 11 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+11，抽1"
     },
     "upgraded": {
       "cost": 2,
@@ -900,7 +965,12 @@
       "baseEffects": [
         { "type": "buffer", "value": 12 },
         { "type": "voltage", "value": 3 }
-      ]
+      ],
+      "chargeBonusEffects": [
+        { "type": "buffer", "value": 15 },
+        { "type": "draw", "value": 1 }
+      ],
+      "chargeHint": "答对追加 护盾+15，抽1"
     }
   },
   {

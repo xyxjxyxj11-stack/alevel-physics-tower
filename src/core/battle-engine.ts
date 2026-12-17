@@ -52,6 +52,57 @@ export function getCardStats(def: CardDef, upgraded: boolean) {
   return upgraded ? def.upgraded : def.base;
 }
 
+export function hasFixedCharge(card: CardInstance, def: CardDef): boolean {
+  return card.upgraded || def.rarity === 'uncommon' || def.rarity === 'rare';
+}
+
+/** Describes the bolt on the card. Energy and action ownership are checked separately. */
+export function canChargeCard(battle: BattleState, card: CardInstance, def: CardDef): boolean {
+  return def.canCharge && (hasFixedCharge(card, def) || !!battle.litCardUids?.includes(card.uid));
+}
+
+export const BASIC_CHARGE_CHANCE = 0.5;
+export const MOMENTUM_CAP = 25;
+
+export const remainingMomentum = (stacks: number, keep: boolean) => Math.max(0, stacks - (keep ? 0 : 1));
+export const remainingDecay = (stacks: number) => Math.floor(stacks / 2);
+
+/** Called after the enemy acts. The preview also accounts for a scheduled shield recharge. */
+export function ongoingDamage(enemy: EnemyInstance, preview = false): number {
+  const shield = enemy.topicShield;
+  const active =
+    shield && (!shield.shattered || (preview && enemy.nextMove.intent === 'recharge_shield'));
+  const reduction = active ? shield.damageReductionRatio : 0;
+  return Math.round((enemy.statuses.turbulence + enemy.statuses.decay) * (1 - reduction));
+}
+
+export function rollTurnCharges(run: RunState, battle: BattleState, catalog: GameCatalog): void {
+  // A separate stream keeps the question, shuffle and reward sequences intact. Roll by
+  // copy only once, so redrawing the same card or opening the save cannot reroll it.
+  const rng = new SeededRng(`${run.seedString}:lightning:${run.floor}:${battle.turn}`);
+  const lit: string[] = [];
+  battle.litCardUids = lit;
+  const affordable: string[] = [];
+  let ready = false;
+  for (const pile of [battle.hand, battle.drawPile, battle.discardPile]) {
+    for (const card of pile) {
+      const def = getCardDef(catalog, card.defId);
+      if (!def.canCharge) continue;
+      if (
+        !hasFixedCharge(card, def) &&
+        (rng.next() < BASIC_CHARGE_CHANCE || card.uid === battle.pendingQuiz?.cardUid)
+      )
+        lit.push(card.uid);
+      if (pile === battle.hand && getCardStats(def, card.upgraded).cost <= battle.energy) {
+        if (canChargeCard(battle, card, def)) ready = true;
+        else affordable.push(card.uid);
+      }
+    }
+  }
+  // Guarantee an option at the start of a playable turn, without capping the number of bolts.
+  if (!ready && affordable.length) lit.push(rng.pick(affordable));
+}
+
 export function hasRelic(run: RunState, relicId: string): boolean {
   return run.relicIds.includes(relicId);
 }
@@ -247,6 +298,7 @@ export function startPlayerTurn(
   }
 
   drawCards(battle, drawCount, rng);
+  rollTurnCharges(run, battle, catalog);
 }
 
 function findTargetEnemy(battle: BattleState, targetEnemyUid?: string): EnemyInstance | undefined {
@@ -412,11 +464,14 @@ function executeCardEffects(
         break;
       }
       case 'gain_momentum': {
-        ps.momentum = Math.min(25, ps.momentum + ef.value);
+        ps.momentum = Math.min(MOMENTUM_CAP, ps.momentum + ef.value);
         break;
       }
       case 'multiply_momentum': {
-        battle.playerStatuses.momentum = Math.min(25, battle.playerStatuses.momentum * ef.value);
+        battle.playerStatuses.momentum = Math.min(
+          MOMENTUM_CAP,
+          battle.playerStatuses.momentum * ef.value,
+        );
         break;
       }
       case 'gain_cushion_turns': {
@@ -487,6 +542,8 @@ export function playCard(
   targetEnemyUid: string | undefined,
   catalog: GameCatalog,
   rng: SeededRng,
+  // Only used for the validated recorded prefix of a pre-v2.1 co-op replay.
+  replayOldCharge = false,
 ): { startedQuiz: boolean; error?: string } {
   const battle = run.battle;
   if (!battle || battle.victory || battle.defeat) {
@@ -509,7 +566,10 @@ export function playCard(
     return { startedQuiz: false, error: '能量不足' };
   }
 
-  if (useCharge && def.canCharge) {
+  if (useCharge) {
+    if (!replayOldCharge && !canChargeCard(battle, cardInst, def)) {
+      return { startedQuiz: false, error: '本回合这张牌没有闪电，可直接打出' };
+    }
     battle.chargesUsed++;
     const question = drawQuestion({
       unitId: run.unitId,
@@ -790,9 +850,10 @@ export function finishHand(run: RunState, battle: BattleState, catalog: GameCata
   }
 
   // Decay player momentum unless holding momentum-retention relic
-  if (!hasRelicEffect(run, catalog, 'momentum_no_decay_start2') && battle.playerStatuses.momentum > 0) {
-    battle.playerStatuses.momentum = Math.max(0, battle.playerStatuses.momentum - 1);
-  }
+  battle.playerStatuses.momentum = remainingMomentum(
+    battle.playerStatuses.momentum,
+    hasRelicEffect(run, catalog, 'momentum_no_decay_start2'),
+  );
   if (battle.playerStatuses.weakenedTurns > 0) {
     battle.playerStatuses.weakenedTurns -= 1;
   }
@@ -840,11 +901,9 @@ export function resolveEnemyTurn(
 
     // End-of-enemy-turn turbulence DoT
     if (enemy.statuses.turbulence > 0 || enemy.statuses.decay > 0) {
-      const reduction =
-        enemy.topicShield && !enemy.topicShield.shattered ? enemy.topicShield.damageReductionRatio : 0;
-      const tick = Math.round((enemy.statuses.turbulence + enemy.statuses.decay) * (1 - reduction));
+      const tick = ongoingDamage(enemy);
       enemy.hp = Math.max(0, enemy.hp - tick);
-      enemy.statuses.decay = Math.floor(enemy.statuses.decay / 2);
+      enemy.statuses.decay = remainingDecay(enemy.statuses.decay);
       enemy.statuses.turbulence = Math.max(0, enemy.statuses.turbulence - 1);
       if (enemy.hp === 0) {
         run.stats.enemiesDefeated += 1;

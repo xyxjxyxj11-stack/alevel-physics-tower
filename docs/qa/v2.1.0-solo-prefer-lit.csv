@@ -1,0 +1,7 @@
+rank,mode,policy,runs,wins,win_percent,attempts,correct,mcqs,numerics,score_mean
+standard,U4+U5,none-prefer-lit,500,0,0.0,0,0,0,0,554.76
+standard,U4+U5,guess-prefer-lit,500,36,7.2,43292,4908,19612,23680,1174.26
+standard,U4+U5,shield-longest-prefer-lit,500,4,0.8,5723,599,2638,3085,839.16
+standard,U4+U5,longest-prefer-lit,500,6,1.2,44245,4445,19869,24376,1099.48
+standard,U4+U5,accuracy-50-prefer-lit,500,324,64.8,42973,21501,19422,23551,2546.12
+standard,U4+U5,accuracy-80-prefer-lit,500,439,87.8,37977,30285,17090,20887,2955.35

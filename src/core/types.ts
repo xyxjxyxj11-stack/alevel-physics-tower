@@ -572,8 +572,10 @@ export interface BattleState {
   pendingQuiz: PendingQuiz | null;
   firstAttackUsedThisTurn: boolean;
   quizAnsweredThisTurn: number;
-  /** Display and v2.0.0 save compatibility only. Never gates play. */
+  /** For statistics and v2.0.x save compatibility only. Never gates play. */
   chargesUsed: number;
+  /** Basic card copies that rolled a lightning bolt this turn, including later draws. */
+  litCardUids?: string[];
   damageThisTurn: number;
   discharged: boolean;
   playsThisTurn: number;

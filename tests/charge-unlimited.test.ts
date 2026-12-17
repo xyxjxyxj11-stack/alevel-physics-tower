@@ -29,8 +29,8 @@ function answer(q: Question, correct = true): QuizSubmission {
 }
 
 function start(rank: Rank) {
-  // This seed deals four 1-energy guards and a 0-energy calibration from the actual deck.
-  const run = createNewRun({ rank, seedString: 'practice-146' }, cat);
+  // All five basic cards light up on this seed. Each one can start a quiz.
+  const run = createNewRun({ rank, seedString: 'practice-3268' }, cat);
   addCardToDeck(run, 'card_zero_calibration');
   enterMapNode(run, getAvailableNextNodes(run)[0]!.id, cat);
   return run;
@@ -83,12 +83,14 @@ describe('按手牌和能量决定能否蓄力', () => {
     });
 
     it(rank + ' · 双方各连续蓄力三次，仍限每轮一次接力，重放结果一致', () => {
-      const team = makeTeam({ unitId: 'U4+U5', rank, seed: 'practice-16' });
+      const team = makeTeam({ unitId: 'U4+U5', rank, seed: 'practice-4187' });
       expect(teamStep(team, 0, { type: 'route', index: 0 })).toBe(true);
       for (const seat of [0, 1] as const) {
         const b = team.players[seat].battle!;
         const defId = seat === 0 ? 'u4_card_faraday_cage' : 'u5_card_lead_shield';
-        const guards = b.hand.filter((card) => card.defId === defId);
+        const guards = b.hand.filter(
+          (card) => card.defId === defId && b.litCardUids!.includes(card.uid),
+        );
         expect(guards).toHaveLength(3);
         for (const [index, { uid }] of guards.entries()) {
           const before = b.playerBuffer;
@@ -140,7 +142,8 @@ describe('按手牌和能量决定能否蓄力', () => {
         withRunRng(run, (rng) => playCard(run, free.uid, true, undefined, catalog, rng)).startedQuiz,
       ).toBe(false);
       expect(
-        withRunRng(run, (rng) => playCard(run, b.hand[0]!.uid, true, undefined, catalog, rng)).startedQuiz,
+        withRunRng(run, (rng) => playCard(run, b.hand[0]!.uid, true, undefined, catalog, rng))
+          .startedQuiz,
       ).toBe(true);
     });
   }
@@ -150,11 +153,15 @@ describe('按手牌和能量决定能否蓄力', () => {
     teamStep(t, 0, { type: 'route', index: 0 });
     const b = t.players[0].battle!;
     const [first, next] = b.hand.filter((c) => c.defId === 'u4_card_faraday_cage');
+    // v2.0.0 allowed this copy even though the v2.1.0 roll leaves it dark.
+    expect(b.litCardUids).not.toContain(first!.uid);
+    b.litCardUids!.push(first!.uid);
     teamStep(t, 0, { type: 'play', uid: first!.uid, charge: true });
     teamStep(t, 0, { type: 'answer', answer: answer(b.pendingQuiz!.question) });
     teamStep(t, 0, { type: 'continue' });
     const old = JSON.parse(JSON.stringify(t.save));
     delete old.legacyMoves;
+    delete old.preLightningMoves;
     const resumed = resumeTeam(old);
     expect(resumed.save.legacyMoves).toBe(4);
     expect(teamStep(resumed, 0, { type: 'play', uid: next!.uid, charge: true })).toBe(true);
@@ -185,6 +192,7 @@ describe('按手牌和能量决定能否蓄力', () => {
     expect(charge(run, first!.uid).startedQuiz).toBe(true);
     resolve(run, true);
     Object.assign(run.battle!, { chargesUsed: 1 });
+    delete run.battle!.litCardUids;
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => store.get(key),

@@ -34,7 +34,8 @@ const info = (p) =>
     };
   });
 const solve = async (p, q, right) => {
-  if (q.kind === 'mcq') await tap(p, '选项 ' + 'ABCD'[right ? q.correctIndex : (q.correctIndex + 1) % 4]);
+  if (q.kind === 'mcq')
+    await tap(p, '选项 ' + 'ABCD'[right ? q.correctIndex : (q.correctIndex + 1) % 4]);
   else {
     const val = String(right ? q.numericAnswer : -1.13);
     for (const char of val) await tap(p, { '-': '±', e: '×10ⁿ' }[char] || char);
@@ -121,7 +122,8 @@ async function step(p, s, k) {
     const dmg = alive.reduce(
       (n, e) =>
         n +
-        (e.nextMove.damage ? e.nextMove.damage + (e.statuses.strength ?? 0) : 0) * (e.nextMove.hits ?? 1),
+        (e.nextMove.damage ? e.nextMove.damage + (e.statuses.strength ?? 0) : 0) *
+          (e.nextMove.hits ?? 1),
       0,
     );
     if (team && !t.assist[1 - t.active] && t.synergy > 0 && dmg - b.playerBuffer >= 6) {
@@ -162,7 +164,14 @@ async function step(p, s, k) {
       await refresh(p);
       const st = await read(p);
       const canCharge = st.zones.includes('答题蓄力');
-      assert.equal(canCharge, !!hand[0].d.canCharge, 'Every affordable chargeable card offers a quiz');
+      const { c, d } = hand[0];
+      const fixed = c.upgraded || ['rare', 'uncommon'].includes(d.rarity);
+      const offered = fixed || b.litCardUids.includes(c.uid);
+      const visible = st.zones.filter((label) => label.startsWith('手牌 ') && !label.includes('/'));
+      assert.equal(visible[pickNum].endsWith(' · 可蓄力'), offered, 'Hand marker must match the roll');
+      assert.equal(canCharge, offered, 'Each lit card offers a quiz, and only those cards');
+      assert.ok(st.zones.includes('直接打出'), 'Any affordable card can still be played directly');
+      await take(p, fixed ? 'fixed' : offered ? 'lit' : 'unlit');
       if (b.chargesUsed >= 2 && canCharge) await take(p, 'third-charge');
       if (alive.length > 1) await take(p, 'double');
       if (alive[0].tier === 'boss') await take(p, 'boss-detail');
@@ -233,6 +242,7 @@ async function step(p, s, k) {
         await take(p, 'finish');
         console.log('finished', s.phase, s.floor, s.health, 'actions', k, 'seen', [...used]);
         assert.equal(s.phase, 'victory');
+        for (const kind of ['lit', 'unlit', 'fixed']) assert.ok(used.has(kind), 'Missing ' + kind);
         assert.ok(used.has('third-charge'), 'Expected three charges on the same turn');
         await tap(p, '返回首页');
         if (!team) {

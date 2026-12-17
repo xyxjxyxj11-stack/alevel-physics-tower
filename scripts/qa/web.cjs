@@ -25,7 +25,7 @@ const path = require('node:path');
       await tap(p, /双人组队/);
       await tap(p, /同屏组队/);
       await tap(p, /路线/);
-      await tap(p, /手牌 /);
+      await tap(p, /^手牌 .* · 可蓄力$/);
       await take('arena');
       await tap(p, '答题蓄力');
       await take('quiz');

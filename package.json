@@ -13,6 +13,8 @@
     "balance": "tsx scripts/balance.ts",
     "test:watch": "vitest",
     "build": "tsx scripts/build.ts",
+    "package:update": "node scripts/auto-update/package.mjs",
+    "test:update": "node scripts/qa/auto-update.cjs",
     "deploy:check": "npm run build && tsx scripts/deploy-ghpages.ts --check",
     "deploy": "npm run build && tsx scripts/deploy-ghpages.ts",
     "export:questions": "tsx scripts/export-question-audit.ts",

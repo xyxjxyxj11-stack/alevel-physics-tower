@@ -61,6 +61,10 @@ npm run export:questions
 
 原始图集在 `art/original`，可编辑工程在 `art`。修改后导出整张 PNG，保留原有网格、顺序与角色透明背景。网页和小游戏构建读取 `src/assets/team.png`（960×640）和 `src/assets/cards.jpg`（640×640）。手动替换对应的压缩图，再执行 `npm run build`。如需从原图重建工程，运行 `node scripts/pack-art.mjs cards /tmp/cards.pxo` 或将 cards 换为 crew。脚本依赖 FFmpeg、sips、zip、unzip，验证每层合成结果并拒绝覆盖已有文件。
 
+## 交给其他人部署网页
+
+[自动更新部署说明](docs/网页自动更新.md) 包含打包、验收和回退步骤。独立站点首次使用自动更新网页包。后续正式发布完成后，学生下一次打开或刷新时检查新版。私有库的开发提交不会触发更新。
+
 ## 保留发布记录
 
 私有库保存源码、测试、素材工程和构建产物。公开库仅包含可运行的 H5 文件、版本索引与校验记录。发布工具使用已登录的 GitHub CLI。

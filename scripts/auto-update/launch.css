@@ -1,0 +1,60 @@
+#tower-launch {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow: auto;
+  color: #f7f5eb;
+  background: radial-gradient(ellipse at 50% 38%, #112c47, #080f24 66%);
+}
+.tower-content {
+  padding: 24px 18px;
+}
+#tower-launch h1 {
+  font-size: clamp(26px, 6vw, 35px);
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  margin: 11px 0 8px;
+}
+#tower-launch .tower-caption {
+  font:
+    600 11px/1.5 system-ui,
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: #88b6cd;
+}
+#tower-status {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 38px auto 15px;
+  color: #80e7df;
+  max-width: 21em;
+}
+#tower-skip {
+  font:
+    600 15px/1.5 system-ui,
+    sans-serif;
+  padding: 12px 24px;
+  color: #06192c;
+  background: #84e8d6;
+  border-radius: 12px;
+  border: 0;
+  cursor: pointer;
+}
+#tower-launch a {
+  display: block;
+  font-size: 14px;
+  color: #bfcee7;
+  padding: 18px;
+  text-underline-offset: 0.3em;
+}
+@media (max-height: 440px) {
+  #tower-launch svg {
+    display: none;
+  }
+  #tower-status {
+    margin: 16px auto;
+  }
+}

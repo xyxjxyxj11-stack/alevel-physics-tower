@@ -16,7 +16,7 @@
 
 ## 版本、进度和使用边界
 
-[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/)、[v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/) 和 [v2.1.2](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.2/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
+[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/)、[v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/)、[v2.1.2](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.2/) 和 [v2.2.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.0/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
 
 v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版本保存。首次读取各单元时复制可识别的旧错题，沿用兼容的个人偏好，保留原始记录。原版的未完成局可在原设备和浏览器打开原版网址继续。清理本地网站数据会丢失进度。局域网、公开网址和本地文件使用不同的浏览器存储空间。
 
@@ -29,6 +29,7 @@ v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版
 - [U1 力学与材料](docs/WPH11-题库审核清单.md)
 - [U4 进阶力学、场与粒子](docs/WPH14-题库审核清单.md)
 - [U5 热学、核物理、引力、振动与宇宙学](docs/WPH15-题库审核清单.md)
+- v2.2.1 修复触屏确认后误触新弹窗的问题，保留 v2.2.0 的联机协议和存档。
 - v2.2.0 增加[扫码和六位码联机](docs/双人挑战课堂使用.md)、断线续邀和精英遗物。沿用单人进度，首次读取旧双人存档按原规则回放，后续进度另存。
 - v2.1.2 学生网页入口自动检查正式版，支持旧标签页和原部署包。规则及存档格式沿用 v2.1.1。
 - v2.1.1 精简答题、接力和错题本界面，保留 v2.1.0 的规则和存档。

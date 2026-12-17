@@ -34,6 +34,16 @@ const path = require('node:path');
       await p.reload();
       await refresh(p);
       await tap(p, /双人组队/);
+      // A touch confirming a saved-game replacement must not activate
+      // the Cancel button on the newly mounted dialog in the same gesture.
+      await tap(p, '加入');
+      await tap(p, '新开队伍');
+      await refresh(p);
+      const room = p.locator('dialog[open]');
+      assert.equal(await room.count(), 1, 'Join must stay open after touch confirmation');
+      await room.locator('#room-cancel, #leaveDesk').tap();
+      await refresh(p);
+      assert.equal(await room.count(), 0);
       await tap(p, /同屏续玩/);
       assert.equal((await read(p)).answering, 1);
       await take('resume');

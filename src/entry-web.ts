@@ -158,6 +158,12 @@ registerBuild(
   {
     version: 'v' + __VERSION__,
     create(canvas) {
+      // The canvas handles taps on pointerup. A later compatibility click
+      // can otherwise hit Cancel on the dialog that tap just opened. Install
+      // this on the canvas in create() so a live menu upgrade fixes it too.
+      canvas.ontouchend = (event) => {
+        if (event.cancelable) event.preventDefault();
+      };
       const app = new PhysicsTowerGameApp(canvas);
       const desk = !!document.querySelector('meta[name=physics-classroom]');
       app.enableRooms(

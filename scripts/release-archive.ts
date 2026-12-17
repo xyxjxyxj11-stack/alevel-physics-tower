@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { compare, validTag } from '../src/platform/release-feed.js';
 
 export const pages = ['index.html', 'app.js'] as const;
 type Page = (typeof pages)[number];
@@ -9,7 +10,7 @@ export type Release = { version: string; sha256: Hashes };
 export const initial = 'v0.1.0';
 
 export function validatedTag(version: string): string {
-  if (!/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
+  if (!validTag.test(version)) {
     throw Error('请使用三段数字正式版本号');
   }
   return version;
@@ -67,9 +68,11 @@ export function stageRelease(
     throw Error('版本目录缺少有效清单，已停止');
   }
   const seen = new Set<string>();
+  let previous = '';
   for (const { version: tag, sha256 } of records) {
     validatedTag(tag);
-    if (seen.has(tag)) throw Error('清单存在重复版本');
+    if (previous && compare(previous, tag) >= 0) throw Error('清单版本号应严格递增');
+    previous = tag;
     seen.add(tag);
     for (const file of pages) {
       const archived = readFileSync(join(dir, tag, file));
@@ -89,7 +92,7 @@ export function stageRelease(
     throw Error('清单与历史目录不符');
   }
   const latest = records.at(-1)?.version ?? initial;
-  if (latest.localeCompare(version, 'en', { numeric: true }) >= 0) throw Error('新版本号应高于当前版本');
+  if (compare(latest, version) >= 0) throw Error('新版本号应高于当前版本');
   for (const file of pages) {
     if (!readFileSync(join(site, file)).equals(taggedFile(latest, file))) {
       throw Error('线上根目录与上次发布标签不符。请先为当前版本单独归档');

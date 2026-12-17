@@ -27,17 +27,6 @@ async function buildAll(): Promise<void> {
   const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid release version');
   // 1. Build Web H5 bundle
-  await esbuild.build({
-    entryPoints: [path.join(ROOT, 'src', 'entry-web.ts')],
-    outfile: path.join(DIST_WEB, 'app.js'),
-    define: { __VERSION__: JSON.stringify(version), __ART__: JSON.stringify(images) },
-    bundle: true,
-    format: 'iife',
-    target: ['es2020'],
-    minify: true,
-    sourcemap: false,
-  });
-
   const appTag = '<script src="./app.js?v=' + version + '"></script>';
   const indexHtml = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -85,6 +74,23 @@ async function buildAll(): Promise<void> {
 </body>
 </html>
 `;
+  await esbuild.build({
+    entryPoints: [path.join(ROOT, 'src', 'entry-web.ts')],
+    outfile: path.join(DIST_WEB, 'app.js'),
+    define: {
+      __VERSION__: JSON.stringify(version),
+      __ART__: JSON.stringify(images),
+      __SHELL_TEMPLATE__: JSON.stringify(
+        indexHtml.replace(appTag, '<script src="./app.js?v=__TOWER_VERSION__"></script>'),
+      ),
+    },
+    bundle: true,
+    format: 'iife',
+    target: ['es2020'],
+    minify: true,
+    sourcemap: false,
+  });
+
   fs.writeFileSync(path.join(DIST_WEB, 'index.html'), indexHtml, 'utf8');
 
   // 1b. Also emit a 100% self-contained Single-File HTML (for AirDrop / offline / email / desktop WeChat)

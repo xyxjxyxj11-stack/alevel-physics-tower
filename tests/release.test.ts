@@ -42,10 +42,19 @@ describe('可玩的历史版本', () => {
   });
   it('refuses duplicates, downgrades, invalid tags and mismatched builds', () => {
     publish('v2.0.0');
-    for (const tag of ['v2.0.0', 'v1.0.0', 'v2.0.0/..', 'v3.1', 'v01.9.0'])
+    for (const tag of ['v2.0.0', 'v1.0.0', 'v2.0.0/..', 'v3.1', 'v01.9.0', 'v1000000000.0.0'])
       expect(() => publish(tag)).toThrow();
     expect(() => stageRelease(site, dist, 'v3.0.0', bytes)).toThrow(/构建/);
     expect(existsSync(join(site, 'versions/v3.0.0'))).toBe(false);
+  });
+  it('does not ship an out-of-order channel that student browsers would reject', () => {
+    for (const tag of ['v2.0.0', 'v2.0.1', 'v2.0.2']) publish(tag);
+    const path = join(site, 'versions/history.json');
+    const records = JSON.parse(readFileSync(path, 'utf8'));
+    [records[1], records[2]] = [records[2], records[1]];
+    writeFileSync(path, JSON.stringify(records));
+    expect(() => publish('v2.1.0')).toThrow(/递增/);
+    expect(existsSync(join(site, 'versions/v2.1.0'))).toBe(false);
   });
   it('does not roll over unarchived live content', () => {
     writeFileSync(join(site, 'app.js'), 'changed outside a release');

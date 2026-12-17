@@ -1,5 +1,7 @@
 // The package is generated outside both repositories and never modifies an
 // existing release. Input must be a local checkout of the public Pages repo.
+import esbuild from 'esbuild';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -58,15 +60,24 @@ try {
   }
   const html = read('index.html').toString('utf8');
   const app = '<script src="./app.js?v=' + base.version.slice(1) + '"></script>';
-  if (!html.includes('id="game-canvas"') || html.split(app).length !== 2) throw Error('不兼容的网页结构');
+  if (!html.includes('id="game-canvas"') || html.split(app).length !== 2)
+    throw Error('不兼容的网页结构');
   const template = html.replace(app, '<script src="./app.js?v=__TOWER_VERSION__"></script>');
-  const loader = input('loader.js')
-    .replace(/['"]__LOCAL_RELEASE__['"]/, () => JSON.stringify(base))
-    .replace(/['"]__SHELL_TEMPLATE__['"]/, () => JSON.stringify(template));
+  const script = join(dir, 'loader.js');
+  await esbuild.build({
+    entryPoints: [fileURLToPath(new URL('loader.js', import.meta.url))],
+    outfile: script,
+    bundle: true,
+    format: 'iife',
+    target: ['es2020'],
+    minify: true,
+    define: { __LOCAL_RELEASE__: JSON.stringify(base), __SHELL_TEMPLATE__: JSON.stringify(template) },
+  });
+  const loader = readFileSync(script, 'utf8');
   if (loader.includes('__SHELL_TEMPLATE__') || loader.includes('__LOCAL_RELEASE__'))
     throw Error('版本参数未替换');
   const name = 'tower-' + sha(loader).slice(0, 12) + '.js';
-  const panel = input('launch.html').replaceAll('__TAG__', base.version).replace('__LOADER__', name);
+  const panel = input('launch.html').replace('__LOADER__', name);
   write(name, loader);
   write(
     'index.html',
@@ -77,9 +88,13 @@ try {
   write('versions/index.html', read('versions/index.html'));
   write('versions/history.json', raw);
   const tmp = join(dir, 'release.zip');
-  execFileSync('zip', ['-q', '-X', '-9', '-r', tmp, 'index.html', name, 'app.js', '.nojekyll', 'versions'], {
-    cwd: site,
-  });
+  execFileSync(
+    'zip',
+    ['-q', '-X', '-9', '-r', tmp, 'index.html', name, 'app.js', '.nojekyll', 'versions'],
+    {
+      cwd: site,
+    },
+  );
   mkdirSync(dirname(file), { recursive: true });
   copyFileSync(tmp, file, constants.COPYFILE_EXCL);
   console.log(base.version, '随包归档', history.length, '项', name, 'SHA-256', sha(readFileSync(file)));

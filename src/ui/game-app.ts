@@ -108,6 +108,25 @@ import { drawGuide, guideState, type GuideContext } from './mechanics.js';
 import { TeamController } from './team-controller.js';
 
 type RootScreen = 'home' | 'run' | 'wrong_book' | 'leaderboard' | 'lobby' | 'team';
+export type PlayChoice =
+  | 'solo'
+  | 'daily'
+  | 'resume'
+  | 'lobby'
+  | 'sameScreen'
+  | 'host'
+  | 'join'
+  | 'teamResume'
+  | 'invite'
+  | 'notebook';
+export type MenuState = {
+  screen: 'home' | 'lobby';
+  unit: PhysicsUnitId;
+  rank: Rank;
+  classCode: string;
+  preset: number;
+  challenge: string | null;
+};
 type Popup = {
   render?: (p: Paint) => void;
   rules?: GuideContext;
@@ -205,13 +224,96 @@ export class PhysicsTowerGameApp {
     this.team.report = (msg) => this.toast(msg);
     this.team.onChange = (fresh, action) => this.onTeam(fresh, action);
   }
-  public enableRooms(open: OpenRoom, invitation?: string) {
-    this.team.openRoom = open;
-    if (invitation) {
-      this.screen = 'lobby';
-      this.team.connect(false, this.teamConfig(), invitation);
+  // Web can verify a release before a menu action. Offline and WeChat builds
+  // take the same actions immediately. Running games never enter this hook.
+  public beforePlay = (choice: PlayChoice) => this.play(choice);
+  public onHome?: () => void;
+  public menuState(): MenuState | null {
+    if (
+      (this.screen !== 'home' && this.screen !== 'lobby') ||
+      this.popup ||
+      this.activeQuiz ||
+      this.quizFeedback ||
+      this.deckModal ||
+      this.team.session ||
+      this.team.wire ||
+      this.dragStartY !== null
+    )
+      return null;
+    return {
+      screen: this.screen,
+      unit: this.selectedUnit,
+      rank: this.rank,
+      classCode: this.profile.classCode,
+      preset: this.seedPresetIdx,
+      challenge: this.urlChallengeSeed,
+    };
+  }
+  public restoreMenu(state: MenuState) {
+    this.screen = state.screen;
+    this.selectedUnit = state.unit;
+    this.rank = state.rank;
+    this.profile.classCode = state.classCode;
+    this.seedPresetIdx = state.preset;
+    this.urlChallengeSeed = state.challenge;
+    this.run = loadActiveRun(state.unit);
+    this.wrongList = loadWrongBook(state.unit);
+  }
+  public play(choice: PlayChoice) {
+    switch (choice) {
+      case 'solo': {
+        const challenge = this.urlChallengeSeed;
+        return this.startNewGame(
+          challenge === getDailySeedString(getDailyDateKey(), getUnitModeMeta(this.selectedUnit).code),
+          challenge ?? undefined,
+        );
+      }
+      case 'daily':
+        return this.startNewGame(true);
+      case 'resume':
+        if (!alive(this.run)) return;
+        this.clearAction();
+        this.screen = 'run';
+        this.scrollToMap();
+        if (this.run.battle?.pendingQuiz) this.showPending(this.run);
+        return;
+      case 'lobby':
+        this.screen = 'lobby';
+        return;
+      case 'notebook':
+        this.wrongBookPage = 0;
+        this.screen = 'wrong_book';
+        return;
+      case 'teamResume':
+        return this.team.resume();
+      case 'invite':
+        return this.team.connect(true, this.teamConfig(), undefined, true);
+      case 'sameScreen':
+      case 'host':
+      case 'join': {
+        const launch = () =>
+          choice === 'sameScreen'
+            ? this.team.start(this.teamConfig())
+            : this.team.connect(choice === 'host', this.teamConfig());
+        if (!this.team.saved) launch();
+        else
+          this.popup = {
+            title: '新开一支队伍？',
+            content: '新局开始后会替换这台设备的组队存档。单人进度不受影响。',
+            cta: '新开队伍',
+            action: launch,
+          };
+      }
     }
   }
+  public enableRooms(open: OpenRoom) {
+    this.team.openRoom = open;
+  }
+  public acceptInvitation(invitation: string) {
+    this.screen = 'lobby';
+    this.team.connect(false, this.teamConfig(), invitation);
+  }
+  public waitingSince: number | null = null;
   public start() {
     this.lastFrameMs = performance.now();
     this.loop(this.lastFrameMs);
@@ -422,7 +524,10 @@ export class PhysicsTowerGameApp {
       p.targets.length = 0;
       this.dialog(p, this.popup);
     }
-    if (this.toastText && performance.now() < this.toastUntilMs && !this.popup) {
+    if (this.waitingSince !== null && performance.now() - this.waitingSince > 400) {
+      p.rect(135, p.h / 2 - 23, 160, 46, '#050e20f7', C.teal);
+      p.center('正在加载…', p.h / 2, 16, C.teal, 650);
+    } else if (this.toastText && performance.now() < this.toastUntilMs && !this.popup) {
       const y = this.safeTop + 40;
       p.rect(17, y, 396, 65, '#050e20f7', C.teal);
       p.para(this.toastText, 30, y + 22, 371, 14, C.ink, 21, 2);
@@ -483,6 +588,7 @@ export class PhysicsTowerGameApp {
     this.run = loadActiveRun(this.selectedUnit);
     this.wrongList = loadWrongBook(this.selectedUnit);
     this.toastUntilMs = 0;
+    this.onHome?.();
   }
   private unit(id: PhysicsUnitId) {
     this.selectedUnit = id;
@@ -640,11 +746,7 @@ export class PhysicsTowerGameApp {
     const existing = alive(this.run);
     const challenge = this.urlChallengeSeed;
     const text = challenge ? '同题挑战 · ' + challenge : '单人爬塔　·　15 层';
-    const start = () =>
-      this.startNewGame(
-        challenge === getDailySeedString(getDailyDateKey(), getUnitModeMeta(id).code),
-        challenge ?? undefined,
-      );
+    const start = () => this.beforePlay('solo');
     if (existing) {
       const r = this.run!;
       p.button(
@@ -653,40 +755,18 @@ export class PhysicsTowerGameApp {
         primary,
         242,
         55,
-        () => {
-          this.clearAction();
-          this.screen = 'run';
-          this.scrollToMap();
-          if (r.battle?.pendingQuiz) this.showPending(r);
-        },
+        () => this.beforePlay('resume'),
         C.gold,
         17,
       );
       p.button(challenge ? '应战同局' : '开始新局', 268, primary, 145, 55, start, 'plain', 16);
     } else p.button(text + '　 ›', 17, primary, 396, 55, start, C.gold, 18);
-    p.button(
-      '双人组队　›',
-      17,
-      secondary,
-      195,
-      49,
-      () => {
-        this.screen = 'lobby';
-      },
-      C.teal,
-      16,
-    );
-    p.button('每日挑战', 222, secondary, 191, 49, () => this.startNewGame(true), 'plain', 16);
+    p.button('双人组队　›', 17, secondary, 195, 49, () => this.beforePlay('lobby'), C.teal, 16);
+    p.button('每日挑战', 222, secondary, 191, 49, () => this.beforePlay('daily'), 'plain', 16);
     p.line(19, tools - 3, 411, tools - 3, C.line);
     const pending = this.wrongList.filter((q) => !q.mastered).length;
     const buttons: [string, Tap][] = [
-      [
-        '错题本' + (pending ? ' · ' + pending : ''),
-        () => {
-          this.wrongBookPage = 0;
-          this.screen = 'wrong_book';
-        },
-      ],
+      ['错题本' + (pending ? ' · ' + pending : ''), () => this.beforePlay('notebook')],
       [
         '本机战绩',
         () => {
@@ -780,47 +860,19 @@ export class PhysicsTowerGameApp {
       C.soft,
       500,
     );
-    const fresh = (fn: Tap) => {
-      if (!saved) fn();
-      else
-        this.popup = {
-          title: '新开一支队伍？',
-          content: '新局开始后会替换这台设备的组队存档。单人进度不受影响。',
-          cta: '新开队伍',
-          action: fn,
-        };
-    };
     p.button(
       '同屏组队　›',
       17,
       start,
       this.team.openRoom ? 174 : 396,
       49,
-      () => fresh(() => this.team.start(this.teamConfig())),
+      () => this.beforePlay('sameScreen'),
       C.gold,
       16,
     );
     if (this.team.openRoom) {
-      p.button(
-        '建房',
-        200,
-        start,
-        103,
-        49,
-        () => fresh(() => this.team.connect(true, this.teamConfig())),
-        C.teal,
-        15,
-      );
-      p.button(
-        '加入',
-        312,
-        start,
-        101,
-        49,
-        () => fresh(() => this.team.connect(false, this.teamConfig())),
-        'plain',
-        15,
-      );
+      p.button('建房', 200, start, 103, 49, () => this.beforePlay('host'), C.teal, 15);
+      p.button('加入', 312, start, 101, 49, () => this.beforePlay('join'), 'plain', 15);
     }
     if (saved) {
       p.button(
@@ -829,21 +881,12 @@ export class PhysicsTowerGameApp {
         bottom,
         this.team.openRoom ? 220 : 396,
         48,
-        () => this.team.resume(),
+        () => this.beforePlay('teamResume'),
         'plain',
         14,
       );
       if (this.team.openRoom)
-        p.button(
-          '续局邀请',
-          247,
-          bottom,
-          166,
-          48,
-          () => this.team.connect(true, this.teamConfig(), undefined, true),
-          'plain',
-          14,
-        );
+        p.button('续局邀请', 247, bottom, 166, 48, () => this.beforePlay('invite'), 'plain', 14);
     }
   }
   private hud(p: Paint, r: RunState, t?: TeamSession) {
@@ -2126,20 +2169,6 @@ export class PhysicsTowerGameApp {
         22,
         3,
       );
-      if (typeof location !== 'undefined' && location.hostname === 'xyxjxyxj11-stack.github.io') {
-        p.button(
-          '打开历史版本　↗',
-          17,
-          p.h - 150,
-          396,
-          45,
-          () => {
-            location.assign('/wph11-physics-tower/versions/');
-          },
-          'plain',
-          15,
-        );
-      }
       p.center('星轨物理塔   /   V' + __VERSION__, p.h - 49, 13, C.muted, 550);
       return;
     }

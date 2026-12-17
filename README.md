@@ -4,6 +4,8 @@
 
 **[打开试玩](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/)　[U4＋U5](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4-U5)　[全部历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/)　[课堂用法](docs/双人挑战课堂使用.md)**
 
+发给学生时使用上面的试玩首页或 U4＋U5 链接。从 v2.1.2 起，联网打开、切回菜单和开局前会检查正式版。正在进行的对局保持原版本，回首页后再更新。要回看某一版，请从「全部历史版本」单独进入。
+
 ## 两种玩法
 
 - 单人爬塔共 15 层。进阶、稀有和升级牌固定带闪电。初始、普通牌每回合随机点亮。闪电牌答对有加成，答错保留基础效果。
@@ -13,7 +15,7 @@
 
 ## 版本、进度和使用边界
 
-[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/) 和 [v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
+[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/) 和 [v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
 
 v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版本保存。首次读取各单元时复制可识别的旧错题，沿用兼容的个人偏好，保留原始记录。原版的未完成局可在原设备和浏览器打开原版网址继续。清理本地网站数据会丢失进度。局域网、公开网址和本地文件使用不同的浏览器存储空间。
 
@@ -26,6 +28,7 @@ v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版
 - [U1 力学与材料](docs/WPH11-题库审核清单.md)
 - [U4 进阶力学、场与粒子](docs/WPH14-题库审核清单.md)
 - [U5 热学、核物理、引力、振动与宇宙学](docs/WPH15-题库审核清单.md)
+- v2.1.2 学生网页入口自动检查正式版，支持旧标签页和原部署包。规则及存档格式沿用 v2.1.1。
 - v2.1.1 精简答题、接力和错题本界面，保留 v2.1.0 的规则和存档。
 - [v2.1.0 闪电牌、机制说明与验收数据](docs/闪电牌-v2.1.0.md)
 - [v2.0.1 蓄力答题与验收数据](docs/蓄力答题-v2.0.1.md)
@@ -66,7 +69,7 @@ npm run export:questions
 
 ## 交给其他人部署网页
 
-[自动更新部署说明](docs/网页自动更新.md) 包含打包、验收和回退步骤。独立站点首次使用自动更新网页包。后续正式发布完成后，学生下一次打开或刷新时检查新版。私有库的开发提交不会触发更新。
+[自动更新部署说明](docs/网页自动更新.md) 包含打包、验收和回退步骤。独立站点首次使用自动更新网页包。后续正式发布完成后，学生重新打开、回到首页或开局时自动跟进新版。私有库的开发提交不会触发更新。
 
 ## 保留发布记录
 

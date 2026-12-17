@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { maxBytes } from '../src/platform/release-feed.js';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -47,6 +49,18 @@ function verifySource() {
   }
 }
 
+// Every installed launcher can only run the original HTML shell and one bounded script.
+const normalized = readFileSync(join(root, 'dist/web/index.html'), 'utf8').replace(
+  'app.js?v=' + version.slice(1),
+  'app.js?v=__TOWER_VERSION__',
+);
+if (
+  createHash('sha256').update(normalized).digest('hex') !==
+    'b96d0ba691ac7bc7cfc1bbbd21fd177396963ebb163f48f9267d35ab57e3fa18' ||
+  readFileSync(join(root, 'dist/web/app.js')).byteLength > maxBytes
+) {
+  throw Error('网页模板或文件大小与已部署的入口不兼容，已停止发布');
+}
 if (!check) verifySource();
 const tmp = mkdtempSync(join(tmpdir(), 'physics-pages-'));
 const site = join(tmp, 'site');

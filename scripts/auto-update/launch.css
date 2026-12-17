@@ -43,13 +43,6 @@
   border: 0;
   cursor: pointer;
 }
-#tower-launch a {
-  display: block;
-  font-size: 14px;
-  color: #bfcee7;
-  padding: 18px;
-  text-underline-offset: 0.3em;
-}
 @media (max-height: 440px) {
   #tower-launch svg {
     display: none;

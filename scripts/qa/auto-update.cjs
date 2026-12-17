@@ -19,7 +19,10 @@ assert.equal(sha(body), history.at(-1).sha256['app.js']);
 
 function release(increment) {
   const version = baseline.replace(/\d+$/, (digits) => String(Number(digits) + increment));
-  const js = Buffer.concat([Buffer.from(`window.UPDATED='${version}';\n`), body]);
+  const js = Buffer.concat([
+    Buffer.from(`window.UPDATED='${version}';\n`),
+    Buffer.from(body.toString('utf8').replaceAll(baseline.slice(1), version.slice(1))),
+  ]);
   const html = shell.replace('app.js?v=' + baseline.slice(1), 'app.js?v=' + version.slice(1));
   const row = { version, sha256: { 'app.js': sha(js), 'index.html': sha(html) } };
   return { version, row, js, html };
@@ -32,7 +35,9 @@ const damaged = Buffer.concat([Buffer.from('window.DAMAGED=true;\n'), bad.js]);
 const server = createServer((req, res) => {
   const { pathname } = new URL(req.url, 'http://127.0.0.1');
   const path = pathname.slice('/physics/'.length) + (pathname.endsWith('/') ? 'index.html' : '');
-  const mime = { html: 'text/html', js: 'text/javascript', json: 'application/json' }[path.split('.').pop()];
+  const mime = { html: 'text/html', js: 'text/javascript', json: 'application/json' }[
+    path.split('.').pop()
+  ];
   if (!pathname.startsWith('/physics/') || !mime || !/^[a-z0-9][a-z0-9./_-]*$/i.test(path))
     return res.writeHead(404).end();
   try {
@@ -64,7 +69,8 @@ async function test(browser, host) {
         headers: { 'Content-Security-Policy': "script-src 'self'" },
       });
     }
-    if (url.startsWith(host) || url.startsWith('blob:' + new URL(host).origin + '/')) return route.continue();
+    if (url.startsWith(host) || url.startsWith('blob:' + new URL(host).origin + '/'))
+      return route.continue();
     if (!url.startsWith(remote)) {
       errors.push('Unexpected request ' + url.slice(0, 100));
       return route.abort();
@@ -79,7 +85,10 @@ async function test(browser, host) {
     if (file === 'history.json') {
       const rows = mode === 'same' || mode === 'check' ? [...history] : [...history, good.row];
       if (mode === 'wrong-shell')
-        rows[rows.length - 1] = { ...good.row, sha256: { ...good.row.sha256, 'index.html': 'b'.repeat(64) } };
+        rows[rows.length - 1] = {
+          ...good.row,
+          sha256: { ...good.row.sha256, 'index.html': 'b'.repeat(64) },
+        };
       if (mode === 'traversal') rows.push({ ...bad.row, version: 'v9.0.0/../../other' });
       if (mode === 'duplicate') rows.push(good.row);
       if (mode === 'wrong-project')

@@ -57,6 +57,12 @@ const { assert, launch, page, read, tap, shot, refresh, errs } = require('./comm
     await sync();
     await shot(guest, 'desk-guest');
     await shot(host, 'desk-host');
+    await tap(host, '存档并返回主页');
+    assert.equal((await read(host)).popup, '离开联机？');
+    await shot(host, 'desk-confirm');
+    await tap(host, '取消');
+    assert.equal((await read(host)).room, 0);
+    await sync();
     await tap(guest, /送 5 盾/);
     await sync();
     await tap(host, /^手牌 .* · 可蓄力$/);
@@ -106,11 +112,14 @@ const { assert, launch, page, read, tap, shot, refresh, errs } = require('./comm
       await require('./replay.cjs')(host, guest);
       return;
     }
+    await tap(guest, '存档并返回主页');
+    await tap(guest, '存档并离开');
+    assert.equal((await read(guest)).screen, 'home');
     await guest.close();
     await host.waitForFunction(() => window.__WPH11_APP__.team.disconnected, null, { timeout: 11000 });
     await tap(host, '转为同屏');
     assert.equal((await read(host)).disconnect, false);
-    await tap(host, '暂存');
+    await tap(host, '存档并返回主页');
     await host.reload();
     await refresh(host);
     await tap(host, /双人组队/);

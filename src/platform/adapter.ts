@@ -103,33 +103,37 @@ export function storageGet<T>(key: string, fallback: T): T {
   return fallback;
 }
 
-export function storageSet(key: string, value: unknown): void {
+export function storageSet(key: string, value: unknown): boolean {
   try {
     const serialized = JSON.stringify(value);
     if (isWeChatMiniGame() && typeof wx.setStorageSync === 'function') {
       wx.setStorageSync(key, serialized);
-      return;
+      return true;
     }
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(key, serialized);
+      return true;
     }
   } catch {
-    // Ignore quota errors
+    // Quota and permission errors must be visible to an explicit save.
   }
+  return false;
 }
 
-export function storageRemove(key: string): void {
+export function storageRemove(key: string): boolean {
   try {
     if (isWeChatMiniGame() && typeof wx.removeStorageSync === 'function') {
       wx.removeStorageSync(key);
-      return;
+      return true;
     }
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(key);
+      return true;
     }
   } catch {
-    // Ignore
+    // Storage may be unavailable.
   }
+  return false;
 }
 
 export function loadActiveRun(unitId: PhysicsUnitId = 'U1'): RunState | null {
@@ -144,17 +148,19 @@ export function loadActiveRun(unitId: PhysicsUnitId = 'U1'): RunState | null {
   return run;
 }
 
-export function saveActiveRun(run: RunState | null, unitIdFallback: PhysicsUnitId = 'U1'): void {
+export function saveActiveRun(run: RunState | null, unitIdFallback: PhysicsUnitId = 'U1'): boolean {
   const canonical = formatUnitMode(parseUnitMode(run?.unitId ?? unitIdFallback));
   if (!run || run.phase === 'victory' || run.phase === 'defeat') {
-    storageRemove(activeRunKey(canonical));
-    return;
+    return storageRemove(activeRunKey(canonical));
   }
-  storageSet(activeRunKey(canonical), run);
+  return storageSet(activeRunKey(canonical), run);
 }
 
 export function loadProfile(): PlayerProfile {
-  const saved = storageGet<Partial<PlayerProfile>>(KEY_PROFILE, storageGet('wph11_tower_profile_v1', {}));
+  const saved = storageGet<Partial<PlayerProfile>>(
+    KEY_PROFILE,
+    storageGet('wph11_tower_profile_v1', {}),
+  );
   const selectedUnit =
     normalizeUnitId(typeof saved?.selectedUnit === 'string' ? saved.selectedUnit : undefined) ?? 'U1';
   const meta = getUnitModeMeta(selectedUnit);

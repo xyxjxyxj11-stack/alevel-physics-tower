@@ -94,6 +94,10 @@ const { resolve } = require('node:path');
     });
     await refresh(p);
     await shot(p, 'wx-battle');
+    await touch('存档并返回主页');
+    await touch('双人组队');
+    await touch('同屏续玩');
+    assert(await p.evaluate(() => window.texts.some(([s]) => s.includes('2轮'))));
     await p.evaluate(() => {
       hide();
       resizeWX({ windowWidth: 375, windowHeight: 812 });

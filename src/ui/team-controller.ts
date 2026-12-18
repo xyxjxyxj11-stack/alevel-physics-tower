@@ -255,15 +255,15 @@ export class TeamController {
       const { question, answer } = t.feedback;
       recordWrongQuestionToStorage(question, formatSubmissionSummary(question, answer));
     }
-    if (t.phase === 'victory' || t.phase === 'defeat') {
-      this.saved = null;
-      // Do not resurrect a previously imported v2.0.x game on reload.
-      storageSet(KEY, null);
-    } else {
-      this.saved = t.save;
-      storageSet(KEY, t.save);
-    }
+    this.saveProgress();
     this.onChange(fresh, action);
+  }
+  saveProgress(): boolean {
+    const t = this.session;
+    if (!t) return false;
+    // Store an explicit null at the end so an imported v2.0.x game stays retired.
+    this.saved = t.phase === 'victory' || t.phase === 'defeat' ? null : t.save;
+    return storageSet(KEY, this.saved);
   }
   private alignTimer(ms: number) {
     if (this.deadline && Number.isFinite(ms))

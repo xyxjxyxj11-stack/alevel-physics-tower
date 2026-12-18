@@ -581,13 +581,14 @@ export class PhysicsTowerGameApp {
     const close = () => {
       this.popup = null;
     };
-    if (d.action)
+    const hasSecondary = !!(d.action || d.alternate);
+    if (hasSecondary)
       p.button(d.alternate?.label ?? '取消', 37, y + height - 67, 117, 47, () => {
         close();
         d.alternate?.action();
       });
     if (d.rules) p.button('机制说明', 37, y + height - 67, 117, 47, () => this.explain(d.rules));
-    const wide = !d.rules && !d.action;
+    const wide = !d.rules && !hasSecondary;
     p.button(
       d.cta ?? '知道了',
       wide ? 37 : 164,
@@ -945,16 +946,16 @@ export class PhysicsTowerGameApp {
     const title = t
       ? '第 ' + (t.stage + 1) + '/5 关'
       : (r.unitId === 'U1+U4+U5' ? '全科' : r.unitId) + ' · ' + r.floor + '/15';
-    p.label(title, 15, y + 20, 14, C.ink, 750, 'left', 106);
+    p.label(title, 12, y + 20, 14, C.ink, 750, 'left', t ? 73 : 94);
     p.label(
       '♥ ' + this.vfx.heroHp(r.hp) + '/' + r.maxHp,
-      128,
+      t ? 92 : 112,
       y + 20,
       14.5,
       C.red,
       750,
       'left',
-      84,
+      77,
       true,
     );
     if (t)
@@ -963,21 +964,21 @@ export class PhysicsTowerGameApp {
           ' · ' +
           (r.battle?.turn ?? 1) +
           '轮',
-        216,
+        174,
         y + 20,
         13,
         C.teal,
         700,
         'left',
-        86,
+        72,
       );
-    else p.label('◆ ' + r.gold, 221, y + 20, 14, C.gold, 700, 'left', 66, true);
+    else p.label('◆ ' + r.gold, 194, y + 20, 14, C.gold, 700, 'left', 52, true);
     p.button(
       '牌组',
-      304,
+      252,
       y,
-      52,
-      38,
+      49,
+      40,
       () => {
         this.deckModal = {
           title: '牌组 · ' + r.deck.length + ' 张',
@@ -990,26 +991,35 @@ export class PhysicsTowerGameApp {
       13,
     );
     p.button(
-      '暂存',
-      363,
+      '存档并返回主页',
+      308,
       y,
-      53,
-      38,
+      110,
+      40,
       () => {
-        if (t && this.team.wire)
+        const saveAndReturn = () => {
+          if (t ? this.team.saveProgress() : saveActiveRun(r)) {
+            this.back();
+            return;
+          }
+          this.popup = {
+            title: '存档失败',
+            content: '请检查本机存储空间或权限。现在返回主页可能丢失进度。',
+            cta: '留在本局',
+            alternate: { label: '仍然返回', action: () => this.back() },
+          };
+        };
+        if (t && this.team.wire) {
           this.popup = {
             title: '离开联机？',
-            content: '当前进度已保存在本机。离开会断开连接，队友可以选择同屏续玩，也可以重新邀请。',
-            action: () => this.back(),
-            cta: '保存并离开',
+            content: '离开会断开连接。队友可以转为同屏，也可以稍后重新组队续玩。',
+            action: saveAndReturn,
+            cta: '存档并离开',
           };
-        else {
-          if (!t) saveActiveRun(r);
-          this.back();
-        }
+        } else saveAndReturn();
       },
       'dark',
-      13,
+      14,
     );
   }
   private solo(p: Paint, r: RunState) {

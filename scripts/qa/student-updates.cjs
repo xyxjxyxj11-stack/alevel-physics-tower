@@ -201,7 +201,7 @@ async function verifyChoices(browser) {
     await tap(p, '确定');
   }
   await tap(p, '继续');
-  await tap(p, '暂存');
+  await tap(p, '存档并返回主页');
   await s.check(2);
   await ready('home');
   assert.deepEqual(await runInfo(), saved);
@@ -211,7 +211,7 @@ async function verifyChoices(browser) {
   await ready('run');
   assert.deepEqual(await runInfo(), saved);
   assert.equal((await read(p)).phase, 'battle');
-  await tap(p, '暂存');
+  await tap(p, '存档并返回主页');
   await s.check(3);
   await tap(p, /双人组队/);
   await ready('lobby');
@@ -239,7 +239,7 @@ async function verifyChoices(browser) {
     await tap(p, '确定');
   }
   await tap(p, '继续');
-  await tap(p, '暂存');
+  await tap(p, '存档并返回主页');
   await s.check(5);
   await ready('home');
   await tap(p, /双人组队/);
@@ -249,7 +249,7 @@ async function verifyChoices(browser) {
   await s.check(6);
   await ready('team');
   assert.equal((await read(p)).phase, 'battle');
-  await tap(p, '暂存');
+  await tap(p, '存档并返回主页');
   await s.check(6);
   await tap(p, '全选');
   s.publish(7);
@@ -295,7 +295,7 @@ async function verifyFallback(browser) {
   assert.equal(await p.evaluate(() => window.__WPH11_APP__.profile.runsPlayed), 1);
   s.mode('ok');
   s.publish(0);
-  await tap(p, '暂存');
+  await tap(p, '存档并返回主页');
   await s.check(1);
   assert.equal(await p.evaluate(() => document.documentElement.dataset.towerCheck), 'unavailable');
   s.mode('down');

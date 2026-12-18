@@ -16,7 +16,7 @@
 
 ## 版本、进度和使用边界
 
-[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/)、[v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/)、[v2.1.2](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.2/)、[v2.2.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.0/) 和 [v2.2.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.1/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
+[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/)、[v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/)、[v2.1.2](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.2/)、[v2.2.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.0/)、[v2.2.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.1/) 和 [v2.3.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.3.0/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
 
 v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版本保存。首次读取各单元时复制可识别的旧错题，沿用兼容的个人偏好，保留原始记录。原版的未完成局可在原设备和浏览器打开原版网址继续。清理本地网站数据会丢失进度。局域网、公开网址和本地文件使用不同的浏览器存储空间。
 
@@ -29,6 +29,7 @@ v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版
 - [U1 力学与材料](docs/WPH11-题库审核清单.md)
 - [U4 进阶力学、场与粒子](docs/WPH14-题库审核清单.md)
 - [U5 热学、核物理、引力、振动与宇宙学](docs/WPH15-题库审核清单.md)
+- v2.3.1 在战斗和地图右上角点「存档并返回主页」，从同一台设备、同一浏览器继续。联机离开前会再确认，存档失败时可留在本局。兼容 v2.3.0 存档。
 - v2.3.0 加入机器人出拳、怪物扑击、首领专属动作和命中音效。格挡、连击、破盾、持续伤害和击败分别显示。支持系统的减少动态效果设置，沿用 v2.2.1 的规则、联机协议和存档。
 - v2.2.1 修复触屏确认后误触新弹窗的问题，保留 v2.2.0 的联机协议和存档。
 - v2.2.0 增加[扫码和六位码联机](docs/双人挑战课堂使用.md)、断线续邀和精英遗物。沿用单人进度，首次读取旧双人存档按原规则回放，后续进度另存。
@@ -42,7 +43,7 @@ v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版
 
 ## 本地开发
 
-使用 Node.js、npm 和 Git。V2 已在 Node.js 26 上构建。下载私有源码后，在项目根目录执行以下命令。
+使用 Node.js、npm 和 Git。V2 已在 Node.js 26 上构建。下载源码后，在项目根目录执行以下命令。
 
 ```sh
 npm ci
@@ -75,15 +76,15 @@ npm run export:questions
 
 ## 交给其他人部署网页
 
-[自动更新部署说明](docs/网页自动更新.md) 包含打包、验收和回退步骤。独立站点首次使用自动更新网页包。后续正式发布完成后，学生重新打开、回到首页或开局时自动跟进新版。私有库的开发提交不会触发更新。
+[自动更新部署说明](docs/网页自动更新.md) 包含打包、验收和回退步骤。独立站点首次使用自动更新网页包。后续正式发布完成后，学生重新打开、回到首页或开局时自动跟进新版。源码库的开发提交不会触发更新。
 
 ## 保留发布记录
 
-私有库保存源码、测试、素材工程和构建产物。公开库仅包含可运行的 H5 文件、版本索引与校验记录。发布工具使用已登录的 GitHub CLI。
+源码库保存源码、测试、素材工程和构建产物。试玩库仅包含可运行的 H5 文件、版本索引与校验记录。发布工具使用已登录的 GitHub CLI。
 
 1. 更新 `package.json` 和锁文件的版本号。运行构建、测试、浏览器验收及 `npm run deploy:check`。
-2. 将源码和构建产物提交到私有库 main，给同一提交创建附注标签，例如 `v2.0.0`。将 main 与标签一起推送，确认两个远端引用指向同一提交。
-3. 在干净的 main 上运行 `npm run deploy`。脚本先检查远端私有标签、已发布版本文件和 SHA-256，再向现有公开库追加提交及同名标签。遇到重复版本号、旧文件被改动或远端分支冲突时，发布会停止。
+2. 将源码和构建产物提交到源码库 main，给同一提交创建附注标签，例如 `v2.0.0`。将 main 与标签一起推送，确认两个远端引用指向同一提交。
+3. 在干净的 main 上运行 `npm run deploy`。脚本先检查远端源码标签、已发布版本文件和 SHA-256，再向现有试玩库追加提交及同名标签。遇到重复版本号、旧文件被改动或远端分支冲突时，发布会停止。
 4. 在 Pages 构建完成后，读回首页、`versions/`、新版和旧版各自的 HTML 与 JS。对照源码标签核验，并实际打开两个游戏版本。
 
 修复或回退时用新的版本号正常追加提交。保留既有标签、目录和 Git 历史。

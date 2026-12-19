@@ -38,12 +38,13 @@ function start(
 const lit = (run: RunState, c: CardInstance) => canChargeCard(run.battle!, c, getCardDef(cat, c.defId));
 
 describe('闪电蓄力', () => {
-  it('96 张牌两种等级都有同考点题目、可结算的明确奖励和简短牌面', () => {
-    expect(cat.cards).toHaveLength(96);
+  it('132 张牌两种等级都有同考点题目、可结算的明确奖励和简短牌面', () => {
+    expect(cat.cards).toHaveLength(132);
     let fixed = 0;
     for (const d of cat.cards)
       for (const upgraded of [false, true]) {
         const { b, run, rng } = start();
+        run.floor = d.topic.startsWith('u5_') ? 45 : d.topic.startsWith('u4_') ? 30 : 15;
         const c = { uid: 'test', defId: d.id, upgraded };
         const s = getCardStats(d, upgraded);
         expect(d.canCharge, d.id).toBe(true);
@@ -82,9 +83,13 @@ describe('闪电蓄力', () => {
         };
         expect(result(run), d.id + ' / ' + upgraded).not.toEqual(result(failed));
         expect(b.playerStatuses.inertia, d.id).toBe(d.grantsInertia ? 1 : 0);
-        expect(b.discardPile.length + b.exhaustPile.length, d.id).toBe(1);
+        expect(
+          [...b.discardPile, ...b.exhaustPile].filter((card) => card.uid === c.uid),
+          d.id,
+        ).toHaveLength(1);
+        expect([...b.hand, ...b.drawPile].some((card) => card.uid === c.uid)).toBe(false);
       }
-    expect(fixed).toBe(50);
+    expect(fixed).toBe(74);
   });
   it('7 种单元组合 × 4 档难度均有可用闪电，同名牌能分别点亮，允许全亮', () => {
     const counts = new Set<number>();

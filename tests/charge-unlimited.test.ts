@@ -30,7 +30,7 @@ function answer(q: Question, correct = true): QuizSubmission {
 
 function start(rank: Rank) {
   // All five basic cards light up on this seed. Each one can start a quiz.
-  const run = createNewRun({ rank, seedString: 'practice-3268' }, cat);
+  const run = createNewRun({ rank, seedString: 'practice-5721' }, cat);
   addCardToDeck(run, 'card_zero_calibration');
   enterMapNode(run, getAvailableNextNodes(run)[0]!.id, cat);
   return run;
@@ -83,7 +83,7 @@ describe('按手牌和能量决定能否蓄力', () => {
     });
 
     it(rank + ' · 双方各连续蓄力三次，仍限每轮一次接力，重放结果一致', () => {
-      const team = makeTeam({ unitId: 'U4+U5', rank, seed: 'practice-4187' });
+      const team = makeTeam({ unitId: 'U4+U5', rank, seed: 'practice-19' });
       expect(teamStep(team, 0, { type: 'route', index: 0 })).toBe(true);
       for (const seat of [0, 1] as const) {
         const b = team.players[seat].battle!;
@@ -124,7 +124,7 @@ describe('按手牌和能量决定能否蓄力', () => {
   ] as const) {
     it(unitId + ' · 零费牌在结算后入弃牌堆，不会直接抽回自己', () => {
       const catalog = getCatalogForUnit(unitId);
-      const run = createNewRun({ unitId, rank: 'standard', seedString: 'short-deck' }, catalog);
+      const run = createNewRun({ unitId, rank: 'standard', seedString: 'practice-26' }, catalog);
       run.relicIds = [];
       run.deck = run.deck.slice(0, 4);
       addCardToDeck(run, defId);
@@ -149,7 +149,7 @@ describe('按手牌和能量决定能否蓄力', () => {
   }
 
   it('旧版双人记录只按旧顺序回放已有行动，续局可继续蓄力且不改原记录', () => {
-    const t = makeTeam({ unitId: 'U4+U5', seed: 'practice-16', rank: 'standard' });
+    const t = makeTeam({ unitId: 'U4+U5', seed: 'practice-16', rank: 'standard' }, 2);
     teamStep(t, 0, { type: 'route', index: 0 });
     const b = t.players[0].battle!;
     const [first, next] = b.hand.filter((c) => c.defId === 'u4_card_faraday_cage');

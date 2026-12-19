@@ -6,19 +6,24 @@
 
 发给学生时使用上面的试玩首页或 U4＋U5 链接。从 v2.1.2 起，联网打开、切回菜单和开局前会检查正式版。正在进行的对局保持原版本，回首页后再更新。要回看某一版，请从「全部历史版本」单独进入。
 
-## 两种玩法
+## 三重星域 · v3.0.0
 
-- 单人爬塔共 15 层。进阶、稀有和升级牌固定带闪电。初始、普通牌每回合随机点亮。闪电牌答对有加成，答错保留基础效果。
-- 双人挑战共 5 关。两人轮流领队，独立牌组，共用生命和护盾。可以送盾、补能或把题交给队友。网页版支持扫码、邀请链接或六位码，也保留同屏、手动直连及教师电脑的局域网教室。
+[回能练习](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4&lab=loop)　[U4 构筑示例](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4&rank=standard&seed=SPIN-83)　[全选九层](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U1-U4-U5)　[首领与构筑说明](docs/三重星域-v3.0.0.md)
+
+- 每个单元一章，每章三层。单章三层、双章六层、全选九层。每层由种子从三位不同首领中确定一位。图鉴可提前查看反制条件。
+- 共 132 张牌、48 件遗物。首页「回能练习」自带一副小牌组，使用当前所选的第一个单元。练习独立于存档、错题和战绩。
+- 单人每层有五站。从三条开局路线中选择加成，再选择遭遇、精英、实验、商店等。营地后进入首领战。非最终首领提供遗物选择、经费和治疗，已有牌组和遗物跨层保留。
+- 双人每层三战。两人轮流领队，独立牌组，共用生命和护盾。可以送盾、补能或把题交给队友。网页版支持扫码、邀请链接或六位码，也保留同屏、手动直连及教师电脑的局域网教室。
+- 进阶、稀有和升级牌固定带闪电。初始、普通牌每回合随机点亮。闪电牌答对有加成，答错保留基础效果。
 - 击败精英立即获得遗物。单人跳过选牌仍保留奖励，双人共享一件，两人分别选牌。
 - 研习档适合第一次玩，标准档是默认难度，进阶和 A★ 档增强首领。每日挑战固定使用标准档，同一单元组合使用当天同一初始种子。行动不同会改变后续抽牌和出题。
 - 首页或战斗中打开「机制」。选牌后优先显示相关规则，点战斗里的状态可查本局数值。数值为游戏平衡设计，物理含义以题目中的条件和解析为准。
 
 ## 版本、进度和使用边界
 
-[原版 v0.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v0.1.0/)、[v2.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.0/)、[v2.0.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.0.1/)、[v2.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.0/)、[v2.1.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.1/)、[v2.1.2](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.1.2/)、[v2.2.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.0/)、[v2.2.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.2.1/) 和 [v2.3.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.3.0/) 分别保留独立可玩页面。以后根链接更新，历史页面不覆盖。Git 标签同时保存两端的发布快照。
+[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v2.3.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.3.1/) 可继续使用原始存档。
 
-v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版本保存。首次读取各单元时复制可识别的旧错题，沿用兼容的个人偏好，保留原始记录。原版的未完成局可在原设备和浏览器打开原版网址继续。清理本地网站数据会丢失进度。局域网、公开网址和本地文件使用不同的浏览器存储空间。
+v3 首次读取可识别的 v2 单人和双人存档。旧局保留原有 15 层或双人 5 关结构，继续玩时另存到 v3 的存档位。开新局才使用分章地图。请在原设备、同一站点和浏览器继续。清理网站数据会丢失本地进度，独立域名、局域网和离线文件各自保存。
 
 网页只显示本机战绩。班级码用于本机筛选。微信版在支持开放数据域时可写入单元最高分、进度和正确率，不附带姓名、班级或错题。微信开发包使用 `touristappid`，未提交微信审核。浏览器练习和同局挑战不提供防作弊或跨校成绩管理。
 
@@ -29,6 +34,7 @@ v2.1.0 沿用 v2 单人存档。双人进度首次读取旧记录，之后分版
 - [U1 力学与材料](docs/WPH11-题库审核清单.md)
 - [U4 进阶力学、场与粒子](docs/WPH14-题库审核清单.md)
 - [U5 热学、核物理、引力、振动与宇宙学](docs/WPH15-题库审核清单.md)
+- [v3.0.0 三重星域](docs/三重星域-v3.0.0.md) 新增 36 张牌、18 件遗物和 24 位首领。分章选路、首领图鉴、回能练习和双人接力可直接体验。
 - v2.3.1 在战斗和地图右上角点「存档并返回主页」，从同一台设备、同一浏览器继续。联机离开前会再确认，存档失败时可留在本局。兼容 v2.3.0 存档。
 - v2.3.0 加入机器人出拳、怪物扑击、首领专属动作和命中音效。格挡、连击、破盾、持续伤害和击败分别显示。支持系统的减少动态效果设置，沿用 v2.2.1 的规则、联机协议和存档。
 - v2.2.1 修复触屏确认后误触新弹窗的问题，保留 v2.2.0 的联机协议和存档。
@@ -64,7 +70,9 @@ npm run duo:balance -- 250
 npm run export:questions
 ```
 
-单独验证战斗动画时，构建后运行 `node scripts/qa/run.mjs combat`。19 个场景各以完整和减少动态效果两种模式回放，按帧检查伤害目标、格挡、生命值和奖励页切换。
+单独验证战斗动画时，构建后运行 `node scripts/qa/run.mjs combat`。47 个场景各以完整和减少动态效果两种模式回放，按帧检查伤害目标、格挡、生命值和奖励页切换。
+
+单独验证回能练习、首领图鉴与正式存档隔离时，运行 `node scripts/qa/run.mjs expedition`。
 
 浏览器测试自动启动并关闭回环地址的临时服务。指定 `QA_OUTPUT` 可保存截图。课堂用局域网服务需要手动运行 `npm run classroom` 或双击 `启动双人教室.command`。
 
@@ -73,6 +81,8 @@ npm run export:questions
 在 macOS 安装 [Pixelorama](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.4) 后，双击 [打开美术工程.command](art/打开美术工程.command)，两个工程会在同一个新窗口中打开。请避免在多个窗口同时修改同一份文件。角色工程含三位机器人、三位首领和空白特效层。卡牌工程含 16 个独立图标和空白特效层。参考线标出每个图块的边界。两个工程均为单帧图集。关节和轮廓坐标由 `src/ui/fighters.ts` 按 320 像素图块定位。修改手臂、靴子或围巾的位置后，请同时检查挥拳和格挡时的衔接。
 
 原始图集在 `art/original`，可编辑工程在 `art`。修改后导出整张 PNG，保留原有网格、顺序与角色透明背景。网页和小游戏构建读取 `src/assets/team.png`（960×640）和 `src/assets/cards.jpg`（640×640）。手动替换对应的压缩图，再执行 `npm run build`。如需从原图重建工程，运行 `node scripts/pack-art.mjs cards /tmp/cards.pxo` 或将 cards 换为 crew。脚本依赖 FFmpeg、sips、zip、unzip，验证每层合成结果并拒绝覆盖已有文件。
+
+v3 新增首领在 `src/ui/wardens.ts` 绘制，卡牌和遗物的小图标在 `src/ui/instruments.ts` 绘制。它们和原有图集一起使用。
 
 ## 交给其他人部署网页
 

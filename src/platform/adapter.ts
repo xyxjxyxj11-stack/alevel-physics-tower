@@ -1,3 +1,4 @@
+import { layerAt } from '../core/expedition.js';
 import { rollTurnCharges } from '../core/battle-engine.js';
 import { RANKS, type Rank } from '../core/difficulty.js';
 import { getCatalogForUnit } from '../core/catalog.js';
@@ -138,7 +139,10 @@ export function storageRemove(key: string): boolean {
 
 export function loadActiveRun(unitId: PhysicsUnitId = 'U1'): RunState | null {
   const canonical = formatUnitMode(parseUnitMode(unitId));
-  const run = storageGet<RunState | null>(activeRunKey(canonical), null);
+  const oldKey = activeRunKey(canonical);
+  // Never expose a new card id or an extended map to the pinned v2 application.
+  const current = storageGet<RunState | null | undefined>(oldKey.replace(/v2$/, 'v3'), undefined);
+  const run = current === undefined ? storageGet<RunState | null>(oldKey, null) : current;
   if (run && !run.unitId) {
     run.unitId = canonical;
   }
@@ -149,11 +153,11 @@ export function loadActiveRun(unitId: PhysicsUnitId = 'U1'): RunState | null {
 }
 
 export function saveActiveRun(run: RunState | null, unitIdFallback: PhysicsUnitId = 'U1'): boolean {
+  if (run?.practice) return true;
   const canonical = formatUnitMode(parseUnitMode(run?.unitId ?? unitIdFallback));
-  if (!run || run.phase === 'victory' || run.phase === 'defeat') {
-    return storageRemove(activeRunKey(canonical));
-  }
-  return storageSet(activeRunKey(canonical), run);
+  const key = activeRunKey(canonical).replace(/v2$/, 'v3');
+  // A null marker prevents old v2 records from reviving after a loss or victory.
+  return storageSet(key, !run || run.phase === 'victory' || run.phase === 'defeat' ? null : run);
 }
 
 export function loadProfile(): PlayerProfile {
@@ -259,6 +263,7 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
     playerName: profile.playerName,
     score: run.score,
     floorReached: run.floor,
+    ...(run.itinerary ? { layerReached: layerAt(run.floor) + 1 } : {}),
     accuracyPct,
     seedString: run.seedString,
     dateKey: run.dailyDateKey ?? getDailyDateKey(),
@@ -288,7 +293,7 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
             key: `${unitKey}_best_score`,
             value: JSON.stringify({
               wxgame: { score: run.score, update_time: Math.floor(Date.now() / 1000) },
-              floor: run.floor,
+              floor: entry.layerReached ?? entry.floorReached,
               accuracyPct,
             }),
           },

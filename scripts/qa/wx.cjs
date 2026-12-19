@@ -81,7 +81,7 @@ const { resolve } = require('node:path');
     assert.equal(await p.evaluate(() => window.texts.some(([s]) => s === '建房')), false);
     await touch('同屏组队');
     await shot(p, 'wx-route');
-    const saved = await p.evaluate(() => JSON.parse(memo.get('ial_duo_save_v2_relics')));
+    const saved = await p.evaluate(() => JSON.parse(memo.get('ial_duo_save_v3')));
     assert.equal(saved.config.unitId, 'U4+U5');
     await touch('出发');
     await touch('送 5 盾');

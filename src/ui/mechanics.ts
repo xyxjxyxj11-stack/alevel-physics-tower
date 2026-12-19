@@ -79,8 +79,8 @@ const rules = {
     '单人 3 点　·　双人先手 3 点、后手 2 点',
   ],
   抽牌消耗: [
-    '抽牌堆空时，弃牌洗回牌堆。标有消耗的牌和定律牌本场不再抽到。手牌上限 10 张。',
-    '本场消耗的牌，下场战斗会回来。',
+    '抽牌堆空时洗回弃牌。精简优先消耗未升级的初始牌。消耗牌和定律牌本场不再抽到。手牌上限 10 张。',
+    '谐振飞轮每洗牌回 1 能量。试试交替打出两张抽 1 的牌。',
   ],
   终端速度: ['每层让你在后续每回合开始时多抽 1 张牌，并获得 3 点护盾。', '2 层 → 多抽 2 张、护盾 +6'],
   首领应对: [
@@ -100,6 +100,10 @@ export type Mechanic = keyof typeof rules;
 export const topics = Object.keys(rules) as Mechanic[];
 
 const effects: Partial<Record<EffectType, Mechanic>> = {
+  purge: '抽牌消耗',
+  per_exhaust: '抽牌消耗',
+  rebound: '抽牌消耗',
+  combo_hit: '抽牌消耗',
   gain_momentum: '动量',
   multiply_momentum: '动量',
   spend_momentum: '动量',
@@ -246,7 +250,11 @@ export function explainRule(g: Guide) {
         break;
       }
       case '能量':
-        live = `当前能量 ${b.energy}`;
+        live =
+          `当前能量 ${b.energy}` +
+          (b.circuit
+            ? '　·　洗牌 ' + b.circuit.shuffles + ' 次　·　回路回能 +' + b.circuit.energyGained
+            : '');
         break;
       case '抽牌消耗':
         live = `抽牌堆 ${b.drawPile.length}　·　弃牌堆 ${b.discardPile.length}　·　消耗 ${b.exhaustPile.length}`;

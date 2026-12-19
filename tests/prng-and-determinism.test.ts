@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { canChargeCard, getCardDef, endPlayerTurn, playCard, resolveBattleQuiz } from '../src/core/battle-engine.js';
+import {
+  canChargeCard,
+  getCardDef,
+  endPlayerTurn,
+  playCard,
+  resolveBattleQuiz,
+} from '../src/core/battle-engine.js';
 import { getCatalogForUnit } from '../src/core/catalog.js';
 import {
   createNewRun,
@@ -10,11 +16,7 @@ import {
   proceedAfterBattleVictory,
   withRunRng,
 } from '../src/core/run-engine.js';
-import {
-  parseUnitMode,
-  toggleBaseUnitInMode,
-  type PhysicsUnitId,
-} from '../src/core/types.js';
+import { parseUnitMode, toggleBaseUnitInMode, type PhysicsUnitId } from '../src/core/types.js';
 import { normalizeUnitId, serializeUnitQueryParam } from '../src/platform/adapter.js';
 
 function simulateDeterministicTrace(seed: string, unitId: PhysicsUnitId = 'U1') {
@@ -41,9 +43,7 @@ function simulateDeterministicTrace(seed: string, unitId: PhysicsUnitId = 'U1') 
       canChargeCard(run.battle!, c, getCardDef(catalog, c.defId)),
     );
     if (chargeCard) {
-      withRunRng(run, (rng) =>
-        playCard(run, chargeCard.uid, true, undefined, catalog, rng),
-      );
+      withRunRng(run, (rng) => playCard(run, chargeCard.uid, true, undefined, catalog, rng));
       if (run.battle.pendingQuiz) {
         const q = run.battle.pendingQuiz.question;
         generatedQuizPrompts.push(q.prompt);
@@ -103,7 +103,7 @@ describe('Deterministic PRNG & Multi-Unit Combo Run Consistency', () => {
       const traceA = simulateDeterministicTrace(seed, unitId);
       const traceB = simulateDeterministicTrace(seed, unitId);
       expect(traceA).toEqual(traceB);
-      expect(traceA.mapSnapshot.length).toBeGreaterThanOrEqual(42);
+      expect(traceA.mapSnapshot.length).toBe(33 * unitId.split('+').length);
       expect(traceA.drawnHands[0]?.length).toBe(5);
     }
   });

@@ -1,3 +1,16 @@
+import {
+  resetCircuit,
+  drawCards,
+  exhaust,
+  purge,
+  onPlay,
+  afterPlay,
+  shift,
+  discharge,
+} from './circuits.js';
+import { layerAt, currentUnit, questionFloor } from './expedition.js';
+import { inferBaseUnitFromTopic } from './types.js';
+export { drawCards } from './circuits.js';
 import { noteImpact } from './impacts.js';
 import { validateQuizSubmission } from './generators.js';
 import { enemyHealth, forecast, questionTime } from './difficulty.js';
@@ -147,12 +160,16 @@ export function createBattleState(
   enemyDefs: EnemyDef[],
   catalog: GameCatalog,
   rng: SeededRng,
+  cooperative = false,
 ): BattleState {
   const enemies: EnemyInstance[] = enemyDefs.map((def, idx) => {
     const firstMove = def.moves[0]!;
-    const maxHp = enemyHealth(run, def);
+    const maxHp = enemyHealth(run, def, cooperative);
+    const lateBoss = run.itinerary && def.tier === 'boss' && layerAt(run.floor) >= 3;
     const layers =
-      (def.topicShield?.chargesRequired ?? 0) + (run.rank === 'star' && def.tier === 'boss' ? 1 : 0);
+      (def.topicShield?.chargesRequired ?? 0) +
+      (run.rank === 'star' && def.tier === 'boss' ? 1 : 0) +
+      (lateBoss ? 1 : 0);
     return {
       uid: `E${idx + 1}_${def.id}`,
       defId: def.id,
@@ -221,7 +238,15 @@ export function createBattleState(
     defeat: false,
   };
 
-  startPlayerTurn(run, battle, catalog, rng, true);
+  if (run.itinerary) {
+    const stance = run.mapNodes.find(
+      (node) => node.visited && node.lane !== undefined && layerAt(node.floor) === layerAt(run.floor),
+    )?.lane;
+    if (stance === 0) battle.playerStatuses.momentum += 2;
+    if (stance === 2) battle.playerBuffer += 8;
+    startPlayerTurn(run, battle, catalog, rng, true);
+    if (stance === 1) battle.energy++;
+  } else startPlayerTurn(run, battle, catalog, rng, true);
   return battle;
 }
 
@@ -229,21 +254,6 @@ function logBattle(battle: BattleState, msg: string): void {
   battle.battleLog.push(msg);
   if (battle.battleLog.length > 24) {
     battle.battleLog.shift();
-  }
-}
-
-export function drawCards(battle: BattleState, count: number, rng: SeededRng): void {
-  for (let i = 0; i < count; i++) {
-    if (battle.hand.length >= 10) break;
-    if (battle.drawPile.length === 0) {
-      if (battle.discardPile.length === 0) break;
-      battle.drawPile = rng.shuffle(battle.discardPile);
-      battle.discardPile = [];
-    }
-    const nextCard = battle.drawPile.pop();
-    if (nextCard) {
-      battle.hand.push(nextCard);
-    }
   }
 }
 
@@ -255,6 +265,7 @@ export function startPlayerTurn(
   isFirstTurn = false,
 ): void {
   battle.turn += 1;
+  resetCircuit(run, battle);
   battle.firstAttackUsedThisTurn = false;
   battle.quizAnsweredThisTurn = 0;
   battle.chargesUsed = battle.playsThisTurn = battle.damageThisTurn = 0;
@@ -380,6 +391,19 @@ function executeCardEffects(
   for (const ef of effects) {
     const ps = battle.playerStatuses;
     switch (ef.type) {
+      case 'purge':
+        purge(battle, ef.value, catalog, rng);
+        break;
+      case 'combo_hit':
+      case 'per_exhaust': {
+        const target = findTargetEnemy(battle, targetEnemyUid);
+        const n = ef.type === 'combo_hit' ? battle.playsThisTurn : battle.exhaustPile.length;
+        if (target && n) applyDamageToEnemy(run, battle, target, n * ef.value, false, catalog);
+        break;
+      }
+      case 'rebound':
+        if (battle.circuit) battle.circuit.rebound += ef.value;
+        break;
       case 'voltage':
         ps.voltage = Math.min(4, ps.voltage + ef.value);
         break;
@@ -391,6 +415,7 @@ function executeCardEffects(
           ef.value + (ps.phase === 'edge' ? (hasRelicEffect(run, catalog, 'tuning') ? 6 : 3) : 0);
         break;
       case 'shift_phase':
+        shift(battle, rng);
         ps.phase = ps.phase === 'edge' ? 'centre' : 'edge';
         if (hasRelicEffect(run, catalog, 'split_light')) ps.elasticStore += 3;
         break;
@@ -408,6 +433,7 @@ function executeCardEffects(
         if (target) applyDamageToEnemy(run, battle, target, ef.value + extra, true, catalog);
         if (release && ps.voltage) {
           ps.voltage = hasRelicEffect(run, catalog, 'recapture') ? 1 : 0;
+          discharge(battle);
           battle.discharged = true;
           if (hasRelicEffect(run, catalog, 'trace')) drawCards(battle, 1, rng);
           if (hasRelicEffect(run, catalog, 'inductor')) battle.playerBuffer += 5;
@@ -574,9 +600,11 @@ export function playCard(
     }
     battle.chargesUsed++;
     const question = drawQuestion({
-      unitId: run.unitId,
-      floor: run.floor,
-      topic: def.topic,
+      unitId: currentUnit(run),
+      floor: questionFloor(run),
+      // A card retained from the last chapter draws from the new chapter's syllabus.
+      topic:
+        !run.itinerary || inferBaseUnitFromTopic(def.topic) === currentUnit(run) ? def.topic : undefined,
       purpose: 'charge_card',
       usedQuestionIds: run.usedQuestionIds,
       handcraftedBank: catalog.questions,
@@ -595,7 +623,8 @@ export function playCard(
 
   // Direct play without quiz
   consumeCardFromHand(battle, handIdx, stats.cost, run, catalog);
-  putPlayedCard(battle, cardInst, def);
+  onPlay(run, battle, def, stats.cost, rng);
+  if (!run.itinerary) putPlayedCard(battle, cardInst, def, rng);
   if (def.grantsInertia || def.id === 'card_inertia_law' || def.id === 'card_inertia_keep') {
     battle.playerStatuses.inertia += 1;
   }
@@ -610,6 +639,8 @@ export function playCard(
     catalog,
   );
 
+  if (run.itinerary) putPlayedCard(battle, cardInst, def, rng);
+  afterPlay(battle, def);
   return { startedQuiz: false };
 }
 
@@ -626,9 +657,9 @@ function consumeCardFromHand(
   battle.hand.splice(handIdx, 1);
 }
 
-function putPlayedCard(battle: BattleState, removed: CardInstance, def: CardDef) {
+function putPlayedCard(battle: BattleState, removed: CardInstance, def: CardDef, rng: SeededRng) {
   if (def.exhaustOnPlay || def.category === 'power') {
-    battle.exhaustPile.push(removed);
+    exhaust(battle, removed, rng);
   } else {
     battle.discardPile.push(removed);
   }
@@ -657,8 +688,8 @@ export function startTopicShieldQuiz(
   }
 
   const question = drawQuestion({
-    unitId: run.unitId,
-    floor: run.floor,
+    unitId: currentUnit(run),
+    floor: questionFloor(run),
     topic: enemy.topicShield.topic,
     purpose: 'topic_shield',
     usedQuestionIds: run.usedQuestionIds,
@@ -737,7 +768,8 @@ export function resolveBattleQuiz(
       consumeCardFromHand(battle, handIdx, stats.cost, run, catalog);
       // Hold the resolving card out of its own draw, including draws from relics.
       // Previously recorded co-op actions need the exact old shuffle order.
-      if (legacyDraw) putPlayedCard(battle, cardInst, def);
+      onPlay(run, battle, def, stats.cost, rng);
+      if (legacyDraw) putPlayedCard(battle, cardInst, def, rng);
 
       if (def.grantsInertia || def.id === 'card_inertia_law' || def.id === 'card_inertia_keep') {
         battle.playerStatuses.inertia += 1;
@@ -776,7 +808,8 @@ export function resolveBattleQuiz(
       } else {
         logBattle(battle, `蓄力未命中，【${def.name}】按基础效果结算（无额外惩罚）。`);
       }
-      if (!legacyDraw) putPlayedCard(battle, cardInst, def);
+      if (!legacyDraw) putPlayedCard(battle, cardInst, def, rng);
+      afterPlay(battle, def);
     }
   } else if (pending.purpose === 'topic_shield' && pending.targetEnemyUid) {
     const enemy = battle.enemies.find((e) => e.uid === pending.targetEnemyUid && e.hp > 0);
@@ -853,6 +886,8 @@ export function finishHand(run: RunState, battle: BattleState, catalog: GameCata
     battle.discardPile.push(c);
   }
 
+  // Resolve boss counters against the value shown before end-of-turn decay.
+  if (battle.circuit) battle.circuit.momentumAtEnd = battle.playerStatuses.momentum;
   // Decay player momentum unless holding momentum-retention relic
   battle.playerStatuses.momentum = remainingMomentum(
     battle.playerStatuses.momentum,
@@ -875,7 +910,7 @@ export function resolveEnemyTurn(
     enemy.buffer = 0;
 
     const move = enemy.nextMove;
-    const { hits, damage: dmg } = forecast(run, battle, enemy);
+    const { hits, damage: dmg, backlash } = forecast(run, battle, enemy);
     if (hits > 0 && move.damage) {
       for (let h = 0; h < hits; h++) {
         const blocked = Math.min(battle.playerBuffer, dmg);
@@ -890,6 +925,12 @@ export function resolveEnemyTurn(
       logBattle(battle, `${enemy.name} 施放【${move.name}】。`);
     }
 
+    if (backlash) {
+      enemy.buffer += backlash.guard;
+      enemy.statuses.strength += backlash.strength;
+      battle.playerStatuses.weakenedTurns += backlash.weaken;
+      logBattle(battle, enemy.name + ' · ' + backlash.label);
+    }
     if (move.buffer) {
       enemy.buffer += move.buffer;
     }

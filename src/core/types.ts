@@ -1,14 +1,7 @@
 import type { Rank } from './difficulty.js';
 export type PhysicsBaseUnitId = 'U1' | 'U4' | 'U5';
 
-export type PhysicsUnitId =
-  | 'U1'
-  | 'U4'
-  | 'U5'
-  | 'U1+U4'
-  | 'U1+U5'
-  | 'U4+U5'
-  | 'U1+U4+U5';
+export type PhysicsUnitId = 'U1' | 'U4' | 'U5' | 'U1+U4' | 'U1+U5' | 'U4+U5' | 'U1+U4+U5';
 
 export const BASE_UNIT_ORDER: readonly PhysicsBaseUnitId[] = ['U1', 'U4', 'U5'];
 
@@ -212,7 +205,7 @@ export const PHYSICS_UNITS: Record<PhysicsUnitId, PhysicsUnitMeta> = {
     code: 'IAL-ALL',
     shortLabel: '全科 U1+U4+U5',
     title: 'IAL 物理全科：U1+U4+U5',
-    subtitle: '3 单元大乱斗 · 96张牌 · 30遗物 · 246题 + 39生成器',
+    subtitle: '3 章 9 层 · 132 张牌 · 48 件遗物 · 246 题 + 39 个计算模板',
     chalkFormulas: 'ΣF=ma   F=Bqv   V=V₀e^(-t/RC)   a=-ω²x   L=4πr²σT⁴',
     bossName: '全科随机终幕Boss',
     bossSprite: 'boss_perpetual',
@@ -263,10 +256,7 @@ export function formatUnitMode(units: readonly PhysicsBaseUnitId[]): PhysicsUnit
   return unique.join('+') as PhysicsUnitId;
 }
 
-export function toggleBaseUnitInMode(
-  current: PhysicsUnitId,
-  target: PhysicsBaseUnitId,
-): PhysicsUnitId {
+export function toggleBaseUnitInMode(current: PhysicsUnitId, target: PhysicsBaseUnitId): PhysicsUnitId {
   const list = parseUnitMode(current);
   if (list.includes(target)) {
     if (list.length <= 1) return current; // Keep at least 1 unit selected
@@ -401,7 +391,11 @@ export type EffectType =
   | 'phase_strike'
   | 'phase_guard'
   | 'shift_phase'
-  | 'decay';
+  | 'decay'
+  | 'purge'
+  | 'per_exhaust'
+  | 'combo_hit'
+  | 'rebound';
 
 export interface CardEffect {
   type: EffectType;
@@ -447,10 +441,44 @@ export type RelicEffectTag =
   | 'first_quiz_energy1_draw1'
   | 'maxhp12_rest36'
   | 'win_heal5_gold12'
-  | 'hall_probe' | 'trace' | 'sync' | 'tracks' | 'starter_charge'
-  | 'inductor' | 'scatter' | 'recapture' | 'flash' | 'species'
-  | 'geiger' | 'cooling' | 'pressure' | 'tuning' | 'absorb'
-  | 'split_light' | 'orbit' | 'cycles' | 'cryo' | 'survey';
+  | 'hall_probe'
+  | 'trace'
+  | 'sync'
+  | 'tracks'
+  | 'starter_charge'
+  | 'inductor'
+  | 'scatter'
+  | 'recapture'
+  | 'flash'
+  | 'species'
+  | 'dynamo'
+  | 'burn_energy'
+  | 'burn_draw'
+  | 'cadence'
+  | 'reserve_cell'
+  | 'shuffle_guard'
+  | 'friction_pad'
+  | 'impulse_meter'
+  | 'spring_clutch'
+  | 'counterweight'
+  | 'resonator'
+  | 'coil_bank'
+  | 'field_gate'
+  | 'polarizer'
+  | 'spectrum'
+  | 'cryostat'
+  | 'pendulum'
+  | 'half_life'
+  | 'geiger'
+  | 'cooling'
+  | 'pressure'
+  | 'tuning'
+  | 'absorb'
+  | 'split_light'
+  | 'orbit'
+  | 'cycles'
+  | 'cryo'
+  | 'survey';
 
 export interface RelicDef {
   id: string;
@@ -473,11 +501,39 @@ export type IntentType =
   | 'debuff_attack'
   | 'recharge_shield';
 
+export type Counter =
+  | 'brake'
+  | 'ground'
+  | 'anchor'
+  | 'pair'
+  | 'chain'
+  | 'bank'
+  | 'cross'
+  | 'flux'
+  | 'exhaust'
+  | 'thermal'
+  | 'shift'
+  | 'burst'
+  | 'rhythm'
+  | 'spend'
+  | 'precision'
+  | 'pierce'
+  | 'momentum'
+  | 'conserve'
+  | 'entropy'
+  | 'deflect'
+  | 'orbit'
+  | 'balance'
+  | 'alternating'
+  | 'reverse'
+  | 'optics'
+  | 'tidal'
+  | 'resist';
 export interface EnemyMove {
   id: string;
   name: string;
   intent: IntentType;
-  counter?: 'brake' | 'ground' | 'anchor';
+  counter?: Counter;
   damage?: number;
   hits?: number;
   buffer?: number;
@@ -535,6 +591,7 @@ export interface TopicShieldState {
 }
 
 export interface EnemyInstance {
+  practiceTarget?: boolean;
   uid: string;
   defId: string;
   name: string;
@@ -579,6 +636,43 @@ export interface BattleState {
   damageThisTurn: number;
   discharged: boolean;
   playsThisTurn: number;
+  // Personal draw triggers are kept separate from the party's boss counters.
+  circuit?: {
+    devices: string[];
+    pulseAmount: number;
+    lastPulse?: string;
+    shuffles: number;
+    exhausts: number;
+    energyGained: number;
+    draws: number;
+    attacks: number;
+    guards: number;
+    shifts: number;
+    spent: number;
+    cellUsed: boolean;
+    rebound: number;
+    hasLast: boolean;
+    lastAttack: boolean;
+    alternations: number;
+    firstType?: CardCategory;
+    momentumAtEnd?: number;
+    partner?: {
+      attacks: number;
+      guards: number;
+      shuffles: number;
+      exhausts: number;
+      plays: number;
+      shifts: number;
+      spent: number;
+      alternations: number;
+      firstType?: CardCategory;
+      lastAttack?: boolean;
+      savedEnergy: boolean;
+      momentum: number;
+      voltage: number;
+      edge: boolean;
+    };
+  };
   quizStreak: number;
   quizWins: number;
   battleLog: string[];
@@ -595,6 +689,8 @@ export interface MapNode {
   type: MapNodeType;
   nextIds: string[];
   visited: boolean;
+  bossId?: string;
+  lane?: number;
 }
 
 export interface EventChoiceOutcome {
@@ -682,19 +778,13 @@ export interface RunStats {
   shieldsShattered: number;
   elitesDefeated: number;
   enemiesDefeated: number;
+  bossesDefeated?: number;
+  bestChain?: number;
   startedAtMs: number;
   finishedAtMs?: number;
 }
 
-export type RunPhase =
-  | 'map'
-  | 'battle'
-  | 'reward'
-  | 'rest'
-  | 'shop'
-  | 'event'
-  | 'victory'
-  | 'defeat';
+export type RunPhase = 'map' | 'battle' | 'reward' | 'rest' | 'shop' | 'event' | 'victory' | 'defeat';
 
 export interface RewardState {
   goldEarned: number;
@@ -703,6 +793,9 @@ export interface RewardState {
   cardPicked: boolean;
   relicDroppedId: string | null;
   relicClaimed: boolean;
+  /** Boss spoils are a choice, not an automatic elite drop. */
+  bossRelics?: string[];
+  recovery?: number;
 }
 
 export interface RunState {
@@ -717,6 +810,9 @@ export interface RunState {
   floor: number;
   currentNodeId: string | null;
   mapNodes: MapNode[];
+  /** Absent only on a pre-3.0 save. The itinerary is fixed before the first choice. */
+  itinerary?: string[];
+  practice?: boolean;
   hp: number;
   maxHp: number;
   gold: number;
@@ -727,7 +823,11 @@ export interface RunState {
   battle: BattleState | null;
   reward: RewardState | null;
   shop: ShopState | null;
-  activeEvent: { def: LabEventDef; outcomeText: string | null; pendingOptionIndex: number | null } | null;
+  activeEvent: {
+    def: LabEventDef;
+    outcomeText: string | null;
+    pendingOptionIndex: number | null;
+  } | null;
   restCompleted: boolean;
   upgradePending?: boolean;
   stats: RunStats;
@@ -735,13 +835,14 @@ export interface RunState {
 }
 
 export interface LeaderboardEntry {
-  daily?:boolean;
+  daily?: boolean;
   rank?: Rank;
   id: string;
   unitId?: PhysicsUnitId;
   playerName: string;
   score: number;
   floorReached: number;
+  layerReached?: number;
   accuracyPct: number;
   seedString: string;
   dateKey: string;

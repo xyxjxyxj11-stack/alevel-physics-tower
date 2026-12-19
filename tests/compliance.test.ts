@@ -34,36 +34,36 @@ function getDirBytes(dir: string): number {
 describe('MVP Content Volume, WeChat Package Size, License & Originality Compliance (§1, §3.6, §5)', () => {
   it('meets all multi-unit content volume counts (U1, U4, U5 & combo merges) and sprite coverage', () => {
     // U1 (WPH11)
-    expect(DEFAULT_CATALOG.cards.length).toBeGreaterThanOrEqual(30);
-    expect(DEFAULT_CATALOG.relics.length).toBe(10);
+    expect(DEFAULT_CATALOG.cards.length).toBe(48);
+    expect(DEFAULT_CATALOG.relics.length).toBe(20);
     expect(DEFAULT_CATALOG.enemies.filter((e) => e.tier === 'normal').length).toBe(8);
     expect(DEFAULT_CATALOG.enemies.filter((e) => e.tier === 'elite').length).toBe(2);
-    expect(DEFAULT_CATALOG.enemies.filter((e) => e.tier === 'boss').length).toBe(1);
+    expect(DEFAULT_CATALOG.enemies.filter((e) => e.tier === 'boss').length).toBe(9);
     expect(DEFAULT_CATALOG.events.length).toBe(6);
     expect(DEFAULT_CATALOG.questions.length).toBeGreaterThanOrEqual(120);
 
     // U4 (WPH14) & U5 (WPH15)
     for (const u of ['U4', 'U5'] as const) {
       const cat = BASE_UNIT_CATALOGS[u];
-      expect(cat.cards.length).toBe(30);
-      expect(cat.relics.length).toBe(10);
+      expect(cat.cards.length).toBe(42);
+      expect(cat.relics.length).toBe(20);
       expect(cat.enemies.filter((e) => e.tier === 'normal').length).toBe(8);
       expect(cat.enemies.filter((e) => e.tier === 'elite').length).toBe(2);
-      expect(cat.enemies.filter((e) => e.tier === 'boss').length).toBe(1);
+      expect(cat.enemies.filter((e) => e.tier === 'boss').length).toBe(9);
       expect(cat.events.length).toBe(4);
       expect(cat.questions.length).toBe(60);
     }
 
     // Combo modes merge cleanly with unique IDs and 100% CC0 sprite mappings
     const u45 = getCatalogForUnit('U4+U5');
-    expect(u45.cards.length).toBe(60);
-    expect(u45.relics.length).toBe(20);
+    expect(u45.cards.length).toBe(84);
+    expect(u45.relics.length).toBe(34);
     expect(u45.questions.length).toBe(120);
 
     const all = getCatalogForUnit('U1+U4+U5');
-    expect(all.cards.length).toBe(96);
-    expect(all.relics.length).toBe(30);
-    expect(all.enemies.length).toBe(33);
+    expect(all.cards.length).toBe(132);
+    expect(all.relics.length).toBe(48);
+    expect(all.enemies.length).toBe(57);
     expect(all.events.length).toBe(14);
     expect(new Set(all.cards.map((c) => c.id)).size).toBe(all.cards.length);
     expect(new Set(all.relics.map((r) => r.id)).size).toBe(all.relics.length);
@@ -71,8 +71,10 @@ describe('MVP Content Volume, WeChat Package Size, License & Originality Complia
     expect(new Set(all.questions.map((q) => q.id)).size).toBe(all.questions.length);
 
     for (const c of all.cards) expect(CARD_SPRITES[c.id], `Missing card sprite: ${c.id}`).toBeDefined();
-    for (const r of all.relics) expect(RELIC_SPRITES[r.id], `Missing relic sprite: ${r.id}`).toBeDefined();
-    for (const e of all.enemies) expect(ENEMY_SPRITES[e.id], `Missing enemy sprite: ${e.id}`).toBeDefined();
+    for (const r of all.relics)
+      expect(RELIC_SPRITES[r.id], `Missing relic sprite: ${r.id}`).toBeDefined();
+    for (const e of all.enemies)
+      expect(ENEMY_SPRITES[e.id], `Missing enemy sprite: ${e.id}`).toBeDefined();
 
     expect(GENERATOR_METAS.length).toBe(39);
   });
@@ -143,9 +145,7 @@ describe('MVP Content Volume, WeChat Package Size, License & Originality Complia
         licStr,
       );
       if (!isPermissiveOption) {
-        expect(/GPL/i.test(licStr), `Disallowed GPL license in ${parsed.name}: ${licStr}`).toBe(
-          false,
-        );
+        expect(/GPL/i.test(licStr), `Disallowed GPL license in ${parsed.name}: ${licStr}`).toBe(false);
       }
     }
   });

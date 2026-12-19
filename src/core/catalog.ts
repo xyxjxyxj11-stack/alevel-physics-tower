@@ -1,3 +1,5 @@
+import { expansionCards, expansionRelics } from './expansion.js';
+import { newBosses } from './expedition.js';
 import u1CardsJson from '../data/cards.json';
 import u1EnemiesJson from '../data/enemies.json';
 import u1EventsJson from '../data/events.json';
@@ -26,7 +28,7 @@ import {
   type RelicDef,
 } from './types.js';
 
-export const BASE_UNIT_CATALOGS: Record<PhysicsBaseUnitId, GameCatalog> = {
+const original: Record<PhysicsBaseUnitId, GameCatalog> = {
   U1: {
     cards: u1CardsJson as CardDef[],
     relics: u1RelicsJson as RelicDef[],
@@ -50,26 +52,37 @@ export const BASE_UNIT_CATALOGS: Record<PhysicsBaseUnitId, GameCatalog> = {
   },
 };
 
-const MERGED_CACHE = new Map<PhysicsUnitId, GameCatalog>();
+function expanded(unit: PhysicsBaseUnitId): GameCatalog {
+  const prior = original[unit];
+  return {
+    ...prior,
+    cards: [...prior.cards, ...expansionCards(unit)],
+    relics: [...prior.relics, ...expansionRelics(unit)],
+    enemies: [...prior.enemies, ...newBosses(unit)],
+  };
+}
+export const BASE_UNIT_CATALOGS = { U1: expanded('U1'), U4: expanded('U4'), U5: expanded('U5') };
+const MERGED_CACHE = new Map<string, GameCatalog>();
 
-export function getCatalogForUnit(mode: PhysicsUnitId = 'U1'): GameCatalog {
+export function getCatalogForUnit(mode: PhysicsUnitId = 'U1', classic = false): GameCatalog {
   const units = parseUnitMode(mode);
-  const canonical = formatUnitMode(units);
+  const canonical = (classic ? 'v2:' : '') + formatUnitMode(units);
+  const db = classic ? original : BASE_UNIT_CATALOGS;
   const cached = MERGED_CACHE.get(canonical);
   if (cached) return cached;
 
   if (units.length === 1) {
-    const single = BASE_UNIT_CATALOGS[units[0]!];
+    const single = db[units[0]!];
     MERGED_CACHE.set(canonical, single);
     return single;
   }
 
   const merged: GameCatalog = {
-    cards: units.flatMap((u) => BASE_UNIT_CATALOGS[u].cards),
-    relics: units.flatMap((u) => BASE_UNIT_CATALOGS[u].relics),
-    enemies: units.flatMap((u) => BASE_UNIT_CATALOGS[u].enemies),
-    events: units.flatMap((u) => BASE_UNIT_CATALOGS[u].events),
-    questions: units.flatMap((u) => BASE_UNIT_CATALOGS[u].questions),
+    cards: units.flatMap((u) => db[u].cards),
+    relics: [...new Map(units.flatMap((u) => db[u].relics).map((r) => [r.id, r])).values()],
+    enemies: units.flatMap((u) => db[u].enemies),
+    events: units.flatMap((u) => db[u].events),
+    questions: units.flatMap((u) => db[u].questions),
   };
   MERGED_CACHE.set(canonical, merged);
   return merged;

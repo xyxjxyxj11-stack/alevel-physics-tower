@@ -80,12 +80,16 @@ const fixtures = require('./impact-fixtures.cjs');
             }
             if (name === 'second')
               check(hits.length === 1 && hits[0].enemy === initial[1].uid, 'wrong enemy');
-            if (name === 'combo') {
+            if (name === 'combo' || name === 'classicCombo') {
               check(
                 heroHits.length === 4 && heroHits.every((h, i) => h.index === i && h.count === 4),
                 'missing combo beat or wrong hit index',
               );
-              check(heroHits.map((h) => h.blocked).join(',') === '5,3,0,0', 'block segmentation');
+              check(
+                heroHits.map((h) => h.blocked).join(',') ===
+                  (name === 'classicCombo' ? '5,3,0,0' : '4,3,0,0'),
+                'block segmentation',
+              );
             }
             if (name === 'burn') check(hits.at(-1).kind === 'ongoing', 'wrong damage over time');
             if (name === 'guard') check(!hits.length && clip.guard === b.playerBuffer, 'guard');

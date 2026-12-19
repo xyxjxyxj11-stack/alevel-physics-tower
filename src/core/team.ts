@@ -1,3 +1,6 @@
+import { linkCounters } from './circuits.js';
+import { itinerary, layerUnit, localStation, totalLayers, CORE } from './expedition.js';
+import { engineIds } from './expansion.js';
 import {
   createBattleState,
   finishHand,
@@ -45,7 +48,7 @@ export type TeamAction =
   | { type: 'shield' | 'pass' | 'relay' | 'continue' };
 export type TeamMove = { seat: Seat; action: TeamAction };
 export type TeamSave = {
-  version: 2;
+  version: 2 | 3;
   config: TeamConfig;
   moves: TeamMove[];
   // The prefix imported from v2.0.0 retains its shuffle order on every replay.
@@ -76,6 +79,7 @@ export type TeamSession = {
   } | null;
   elite: boolean;
   eliteRelicId: string | null;
+  bossRelicId?: string;
   rewards: [string[], string[]];
   message: string;
 };
@@ -87,7 +91,14 @@ const bonus: Record<PhysicsBaseUnitId, [string, string]> = {
   U5: ['u5_card_beta_penetrate', 'u5_card_thermal_capacity'],
 };
 
-export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
+export const MAX_MOVES = 6000;
+export const teamLength = (t: TeamSession) =>
+  t.save.version === 2 ? 5 : totalLayers(t.save.config.unitId) * 3;
+export const teamLayer = (t: TeamSession) => Math.floor(t.stage / 3);
+export const teamFloor = (t: TeamSession) =>
+  t.save.version === 2 ? FLOORS[t.stage]! : teamLayer(t) * 5 + 1 + (t.stage % 3) * 2;
+export const teamBoss = (t: TeamSession) => (t.save.version === 2 ? t.stage === 4 : t.stage % 3 === 2);
+export function makeTeam({ unitId, seed, rank }: TeamConfig, version: 2 | 3 = 3): TeamSession {
   if (
     typeof unitId !== 'string' ||
     !Object.prototype.hasOwnProperty.call(PHYSICS_UNITS, unitId) ||
@@ -101,10 +112,11 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
   const create = (seat: Seat) => {
     const primary = units[seat ? units.length - 1 : 0]!;
     const run = createNewRun(
-      { unitId: primary, rank, seedString: seed + '-P' + seat, startedAtMs: 0 },
+      { classic: version === 2, unitId: primary, rank, seedString: seed + '-P' + seat, startedAtMs: 0 },
       getCatalogForUnit(primary),
     );
     run.unitId = unitId;
+    if (version === 3) run.itinerary = itinerary(seed, unitId);
     run.mapNodes = [];
     run.hp = run.maxHp = 80;
     run.gold = 0;
@@ -115,7 +127,7 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
   };
   return {
     save: {
-      version: 2,
+      version,
       config: { unitId, seed, rank },
       moves: [],
       legacyMoves: 0,
@@ -143,14 +155,24 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig): TeamSession {
 export function routeOptions(t: TeamSession) {
   const { seed, unitId } = t.save.config;
   const rng = new SeededRng(seed + '-path-' + t.stage);
-  const floor = FLOORS[t.stage]!;
-  const catalog = getCatalogForUnit(unitId);
+  const classic = t.save.version === 2;
+  const floor = localStation(teamFloor(t));
+  const catalog = getCatalogForUnit(classic ? unitId : layerUnit(unitId, teamLayer(t)), classic);
   const pick = (tier: EnemyDef['tier']) => {
     const pool = catalog.enemies.filter(
       (e) => e.tier === tier && floor >= e.minFloor && floor <= e.maxFloor,
     );
     return rng.pick(pool.length ? pool : catalog.enemies.filter((e) => e.tier === tier));
   };
+  if (!classic) {
+    if (teamBoss(t))
+      return [catalog.enemies.find((e) => e.id === t.players[0].itinerary![teamLayer(t)])!];
+    if (t.stage % 3 === 1) return t.stage % 9 === 4 ? [pick('elite')] : [pick('normal'), pick('elite')];
+    const normal = catalog.enemies.filter(
+      (e) => e.tier === 'normal' && floor >= e.minFloor && floor <= e.maxFloor,
+    );
+    return rng.sample(normal, 2);
+  }
   if (t.stage === 4) return [pick('boss')];
   if (t.stage === 2) return [pick('elite')];
   if (t.stage === 0)
@@ -165,11 +187,12 @@ function enter(t: TeamSession, def: EnemyDef) {
   const catalog = getCatalogForUnit(t.save.config.unitId);
   t.elite = def.tier === 'elite';
   t.eliteRelicId = null;
+  if (t.save.version === 3) delete t.bossRelicId;
   const enemy = { ...def, maxHp: Math.round(def.maxHp * (def.tier === 'boss' ? 1.13 : 1.18)) };
   for (const p of t.players) {
     p.phase = 'battle';
-    p.floor = FLOORS[t.stage]!;
-    p.battle = withRunRng(p, (rng) => createBattleState(p, [enemy], catalog, rng));
+    p.floor = teamFloor(t);
+    p.battle = withRunRng(p, (rng) => createBattleState(p, [enemy], catalog, rng, true));
     p.battle.cooperative = true;
     // Preserve a first-turn energy bonus after assigning the asymmetric base energies.
     const bonusEnergy = p.battle.energy - p.battle.maxEnergy;
@@ -196,14 +219,22 @@ function finishFight(t: TeamSession) {
     return;
   }
   if (!run.battle?.victory) return;
-  if (t.stage === 4) {
+  if (t.stage === teamLength(t) - 1) {
+    if (t.save.version === 3)
+      for (const player of t.players) {
+        player.stats.bossesDefeated = (player.stats.bossesDefeated ?? 0) + 1;
+      }
     t.phase = 'victory';
     return;
   }
   t.phase = 'rewards';
   t.active = t.leader;
   const { seed, unitId } = t.save.config;
-  const pool = getCatalogForUnit(unitId).cards.filter((c) => c.rarity !== 'starter');
+  const unit = layerUnit(unitId, teamLayer(t)),
+    classic = t.save.version === 2;
+  const pool = getCatalogForUnit(classic ? unitId : unit, classic).cards.filter(
+    (c) => c.rarity !== 'starter',
+  );
   for (const seat of [0, 1] as const) {
     const rng = new SeededRng(seed + '-loot-' + t.stage + '-' + seat);
     const first = rng.pick(pool.filter((c) => c.rarity === (t.elite ? 'rare' : 'uncommon')));
@@ -216,12 +247,35 @@ function finishFight(t: TeamSession) {
         )
         .map((c) => c.id),
     ];
+    if (!classic && t.stage % 9 === 0) t.rewards[seat] = engineIds(unit);
     t.players[seat].battle = null;
+  }
+  if (!classic && teamBoss(t)) {
+    const cat = getCatalogForUnit(unitId);
+    const shared = teamRelics(t, cat);
+    const reward =
+      shared.find((r) => r.id === CORE[0]) ??
+      (shared.length ? new SeededRng(seed + '-shared-' + t.stage).pick(shared) : undefined);
+    t.bossRelicId = reward?.id ?? 'elite_medal_' + teamFloor(t);
+    for (const player of t.players) {
+      addRelicToRun(player, t.bossRelicId, cat);
+      player.hp = Math.min(player.maxHp, player.hp + 18);
+      player.stats.bossesDefeated = (player.stats.bossesDefeated ?? 0) + 1;
+    }
+    t.synergy = 3;
+    t.message = '攻克首领 · 生命 +18 · 协作点回满';
+    return;
   }
   if (t.elite) t.synergy = Math.min(3, t.synergy + 1);
   t.message = t.elite ? '击败精英 · 稀有卡保底，协作点 +1' : '突破成功 · 双方各选一项补给';
 }
 
+function teamRelics(t: TeamSession, cat: ReturnType<typeof getCatalogForUnit>) {
+  const other = new Set(availableRelics(t.players[1], cat).map((r) => r.id));
+  return availableRelics(t.players[0], cat).filter(
+    (r) => other.has(r.id) && r.effectTag !== 'species' && r.effectTag !== 'survey',
+  );
+}
 function awardEliteRelic(t: TeamSession) {
   if (
     !t.elite ||
@@ -231,16 +285,14 @@ function awardEliteRelic(t: TeamSession) {
   )
     return;
   const { seed, unitId } = t.save.config;
-  const cat = getCatalogForUnit(unitId);
-  const other = new Set(availableRelics(t.players[1], cat).map((r) => r.id));
-  // No shops or currency in co-op. Both members own one copy of the same effect.
-  const choices = availableRelics(t.players[0], cat).filter(
-    (r) => other.has(r.id) && r.effectTag !== 'species' && r.effectTag !== 'survey',
-  );
-  if (!choices.length) return;
-  const drop = new SeededRng(seed + '-team-relic-' + t.stage).pick(choices);
-  for (const player of t.players) addRelicToRun(player, drop.id, cat);
-  t.eliteRelicId = drop.id;
+  const cat = getCatalogForUnit(unitId, t.save.version === 2);
+  const choices = teamRelics(t, cat);
+  if (!choices.length && t.save.version === 2) return;
+  const id = choices.length
+    ? new SeededRng(seed + '-team-relic-' + t.stage).pick(choices).id
+    : 'elite_medal_' + teamFloor(t);
+  for (const player of t.players) addRelicToRun(player, id, cat);
+  t.eliteRelicId = id;
 }
 
 function endTurn(t: TeamSession) {
@@ -252,6 +304,7 @@ function endTurn(t: TeamSession) {
   finishHand(p, b, cat);
   if (t.active === t.leader) {
     next.playerBuffer = b.playerBuffer;
+    linkCounters(b, next);
     next.damageThisTurn = b.damageThisTurn;
     next.discharged = b.discharged;
     next.quizAnsweredThisTurn += b.quizAnsweredThisTurn;
@@ -302,7 +355,7 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
     (seat !== 0 && seat !== 1) ||
     !action ||
     typeof action !== 'object' ||
-    t.save.moves.length >= 1600 ||
+    t.save.moves.length >= MAX_MOVES ||
     t.phase === 'victory' ||
     t.phase === 'defeat'
   )
@@ -436,9 +489,13 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
 }
 
 export function resumeTeam(save: TeamSave): TeamSession {
-  if (save?.version !== 2 || !Array.isArray(save.moves) || save.moves.length > 1600)
+  if (
+    (save?.version !== 2 && save?.version !== 3) ||
+    !Array.isArray(save.moves) ||
+    save.moves.length > MAX_MOVES
+  )
     throw Error('队伍记录不兼容');
-  const t = makeTeam(save.config);
+  const t = makeTeam(save.config, save.version);
   const legacy = save.legacyMoves ?? save.moves.length;
   if (!Number.isInteger(legacy) || legacy < 0 || legacy > save.moves.length)
     throw Error('无效的回放范围');

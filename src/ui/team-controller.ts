@@ -2,6 +2,7 @@ import type { OpenRoom, PeerWire } from '../platform/peer.js';
 import { formatSubmissionSummary } from '../core/battle-engine.js';
 import {
   makeTeam,
+  MAX_MOVES,
   partner,
   resumeTeam,
   teamActor,
@@ -14,8 +15,8 @@ import {
 } from '../core/team.js';
 import { recordWrongQuestionToStorage, storageGet, storageSet } from '../platform/adapter.js';
 
-const KEY = 'ial_duo_save_v2_relics';
-const RULESET = 'elite-2.2.0';
+const KEY = 'ial_duo_save_v3';
+const RULESET = 'expedition-3.0.0';
 export class TeamController {
   public session: TeamSession | null = null;
   public wire: PeerWire | null = null;
@@ -29,8 +30,11 @@ export class TeamController {
   public saved = storageGet<TeamSave | null>(
     KEY,
     storageGet(
-      'ial_duo_save_v2_lightning',
-      storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+      'ial_duo_save_v2_relics',
+      storageGet(
+        'ial_duo_save_v2_lightning',
+        storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+      ),
     ),
   );
   private lastSync = 0;
@@ -101,7 +105,7 @@ export class TeamController {
           const { config, moves, legacyMoves, preLightningMoves, preRelicMoves } = this.session.save;
           wire.send({
             type: 'init',
-            version: 2,
+            version: this.session.save.version,
             config,
             rules: RULESET,
             legacyMoves,
@@ -148,9 +152,9 @@ export class TeamController {
               wire.send({ type: 'reject', at: this.revision });
             return;
           }
-          if (msg.type === 'init' && msg.version === 2 && !this.session) {
+          if (msg.type === 'init' && (msg.version === 2 || msg.version === 3) && !this.session) {
             restoring = {
-              version: 2,
+              version: msg.version,
               config: msg.config,
               moves: [],
               legacyMoves: msg.legacyMoves,
@@ -165,7 +169,7 @@ export class TeamController {
             msg.at === restoring.moves.length &&
             Array.isArray(msg.moves) &&
             msg.moves.length <= 60 &&
-            restoring.moves.length + msg.moves.length <= 1600
+            restoring.moves.length + msg.moves.length <= MAX_MOVES
           ) {
             restoring.moves.push(...msg.moves);
             return;

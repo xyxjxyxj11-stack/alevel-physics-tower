@@ -36,12 +36,12 @@ function verifySource() {
     output(root, 'branch', '--show-current') !== 'main' ||
     output(root, 'status', '--porcelain')
   ) {
-    throw Error('请在干净的私有源码库 main 分支发布');
+    throw Error('请在干净的源码库 main 分支发布');
   }
   const commit = output(root, 'rev-parse', 'HEAD');
   const remote = output(root, 'ls-remote', source, 'refs/heads/main', 'refs/tags/' + version + '^{}');
   for (const ref of ['refs/heads/main', 'refs/tags/' + version + '^{}']) {
-    if (!remote.split('\n').includes(commit + '\t' + ref)) throw Error('请先把源码和附注标签推到私有库');
+    if (!remote.split('\n').includes(commit + '\t' + ref)) throw Error('请先把源码和附注标签推到源码库');
   }
   for (const file of pages) {
     const built = readFileSync(join(root, 'dist/web', file));

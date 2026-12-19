@@ -53,6 +53,8 @@ async function session(browser, root = site, official = false) {
       if (name === 'history.json') {
         assert.match(url.search, /^\?check=\d+$/);
         feedRequests.push(url.search);
+        if (mode === 'previous')
+          return send('application/json', readFileSync(join(root, 'versions/history.json')));
         if (mode === 'down') return r.abort('internetdisconnected');
         if (mode === 'wait')
           await new Promise((done) => {
@@ -349,6 +351,61 @@ async function verifyGuard(browser) {
   );
 }
 
+// Start an actual v2 fight in the old installer. Promote the channel during
+// the turn, then verify that only the next *new* run switches to a longer map.
+async function verifyClassicMigration(browser) {
+  if (
+    !legacy ||
+    JSON.parse(readFileSync(join(legacy, 'versions/history.json'), 'utf8')).at(-1)?.version !== 'v2.3.1'
+  )
+    return;
+  const s = await session(browser, legacy);
+  const p = s.p;
+  s.mode('previous');
+  await s.open('?unit=U4-U5');
+  const version = () => p.evaluate(() => document.documentElement.dataset.towerVersion);
+  await p.waitForFunction(
+    () =>
+      document.documentElement.dataset.towerVersion === 'v2.3.1' &&
+      !document.querySelector('#tower-launch'),
+  );
+  await tap(p, /单人爬塔/);
+  await tap(p, /前往 .* 遭遇/);
+  await tap(p, '结束回合');
+  const snapshot = () => p.evaluate(() => JSON.stringify(window.__WPH11_APP__.run));
+  const before = await snapshot();
+  assert.equal(JSON.parse(before).battle.turn, 2);
+  assert.equal(JSON.parse(before).itinerary, undefined);
+  const oldSave = () =>
+    p.evaluate(() => Object.entries(localStorage).find(([k]) => k.endsWith('_active_run_v2'))?.[1]);
+  const old = await oldSave();
+  assert.equal(old, before);
+  await shot(p, 'classic-before');
+  s.mode('ok');
+  await s.foreground();
+  await refresh(p);
+  assert.equal(await version(), 'v2.3.1');
+  assert.equal(await snapshot(), before);
+  await tap(p, '存档并返回主页');
+  await s.check(0);
+  await tap(p, /^继续 /);
+  assert.equal(await snapshot(), before);
+  await shot(p, 'classic-resumed');
+  await tap(p, '结束回合');
+  assert.equal((await read(p)).turn, 3);
+  await tap(p, '存档并返回主页');
+  assert.equal(await oldSave(), old);
+  await tap(p, '开始新局');
+  await tap(p, '新开一局');
+  assert.equal(JSON.parse(await snapshot()).itinerary.length, 6);
+  assert.equal(await oldSave(), old);
+  await shot(p, 'new-six-layers');
+  await s.finish();
+  console.log(
+    'PASS v2.3.1 in-progress turn unchanged, classic resume, isolated old save and new six-layer run',
+  );
+}
+
 async function verifyExistingInstaller(browser) {
   if (!legacy) return;
   const s = await session(browser, legacy);
@@ -374,6 +431,7 @@ async function verifyExistingInstaller(browser) {
   try {
     await verifyEntry(browser);
     await verifyExistingInstaller(browser);
+    await verifyClassicMigration(browser);
     await verifyChoices(browser);
     await verifyFallback(browser);
     await verifyGuard(browser);

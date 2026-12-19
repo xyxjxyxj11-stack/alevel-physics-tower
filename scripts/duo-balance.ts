@@ -4,6 +4,7 @@ import { getCatalogForUnit } from '../src/core/catalog.js';
 import { SeededRng } from '../src/core/prng.js';
 import {
   makeTeam,
+  routeOptions,
   partner,
   teamActor,
   teamStep,
@@ -24,7 +25,7 @@ export function duoBot(t: TeamSession, accuracy: number, rng: SeededRng, elite =
   };
   if (t.feedback) go({ type: 'continue' });
   else if (t.phase === 'route')
-    go({ type: 'route', index: elite && (t.stage === 1 || t.stage === 3) ? 1 : 0 });
+    go({ type: 'route', index: elite && routeOptions(t)[1]?.tier === 'elite' ? 1 : 0 });
   else if (t.phase === 'rewards') go({ type: 'reward', index: t.players[0].hp < 55 ? 3 : 0 });
   else {
     const run = t.players[t.active],
@@ -47,7 +48,15 @@ export function duoBot(t: TeamSession, accuracy: number, rng: SeededRng, elite =
         .map((c) => {
           const def = getCardDef(cat, c.defId);
           const value =
-            def.category === 'defense' ? (need > 3 ? 7 : 0) : def.category === 'attack' ? 6 : 3;
+            def.category === 'defense'
+              ? need > 3
+                ? 7
+                : 0
+              : def.category === 'attack'
+                ? b.turn % 10 === 0 && !b.playsThisTurn
+                  ? 8
+                  : 6
+                : 3;
           return { c, def, cost: getCardStats(def, c.upgraded).cost, value };
         })
         .filter((row) => row.cost <= b.energy)
@@ -55,7 +64,7 @@ export function duoBot(t: TeamSession, accuracy: number, rng: SeededRng, elite =
       const aid = !t.assisted[partner(t.active)];
       if (aid && t.synergy >= 2 && !b.energy && b.hand.length) go({ type: 'aid', resource: 'energy' });
       else if (aid && t.synergy >= 1 && need >= 6) go({ type: 'aid', resource: 'guard' });
-      else if (afford.length) {
+      else if (afford.length && b.playsThisTurn < 24) {
         const { c, def } = afford[0]!;
         go({ type: 'play', uid: c.uid, charge: !!accuracy && canChargeCard(b, c, def) });
       } else go({ type: 'pass' });

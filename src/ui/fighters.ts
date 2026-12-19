@@ -1,3 +1,5 @@
+import { wardens } from '../core/expedition.js';
+import { wardenArt } from './wardens.js';
 import { drawSprite } from '../assets/cc0-atlas.js';
 import type { EnemyInstance } from '../core/types.js';
 import { Paint } from './paint.js';
@@ -185,6 +187,44 @@ export function monster(
   cycle: number,
 ) {
   const c = p.c;
+  if (e.practiceTarget) {
+    // Calibrated training drone. The rings turn separately from the sprung brackets.
+    c.save();
+    c.scale(size / 100, size / 100);
+    c.translate(0, -48);
+    const glow = ['#ffc260', '#72e7ff', '#e6a3ff'][region]!;
+    const ink = '#09132b';
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      c.translate(32 + wind * 4, 1);
+      c.rotate(0.1 + wind * 0.3 - attack * 0.45);
+      p.rect(0, -12, 13, 28, ink, '#7094b5', 5);
+      p.rect(3, -7, 7, 10, glow, '', 3);
+      p.line(6, 18, 6, 25 + wind * 4, glow, 4);
+      c.restore();
+    }
+    p.dot(0, 0, 38, ink, '#a3c7e4', 2);
+    p.dot(0, 0, 32, '#243452', '#648db0', 3);
+    c.save();
+    c.rotate(cycle * 0.15);
+    for (let i = 0; i < 6; i++) {
+      c.beginPath();
+      c.arc(0, 0, 32, 0, 0.72);
+      c.strokeStyle = glow;
+      c.lineWidth = 3;
+      c.stroke();
+      p.dot(29, 13, 1.5, '#ecf3ff');
+      c.rotate(Math.PI / 3);
+    }
+    c.restore();
+    p.dot(0, 0, 23, '#dc5455', ink, 3);
+    p.dot(0, 0, 16, '#ffefcc');
+    p.dot(0, 0, 9, '#de4745');
+    p.dot(-2, -3, 3, '#ffb58b');
+    c.restore();
+    return;
+  }
   if (e.tier !== 'boss') {
     const key = getEnemySprite(e.defId);
     const tile = () => drawSprite(c, key, -16, -32, 32, 32, true);
@@ -200,6 +240,8 @@ export function monster(
     c.restore();
     return;
   }
+  const gate = wardens.get(e.defId);
+  if (gate && gate.shape !== 'classic') return wardenArt(p, gate, region, size, wind, attack, cycle);
   c.save();
   c.scale(size / 320, size / 320);
   c.translate(-160, -300);

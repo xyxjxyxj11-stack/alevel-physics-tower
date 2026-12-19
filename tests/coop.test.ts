@@ -30,9 +30,9 @@ function fight(unitId: PhysicsUnitId) {
 }
 
 describe('战斗核心', () => {
-  it('each card has a real upgrade and a resolvable effect, all 30 relics are unique', () => {
+  it('each card has a real upgrade and a resolvable effect, all 48 relics are unique', () => {
     const cat = getCatalogForUnit('U1+U4+U5');
-    expect(new Set(cat.relics.map((r) => r.effectTag)).size).toBe(30);
+    expect(new Set(cat.relics.map((r) => r.effectTag)).size).toBe(48);
     const profiles = new Set(
       cat.cards.map((c) => JSON.stringify([c.base.cost, c.base.baseEffects, c.base.chargeBonusEffects])),
     );
@@ -44,6 +44,7 @@ describe('战斗核心', () => {
         c.upgraded.chargeBonusEffects,
       ]);
       const { run, b, target, rng } = fight('U1+U4+U5');
+      run.floor = c.topic.startsWith('u5_') ? 45 : c.topic.startsWith('u4_') ? 30 : 15;
       b.hand = [{ uid: 'cast', defId: c.id, upgraded: false }];
       b.litCardUids = ['cast'];
       const action = playCard(run, 'cast', c.canCharge, target.uid, cat, rng);

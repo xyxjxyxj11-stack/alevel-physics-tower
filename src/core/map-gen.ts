@@ -143,7 +143,7 @@ function pickNodeType(floor: number, _col: number, rng: SeededRng): MapNodeType 
     if (roll < 0.44) return 'battle';
     if (roll < 0.62) return 'event';
     if (roll < 0.78) return 'elite';
-    if (roll < 0.90) return 'rest';
+    if (roll < 0.9) return 'rest';
     return 'shop';
   }
 
@@ -151,4 +151,48 @@ function pickNodeType(floor: number, _col: number, rng: SeededRng): MapNodeType 
   if (roll < 0.56) return 'battle';
   if (roll < 0.82) return 'event';
   return 'shop';
+}
+
+// Three expeditions per chapter. Every trail reaches a camp and the same summit.
+// The shop has an incoming link from every lane, so a build can be planned in advance.
+export function generateItineraryMap(rng: SeededRng, bosses: string[]): MapNode[] {
+  const rows: MapNode[][] = [];
+  for (const [layer, bossId] of bosses.entries()) {
+    const risks: MapNodeType[] = rng.shuffle<MapNodeType>(['event', 'battle', 'elite']);
+    const alternatives = rng.shuffle<MapNodeType>(['battle', 'event']);
+    const path: MapNodeType[][] = [
+      ['battle', 'battle', 'battle'],
+      risks,
+      [alternatives[0]!, 'shop', alternatives[1]!],
+      ['rest'],
+      ['boss'],
+    ];
+    for (const types of path) {
+      const floor = rows.length + 1;
+      const row = types.map((type, i) => {
+        const col = types.length === 1 ? 1 : i;
+        return {
+          id: 'F' + floor + '-C' + col,
+          floor,
+          col,
+          type,
+          visited: false,
+          nextIds: [] as string[],
+          ...(type === 'boss' ? { bossId } : {}),
+          ...(floor === 1 + layer * 5 ? { lane: i } : {}),
+        };
+      });
+      const before = rows.at(-1);
+      if (before)
+        for (const node of before) {
+          node.nextIds = row
+            .filter(
+              (child) => before.length === 1 || row.length === 1 || Math.abs(child.col - node.col) <= 1,
+            )
+            .map((child) => child.id);
+        }
+      rows.push(row);
+    }
+  }
+  return rows.flat();
 }

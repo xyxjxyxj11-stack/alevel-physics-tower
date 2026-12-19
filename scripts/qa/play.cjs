@@ -1,6 +1,6 @@
 const { assert, launch, page, read, tap, shot, refresh, errs, base } = require('./common.cjs');
-const lib = (id) => require(process.cwd() + '/src/data/' + id);
-const cards = [...lib('cards.json'), ...lib('u4/cards.json'), ...lib('u5/cards.json')];
+const { getCatalogForUnit } = require('../../src/core/catalog.ts');
+const { cards } = getCatalogForUnit('U1+U4+U5');
 const def = (id) => cards.find((v) => v.id === id);
 const used = new Set();
 
@@ -135,6 +135,11 @@ async function step(p, s, k) {
     const shield = alive.find(
       (e) => e.topicShield && !e.topicShield.shattered && !e.topicShield.cooldownThisTurn,
     );
+    // A constructed deck can keep cycling indefinitely. End this bot turn.
+    if (b.playsThisTurn >= 24) {
+      await tap(p, team ? (t.leader === t.active ? '交给队友' : '全队结束') : '结束回合');
+      return;
+    }
     if (shield && s.zones.some((z) => z.startsWith('破盾'))) {
       await tap(p, /破盾答题/);
       return;
@@ -206,6 +211,11 @@ async function step(p, s, k) {
     return;
   }
   if (s.phase === 'reward') {
+    if (r.reward.bossRelics?.length) {
+      await take(p, 'boss-loot');
+      await tap(p, /^选择遗物 /);
+      return;
+    }
     if (r.reward.relicDroppedId) {
       assert(r.reward.relicClaimed && r.relicIds.includes(r.reward.relicDroppedId));
       await take(p, 'elite-relic');
@@ -233,7 +243,7 @@ async function step(p, s, k) {
     await take(p, 'rest');
     if (!r.restCompleted && s.zones.some((z) => z.startsWith('复习'))) {
       await tap(p, /复习/);
-    } else await tap(p, /前往下一层|直接离开/);
+    } else await tap(p, /前往下一层|前往首领|直接离开/);
     return;
   }
   if (s.phase === 'event') {
@@ -259,7 +269,7 @@ async function step(p, s, k) {
       await tap(p, /双人组队/);
       await tap(p, /同屏组队/);
     } else await tap(p, /同题挑战/);
-    for (let k = 0; k < 1050; k++) {
+    for (let k = 0; k < 3000; k++) {
       // A terminal hit briefly keeps the old arena visible with input disabled.
       await p.waitForFunction(() => !window.__WPH11_APP__.vfx.finishing, null, { timeout: 2500 });
       const s = await read(p);

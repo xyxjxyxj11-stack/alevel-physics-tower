@@ -1,3 +1,4 @@
+import { cardIllustration } from './instruments.js';
 import { FONT_SANS, FONT_MONO, roundRectPath, wrapTextLines, type Rect } from './theme.js';
 import { getCardDef, getCardStats, hasFixedCharge, type GameCatalog } from '../core/battle-engine.js';
 import { shortCardText, shortBonusText } from './card-text.js';
@@ -283,6 +284,10 @@ export class Paint {
     c.fill();
     c.restore();
   }
+  cardArt(d: CardDef, x: number, y: number, size: number) {
+    if (!cardIllustration(this.c, d.id, x, y, size, color[d.category]))
+      this.tile(emblem[d.topic], x, y, size);
+  }
   cardRow(
     card: CardInstance,
     cat: GameCatalog,
@@ -298,7 +303,7 @@ export class Paint {
       tone = color[d.category];
     this.rect(x, y, w, h, C.panel, card.upgraded ? C.gold : C.line, 13);
     const side = Math.min(58, h - 24);
-    this.tile(emblem[d.topic], x + 10, y + 10, side);
+    this.cardArt(d, x + 10, y + 10, side);
     this.dot(x + 12, y + 12, 11, tone, C.deep, 2);
     this.label(String(s.cost), x + 12, y + 13, 13, C.dark, 800, 'center', 22, true);
     const X = x + side + 21,

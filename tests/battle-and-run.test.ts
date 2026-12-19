@@ -45,7 +45,7 @@ const DEFAULT_CATALOG = getCatalogForUnit('U1');
 
 function makeSubmission(q: Question, shouldPass: boolean): QuizSubmission {
   if (q.kind === 'mcq') {
-    const idx = shouldPass ? q.correctIndex : ((q.correctIndex + 1) % 4);
+    const idx = shouldPass ? q.correctIndex : (q.correctIndex + 1) % 4;
     return { kind: 'mcq', selectedIndex: idx };
   }
   return {
@@ -68,7 +68,10 @@ function simulateFullRunBot(
 ): RunState {
   const catalog = getCatalogForUnit(unitId);
   const botDecisionRng = new SeededRng(`BOT-DECISION-${unitId}-${seed}-${useQuizzes}`);
-  const run = createNewRun({ unitId, rank:'study', seedString: seed, startedAtMs: 1700000000000 }, catalog);
+  const run = createNewRun(
+    { unitId, rank: 'study', seedString: seed, startedAtMs: 1700000000000 },
+    catalog,
+  );
 
   let safetySteps = 0;
   while (run.phase !== 'victory' && run.phase !== 'defeat' && safetySteps++ < 400) {
@@ -98,12 +101,11 @@ function simulateFullRunBot(
         // 1. If quizzing enabled, try shattering any intact Topic Shield first (0 energy!)
         if (useQuizzes) {
           const shielded = b.enemies.find(
-            (e) => e.hp > 0 && e.topicShield && !e.topicShield.shattered && !e.topicShield.cooldownThisTurn,
+            (e) =>
+              e.hp > 0 && e.topicShield && !e.topicShield.shattered && !e.topicShield.cooldownThisTurn,
           );
           if (shielded) {
-            const st = withRunRng(run, (rng) =>
-              startTopicShieldQuiz(run, shielded.uid, catalog, rng),
-            );
+            const st = withRunRng(run, (rng) => startTopicShieldQuiz(run, shielded.uid, catalog, rng));
             if (st.startedQuiz && b.pendingQuiz) {
               const pass = botDecisionRng.next() < quizAccuracy;
               const sub = makeSubmission(b.pendingQuiz.question, pass);
@@ -123,7 +125,8 @@ function simulateFullRunBot(
 
         // Play cards greedily while energy allows
         let playedAny = true;
-        while (playedAny && !b.victory && !b.defeat) {
+        // An intentional shuffle loop can be energy-neutral. Only the bot yields the turn.
+        while (playedAny && !b.victory && !b.defeat && b.playsThisTurn < 24) {
           playedAny = false;
           const affordable = b.hand.filter((inst) => {
             const def = getCardDef(catalog, inst.defId);
@@ -148,9 +151,7 @@ function simulateFullRunBot(
 
           const chosen = affordable[0]!;
           const def = getCardDef(catalog, chosen.defId);
-          const target = b.enemies
-            .filter((e) => e.hp > 0)
-            .sort((e1, e2) => e1.hp - e2.hp)[0];
+          const target = b.enemies.filter((e) => e.hp > 0).sort((e1, e2) => e1.hp - e2.hp)[0];
 
           const wantCharge = useQuizzes && canChargeCard(b, chosen, def);
           const res = withRunRng(run, (rng) =>
@@ -230,7 +231,7 @@ function simulateFullRunBot(
 describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也能玩且答题明显更强)', () => {
   it('resolves Charge Card wrong answers with base effects only and zero extra penalty (§3.2)', () => {
     const run = createNewRun({ seedString: 'CHARGE-PENALTY-CHECK' }, DEFAULT_CATALOG);
-    const n1 = getAvailableNextNodes(run)[0]!;
+    const n1 = getAvailableNextNodes(run)[2]!; // Shield route, no extra opening momentum.
     enterMapNode(run, n1.id, DEFAULT_CATALOG);
     const b = run.battle!;
     // Force a lit copy of Impulse Strike for the wrong-answer test.
@@ -240,9 +241,7 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
     const hpBefore = enemy.hp;
     const playerHpBefore = run.hp;
 
-    withRunRng(run, (rng) =>
-      playCard(run, 'TEST_CHARGE_C', true, enemy.uid, DEFAULT_CATALOG, rng),
-    );
+    withRunRng(run, (rng) => playCard(run, 'TEST_CHARGE_C', true, enemy.uid, DEFAULT_CATALOG, rng));
     expect(b.pendingQuiz).not.toBeNull();
 
     let wrongRecorded = 0;
@@ -275,7 +274,9 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
           terminalVelocity: 0,
           elasticStore: 0,
           inertia: 0,
-          weakenedTurns: 0, voltage: 0, phase: 'centre',
+          weakenedTurns: 0,
+          voltage: 0,
+          phase: 'centre',
         },
         drawPile: [],
         hand: [
@@ -310,8 +311,13 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
         ],
         pendingQuiz: null,
         firstAttackUsedThisTurn: true,
-        quizAnsweredThisTurn: 0, chargesUsed:0, damageThisTurn:0, discharged:false,
-        playsThisTurn:0, quizStreak:0, quizWins:0,
+        quizAnsweredThisTurn: 0,
+        chargesUsed: 0,
+        damageThisTurn: 0,
+        discharged: false,
+        playsThisTurn: 0,
+        quizStreak: 0,
+        quizWins: 0,
         battleLog: [],
         victory: false,
         defeat: false,
@@ -328,9 +334,7 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
     withRunRng(run, (rng) => startTopicShieldQuiz(run, elite.uid, DEFAULT_CATALOG, rng));
     const q = run.battle!.pendingQuiz!.question;
     expect(q.topic).toBe('momentum');
-    withRunRng(run, (rng) =>
-      resolveBattleQuiz(run, makeSubmission(q, true), DEFAULT_CATALOG, rng),
-    );
+    withRunRng(run, (rng) => resolveBattleQuiz(run, makeSubmission(q, true), DEFAULT_CATALOG, rng));
     expect(elite.topicShield!.shattered).toBe(true);
     expect(elite.statuses.stressTurns).toBe(2);
   });
@@ -338,7 +342,7 @@ describe('Core Combat Mechanics & Monte Carlo Balance (§3.2 & §5 不答题也�
   const MODES_TO_SIMULATE: PhysicsUnitId[] = ['U1', 'U4', 'U5', 'U4+U5', 'U1+U4+U5'];
 
   for (const unitMode of MODES_TO_SIMULATE) {
-    it(`proves in guided Study mode across 60 seeded runs for [${unitMode}] that No-Quiz can clear Floor 15 Boss, while 80%-Accuracy Quizzing is markedly stronger`, () => {
+    it(`proves in guided Study mode across 60 seeded runs for [${unitMode}] that No-Quiz can clear the final boss, while 80%-Accuracy Quizzing is markedly stronger`, () => {
       const N = 60;
       let noQuizWins = 0;
       let quizWins = 0;

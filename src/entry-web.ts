@@ -151,6 +151,7 @@ function bootstrapWeb(initial: WebBuild): void {
     window.addEventListener('online', check);
   }
   if (invite) void enter({ invitation: invite });
+  else if (new URLSearchParams(location.search).get('lab') === 'loop') void enter('practice');
   else if (entry?.checkOnLoad) check();
 }
 

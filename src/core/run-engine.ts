@@ -1,11 +1,23 @@
 import { createBattleState, type GameCatalog, hasRelicEffect } from './battle-engine.js';
 import { validateQuizSubmission } from './generators.js';
 import { RULES, type Rank } from './difficulty.js';
-import { generateTowerMap } from './map-gen.js';
+import {
+  currentUnit,
+  itinerary,
+  layerAt,
+  STOPS,
+  CORE,
+  localStation,
+  questionFloor,
+  layerUnit,
+} from './expedition.js';
+import { engineIds, expansionIds } from './expansion.js';
+import { generateItineraryMap, generateTowerMap } from './map-gen.js';
 import { getDailyDateKey, getDailySeedString, SeededRng } from './prng.js';
 import { getCatalogForUnit } from './catalog.js';
 import { drawQuestion, makeReviewQuestion } from './question-engine.js';
 import {
+  inferBaseUnitFromTopic,
   getUnitModeMeta,
   type CardInstance,
   type EnemyDef,
@@ -22,6 +34,7 @@ import {
 } from './types.js';
 
 export interface CreateRunOptions {
+  classic?: boolean;
   rank?: Rank;
   unitId?: PhysicsUnitId;
   seedString?: string;
@@ -107,7 +120,8 @@ export function createNewRun(opts: CreateRunOptions, _catalog: GameCatalog): Run
     : opts.seedString?.trim() || `${unitMeta.code}-${Math.floor(Date.now() % 1000000)}`;
 
   const rng = new SeededRng(seedString);
-  const mapNodes = generateTowerMap(rng);
+  const route = opts.classic ? undefined : itinerary(seedString, unitId);
+  const mapNodes = route ? generateItineraryMap(rng, route) : generateTowerMap(rng);
 
   const run: RunState = {
     rank: isDaily ? 'standard' : (opts.rank ?? 'standard'),
@@ -121,6 +135,7 @@ export function createNewRun(opts: CreateRunOptions, _catalog: GameCatalog): Run
     floor: 0,
     currentNodeId: null,
     mapNodes,
+    ...(route ? { itinerary: route } : {}),
     hp: 80,
     maxHp: 80,
     gold: 95,
@@ -172,18 +187,23 @@ export function enterMapNode(run: RunState, nodeId: string, catalog: GameCatalog
     throw new Error(`Node ${nodeId} is not reachable`);
   }
 
+  if (!run.itinerary) catalog = getCatalogForUnit(run.unitId, true);
   target.visited = true;
   run.currentNodeId = target.id;
   run.floor = target.floor;
+  const chapter = run.itinerary
+    ? getCatalogForUnit(currentUnit(run))
+    : getCatalogForUnit(run.unitId, true);
+  const local = questionFloor(run);
 
   withRunRng(run, (rng) => {
     switch (target.type) {
       case 'battle': {
-        const pool = catalog.enemies.filter(
-          (e) => e.tier === 'normal' && run.floor >= e.minFloor && run.floor <= e.maxFloor,
+        const pool = chapter.enemies.filter(
+          (e) => e.tier === 'normal' && local >= e.minFloor && local <= e.maxFloor,
         );
-        const usablePool = pool.length > 0 ? pool : catalog.enemies.filter((e) => e.tier === 'normal');
-        const spawnTwo = run.floor >= 4 && rng.next() < 0.35;
+        const usablePool = pool.length > 0 ? pool : chapter.enemies.filter((e) => e.tier === 'normal');
+        const spawnTwo = run.floor >= 4 && rng.next() < (run.itinerary ? 0.24 : 0.35);
         const defs: EnemyDef[] = spawnTwo
           ? [rng.pick(usablePool), rng.pick(usablePool)].map((d) => ({
               ...d,
@@ -196,7 +216,7 @@ export function enterMapNode(run: RunState, nodeId: string, catalog: GameCatalog
       }
 
       case 'elite': {
-        const elites = catalog.enemies.filter((e) => e.tier === 'elite');
+        const elites = chapter.enemies.filter((e) => e.tier === 'elite');
         const picked = rng.pick(elites);
         run.battle = createBattleState(run, [picked], catalog, rng);
         run.phase = 'battle';
@@ -204,7 +224,9 @@ export function enterMapNode(run: RunState, nodeId: string, catalog: GameCatalog
       }
 
       case 'boss': {
-        const bosses = catalog.enemies.filter((e) => e.tier === 'boss');
+        const bosses = chapter.enemies.filter(
+          (e) => e.tier === 'boss' && (!target.bossId || e.id === target.bossId),
+        );
         if (bosses.length === 0) throw new Error('Boss definition missing');
         const boss = bosses.length === 1 ? bosses[0]! : rng.pick(bosses);
         run.battle = createBattleState(run, [boss], catalog, rng);
@@ -225,7 +247,7 @@ export function enterMapNode(run: RunState, nodeId: string, catalog: GameCatalog
       }
 
       case 'event': {
-        const ev = rng.pick(catalog.events);
+        const ev = rng.pick(chapter.events);
         run.activeEvent = { def: ev, outcomeText: null, pendingOptionIndex: null };
         run.phase = 'event';
         break;
@@ -236,7 +258,16 @@ export function enterMapNode(run: RunState, nodeId: string, catalog: GameCatalog
 
 function buildShopState(run: RunState, catalog: GameCatalog, rng: SeededRng): ShopState {
   const nonStarters = catalog.cards.filter((c) => c.rarity !== 'starter');
-  const sampledCards = rng.sample(nonStarters, 5);
+  let sampledCards = rng.sample(nonStarters, 5);
+  if (run.itinerary) {
+    const ids = engineIds(layerUnit(run.unitId, layerAt(run.floor)));
+    const missing = ids.filter((id) => !run.deck.some((c) => c.defId === id));
+    const kit = missing
+      .slice(0, run.floor === 3 ? 3 : 1)
+      .map((id) => nonStarters.find((c) => c.id === id)!);
+    const pool = nonStarters.filter((c) => !kit.includes(c));
+    sampledCards = [...kit, ...rng.sample(pool, 5 - kit.length)];
+  }
   const cards = sampledCards.map((def, i) => {
     const priceBase = def.rarity === 'rare' ? 115 : def.rarity === 'uncommon' ? 75 : 48;
     return {
@@ -246,13 +277,22 @@ function buildShopState(run: RunState, catalog: GameCatalog, rng: SeededRng): Sh
         defId: def.id,
         upgraded: false,
       },
-      price: priceBase + rng.int(-6, 8),
+      price:
+        run.itinerary && run.floor === 3 && expansionIds.has(def.id) ? 39 : priceBase + rng.int(-6, 8),
       sold: false,
     };
   });
 
   const pool = availableRelics(run, catalog);
-  const relics = rng.sample(pool, 2).map((r) => ({
+  const circuits = pool.filter((r) => r.id.startsWith('loop_'));
+  const stock = run.itinerary && circuits.length ? [rng.pick(circuits)] : [];
+  const relics = [
+    ...stock,
+    ...rng.sample(
+      pool.filter((r) => !stock.includes(r)),
+      2 - stock.length,
+    ),
+  ].map((r) => ({
     relicId: r.id,
     price: r.price,
     sold: false,
@@ -271,11 +311,46 @@ export function proceedAfterBattleVictory(run: RunState, catalog: GameCatalog): 
     throw new Error('Battle is not in victory state');
   }
   const currentNode = run.mapNodes.find((n) => n.id === run.currentNodeId);
-  const isBoss = currentNode?.type === 'boss' || run.floor >= 15;
+  const isBoss =
+    currentNode?.type === 'boss' ||
+    run.battle.enemies.some((e) => e.tier === 'boss') ||
+    (!run.itinerary && run.floor >= 15);
+  if (!run.itinerary) catalog = getCatalogForUnit(run.unitId, true);
   const isElite = currentNode?.type === 'elite' || run.battle.enemies.some((e) => e.tier === 'elite');
 
   run.battle = null;
 
+  if (isBoss && run.itinerary) {
+    run.stats.bossesDefeated = (run.stats.bossesDefeated ?? 0) + 1;
+    if (run.floor < run.itinerary.length * STOPS) {
+      withRunRng(run, (rng) => {
+        const pool = availableRelics(run, catalog);
+        const focus = pool.filter((x) => x.id === CORE[0] && run.floor === STOPS);
+        const novel = pool.filter((x) => x.id.startsWith('loop_') && !focus.includes(x));
+        if (novel.length) focus.push(rng.pick(novel));
+        const choices = [
+          ...focus,
+          ...rng.sample(
+            pool.filter((x) => !focus.includes(x)),
+            3 - focus.length,
+          ),
+        ].map((x) => x.id);
+        if (!choices.length) choices.push(medalPrefix + run.floor);
+        run.reward = {
+          goldEarned: 50,
+          goldClaimed: false,
+          cardPicked: false,
+          cardChoices: [],
+          relicDroppedId: null,
+          relicClaimed: false,
+          bossRelics: choices,
+          recovery: Math.round(run.maxHp * (localStation(run.floor) === 15 ? 0.35 : 0.18)),
+        };
+        run.phase = 'reward';
+      });
+      return;
+    }
+  }
   if (isBoss) {
     run.phase = 'victory';
     run.stats.finishedAtMs = Date.now();
@@ -315,6 +390,13 @@ function rollRewardCards(
   rng: SeededRng,
   isElite: boolean,
 ): CardInstance[] {
+  if (run.itinerary) {
+    const unit = layerUnit(run.unitId, layerAt(run.floor));
+    if (localStation(run.floor) === 1) {
+      return engineIds(unit).map((defId) => ({ uid: 'C' + run.nextCardUid++, defId, upgraded: false }));
+    }
+    catalog = getCatalogForUnit(unit);
+  }
   const commons = catalog.cards.filter((c) => c.rarity === 'common');
   const uncommons = catalog.cards.filter((c) => c.rarity === 'uncommon');
   const rares = catalog.cards.filter((c) => c.rarity === 'rare');
@@ -328,11 +410,14 @@ function rollRewardCards(
     if (isElite) {
       bucket = roll < 0.28 ? rares : roll < 0.72 ? uncommons : commons;
     } else {
-      bucket = roll < 0.1 + run.floor * 0.01 ? rares : roll < 0.48 ? uncommons : commons;
+      bucket = roll < 0.1 + Math.min(15, run.floor) * 0.01 ? rares : roll < 0.48 ? uncommons : commons;
     }
     const available = bucket.filter((c) => !chosenIds.has(c.id));
     const fallback = catalog.cards.filter((c) => c.rarity !== 'starter' && !chosenIds.has(c.id));
-    const picked = rng.pick(available.length > 0 ? available : fallback);
+    const fresh = available.filter((c) => expansionIds.has(c.id));
+    const picked = rng.pick(
+      run.itinerary && !i && fresh.length ? fresh : available.length > 0 ? available : fallback,
+    );
     chosenIds.add(picked.id);
     result.push({
       uid: `C${run.nextCardUid++}`,
@@ -364,8 +449,14 @@ export function pickRewardCard(run: RunState, cardUid: string): void {
   run.reward.cardPicked = true;
 }
 
-export function finishRewardPhase(run: RunState, catalog?: GameCatalog): void {
+export function finishRewardPhase(run: RunState, catalog?: GameCatalog, chosenRelic?: string): void {
   if (run.phase !== 'reward' || !run.reward) return;
+  const choices = run.reward.bossRelics;
+  if (choices) {
+    const pick = chosenRelic ?? choices[0];
+    if (!pick || !choices.includes(pick) || !addRelicToRun(run, pick, catalog)) return;
+    run.hp = Math.min(run.maxHp, run.hp + (run.reward.recovery ?? 0));
+  }
   if (!run.reward.goldClaimed) {
     claimRewardGold(run);
   }
@@ -393,7 +484,13 @@ export function drawRestReviewQuestion(
   wrongNotebook: readonly WrongQuestionRecord[],
   catalog: GameCatalog,
 ): { question: Question; fromNotebook: boolean } {
-  const unmastered = run.isDailyChallenge ? [] : wrongNotebook.filter((w) => !w.mastered);
+  const unmastered = run.isDailyChallenge
+    ? []
+    : wrongNotebook.filter(
+        (w) =>
+          !w.mastered &&
+          (!run.itinerary || inferBaseUnitFromTopic(w.question.topic) === currentUnit(run)),
+      );
   if (unmastered.length > 0) {
     return withRunRng(run, (rng) => ({
       question: makeReviewQuestion(rng.pick(unmastered).question, rng),
@@ -402,8 +499,8 @@ export function drawRestReviewQuestion(
   }
   return withRunRng(run, (rng) => ({
     question: drawQuestion({
-      unitId: run.unitId,
-      floor: run.floor,
+      unitId: currentUnit(run),
+      floor: questionFloor(run),
       purpose: 'rest_upgrade',
       usedQuestionIds: run.usedQuestionIds,
       handcraftedBank: catalog.questions,
@@ -482,6 +579,7 @@ export function applyEventOutcome(
   outcome: EventChoiceOutcome,
   catalog: GameCatalog,
 ): string {
+  if (!run.itinerary) catalog = getCatalogForUnit(run.unitId, true);
   const before = { hp: run.hp, maxHp: run.maxHp, gold: run.gold };
   const rewards: string[] = [];
   // A higher cap does not by itself restore health. The choice lists healing separately.
@@ -535,7 +633,7 @@ export function leaveEventPhase(run: RunState): void {
 
 export function computeRunScore(run: RunState): number {
   const floorScore = run.floor * 60;
-  const bossBonus = run.phase === 'victory' ? 500 : 0;
+  const bossBonus = (run.phase === 'victory' ? 500 : 0) + (run.stats.bossesDefeated ?? 0) * 150;
   const eliteBonus = run.stats.elitesDefeated * 90;
   const hpBonus = Math.max(0, run.hp) * 5;
   const accuracyRatio =

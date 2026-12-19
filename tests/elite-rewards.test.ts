@@ -19,7 +19,7 @@ function victory(tier: 'normal' | 'elite' | 'boss', allOwned = false) {
   const cat = getCatalogForUnit('U4+U5');
   const r = createNewRun({ unitId: 'U4+U5', seedString: 'relic-test' }, cat);
   r.phase = 'battle';
-  r.floor = tier === 'boss' ? 15 : 5;
+  r.floor = tier === 'boss' ? 30 : 5;
   if (allOwned) r.relicIds = cat.relics.map((v) => v.id);
   r.battle = createBattleState(
     r,
@@ -68,7 +68,7 @@ describe('精英遗物', () => {
     expect(r.maxHp).toBe(max + 4);
   });
   it.each<PhysicsUnitId>(['U1', 'U4', 'U5', 'U4+U5', 'U1+U4+U5'])(
-    '双人 %s 连胜三场精英，双方各生效一次且回放一致',
+    '双人 %s 每章连胜三场精英，双方各生效一次且回放一致',
     (unitId) => {
       const cat = getCatalogForUnit(unitId);
       const t = makeTeam({ unitId, seed: 'DUO-8', rank: 'study' });
@@ -105,11 +105,11 @@ describe('精英遗物', () => {
         }
       }
       expect(t.phase).toBe('victory');
-      expect(seen.size).toBe(3);
+      expect(seen.size).toBe(3 * unitId.split('+').length);
     },
   );
   it('旧记录按原规则重放，下一次击败精英才新增遗物', () => {
-    const t = makeTeam({ unitId: 'U4+U5', seed: 'LEGACY-A', rank: 'study' });
+    const t = makeTeam({ unitId: 'U4+U5', seed: 'LEGACY-A', rank: 'study' }, 2);
     const rng = new SeededRng('legacy');
     t.save.preRelicMoves = 1600;
     while (t.stage < 2) duoBot(t, 1, rng, true);

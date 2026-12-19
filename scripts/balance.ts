@@ -92,8 +92,14 @@ function simulateFullRunBot(
       enterMapNode(run, sorted[0]!.id, catalog);
     } else if (run.phase === 'battle' && run.battle) {
       let guardTurns = 0;
+      let lastHealth = Infinity,
+        stalledTurns = 0;
       while (run.battle && !run.battle.victory && !run.battle.defeat && guardTurns++ < 60) {
         const b = run.battle;
+        // Do not spend every turn on two expensive guards against a pair of enemies.
+        const health = b.enemies.reduce((sum, e) => sum + e.hp, 0);
+        stalledTurns = health >= lastHealth ? stalledTurns + 1 : 0;
+        lastHealth = health;
 
         // 1. If quizzing enabled, try shattering any intact Topic Shield first (0 energy!)
         if (useQuizzes) {
@@ -121,7 +127,8 @@ function simulateFullRunBot(
 
         // Play cards greedily while energy allows
         let playedAny = true;
-        while (playedAny && !b.victory && !b.defeat) {
+        // An intentional shuffle loop can be energy-neutral. Only the bot yields the turn.
+        while (playedAny && !b.victory && !b.defeat && b.playsThisTurn < 24) {
           playedAny = false;
           const affordable = b.hand.filter((inst) => {
             const def = getCardDef(catalog, inst.defId);
@@ -135,6 +142,7 @@ function simulateFullRunBot(
             const da = getCardDef(catalog, ca.defId);
             const db = getCardDef(catalog, cb.defId);
             const prio = (d: typeof da) => {
+              if (stalledTurns >= 2 && !b.playsThisTurn && d.category === 'attack') return 11;
               if (d.category === 'power') return 10;
               if (needBlock && d.category === 'defense') return 8;
               if (d.category === 'skill') return 6;
@@ -231,7 +239,19 @@ for (const mode of ['U4+U5', 'U1+U4+U5', 'U1', 'U4', 'U5', 'U1+U4', 'U1+U5'] as 
     numerics = mcqs = 0;
     for (let i = 1; i <= N; i++) {
       const a = simulateFullRunBot('MONTE-CARLO-' + mode + '-' + i, kind !== 'none', accuracy, mode);
-      if (!['victory', 'defeat'].includes(a.phase)) throw new Error('incomplete');
+      if (!['victory', 'defeat'].includes(a.phase))
+        throw new Error(
+          'Incomplete run ' +
+            a.seedString +
+            ' ' +
+            kind +
+            ' ' +
+            a.phase +
+            ' ' +
+            a.floor +
+            ' turn ' +
+            a.battle?.turn,
+        );
       if (a.phase === 'victory') wins++;
       score += a.score;
       attempts += a.stats.questionsAttempted;

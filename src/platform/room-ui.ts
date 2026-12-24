@@ -10,7 +10,9 @@ export type RoomEvents = {
 type Start = (events: RoomEvents, code: string) => () => void;
 
 export function readRoomCode(text: string, classroom: boolean) {
-  const clean = text.trim().replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const clean = text
+    .trim()
+    .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
   const fragment = classroom ? '#desk=' : '#duo=';
   if (clean.includes(fragment)) {
     const code = clean.slice(clean.lastIndexOf(fragment) + fragment.length);
@@ -154,13 +156,16 @@ export function roomPanel(
         {
           code(digits) {
             if (!current()) return;
-            const url = location.origin + location.pathname + (classroom ? '#desk=' : '#duo=') + digits;
+            const url =
+              location.origin + location.pathname + (classroom ? '#desk=' : '#duo=') + digits;
             const canvas = find<HTMLCanvasElement>('canvas');
             link.value = url;
             find<HTMLOutputElement>('output').value = digits;
             canvas.hidden = !paintInvite(canvas, url);
             ticket.hidden = buttons.hidden = false;
-            status.textContent = canvas.hidden ? '把房间码告诉队友' : '队友扫码或输入房间码即可加入';
+            status.textContent = canvas.hidden
+              ? '把房间码告诉队友'
+              : '队友扫码或输入房间码即可加入';
           },
           progress(text) {
             if (!current()) return;
@@ -207,7 +212,7 @@ export function roomPanel(
   };
   share.onclick = async () => {
     try {
-      await navigator.share({ title: '星轨物理塔 · 邀请组队', url: link.value });
+      await navigator.share({ title: '星轨全科塔 · 邀请组队', url: link.value });
     } catch (err) {
       if (!buttons.hidden && (err as Error)?.name !== 'AbortError')
         status.textContent = '请改用复制链接';

@@ -1,3 +1,4 @@
+import { ACT_SIZE, ACTS, actAt, inAct, studyAt } from './courses.js';
 import { SeededRng } from './prng.js';
 import {
   parseUnitMode,
@@ -31,14 +32,42 @@ export const layerUnit = (id: PhysicsUnitId, layer: number) => {
   const units = parseUnitMode(id);
   return units[Math.min(units.length - 1, Math.floor(layer / LAYERS))]!;
 };
-export const localStation = (floor: number) => (floor > 0 ? ((floor - 1) % (LAYERS * STOPS)) + 1 : 0);
-export const questionFloor = (run: RunState) => (run.itinerary ? localStation(run.floor) : run.floor);
+export const localStation = (floor: number) =>
+  floor > 0 ? ((floor - 1) % (LAYERS * STOPS)) + 1 : 0;
+// v2 and v3 saves must replay with their original 15/5 floor arithmetic.
+export const routeIndex = (r: RunState, floor = r.floor) =>
+  r.study ? actAt(floor) : layerAt(floor);
+export const combatDepth = (r: RunState) =>
+  r.study
+    ? actAt(r.floor) * 3 + Math.floor(((inAct(r.floor) - 1) * 3) / ACT_SIZE)
+    : layerAt(r.floor);
+export const tourUnit = (id: PhysicsUnitId, act: number) => {
+  const units = parseUnitMode(id);
+  return units[Math.min(act, units.length - 1)]!;
+};
+export const routeUnit = (r: RunState, i = routeIndex(r)) =>
+  r.study ? tourUnit(r.unitId, i) : layerUnit(r.unitId, i);
+export const routeStudy = (r: RunState) => (r.study ? studyAt(r.study, r.floor) : undefined);
+export const questionFloor = (run: RunState) =>
+  run.study
+    ? Math.ceil((inAct(run.floor) * 15) / ACT_SIZE)
+    : run.itinerary
+      ? localStation(run.floor)
+      : run.floor;
+export function tourItinerary(seed: string, id: PhysicsUnitId) {
+  return Array.from({ length: ACTS }, (_, i) => {
+    const theme = tourUnit(id, i);
+    return new SeededRng(seed + ':tour:' + theme + ':' + i).pick(guards(theme, i)).id;
+  });
+}
 export const currentUnit = (run: RunState): PhysicsUnitId =>
-  run.itinerary ? layerUnit(run.unitId, layerAt(run.floor)) : run.unitId;
-export const shownLayer = (r: RunState) => layerAt(r.floor + (r.phase === 'map' ? 1 : 0));
+  run.itinerary ? routeUnit(run) : run.unitId;
+export const shownLayer = (r: RunState) => routeIndex(r, r.floor + (r.phase === 'map' ? 1 : 0));
 export function progressText(r: RunState) {
   if (!r.itinerary) return '旧局 ' + Math.max(1, r.floor) + '/15';
   const i = shownLayer(r);
+  if (r.study)
+    return '第 ' + (i + 1) + ' 关 · ' + inAct(r.floor + (r.phase === 'map' ? 1 : 0)) + '/20 层';
   return layerUnit(r.unitId, i) + ' · 第 ' + ((i % 3) + 1) + ' 层';
 }
 export function itinerary(seed: string, id: PhysicsUnitId): string[] {
@@ -464,7 +493,12 @@ function pattern(b: Warden, depth: number): EnemyMove[] {
     intent: 'recharge_shield',
     damage: base - 2,
   };
-  const twin: EnemyMove = { ...heavy, intent: 'multi_attack', damage: Math.round(smash / 2), hits: 2 };
+  const twin: EnemyMove = {
+    ...heavy,
+    intent: 'multi_attack',
+    damage: Math.round(smash / 2),
+    hits: 2,
+  };
   const routes = [
     [attack('推进'), heavy, charge, flurry],
     [twin, fort, attack('侧袭'), charge, heavy],

@@ -155,18 +155,52 @@ function pickNodeType(floor: number, _col: number, rng: SeededRng): MapNodeType 
 
 // Three expeditions per chapter. Every trail reaches a camp and the same summit.
 // The shop has an incoming link from every lane, so a build can be planned in advance.
-export function generateItineraryMap(rng: SeededRng, bosses: string[]): MapNode[] {
+// Fixed landmarks leave the player a chance to plan, interleaved with
+// seeded forks. Elite encounters are voluntary and separated by a safe step.
+function tourPath(rng: SeededRng, act: number): MapNodeType[][] {
+  const fight = (): MapNodeType[] => ['battle'];
+  const fork = (...nodes: MapNodeType[]) => rng.shuffle(nodes);
+  const risk = (): MapNodeType[] => fork('elite', 'battle', 'event');
+  const path: MapNodeType[][] = [
+    ['battle', 'battle', 'battle'],
+    fork('event', 'battle', 'battle'),
+    ['shop'],
+    fork('battle', 'event', 'battle'),
+    risk(),
+    fight(),
+    ['rest'],
+    act > 0 ? risk() : fork('event', 'battle', 'battle'),
+    fight(),
+    ['event'],
+    fight(),
+    fork('battle', 'event', 'battle'),
+    risk(),
+    ['shop'],
+    fork('battle', 'event', 'battle'),
+    act > 1 ? risk() : fight(),
+    fork('battle', 'event', 'battle'),
+    fork('battle', 'elite', 'battle'),
+    ['rest'],
+    ['boss'],
+  ];
+  return path;
+}
+export function generateItineraryMap(rng: SeededRng, bosses: string[], tour = false): MapNode[] {
   const rows: MapNode[][] = [];
   for (const [layer, bossId] of bosses.entries()) {
+    // These original two shuffles per act are part of the seed sequence
+    // for both the short legacy maps and the 60-floor maps.
     const risks: MapNodeType[] = rng.shuffle<MapNodeType>(['event', 'battle', 'elite']);
     const alternatives = rng.shuffle<MapNodeType>(['battle', 'event']);
-    const path: MapNodeType[][] = [
-      ['battle', 'battle', 'battle'],
-      risks,
-      [alternatives[0]!, 'shop', alternatives[1]!],
-      ['rest'],
-      ['boss'],
-    ];
+    const path: MapNodeType[][] = tour
+      ? tourPath(rng, layer)
+      : [
+          ['battle', 'battle', 'battle'],
+          risks,
+          [alternatives[0]!, 'shop', alternatives[1]!],
+          ['rest'],
+          ['boss'],
+        ];
     for (const types of path) {
       const floor = rows.length + 1;
       const row = types.map((type, i) => {
@@ -179,7 +213,14 @@ export function generateItineraryMap(rng: SeededRng, bosses: string[]): MapNode[
           visited: false,
           nextIds: [] as string[],
           ...(type === 'boss' ? { bossId } : {}),
-          ...(floor === 1 + layer * 5 ? { lane: i } : {}),
+          ...(floor === 1 + layer * path.length ? { lane: i } : {}),
+          ...(tour && floor === 10 + layer * path.length ? { treasure: true } : {}),
+          ...(tour &&
+          floor !== 1 + layer * path.length &&
+          type === 'battle' &&
+          types.indexOf(type) !== i
+            ? { ambush: true }
+            : {}),
         };
       });
       const before = rows.at(-1);
@@ -187,7 +228,8 @@ export function generateItineraryMap(rng: SeededRng, bosses: string[]): MapNode[
         for (const node of before) {
           node.nextIds = row
             .filter(
-              (child) => before.length === 1 || row.length === 1 || Math.abs(child.col - node.col) <= 1,
+              (child) =>
+                before.length === 1 || row.length === 1 || Math.abs(child.col - node.col) <= 1,
             )
             .map((child) => child.id);
         }

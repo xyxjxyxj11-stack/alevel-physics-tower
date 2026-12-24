@@ -1,3 +1,5 @@
+import { physicsOnly } from './courses.js';
+import { academicItem, nextCourse, nativePhysics } from './academy.js';
 import { GENERATOR_METAS, runGeneratorById } from './generators.js';
 import { SeededRng } from './prng.js';
 import {
@@ -44,7 +46,10 @@ export function floorToTargetDifficulty(floor: number): Difficulty {
   return 3;
 }
 
+export const questionCourse = (q: Question) =>
+  q.course ?? 'physics-' + inferBaseUnitFromTopic(q.topic);
 export interface DrawQuestionOptions {
+  study?: string[];
   unitId?: PhysicsUnitId;
   floor: number;
   topic?: PhysicsTopic;
@@ -63,6 +68,26 @@ export interface DrawQuestionOptions {
 export function drawQuestion(opts: DrawQuestionOptions): Question {
   const targetDiff = floorToTargetDifficulty(opts.floor);
   const { rng, topic, purpose } = opts;
+  if (opts.study) {
+    // A named physics shield or lab promises a specific topic. Pin these
+    // prompts even in the final mixed review of a two-unit physics tour.
+    // Cross-subject tours use generic shields and course-specific missions.
+    const required =
+      topic && (purpose === 'topic_shield' || purpose === 'event_quiz') && physicsOnly(opts.study)
+        ? 'physics-' + inferBaseUnitFromTopic(topic)
+        : undefined;
+    const locked = required && opts.study.includes(required) ? required : undefined;
+    const course = locked ?? nextCourse(opts.study, opts.usedQuestionIds, rng);
+    if (nativePhysics(course) && (locked || purpose === 'topic_shield' || rng.next() < 0.67)) {
+      const unitId = course.slice(-2) as PhysicsBaseUnitId;
+      const matching = topic && inferBaseUnitFromTopic(topic) === unitId ? topic : undefined;
+      const picked = drawQuestion({ ...opts, study: undefined, unitId, topic: matching });
+      return { ...picked, course };
+    }
+    const item = academicItem(course, opts.usedQuestionIds, rng, targetDiff, topic);
+    opts.usedQuestionIds.push(item.id);
+    return shuffleMcqOptionsDeterministically(item, rng);
+  }
 
   let enabledUnits: PhysicsBaseUnitId[];
   if (opts.unitId) {
@@ -93,15 +118,22 @@ export function drawQuestion(opts: DrawQuestionOptions): Question {
   const genPool = GENERATOR_METAS.filter(
     (g) => enabledUnits.includes(g.unitId) && (!topic || g.topic === topic),
   );
-  const eligible = genPool.filter((g) => purpose !== 'charge_card' || FAST_CHARGE_GENERATORS.has(g.id));
+  const eligible = genPool.filter(
+    (g) => purpose !== 'charge_card' || FAST_CHARGE_GENERATORS.has(g.id),
+  );
   const matched = eligible.filter((g) => Math.abs(g.difficulty - targetDiff) <= 1);
-  const candidateGens = matched.length ? matched : eligible.length || pool.length ? eligible : genPool;
+  const candidateGens = matched.length
+    ? matched
+    : eligible.length || pool.length
+      ? eligible
+      : genPool;
   if (!candidateGens.length && !candidateMcqs.length) {
     throw new Error(`No in-scope question for ${enabledUnits.join('+')} / ${topic ?? 'all'}`);
   }
 
   // Parameterized primary (~55%), handcrafted secondary (~45%)
-  const preferGenerator = candidateGens.length > 0 && (candidateMcqs.length === 0 || rng.next() < 0.55);
+  const preferGenerator =
+    candidateGens.length > 0 && (candidateMcqs.length === 0 || rng.next() < 0.55);
 
   if (preferGenerator) {
     const gen = rng.pick(candidateGens);
@@ -138,7 +170,8 @@ export function makeReviewQuestion(original: Question, rng: SeededRng): Question
   ) {
     for (let i = 0; i < 12; i++) {
       const { question } = runGeneratorById(original.generatorId, rng, i + 1);
-      if (question.prompt !== original.prompt) return question;
+      if (question.prompt !== original.prompt)
+        return original.course ? { ...question, course: original.course } : question;
     }
   }
   if (original.kind === 'mcq') {

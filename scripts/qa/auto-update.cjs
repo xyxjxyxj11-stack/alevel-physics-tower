@@ -99,7 +99,8 @@ async function test(browser, host) {
       if (mode === 'damaged') rows.push(bad.row);
       return reply('application/json', JSON.stringify(rows));
     }
-    if (mode === 'check' && file === baseline + '/app.js') return reply('application/javascript', body);
+    if (mode === 'check' && file === baseline + '/app.js')
+      return reply('application/javascript', body);
     for (const r of [good, bad]) {
       if (file === r.version + '/index.html') return reply('text/html', r.html);
       if (file === r.version + '/app.js')
@@ -169,20 +170,30 @@ async function test(browser, host) {
   await open('offline', good.version);
   await open('damaged', good.version);
   assert.ok(calls.includes(bad.version + '/app.js'));
-  assert.equal(await page.evaluate(() => localStorage.getItem('qa-existing-progress')), 'same-origin');
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('qa-existing-progress')),
+    'same-origin',
+  );
 
   calls.length = 0;
   mode = 'good';
   for (const version of ['v0.1.0', baseline]) {
     const response = await page.goto(host + 'versions/' + version + '/');
     assert.equal(response.status(), 200);
-    await page.waitForFunction(() => window.__WPH11_APP__?.hitZones.length, null, { timeout: 6000 });
-    assert.match(await page.title(), version === 'v0.1.0' ? /实验手稿/ : /星轨物理塔/);
+    await page.waitForFunction(() => window.__WPH11_APP__?.hitZones.length, null, {
+      timeout: 6000,
+    });
+    assert.match(await page.title(), version === 'v0.1.0' ? /实验手稿/ : /星轨(物理|全科)塔/);
     assert.equal(await page.evaluate(() => Boolean(window.UPDATED)), false);
   }
   assert.deepEqual(calls, [], 'Archived versions must remain pinned');
   assert.deepEqual(errors, []);
-  console.log('auto-update PASS', baseline, good.version, 'damaged update rejected, archives pinned');
+  console.log(
+    'auto-update PASS',
+    baseline,
+    good.version,
+    'damaged update rejected, archives pinned',
+  );
 }
 (async () => {
   const browser = await launch();

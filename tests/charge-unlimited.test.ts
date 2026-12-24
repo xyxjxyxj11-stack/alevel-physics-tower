@@ -30,7 +30,7 @@ function answer(q: Question, correct = true): QuizSubmission {
 
 function start(rank: Rank) {
   // All five basic cards light up on this seed. Each one can start a quiz.
-  const run = createNewRun({ rank, seedString: 'practice-5721' }, cat);
+  const run = createNewRun({ rank, seedString: 'practice-4637' }, cat);
   addCardToDeck(run, 'card_zero_calibration');
   enterMapNode(run, getAvailableNextNodes(run)[0]!.id, cat);
   return run;
@@ -83,7 +83,7 @@ describe('按手牌和能量决定能否蓄力', () => {
     });
 
     it(rank + ' · 双方各连续蓄力三次，仍限每轮一次接力，重放结果一致', () => {
-      const team = makeTeam({ unitId: 'U4+U5', rank, seed: 'practice-19' });
+      const team = makeTeam({ unitId: 'U4+U5', rank, seed: 'practice-630' });
       expect(teamStep(team, 0, { type: 'route', index: 0 })).toBe(true);
       for (const seat of [0, 1] as const) {
         const b = team.players[seat].battle!;
@@ -139,7 +139,8 @@ describe('按手牌和能量决定能否蓄力', () => {
       expect(b.discardPile.map((c) => c.uid)).toEqual([free.uid]);
       expect(b.hand).toHaveLength(4);
       expect(
-        withRunRng(run, (rng) => playCard(run, free.uid, true, undefined, catalog, rng)).startedQuiz,
+        withRunRng(run, (rng) => playCard(run, free.uid, true, undefined, catalog, rng))
+          .startedQuiz,
       ).toBe(false);
       expect(
         withRunRng(run, (rng) => playCard(run, b.hand[0]!.uid, true, undefined, catalog, rng))
@@ -176,7 +177,13 @@ describe('按手牌和能量决定能否蓄力', () => {
     vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
     const controller = new TeamController();
     const config = { unitId: 'U4+U5', seed: 'compat', rank: 'standard' } as const;
-    const wire: PeerWire = { host, send: vi.fn(), close: vi.fn(), receive: () => {}, lost: () => {} };
+    const wire: PeerWire = {
+      host,
+      send: vi.fn(),
+      close: vi.fn(),
+      receive: () => {},
+      lost: () => {},
+    };
     controller.openRoom = (_, ready) => ready(wire);
     controller.report = vi.fn();
     controller.connect(host, config);

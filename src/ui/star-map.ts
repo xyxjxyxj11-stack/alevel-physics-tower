@@ -1,11 +1,12 @@
+import { ACT_SIZE, physicsOnly, inAct, studyAt, studyLabel } from '../core/courses.js';
 import { drawSprite } from '../assets/cc0-atlas.js';
 import { getCatalogForUnit } from '../core/catalog.js';
 import { enemyHealth, RULES, unopposed } from '../core/difficulty.js';
 import {
   expectedBoss,
   guards,
-  layerAt,
-  layerUnit,
+  routeIndex,
+  routeUnit,
   shownLayer,
   STOPS,
   ZONES,
@@ -19,6 +20,8 @@ import { MAP_NODE_SPRITES } from './sprite-map.js';
 import { wardenArt } from './wardens.js';
 
 type Options = {
+  scroll?: number;
+  onScroll?: (value: number, limit: number) => void;
   enter: (n: MapNode) => void;
   book: Tap;
   relics: Tap;
@@ -51,28 +54,32 @@ export function portrait(p: Paint, b: Warden, region: number, x: number, y: numb
 }
 export function routeMap(p: Paint, r: RunState, o: Options) {
   const i = shownLayer(r),
-    unit = layerUnit(r.unitId, i),
+    unit = routeUnit(r, i),
     region = unitIndex(unit),
     boss = expectedBoss(r)!;
   const ink = accent[region]!,
     y = p.top + 54,
     header = y + 43;
-  const path = r.mapNodes.filter((n) => layerAt(n.floor) === i);
+  const path = r.mapNodes.filter((n) => routeIndex(r, n.floor) === i);
   const final = path.find((n) => n.type === 'boss')!;
   const next = getAvailableNextNodes(r);
   const open = next.includes(final),
     cat = getCatalogForUnit(r.unitId);
-  const start = r.floor === i * STOPS;
-  const level = unit + '  ·  第 ' + ((i % 3) + 1) + ' 层';
+  const start = r.floor === i * (r.study ? ACT_SIZE : STOPS);
+  const level = r.study
+    ? '第 ' + (i + 1) * ACT_SIZE + ' 层'
+    : unit + '  ·  第 ' + ((i % 3) + 1) + ' 层';
   const title = ZONES[unit][i % 3]!;
   p.label(title, 16, y + 16, 23, C.ink, 800, 'left', 159);
   p.label(
-    (r.isDailyChallenge ? '每日' : RULES[r.rank].name) +
-      '  ·  ' +
-      (i + 1) +
-      ' / ' +
-      r.itinerary!.length +
-      ' 层',
+    r.study
+      ? studyLabel(studyAt(r.study, r.floor + 1), true)
+      : (r.isDailyChallenge ? '每日' : RULES[r.rank].name) +
+          '  ·  ' +
+          (i + 1) +
+          ' / ' +
+          r.itinerary!.length +
+          ' 层',
     171,
     y + 17,
     13.5,
@@ -115,12 +122,26 @@ export function routeMap(p: Paint, r: RunState, o: Options) {
   portrait(p, boss, region, 350, header + banner * 0.97, Math.min(140, banner * 0.96));
   const lower = p.h - 111,
     upper = header + banner;
-  const rowStep = (lower - upper - 35) / 4;
+  const rowStep = (lower - upper - (r.study ? 49 : 35)) / (r.study ? 5 : 4);
+  const limit = r.study ? 14 * rowStep : 0;
+  const focus = Math.min(limit, Math.max(0, (19 - inAct(r.floor + 1) - 3) * rowStep));
+  const scroll = r.study
+    ? Math.min(limit, Math.max(0, o.scroll === undefined || o.scroll < 0 ? focus : o.scroll))
+    : 0;
+  if (r.study) {
+    o.onScroll?.(scroll, limit);
+    c.save();
+    c.beginPath();
+    c.rect(0, upper, 430, rowStep * 5);
+    c.clip();
+  }
   const rowH = Math.min(61, Math.max(40, rowStep - 13)),
     rowW = 110;
   const point = (n: MapNode) => ({
-    x: 215 + (n.col - 1) * 132,
-    y: upper + rowStep * (4.5 - (((n.floor - 1) % 5) + 1)),
+    x: (r.study ? 231 : 215) + (n.col - 1) * (r.study ? 124 : 132),
+    y: r.study
+      ? upper + rowStep * (19.5 - inAct(n.floor)) - scroll
+      : upper + rowStep * (4.5 - (((n.floor - 1) % 5) + 1)),
   });
   const byId = new Map(path.map((n) => [n.id, n]));
   for (const n of path) {
@@ -149,7 +170,16 @@ export function routeMap(p: Paint, r: RunState, o: Options) {
     const { x, y: Y } = point(n),
       active = next.includes(n),
       hasBoon = n.lane !== undefined;
-    const w = hasBoon ? 119 : rowW,
+    const visible = Y > upper + 3 && Y < upper + 5 * rowStep - 3;
+    if (r.study && !visible && Math.abs(Y - (upper + 2.5 * rowStep)) > 3 * rowStep) continue;
+    const name = n.treasure
+      ? '宝箱'
+      : n.ambush
+        ? '双敌'
+        : r.study && n.type === 'event' && !physicsOnly(r.study)
+          ? '委托'
+          : kinds[n.type];
+    const w = hasBoon ? (r.study ? 114 : 119) : rowW,
       hl = active ? C.gold : n.visited ? C.teal : tone[n.type];
     const X = x - w / 2,
       T = Y - rowH / 2;
@@ -168,13 +198,42 @@ export function routeMap(p: Paint, r: RunState, o: Options) {
     );
     const glyph = Math.min(32, rowH - 10);
     if (n.visited) p.label('✓', X + 21, Y, 20, C.teal, 800, 'center', 27);
+    else if (n.treasure) relicIllustration(c, 'loop_dynamo', X + 7, Y - glyph / 2, glyph);
     else drawSprite(c, MAP_NODE_SPRITES[n.type], X + 7, Y - glyph / 2, glyph, glyph);
     const tx = X + 43;
-    p.label(kinds[n.type], tx, Y - (hasBoon ? 9 : 0), hasBoon ? 14 : 16, hl, 750, 'left', 49);
+    p.label(
+      name,
+      tx,
+      Y - (hasBoon || n.ambush ? 9 : 0),
+      hasBoon || n.ambush ? 14 : 16,
+      hl,
+      750,
+      'left',
+      49,
+    );
     if (active) p.label('›', X + w - 12, Y, 20, hl, 800, 'center', 12);
+    if (n.ambush) p.label('◆ +22', tx, Y + 11, 11.5, C.gold, 600, 'left', 55);
     if (hasBoon) p.label(boons[n.lane!]!, tx, Y + 10, 12.5, C.paper, 650, 'left', 62);
-    if (active) p.zone('前往 ' + n.id + ' ' + kinds[n.type], X, T - 3, w, rowH + 6, () => o.enter(n));
+    if (active && (!r.study || visible)) {
+      const top = r.study ? Math.max(upper, T - 3) : T - 3,
+        bottom = r.study ? Math.min(upper + 5 * rowStep, T + rowH + 3) : T + rowH + 3;
+      p.zone('前往 ' + n.id + ' ' + name, X, top, w, bottom - top, () => o.enter(n));
+    }
     c.restore();
+  }
+  if (r.study) {
+    for (let j = 1; j < ACT_SIZE; j++) {
+      const floor = ACT_SIZE * i + j,
+        cy = upper + rowStep * (19.5 - j) - scroll;
+      if (cy < upper - 8 || cy > upper + rowStep * 5 + 8) continue;
+      const color = floor === r.floor + 1 ? C.gold : floor <= r.floor ? C.teal : C.muted;
+      p.label(String(floor).padStart(2, '0'), 22, cy, 13, color, 700, 'center', 30, true);
+    }
+    c.restore();
+    p.line(424, upper + 8, 424, upper + rowStep * 5 - 8, C.line, 3);
+    const thumb = upper + 8 + ((rowStep * 5 - 16) * (scroll / limit) * 14) / 19;
+    p.line(424, thumb, 424, thumb + ((rowStep * 5 - 16) * 5) / 19, ink, 3);
+    p.button('定位', 342, lower - 37, 72, 34, () => o.onScroll?.(focus, limit), 'dark', 13);
   }
   const stance = path.find((n) => n.lane !== undefined && n.visited)?.lane;
   const note = start
@@ -182,7 +241,29 @@ export function routeMap(p: Paint, r: RunState, o: Options) {
     : open
       ? boss.tell
       : '本层开战   ' + boons[stance!] + '　·　下一站 ' + ((r.floor % STOPS) + 1) + '/5';
-  p.center(note, lower - 12, 14, open ? C.gold : C.soft, 600);
+  if (r.study) {
+    p.label(
+      open ? boss.tell : start ? '选择本关加成' : '本关 ' + boons[stance ?? 0],
+      16,
+      lower - 20,
+      13.5,
+      open ? C.gold : C.ink,
+      650,
+      'left',
+      open ? 305 : 137,
+    );
+    if (!open)
+      p.label(
+        '第 ' + (i + 1) + ' 关   ·   ' + inAct(r.floor + 1) + ' / 20 层',
+        163,
+        lower - 20,
+        13,
+        C.soft,
+        600,
+        'left',
+        164,
+      );
+  } else p.center(note, lower - 12, 14, open ? C.gold : C.soft, 600);
   p.line(16, lower + 6, 414, lower + 6, C.line);
   p.button('遗物 ' + r.relicIds.length, 16, lower + 14, 88, 38, o.relics, 'plain', 14);
   r.relicIds.slice(-7).forEach((id, j) => {
@@ -207,7 +288,7 @@ export function fieldGuide(
   close: Tap,
   partyLayer?: number,
 ) {
-  const u = layerUnit(r.unitId, i),
+  const u = routeUnit(r, i),
     region = unitIndex(u),
     current = partyLayer ?? shownLayer(r);
   const total = r.itinerary!.length,
@@ -218,42 +299,97 @@ export function fieldGuide(
   p.button('‹ 返回', 16, y, 77, 40, close, 'dark', 14);
   p.label('首领图鉴', 109, y + 20, 21, C.ink, 800);
   p.label(i + 1 + ' / ' + total, 410, y + 20, 14, C.soft, 650, 'right', 100);
-  p.center(u + ' 第 ' + ((i % 3) + 1) + ' 层　·　' + ZONES[u][i % 3], y + 83, 22, accent[region]!, 800);
-  p.center('三位首领中遇到一位', y + 115, 14, C.soft, 550);
+  p.center(
+    (r.study ? '第 ' + (i + 1) + ' 关　·　' : u + ' 第 ' + ((i % 3) + 1) + ' 层　·　') +
+      ZONES[u][i % 3],
+    y + 83,
+    22,
+    accent[region]!,
+    800,
+  );
+  p.center(
+    r.study ? '随机遇到一位 · 第 3 回合起，未破盾会强化攻击' : '三位首领中遇到一位',
+    y + 115,
+    14,
+    C.soft,
+    550,
+  );
   const step = Math.min(202, (p.h - y - 229) / 3);
   for (const [k, m] of guards(u, i % 3).entries()) {
     const T = y + 142 + k * step,
       H = step - 12;
     const mark = i <= current && r.itinerary![i] === m.id;
     const def = cat.enemies.find((e) => e.id === m.id)!;
-    const hp = enemyHealth({ ...r, floor: (i + 1) * STOPS }, def, partyLayer !== undefined);
+    const hp = enemyHealth(
+      { ...r, floor: (i + 1) * (r.study ? ACT_SIZE : STOPS) },
+      def,
+      partyLayer !== undefined,
+    );
     p.rect(15, T, 400, H, mark ? '#263044' : C.panel, mark ? C.gold : C.line, 15, mark ? 2 : 1);
     portrait(p, m, region, 77, T + H / 2 + 51, 106);
     p.label(m.name, 140, T + H * 0.2, 17, m.hue, 750, 'left', 198);
-    if (mark) p.tag(i === current ? '本层' : '已胜', 344, T + H * 0.2 - 12, 57, C.gold);
+    if (mark)
+      p.tag(
+        i === current ? (r.study ? '本关' : '本层') : '已胜',
+        344,
+        T + H * 0.2 - 12,
+        57,
+        C.gold,
+      );
     p.label('生命 ' + hp + '　·　' + m.signature, 140, T + H * 0.38, 13.5, C.ink, 650, 'left', 262);
     p.para(m.tell, 140, T + H * 0.56, 250, 14, C.soft, 18, 2, 550);
-    const effect = unopposed(r.rank, m.counter, i);
+    const effect = unopposed(r.rank, m.counter, r.study ? i * 3 + 2 : i);
     if (effect) p.label('未反制　' + effect.label, 140, T + H * 0.86, 13, C.red, 600, 'left', 250);
   }
-  p.button('‹ 上一层', 16, p.h - 71, 193, 48, i > 0 ? () => change(-1) : undefined, 'plain', 15);
-  p.button('下一层 ›', 221, p.h - 71, 193, 48, i + 1 < total ? () => change(1) : undefined, C.teal, 15);
+  p.button(
+    r.study ? '‹ 上一关' : '‹ 上一层',
+    16,
+    p.h - 71,
+    193,
+    48,
+    i > 0 ? () => change(-1) : undefined,
+    'plain',
+    15,
+  );
+  p.button(
+    r.study ? '下一关 ›' : '下一层 ›',
+    221,
+    p.h - 71,
+    193,
+    48,
+    i + 1 < total ? () => change(1) : undefined,
+    C.teal,
+    15,
+  );
 }
 export function bossSpoils(p: Paint, r: RunState, choose: (id: string) => void) {
   const y = p.top + 61,
     w = r.reward!,
     cat = getCatalogForUnit(r.unitId);
-  const i = layerAt(r.floor),
+  const i = routeIndex(r),
     foe = expectedBoss(r, i)!;
-  const next = layerUnit(r.unitId, i + 1);
-  p.label('击败 ' + foe.name, 17, y + 13, 22, C.gold, 800, 'left', 292);
-  p.label('第 ' + ((i % 3) + 1) + ' 层通过', 412, y + 13, 14, C.teal, 700, 'right', 104);
+  const next = routeUnit(r, w.treasure ? i : i + 1);
+  p.label(w.treasure ? '星核宝箱' : '击败 ' + foe.name, 17, y + 13, 22, C.gold, 800, 'left', 292);
+  p.label(
+    r.study ? '第 ' + r.floor + ' 层' : '第 ' + ((i % 3) + 1) + ' 层通过',
+    412,
+    y + 13,
+    14,
+    C.teal,
+    700,
+    'right',
+    104,
+  );
   const banner = Math.min(160, (p.h - y) * 0.19);
   p.stage(unitIndex(next), y + 43, banner);
   p.c.fillStyle = '#07132b66';
   p.c.fillRect(0, y + 43, 430, banner);
   p.center(
-    '下一层　' + next + ' · ' + ZONES[next][(i + 1) % 3],
+    w.treasure
+      ? '星轨补给'
+      : r.study
+        ? '下一关　' + ZONES[next][i + 1]
+        : '下一层　' + next + ' · ' + ZONES[next][(i + 1) % 3],
     y + 43 + banner * 0.45,
     22,
     C.paper,
@@ -262,16 +398,18 @@ export function bossSpoils(p: Paint, r: RunState, choose: (id: string) => void) 
   p.center(
     '经费 +' +
       w.goldEarned +
-      (r.hp === r.maxHp
-        ? '　·　生命已满'
-        : '　·　回复 ' + Math.min(w.recovery!, r.maxHp - r.hp) + ' 生命'),
+      (w.treasure
+        ? ''
+        : r.hp === r.maxHp
+          ? '　·　生命已满'
+          : '　·　回复 ' + Math.min(w.recovery!, r.maxHp - r.hp) + ' 生命'),
     y + 43 + banner * 0.73,
     14,
     C.teal,
     700,
   );
   const first = y + banner + 103;
-  p.label('选一件遗物，带到下一层', 18, first - 31, 17, C.ink, 700);
+  p.label(r.study ? '选择一件遗物' : '选一件遗物，带到下一层', 18, first - 31, 17, C.ink, 700);
   const step = Math.min(154, (p.h - first - 15) / 3);
   w.bossRelics!.forEach((id, j) => {
     const relic = rewardRelic(cat, id)!;

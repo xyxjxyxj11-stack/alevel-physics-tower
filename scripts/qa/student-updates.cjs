@@ -19,7 +19,11 @@ const releases = Array.from({ length: 10 }, (_, i) => {
   const version = baseline.replace(/\d+$/, (n) => String(Number(n) + i));
   const app = bytes.replaceAll(baseline.slice(1), version.slice(1));
   const html = shell.replace('app.js?v=' + baseline.slice(1), 'app.js?v=' + version.slice(1));
-  return { version, app, row: { version, sha256: { 'app.js': sha(app), 'index.html': sha(html) } } };
+  return {
+    version,
+    app,
+    row: { version, sha256: { 'app.js': sha(app), 'index.html': sha(html) } },
+  };
 });
 async function session(browser, root = site, official = false) {
   const page = await browser.newPage({
@@ -154,7 +158,9 @@ async function verifyEntry(browser) {
   assert.deepEqual(s.calls.slice(start), ['history.json', releases[2].version + '/app.js']);
   assert.equal(new Set(s.feedRequests).size, 2);
   await s.finish();
-  console.log('PASS stale public HTML, fresh checks on return, no reload and no duplicate download');
+  console.log(
+    'PASS stale public HTML, fresh checks on return, no reload and no duplicate download',
+  );
 }
 
 async function verifyChoices(browser) {
@@ -253,7 +259,9 @@ async function verifyChoices(browser) {
   assert.equal((await read(p)).phase, 'battle');
   await tap(p, '存档并返回主页');
   await s.check(6);
-  await tap(p, '全选');
+  await tap(p, '选科 物理');
+  await tap(p, '单元 physics-U1');
+  await tap(p, /确认选科/);
   s.publish(7);
   await tap(p, /错题本/);
   await s.check(7);
@@ -282,7 +290,10 @@ async function verifyFallback(browser) {
     s.mode(mode);
     await s.foreground();
     await s.check(0);
-    assert.equal(await p.evaluate(() => document.documentElement.dataset.towerCheck), 'unavailable');
+    assert.equal(
+      await p.evaluate(() => document.documentElement.dataset.towerCheck),
+      'unavailable',
+    );
     assert.equal(await p.evaluate(() => !!window.corruptExecuted), false);
   }
   s.mode('wait');
@@ -354,20 +365,21 @@ async function verifyGuard(browser) {
 // Start an actual v2 fight in the old installer. Promote the channel during
 // the turn, then verify that only the next *new* run switches to a longer map.
 async function verifyClassicMigration(browser) {
-  if (
-    !legacy ||
-    JSON.parse(readFileSync(join(legacy, 'versions/history.json'), 'utf8')).at(-1)?.version !== 'v2.3.1'
-  )
-    return;
+  if (!legacy) return;
+  const previous = JSON.parse(readFileSync(join(legacy, 'versions/history.json'), 'utf8')).at(
+    -1,
+  )?.version;
+  if (!['v2.3.1', 'v3.0.0'].includes(previous)) return;
   const s = await session(browser, legacy);
   const p = s.p;
   s.mode('previous');
   await s.open('?unit=U4-U5');
   const version = () => p.evaluate(() => document.documentElement.dataset.towerVersion);
   await p.waitForFunction(
-    () =>
-      document.documentElement.dataset.towerVersion === 'v2.3.1' &&
+    (tag) =>
+      document.documentElement.dataset.towerVersion === tag &&
       !document.querySelector('#tower-launch'),
+    previous,
   );
   await tap(p, /单人爬塔/);
   await tap(p, /前往 .* 遭遇/);
@@ -375,16 +387,20 @@ async function verifyClassicMigration(browser) {
   const snapshot = () => p.evaluate(() => JSON.stringify(window.__WPH11_APP__.run));
   const before = await snapshot();
   assert.equal(JSON.parse(before).battle.turn, 2);
-  assert.equal(JSON.parse(before).itinerary, undefined);
+  assert.equal(JSON.parse(before).itinerary?.length, previous === 'v2.3.1' ? undefined : 6);
   const oldSave = () =>
-    p.evaluate(() => Object.entries(localStorage).find(([k]) => k.endsWith('_active_run_v2'))?.[1]);
+    p.evaluate(
+      (suffix) =>
+        Object.entries(localStorage).find(([k]) => k.endsWith('_active_run_' + suffix))?.[1],
+      previous.slice(0, 2),
+    );
   const old = await oldSave();
   assert.equal(old, before);
   await shot(p, 'classic-before');
   s.mode('ok');
   await s.foreground();
   await refresh(p);
-  assert.equal(await version(), 'v2.3.1');
+  assert.equal(await version(), previous);
   assert.equal(await snapshot(), before);
   await tap(p, '存档并返回主页');
   await s.check(0);
@@ -397,12 +413,20 @@ async function verifyClassicMigration(browser) {
   assert.equal(await oldSave(), old);
   await tap(p, '开始新局');
   await tap(p, '新开一局');
-  assert.equal(JSON.parse(await snapshot()).itinerary.length, 6);
+  assert.equal(JSON.parse(await snapshot()).itinerary.length, 3);
+  assert.deepEqual(
+    JSON.parse(await snapshot())
+      .mapNodes.filter((n) => n.type === 'boss')
+      .map((n) => n.floor),
+    [20, 40, 60],
+  );
   assert.equal(await oldSave(), old);
-  await shot(p, 'new-six-layers');
+  await shot(p, 'new-sixty-floors');
   await s.finish();
   console.log(
-    'PASS v2.3.1 in-progress turn unchanged, classic resume, isolated old save and new six-layer run',
+    'PASS ' +
+      previous +
+      ' in-progress turn unchanged, exact resume, isolated old save and new 60-floor run',
   );
 }
 
@@ -412,17 +436,64 @@ async function verifyExistingInstaller(browser) {
   await s.open('?unit=U4-U5');
   await s.check(0);
   assert.ok(s.calls.some((file) => file === baseline + '/app.js'));
+  // Simulate a busy device opening the cache. The user may reload with
+  // no network the moment the game allows the first action.
+  await s.p.evaluate(() => {
+    const originalOpen = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (name, ...args) {
+      const req = originalOpen.call(this, name, ...args);
+      if (name.startsWith('physics-tower-h5-v1:')) {
+        req.addEventListener(
+          'success',
+          (e) => {
+            e.stopImmediatePropagation();
+            setTimeout(() => req.onsuccess?.call(req, e), 275);
+          },
+          { capture: true, once: true },
+        );
+      }
+      return req;
+    };
+    const originalTransaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      const tx = originalTransaction.apply(this, args);
+      if (tx.mode === 'readwrite' && this.name.startsWith('physics-tower-h5-v1:')) {
+        tx.addEventListener('complete', () => {
+          window.towerCacheCommitted = true;
+        });
+      }
+      return tx;
+    };
+  });
   s.publish(1);
   await tap(s.p, /单人爬塔/);
   await s.check(1);
   assert.equal((await read(s.p)).phase, 'map');
+  assert.equal(
+    await s.p.evaluate(() => window.towerCacheCommitted),
+    true,
+    'cache commit must precede game start',
+  );
   s.mode('down');
   await s.open('?unit=U4-U5');
   await s.check(1);
   assert.equal(await s.p.evaluate(() => document.documentElement.dataset.gameSource), 'cache');
+  // A blocked IndexedDB must not strand a student on the menu.
+  await s.p.evaluate(() => {
+    IDBFactory.prototype.open = function () {
+      return {};
+    };
+  });
+  s.mode('ok');
+  s.publish(2);
+  await tap(s.p, /双人组队/);
+  await s.check(2);
+  await s.p.waitForFunction(() => window.__WPH11_APP__?.screen === 'lobby', null, {
+    timeout: 3000,
+  });
   await s.finish(2);
   console.log(
-    'PASS unmodified installer 1.0.0 to current release and the next release in the same page',
+    'PASS existing installer, slow cache commit, offline restart and blocked cache fallback',
   );
 }
 

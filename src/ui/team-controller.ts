@@ -15,8 +15,8 @@ import {
 } from '../core/team.js';
 import { recordWrongQuestionToStorage, storageGet, storageSet } from '../platform/adapter.js';
 
-const KEY = 'ial_duo_save_v3';
-const RULESET = 'expedition-3.0.0';
+const KEY = 'ial_duo_save_v4';
+const RULESET = 'academy-4.0.0';
 export class TeamController {
   public session: TeamSession | null = null;
   public wire: PeerWire | null = null;
@@ -30,10 +30,13 @@ export class TeamController {
   public saved = storageGet<TeamSave | null>(
     KEY,
     storageGet(
-      'ial_duo_save_v2_relics',
+      'ial_duo_save_v3',
       storageGet(
-        'ial_duo_save_v2_lightning',
-        storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+        'ial_duo_save_v2_relics',
+        storageGet(
+          'ial_duo_save_v2_lightning',
+          storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+        ),
       ),
     ),
   );
@@ -102,7 +105,8 @@ export class TeamController {
         this.handshake = setTimeout(fail, 12000);
         const sendInit = () => {
           if (!this.session) return;
-          const { config, moves, legacyMoves, preLightningMoves, preRelicMoves } = this.session.save;
+          const { config, moves, legacyMoves, preLightningMoves, preRelicMoves } =
+            this.session.save;
           wire.send({
             type: 'init',
             version: this.session.save.version,
@@ -152,7 +156,11 @@ export class TeamController {
               wire.send({ type: 'reject', at: this.revision });
             return;
           }
-          if (msg.type === 'init' && (msg.version === 2 || msg.version === 3) && !this.session) {
+          if (
+            msg.type === 'init' &&
+            (msg.version === 2 || msg.version === 3 || msg.version === 4) &&
+            !this.session
+          ) {
             restoring = {
               version: msg.version,
               config: msg.config,
@@ -281,7 +289,10 @@ export class TeamController {
     const q = this.session.players[this.session.active].battle?.pendingQuiz?.question;
     if (!q) return;
     if (this.remaining() <= 0) {
-      this.commit(teamActor(this.session), { type: 'answer', answer: { kind: q.kind, timedOut: true } });
+      this.commit(teamActor(this.session), {
+        type: 'answer',
+        answer: { kind: q.kind, timedOut: true },
+      });
     } else if (this.wire && Date.now() - this.lastSync > 2000) {
       this.lastSync = Date.now();
       this.wire.send({ type: 'timer', remaining: this.remaining(), at: this.revision });

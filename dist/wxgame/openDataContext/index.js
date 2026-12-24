@@ -11,7 +11,7 @@ function drawFriendRank(list, key) {
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#1E293B';
   ctx.font = 'bold 16px sans-serif';
-  ctx.fillText('微信好友物理爬塔榜', 16, 28);
+  ctx.fillText('微信好友星轨爬塔榜', 16, 28);
 
   list.slice(0, 8).forEach((item, idx) => {
     const y = 60 + idx * 46;

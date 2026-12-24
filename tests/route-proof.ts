@@ -1,4 +1,5 @@
 import { getCatalogForUnit } from '../src/core/catalog.js';
+import { forecast } from '../src/core/difficulty.js';
 import { engineIds } from '../src/core/expansion.js';
 import {
   canChargeCard,
@@ -17,8 +18,12 @@ import {
   finishRewardPhase,
   withRunRng,
   buyShopCard,
+  buyShopRelic,
+  removeCardAtShop,
   pickRewardCard,
   leaveShopPhase,
+  applyEventOutcome,
+  leaveEventPhase,
   leaveRestPhase,
   drawRestReviewQuestion,
   submitRestReviewAndUpgrade,
@@ -38,23 +43,29 @@ export function proveNormalLoop(unitId: PhysicsBaseUnitId, seedString: string) {
     gained = 0,
     bestTurn = 0,
     bestPlays = 0;
-  for (let n = 0; n < 120; n++) {
+  for (let n = 0; n < 1200; n++) {
     if (r.phase === 'victory' || r.phase === 'defeat') break;
     if (r.phase === 'map') {
       const next = getAvailableNextNodes(r);
       const dest =
         next.find((c) => c.lane === 1) ??
         next.find((c) => c.type === 'shop') ??
+        next.find((c) => c.type === 'battle' && !c.ambush) ??
+        next.find((c) => c.type === 'event') ??
         next.find((c) => c.type === 'battle') ??
         next[0]!;
       enterMapNode(r, dest.id, cat);
     } else if (r.phase === 'reward' && r.reward) {
       if (r.floor === 1) pickRewardCard(r, r.reward.cardChoices.find((c) => c.defId === trim)!.uid);
       const loot = r.reward.bossRelics;
-      const pick = ['loop_dynamo', 'loop_cadence', 'loop_burn_energy', 'loop_shuffle_guard'].find((id) =>
-        loot?.includes(id),
+      const pick = ['loop_dynamo', 'loop_burn_energy', 'loop_cadence', 'loop_shuffle_guard'].find(
+        (id) => loot?.includes(id),
       );
       finishRewardPhase(r, cat, pick);
+    } else if (r.phase === 'event' && r.activeEvent) {
+      const opt = r.activeEvent.def.options.find((o) => !o.requiresQuiz)!;
+      applyEventOutcome(r, opt.onPass, cat);
+      leaveEventPhase(r);
     } else if (r.phase === 'rest') {
       const target = r.deck.find((c) => c.defId === trim && !c.upgraded);
       if (target) {
@@ -68,6 +79,16 @@ export function proveNormalLoop(unitId: PhysicsBaseUnitId, seedString: string) {
           const item = r.shop.cards.find((d) => d.card.defId === id)!;
           if (!buyShopCard(r, item.uid)) throw Error(id);
         }
+      if (r.floor === 3 && !buyShopRelic(r, 'loop_dynamo', cat))
+        throw Error('Early dynamo missing');
+      if (r.floor > 3) {
+        const basic = r.deck.find(
+          (c) =>
+            getCardDef(cat, c.defId).rarity === 'starter' &&
+            getCardDef(cat, c.defId).category === 'attack',
+        );
+        if (basic) removeCardAtShop(r, basic.uid);
+      }
       leaveShopPhase(r);
     } else if (r.phase === 'battle' && r.battle) {
       const b = r.battle;
@@ -80,7 +101,8 @@ export function proveNormalLoop(unitId: PhysicsBaseUnitId, seedString: string) {
         withRunRng(r, (random) => resolveBattleQuiz(r, correct(q), cat, random));
       };
       const shielded = b.enemies.find(
-        (e) => e.hp > 0 && e.topicShield && !e.topicShield.shattered && !e.topicShield.cooldownThisTurn,
+        (e) =>
+          e.hp > 0 && e.topicShield && !e.topicShield.shattered && !e.topicShield.cooldownThisTurn,
       );
       if (shielded) {
         withRunRng(r, (random) => startTopicShieldQuiz(r, shielded.uid, cat, random));
@@ -94,23 +116,33 @@ export function proveNormalLoop(unitId: PhysicsBaseUnitId, seedString: string) {
         const eligible = [...b.hand, ...b.drawPile, ...b.discardPile].some(
           (c) => getCardDef(cat, c.defId).rarity === 'starter',
         );
+        const danger = b.enemies
+          .filter((e) => e.hp > 0)
+          .reduce((total, e) => total + forecast(r, b, e).total, 0);
+        const block = danger > b.playerBuffer + 3;
         const priority = (id: string) =>
           id === trim && eligible
             ? 10
-            : id === attack
-              ? 9
-              : id === guard
-                ? 8
-                : getCardDef(cat, id).category === 'attack'
-                  ? 6
-                  : id === trim
-                    ? 0
-                    : 2;
+            : block && id === guard
+              ? 9.5
+              : id === attack
+                ? 9
+                : id === guard
+                  ? 8
+                  : block && getCardDef(cat, id).category === 'defense'
+                    ? 7
+                    : getCardDef(cat, id).category === 'attack'
+                      ? 6
+                      : id === trim
+                        ? 0
+                        : 2;
         const chosen = legal.sort((x, y) => priority(y.defId) - priority(x.defId))[0]!;
         if (!priority(chosen.defId)) break;
         const charge = canChargeCard(b, chosen, getCardDef(cat, chosen.defId));
         const foe = b.enemies.find((e) => e.hp > 0)!;
-        const result = withRunRng(r, (random) => playCard(r, chosen.uid, charge, foe.uid, cat, random));
+        const result = withRunRng(r, (random) =>
+          playCard(r, chosen.uid, charge, foe.uid, cat, random),
+        );
         if (result.error) throw Error(result.error);
         if (result.startedQuiz) respond();
         if (r.relicIds.includes('loop_dynamo') && b.circuit!.shuffles > best) {

@@ -8,21 +8,30 @@ const server = classroom('127.0.0.1', 0);
 await once(server, 'listening');
 const url = 'http://127.0.0.1:' + server.address().port + '/';
 async function check(name, args = [], full = false) {
-  const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/qa/' + name + '.cjs', ...args], {
-    env: { ...process.env, GAME_URL: url, QA_FULL: full ? 'yes' : '' },
-    stdio: 'inherit',
-  });
+  const child = spawn(
+    process.execPath,
+    ['--import', 'tsx', 'scripts/qa/' + name + '.cjs', ...args],
+    {
+      env: { ...process.env, GAME_URL: url, QA_FULL: full ? 'yes' : '' },
+      stdio: 'inherit',
+    },
+  );
   const [exitCode] = await once(child, 'exit');
   if (exitCode !== 0) throw Error('Browser test failed ' + name + ' ' + args.join(' '));
 }
 try {
   const selection = process.argv[2] || 'all';
-  if (!['all', 'smoke', 'room', 'play', 'rules', 'combat', 'expedition'].includes(selection))
+  if (
+    !['all', 'smoke', 'academy', 'room', 'play', 'rules', 'combat', 'expedition'].includes(
+      selection,
+    )
+  )
     throw Error('Invalid QA group');
   if (['all', 'smoke'].includes(selection)) {
     await check('web');
     await check('wx');
   }
+  if (['all', 'academy'].includes(selection)) await check('academy');
   if (['all', 'expedition'].includes(selection)) await check('expedition');
   if (['all', 'combat'].includes(selection)) await check('combat');
   if (['all', 'rules'].includes(selection)) await check('mechanics');

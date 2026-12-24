@@ -20,7 +20,7 @@ const state = (p) =>
       chain: a.run?.stats.bestChain,
       saved: JSON.stringify(
         Object.entries(localStorage)
-          .filter(([k]) => /active_run|leaderboard|wrong|profile|duo_save/.test(k))
+          .filter(([k]) => /active_run|ial_tower_run_v4|leaderboard|wrong|profile|duo_save/.test(k))
           .sort(),
       ),
     };
@@ -81,12 +81,12 @@ async function tour(b) {
   await tap(p, /单人爬塔/);
   await shot(p, 'expedition-map');
   const itinerary = await p.evaluate(() => window.__WPH11_APP__.run.itinerary);
-  assert.equal(itinerary.length, 9);
+  assert.equal(itinerary.length, 3);
   await tap(p, '首领图鉴');
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 3; i++) {
     assert.equal((await read(p)).popup, '首领图鉴');
     await shot(p, 'book-' + (i + 1));
-    if (i !== 8) await tap(p, /下一层/);
+    if (i !== 2) await tap(p, /下一关/);
   }
   assert.deepEqual(await p.evaluate(() => window.__WPH11_APP__.run.itinerary), itinerary);
   await tap(p, /返回/);
@@ -106,7 +106,7 @@ async function tour(b) {
   assert.deepEqual(await state(p), live);
   await shot(p, 'expedition-resume');
   await p.close();
-  console.log('9 map pages, inventory, practice exit and exact resume passed');
+  console.log('3 acts / 60 floors, inventory, practice exit and exact resume passed');
 }
 (async () => {
   const b = await launch();

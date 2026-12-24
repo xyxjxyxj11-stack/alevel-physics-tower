@@ -103,7 +103,7 @@ describe('Deterministic PRNG & Multi-Unit Combo Run Consistency', () => {
       const traceA = simulateDeterministicTrace(seed, unitId);
       const traceB = simulateDeterministicTrace(seed, unitId);
       expect(traceA).toEqual(traceB);
-      expect(traceA.mapSnapshot.length).toBe(33 * unitId.split('+').length);
+      expect(traceA.mapSnapshot.length).toBe(122);
       expect(traceA.drawnHands[0]?.length).toBe(5);
     }
   });

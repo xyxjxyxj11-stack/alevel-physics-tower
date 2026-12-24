@@ -1,3 +1,4 @@
+import { courseInfo } from '../core/courses.js';
 import {
   getUnitModeMeta,
   inferBaseUnitFromTopic,
@@ -20,6 +21,8 @@ export interface ActiveQuizUiState {
   onSubmit: (sub: QuizSubmission) => void;
   relay?: Tap;
   watched?: boolean;
+  english?: boolean;
+  onLanguage?: (english: boolean) => void;
 }
 export interface QuizFeedbackUiState {
   title: string;
@@ -45,7 +48,12 @@ export function appendNumericKey(quiz: ActiveQuizUiState, key: string) {
   else if (/^\d$/.test(key) && quiz.numericText.length < 16) quiz.numericText += key;
 }
 export function submitNumber(q: ActiveQuizUiState) {
-  if (!q.watched && q.selectedUnit && q.numericText.trim() && Number.isFinite(Number(q.numericText)))
+  if (
+    !q.watched &&
+    q.selectedUnit &&
+    q.numericText.trim() &&
+    Number.isFinite(Number(q.numericText))
+  )
     q.onSubmit({ kind: 'numeric', numericInput: q.numericText, selectedUnit: q.selectedUnit });
 }
 function quizBase(p: Paint, q: Question, title: string, subtitle: string) {
@@ -56,9 +64,20 @@ function quizBase(p: Paint, q: Question, title: string, subtitle: string) {
   p.label(title, 27, top + 30, 19, C.ink, 700, 'left', 287);
   if (subtitle) p.label(subtitle, 27, top + 57, 13, C.soft, 500, 'left', 370);
   const contentTop = subtitle ? top : top - 24;
-  const code = getUnitModeMeta(inferBaseUnitFromTopic(q.topic)).code;
+  const code = q.course
+    ? (courseInfo.get(q.course)?.label ?? q.course)
+    : getUnitModeMeta(inferBaseUnitFromTopic(q.topic)).code;
   p.tag(code, 26, contentTop + 83, 70);
-  p.label(TOPIC_LABELS[q.topic], 106, contentTop + 96, 13.5, C.soft, 600, 'left', 221);
+  p.label(
+    q.concept ?? TOPIC_LABELS[q.topic],
+    106,
+    contentTop + 96,
+    13.5,
+    C.soft,
+    600,
+    'left',
+    q.english ? 150 : 221,
+  );
   p.label(
     '★'.repeat(q.difficulty) + '☆'.repeat(3 - q.difficulty),
     400,
@@ -74,6 +93,21 @@ function quizBase(p: Paint, q: Question, title: string, subtitle: string) {
 export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
   const q = s.question;
   const { top: titleTop, contentTop: top } = quizBase(p, q, s.title, s.subtitle);
+  if (q.english && !s.watched)
+    p.button(
+      s.english ? '中文' : 'EN',
+      268,
+      top + 81,
+      61,
+      31,
+      () => {
+        s.english = !s.english;
+        s.onLanguage?.(s.english);
+      },
+      'plain',
+      13,
+    );
+  const prompt = s.english && q.english ? q.english : q.prompt;
   const urgent = s.remainingSec < 6;
   p.label(
     Math.ceil(s.remainingSec) + ' s',
@@ -97,11 +131,11 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
   let size = 17;
   const measure = (sz: number) => {
     p.c.font = '600 ' + sz + 'px ' + FONT_SANS;
-    return wrapTextLines(p.c, q.prompt, 354).length;
+    return wrapTextLines(p.c, prompt, 354).length;
   };
   while (size > 12 && measure(size) * (size + 5) > promptH - 17) size -= 0.5;
   p.para(
-    q.prompt,
+    prompt,
     38,
     top + 120 + Math.max(17, (promptH - measure(size) * (size + 5)) / 2 + size * 0.67),
     354,
@@ -129,7 +163,9 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
       while (sz > 12 && count() * (sz + 4) > h - 8) sz -= 0.5;
       p.para(opt, 76, Y + h / 2 - ((count() - 1) * (sz + 4)) / 2, 313, sz, C.ink, sz + 4, 4);
       if (!s.watched)
-        p.zone('选项 ' + 'ABCD'[i], 24, Y, 382, h, () => s.onSubmit({ kind: 'mcq', selectedIndex: i }));
+        p.zone('选项 ' + 'ABCD'[i], 24, Y, 382, h, () =>
+          s.onSubmit({ kind: 'mcq', selectedIndex: i }),
+        );
     }
   } else {
     const rowH = Math.min(64, (space - 5 * 7) / 6);
@@ -186,7 +222,8 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
       const submit = i === 15;
       const ok =
         !s.watched &&
-        (!submit || (!!s.selectedUnit && !!s.numericText && Number.isFinite(Number(s.numericText))));
+        (!submit ||
+          (!!s.selectedUnit && !!s.numericText && Number.isFinite(Number(s.numericText))));
       p.button(
         k,
         24 + j * 97,
@@ -195,7 +232,9 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
         rowH,
         ok
           ? () =>
-              submit ? submitNumber(s) : appendNumericKey(s, k === '±' ? '-' : k === '×10ⁿ' ? 'e' : k)
+              submit
+                ? submitNumber(s)
+                : appendNumericKey(s, k === '±' ? '-' : k === '×10ⁿ' ? 'e' : k)
           : undefined,
         submit ? C.gold : j === 3 ? 'plain' : 'dark',
         submit || k.length > 1 ? 15 : 19,
@@ -223,7 +262,7 @@ export function renderFeedback(p: Paint, fb: QuizFeedbackUiState) {
   p.para(fb.result.expectedSummary, 38, y + 48, 350, 16, C.ink, 21, 2, 700);
   const gap = p.h - y - 195;
   p.rect(24, y + 108, 382, gap, C.paper);
-  p.label('物理解析', 39, y + 134, 15, '#175672', 800);
+  p.label(q.course ? '答案解析' : '物理解析', 39, y + 134, 15, '#175672', 800);
   const explanation = fb.result.explanation.replace(/^超时未作答。正确答案：.*?。/, '');
   let sz = 16;
   const measure = () => {

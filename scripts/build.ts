@@ -95,8 +95,10 @@ async function buildAll(): Promise<void> {
 
   // 1b. Also emit a 100% self-contained Single-File HTML (for AirDrop / offline / email / desktop WeChat)
   const inlinedJs = fs.readFileSync(path.join(DIST_WEB, 'app.js'), 'utf8');
-  const singleFileHtml = indexHtml.replace(appTag, () => `<script>${inlinedJs}</script>`);
-  const singleHtmlPath = path.join(ROOT, 'dist', '物理刷题爬塔-U1U4U5单文件版.html');
+  const singleFileHtml = indexHtml
+    .replace('星轨物理塔 · A-Level 物理爬塔 U1 / U4 / U5', '星轨全科塔 · A-Level 六科远征')
+    .replace(appTag, () => `<script>${inlinedJs}</script>`);
+  const singleHtmlPath = path.join(ROOT, 'dist', '星轨全科塔-单文件版.html');
   fs.writeFileSync(singleHtmlPath, singleFileHtml, 'utf8');
 
   // 2. Build Native WeChat Mini Game bundle (dist/wxgame)
@@ -122,11 +124,15 @@ async function buildAll(): Promise<void> {
       downloadFile: 5000,
     },
   };
-  fs.writeFileSync(path.join(DIST_WX, 'game.json'), JSON.stringify(gameJson, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(
+    path.join(DIST_WX, 'game.json'),
+    JSON.stringify(gameJson, null, 2) + '\n',
+    'utf8',
+  );
 
   // No secret or real AppID committed (§1 compliance: user fills own AppID in WeChat DevTools)
   const projectConfigJson = {
-    description: 'A-Level 物理刷题爬塔（WPH11/14/15 多单元自由组合）微信小游戏',
+    description: '星轨全科塔 · A-Level 六科 33 单元微信小游戏',
     setting: {
       urlCheck: true,
       es6: false,
@@ -160,7 +166,7 @@ function drawFriendRank(list, key) {
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#1E293B';
   ctx.font = 'bold 16px sans-serif';
-  ctx.fillText('微信好友物理爬塔榜', 16, 28);
+  ctx.fillText('微信好友星轨爬塔榜', 16, 28);
 
   list.slice(0, 8).forEach((item, idx) => {
     const y = 60 + idx * 46;

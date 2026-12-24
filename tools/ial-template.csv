@@ -1,0 +1,2 @@
+id,unit,en,zh,A,B,C,D,answer,why
+class-a-waves-001,physics-U2,"A wave has frequency 25 Hz and wavelength 3.0 m. Find its speed.",频率为 25 Hz、波长为 3.0 m 的波速是多少？,22 m/s,75 m/s,28 m/s,8.3 m/s,B,由 v = fλ 得到 25 × 3.0 = 75 m/s。

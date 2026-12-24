@@ -50,13 +50,13 @@ const all = 'U1+U4+U5';
 const modes: PhysicsUnitId[] = ['U1', 'U4', 'U5', 'U1+U4', 'U1+U5', 'U4+U5', all];
 const cat = getCatalogForUnit(all);
 const fixture = (unitId: PhysicsUnitId = all, seedString = 'NOVA') =>
-  createNewRun({ unitId, seedString, startedAtMs: 0 }, getCatalogForUnit(unitId));
+  createNewRun({ legacy3: true, unitId, seedString, startedAtMs: 0 }, getCatalogForUnit(unitId));
 const complete = (r: RunState) => {
   for (const e of r.battle!.enemies) e.hp = 0;
   r.battle!.victory = true;
   proceedAfterBattleVictory(r, getCatalogForUnit(r.unitId));
 };
-describe('chapter routes', () => {
+describe('v3 chapter routes', () => {
   it('has exactly one fixed encounter from each of nine nonoverlapping pools, stable across runs', () => {
     expect(wardens.size).toBe(27);
     expect(new Set([...wardens.values()].map((w) => w.counter)).size).toBe(27);
@@ -87,9 +87,9 @@ describe('chapter routes', () => {
           reachable.add(id);
         }
         if (node.floor % 5 === 2)
-          expect(node.nextIds.some((id) => r.mapNodes.find((n) => n.id === id)?.type === 'shop')).toBe(
-            true,
-          );
+          expect(
+            node.nextIds.some((id) => r.mapNodes.find((n) => n.id === id)?.type === 'shop'),
+          ).toBe(true);
       }
       let bought = false;
       for (let i = 0; i < layers; i++) {
@@ -324,9 +324,10 @@ describe('boss telegraphs', () => {
                 }
                 expect(bossTactic(e, b)?.met, w.name).toBe(false);
                 expect(e.maxHp).toBeGreaterThan(previousHealth);
-                expect(raw, mode + ' ' + w.name + ' #' + (i + 1) + ' vs ' + previousHit).toBeGreaterThan(
-                  previousHit,
-                );
+                expect(
+                  raw,
+                  mode + ' ' + w.name + ' #' + (i + 1) + ' vs ' + previousHit,
+                ).toBeGreaterThan(previousHit);
                 hp = Math.max(hp, e.maxHp);
                 top = Math.max(top, raw);
                 setCounter(w.counter, b);
@@ -352,7 +353,7 @@ describe('boss telegraphs', () => {
 describe('relay expedition', () => {
   for (const mode of modes)
     it('keeps ' + mode + ' forecasts and chapter order, including both decks upon replay', () => {
-      const t = makeTeam({ unitId: mode, seed: 'TWO-PILOTS', rank: 'study' });
+      const t = makeTeam({ unitId: mode, seed: 'TWO-PILOTS', rank: 'study' }, 3);
       const rng = new SeededRng('together');
       expect(teamLength(t)).toBe(totalLayers(mode) * 3);
       const seen: string[] = [];

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>星轨全科塔 · 教师审校</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          16px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          sans-serif;
+        margin: 0;
+        background: #f3f6f9;
+        color: #132e43;
+      }
+      header {
+        background: #0b233f;
+        color: white;
+        padding: 32px 0 26px;
+      }
+      header b {
+        font:
+          600 13px ui-monospace,
+          monospace;
+        color: #84dfcf;
+        letter-spacing: 0.09em;
+      }
+      main,
+      header > div {
+        width: min(1024px, 92%);
+        margin: auto;
+      }
+      h1 {
+        font-size: clamp(24px, 4vw, 34px);
+        margin: 5px 0 12px;
+        letter-spacing: 0.02em;
+      }
+      header p {
+        margin: 4px 0;
+        color: #c3d6e6;
+        font-size: 14px;
+      }
+      strong {
+        color: #fff;
+      }
+      #scope {
+        font-size: 17px;
+      }
+      form {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1.45fr 1.4fr 1fr;
+        gap: 10px;
+        margin: 20px auto 0;
+      }
+      select,
+      input,
+      button {
+        color: inherit;
+        background: white;
+        min-width: 0;
+        width: 100%;
+        padding: 10px 11px;
+        border: 1px solid #bacbd9;
+        border-radius: 9px;
+        font: inherit;
+        line-height: 1.35;
+      }
+      button,
+      select,
+      label {
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        background: #e3f7f3;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      input[type='search'] {
+        grid-column: span 3;
+      }
+      input[type='checkbox'] {
+        width: auto;
+        accent-color: #056759;
+        transform: scale(1.2);
+      }
+      nav,
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        color: #405d73;
+        flex-wrap: wrap;
+      }
+      .toolbar {
+        margin: 15px 0;
+      }
+      nav {
+        justify-content: center;
+        margin: 24px 0 45px;
+      }
+      nav button {
+        width: auto;
+      }
+      #list {
+        display: grid;
+        gap: 14px;
+      }
+      article {
+        background: white;
+        border: 1px solid #d6e0e8;
+        border-radius: 14px;
+        padding: 20px 24px;
+        overflow-wrap: anywhere;
+        break-inside: avoid;
+      }
+      .meta {
+        font-size: 13px;
+        color: #4c6070;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px 12px;
+      }
+      .meta b {
+        background: #e6f6f1;
+        color: #085e55;
+        border-radius: 5px;
+        padding: 3px 9px;
+        font-size: 14px;
+      }
+      code {
+        margin-left: auto;
+        user-select: all;
+        font-size: 13px;
+        color: #52687d;
+      }
+      h2 {
+        font-size: 18px;
+        line-height: 1.54;
+        font-weight: 600;
+        margin: 14px 0 4px;
+      }
+      p {
+        margin: 5px 0;
+      }
+      article > p {
+        color: #455e74;
+      }
+      ul {
+        list-style: none;
+        margin: 14px 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      li {
+        border: 1px solid #dce5ed;
+        border-radius: 7px;
+        padding: 8px 12px;
+        font-size: 15px;
+        background: #fbfcfe;
+      }
+      li.good {
+        background: #edfbf4;
+        color: #095c4a;
+        border-color: #72c9ae;
+        font-weight: 600;
+      }
+      details {
+        border-top: 1px solid #e6eef2;
+        padding-top: 10px;
+        margin-top: 10px;
+        font-size: 15px;
+      }
+      summary {
+        color: #046555;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      details p {
+        margin: 10px 0 0;
+      }
+      #empty {
+        padding: 30px 0;
+        text-align: center;
+      }
+      @media (max-width: 620px) {
+        header {
+          padding: 18px 0;
+        }
+        form {
+          grid-template-columns: 1fr 1fr;
+        }
+        input[type='search'] {
+          grid-column: span 2;
+        }
+        form button {
+          grid-column: span 2;
+          font-size: 14px;
+        }
+        h2 {
+          font-size: 16px;
+        }
+        article {
+          padding: 15px;
+        }
+        ul {
+          grid-template-columns: 1fr;
+        }
+        code {
+          margin: 0;
+        }
+        .toolbar {
+          gap: 4px 12px;
+        }
+      }
+      @media print {
+        header {
+          padding: 0;
+          background: white;
+        }
+        header *,
+        header b {
+          color: #122637;
+        }
+        nav,
+        form,
+        .toolbar label {
+          display: none;
+        }
+        body {
+          background: white;
+        }
+        main,
+        header > div {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <b id="ver"></b>
+        <h1>星轨全科塔 · 教师审校</h1>
+        <p id="scope"></p>
+        <p>
+          变式按题目计数。计算模板各展示一组示例。绿色标出题库记录的答案，游戏内选项顺序会打乱。反馈时请带上题号。
+        </p>
+      </div>
+    </header>
+    <main>
+      <form id="filters">
+        <select id="subject" aria-label="学科"></select>
+        <select id="unit" aria-label="单元"></select>
+        <select id="source" aria-label="题源"></select>
+        <select id="level" aria-label="难度"></select>
+        <input
+          type="search"
+          id="query"
+          aria-label="检索"
+          placeholder="搜索中英文题干、考点、答案、解析或题号"
+          autocomplete="off"
+        />
+        <button type="button" id="clear">清空筛选</button>
+      </form>
+      <div class="toolbar">
+        <span id="count" aria-live="polite"></span>
+        <label><input type="checkbox" id="family" /> 每题型只看一例</label>
+        <label><input type="checkbox" id="expand" /> 展开所有解析</label>
+      </div>
+      <div id="list"></div>
+      <p id="empty" hidden>没有符合条件的题目。试试减少筛选条件。</p>
+      <nav>
+        <button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button>
+      </nav>
+    </main>
+    <script id="bank" type="application/json">
+      <!--BANK-->
+    </script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const { version, subjects, rows, mcq, templates } = JSON.parse($('bank').textContent);
+      $('bank').remove();
+      const allUnits = subjects.flatMap((s) => s.units);
+      const units = new Map(allUnits.map((u) => [u.id, u]));
+      const order = new Map(allUnits.map((u, i) => [u.id, i]));
+      rows.sort(
+        (a, b) =>
+          order.get(a.unit) - order.get(b.unit) ||
+          a.id.localeCompare(b.id, 'en', { numeric: true }),
+      );
+      $('ver').textContent = 'IAL    /    v' + version + '    /    离线审校';
+      $('scope').textContent = [
+        subjects.length + ' 科',
+        units.size + ' 单元',
+        mcq.toLocaleString('en') + ' 道选择题',
+        templates + ' 个计算模板',
+      ].join('　·　');
+      const setOptions = (id, first, items) =>
+        $(id).replaceChildren(
+          new Option(first, ''),
+          ...items.map(([value, label]) => new Option(label, value)),
+        );
+      setOptions(
+        'subject',
+        '全部学科',
+        subjects.map((s) => [s.id, s.name]),
+      );
+      setOptions(
+        'source',
+        '全部题源',
+        [...new Set(rows.map((q) => q.source))].map((s) => [s, s]),
+      );
+      setOptions('level', '全部难度', [
+        ['1', '★ 基础'],
+        ['2', '★★ 巩固'],
+        ['3', '★★★ 进阶'],
+      ]);
+      function resetUnits() {
+        setOptions(
+          'unit',
+          '全部单元',
+          allUnits
+            .filter((u) => !$('subject').value || u.subject === $('subject').value)
+            .map((u) => [u.id, u.label + ' · ' + u.name]),
+        );
+      }
+      resetUnits();
+      const node = (tag, text, css) => {
+        const el = document.createElement(tag);
+        if (text) el.textContent = text;
+        if (css) el.className = css;
+        return el;
+      };
+      function item(q) {
+        const u = units.get(q.unit),
+          box = node('article'),
+          bar = node('div', '', 'meta');
+        bar.append(
+          node('b', u.label + ' · ' + u.stage),
+          node('span', q.topic || u.name),
+          node('span', q.source + ' · ' + '★'.repeat(q.level)),
+          node('code', q.id),
+        );
+        box.append(bar, node('h2', q.zh));
+        if (q.en) box.append(node('p', q.en));
+        if (q.options) {
+          const list = node('ul');
+          for (const o of q.options)
+            list.append(
+              node('li', (o === q.answer ? '✓  ' : '') + o, o === q.answer ? 'good' : ''),
+            );
+          box.append(list);
+        }
+        const info = node('details');
+        info.open = $('expand').checked;
+        info.append(node('summary', q.formula ? '示例答案　' + q.answer : '查看解析'));
+        if (q.formula) info.append(node('p', q.formula));
+        info.append(node('p', q.why));
+        box.append(info);
+        return box;
+      }
+      const limit = 16;
+      let filtered = [],
+        page = 0;
+      const searchKeys = rows.map((q) =>
+        [q.id, q.zh, q.en, q.topic, q.formula, q.answer, q.why, ...(q.options || [])]
+          .join(' ')
+          .normalize('NFKC')
+          .toLowerCase(),
+      );
+      function update() {
+        const value = (id) => $(id).value,
+          terms = value('query').normalize('NFKC').toLowerCase().trim().split(/\s+/);
+        const used = new Set();
+        filtered = rows.filter((q, i) => {
+          const u = units.get(q.unit);
+          if (
+            (value('subject') && u.subject !== value('subject')) ||
+            (value('unit') && u.id !== value('unit')) ||
+            (value('source') && q.source !== value('source')) ||
+            (value('level') && String(q.level) !== value('level'))
+          )
+            return false;
+          if (!terms.every((w) => searchKeys[i].includes(w))) return false;
+          if ($('family').checked && used.has(q.family)) return false;
+          used.add(q.family);
+          return true;
+        });
+        page = 0;
+        paint();
+      }
+      function paint() {
+        const n = filtered.length,
+          start = limit * page,
+          last = Math.min(n, start + limit);
+        $('empty').hidden = n > 0;
+        $('count').textContent = n
+          ? '共 ' + n + ' 条　显示 ' + (start + 1) + '–' + last
+          : '共 0 条';
+        $('page').textContent = n ? page + 1 + ' / ' + Math.ceil(n / limit) : '0 / 0';
+        $('prev').disabled = page <= 0;
+        $('next').disabled = last >= n;
+        $('list').replaceChildren(...filtered.slice(start, last).map(item));
+      }
+      $('filters').onsubmit = (e) => e.preventDefault();
+      $('subject').onchange = () => {
+        resetUnits();
+        update();
+      };
+      for (const id of ['source', 'unit', 'level', 'family']) $(id).onchange = update;
+      $('query').oninput = update;
+      $('expand').onchange = paint;
+      $('clear').onclick = () => {
+        $('filters').reset();
+        $('family').checked = false;
+        resetUnits();
+        update();
+      };
+      for (const [id, delta] of [
+        ['prev', -1],
+        ['next', 1],
+      ])
+        $(id).onclick = () => {
+          page += delta;
+          paint();
+          $('filters').scrollIntoView();
+        };
+      update();
+    </script>
+  </body>
+</html>

@@ -35,7 +35,8 @@ function start(
   b.enemies[0]!.hp = b.enemies[0]!.maxHp = 999;
   return { run, b, rng };
 }
-const lit = (run: RunState, c: CardInstance) => canChargeCard(run.battle!, c, getCardDef(cat, c.defId));
+const lit = (run: RunState, c: CardInstance) =>
+  canChargeCard(run.battle!, c, getCardDef(cat, c.defId));
 
 describe('闪电蓄力', () => {
   it('132 张牌两种等级都有同考点题目、可结算的明确奖励和简短牌面', () => {
@@ -157,7 +158,7 @@ describe('闪电蓄力', () => {
     expect(b.hand.some((c) => lit(run, c))).toBe(true);
   });
   it('双人实时动作不能跳过判定，旧存档仅允许过去已发生的操作过关', () => {
-    const t = makeTeam({ unitId: 'U4+U5', rank: 'standard', seed: 'practice-16' });
+    const t = makeTeam({ unitId: 'U4+U5', rank: 'standard', seed: 'practice-16' }, 3);
     teamStep(t, 0, { type: 'route', index: 0 });
     const p = t.players[0],
       c = p.battle!.hand.find((k) => !lit(p, k))!;

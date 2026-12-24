@@ -1,8 +1,8 @@
 {
   "name": "alevel-physics-tower-roguelike",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "星轨物理塔 · Edexcel IAL Physics U1, U4 and U5 · Solo and co-op for H5 and WeChat Mini Game",
+  "description": "星轨全科塔 · Edexcel IAL 六科 33 单元 · 单人和组队远征",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
@@ -20,7 +20,13 @@
     "deploy": "npm run build && tsx scripts/deploy-ghpages.ts",
     "export:questions": "tsx scripts/export-question-audit.ts",
     "dev": "tsx scripts/dev-server.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "bank:sync": "tsx scripts/sync-academy.ts",
+    "bank:check": "node tools/import-ial.mjs && tsx scripts/sync-academy.ts --check",
+    "bank:import": "tsx tools/import-ial.mjs",
+    "bank:review": "tsx scripts/export-academy-audit.ts",
+    "bank:export": "tsx scripts/export-drills.ts",
+    "prebuild": "npm run bank:check"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

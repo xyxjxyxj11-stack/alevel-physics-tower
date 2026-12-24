@@ -1,4 +1,14 @@
-import { layerAt } from '../core/expedition.js';
+import {
+  COURSE_IDS,
+  sameStudy,
+  canonicalStudy,
+  physicsOnly,
+  selectionFromUrl,
+  studyFor,
+  themeFor,
+} from '../core/courses.js';
+import { questionCourse } from '../core/question-engine.js';
+import { routeIndex } from '../core/expedition.js';
 import { rollTurnCharges } from '../core/battle-engine.js';
 import { RANKS, type Rank } from '../core/difficulty.js';
 import { getCatalogForUnit } from '../core/catalog.js';
@@ -7,7 +17,6 @@ import {
   BASE_UNIT_ORDER,
   formatUnitMode,
   getUnitModeMeta,
-  inferBaseUnitFromTopic,
   parseUnitMode,
   type LeaderboardEntry,
   type PhysicsBaseUnitId,
@@ -46,7 +55,8 @@ function readNotebook(unit: PhysicsBaseUnitId): WrongQuestionRecord[] {
     if (!item?.question?.prompt) continue;
     const q = item.question;
     const updated = q.kind === 'mcq' ? bank.find((c) => c.id === q.id) : q;
-    if (updated) migrated.push({ ...item, question: updated, mastered: false, correctedOn: undefined });
+    if (updated)
+      migrated.push({ ...item, question: updated, mastered: false, correctedOn: undefined });
   }
   storageSet(key, migrated);
   return migrated;
@@ -74,6 +84,7 @@ export function serializeUnitQueryParam(unitId: PhysicsUnitId): string {
 }
 
 export interface PlayerProfile {
+  study?: string[];
   playerName: string;
   classCode: string;
   selectedUnit: PhysicsUnitId;
@@ -137,11 +148,23 @@ export function storageRemove(key: string): boolean {
   return false;
 }
 
-export function loadActiveRun(unitId: PhysicsUnitId = 'U1'): RunState | null {
-  const canonical = formatUnitMode(parseUnitMode(unitId));
+const tourKey = (ids: string[]) => 'ial_tower_run_v4_' + canonicalStudy(ids).join('.');
+export function loadActiveRun(
+  unitId: PhysicsUnitId = 'U1',
+  study = studyFor(unitId),
+): RunState | null {
+  // A pre-v4 launcher may only know a stale physics unit. A link can
+  // already specify a different study scope, which owns the save.
+  const selected = canonicalStudy(study);
+  const canonical = themeFor(selected);
+  const latest = storageGet<RunState | null | undefined>(tourKey(selected), undefined);
+  if (latest === undefined && !physicsOnly(study)) return null;
   const oldKey = activeRunKey(canonical);
   // Never expose a new card id or an extended map to the pinned v2 application.
-  const current = storageGet<RunState | null | undefined>(oldKey.replace(/v2$/, 'v3'), undefined);
+  const current =
+    latest === undefined
+      ? storageGet<RunState | null | undefined>(oldKey.replace(/v2$/, 'v3'), undefined)
+      : latest;
   const run = current === undefined ? storageGet<RunState | null>(oldKey, null) : current;
   if (run && !run.unitId) {
     run.unitId = canonical;
@@ -152,10 +175,14 @@ export function loadActiveRun(unitId: PhysicsUnitId = 'U1'): RunState | null {
   return run;
 }
 
-export function saveActiveRun(run: RunState | null, unitIdFallback: PhysicsUnitId = 'U1'): boolean {
+export function saveActiveRun(
+  run: RunState | null,
+  unitIdFallback: PhysicsUnitId = 'U1',
+  studyFallback?: string[],
+): boolean {
   if (run?.practice) return true;
   const canonical = formatUnitMode(parseUnitMode(run?.unitId ?? unitIdFallback));
-  const key = activeRunKey(canonical).replace(/v2$/, 'v3');
+  const key = tourKey(run?.study ?? studyFallback ?? studyFor(canonical));
   // A null marker prevents old v2 records from reviving after a loss or victory.
   return storageSet(key, !run || run.phase === 'victory' || run.phase === 'defeat' ? null : run);
 }
@@ -166,12 +193,18 @@ export function loadProfile(): PlayerProfile {
     storageGet('wph11_tower_profile_v1', {}),
   );
   const selectedUnit =
-    normalizeUnitId(typeof saved?.selectedUnit === 'string' ? saved.selectedUnit : undefined) ?? 'U1';
+    normalizeUnitId(typeof saved?.selectedUnit === 'string' ? saved.selectedUnit : undefined) ??
+    'U1';
   const meta = getUnitModeMeta(selectedUnit);
+  let study = studyFor(selectedUnit);
+  try {
+    study = canonicalStudy(saved?.study);
+  } catch {}
   return {
-    playerName: typeof saved?.playerName === 'string' ? saved.playerName : 'IAL物理生',
+    playerName: typeof saved?.playerName === 'string' ? saved.playerName : 'IAL 学员',
     classCode: typeof saved?.classCode === 'string' ? saved.classCode : meta.classPresets[0]!,
     selectedUnit,
+    study,
     muted: Boolean(saved?.muted),
     runsPlayed: Number(saved?.runsPlayed) || 0,
     victories: Number(saved?.victories) || 0,
@@ -182,15 +215,20 @@ export function saveProfile(profile: PlayerProfile): void {
   storageSet(KEY_PROFILE, profile);
 }
 
-/**
- * Loads wrong questions aggregated across all base units included in `unitMode`.
- * Wrong questions live in their atomic base unit bucket (U1/U4/U5), so mistakes
- * made during U4+U5 or U1+U4+U5 automatically sync with single-unit review too!
- */
-export function loadWrongBook(unitMode: PhysicsUnitId = 'U1'): WrongQuestionRecord[] {
-  const bases = parseUnitMode(unitMode);
-  return bases
-    .flatMap(readNotebook)
+// Keep archived physics mistakes accessible. New content uses one
+// independent key per course, even for units with the same short code.
+const notebookKey = (unit: string) => 'ial_tower_wrong_v4_' + unit;
+function readCourse(unit: string): WrongQuestionRecord[] {
+  const items = storageGet<WrongQuestionRecord[] | undefined>(notebookKey(unit), undefined);
+  if (Array.isArray(items)) return items;
+  return physicsOnly([unit]) ? readNotebook(unit.slice(-2) as PhysicsBaseUnitId) : [];
+}
+export function loadWrongBook(
+  unitMode: PhysicsUnitId = 'U1',
+  study = studyFor(unitMode),
+): WrongQuestionRecord[] {
+  return canonicalStudy(study)
+    .flatMap(readCourse)
     .sort((a, b) => Number(a.mastered) - Number(b.mastered) || b.lastTimestamp - a.lastTimestamp);
 }
 
@@ -204,8 +242,8 @@ export function recordWrongQuestionToStorage(
   userAnswerSummary: string,
   _unitModeHint?: PhysicsUnitId,
 ): void {
-  const unit = inferBaseUnitFromTopic(question.topic);
-  const list = readNotebook(unit);
+  const unit = questionCourse(question);
+  const list = readCourse(unit);
   const prior = list.find((item) => sameQuestion(item.question, question));
   const item: WrongQuestionRecord = {
     question,
@@ -214,21 +252,21 @@ export function recordWrongQuestionToStorage(
     wrongCount: (prior?.wrongCount ?? 0) + 1,
     mastered: false,
   };
-  storageSet(wrongBookKeyForBase(unit), [item, ...list.filter((v) => v !== prior)].slice(0, 80));
+  storageSet(notebookKey(unit), [item, ...list.filter((v) => v !== prior)].slice(0, 80));
 }
 
 export function recordReviewSuccess(question: Question, today = getDailyDateKey()): boolean {
-  const unit = inferBaseUnitFromTopic(question.topic);
-  const list = readNotebook(unit);
+  const unit = questionCourse(question);
+  const list = readCourse(unit);
   const target = list.find((r) => sameQuestion(r.question, question));
   if (!target) return false;
   target.correctedOn ??= today;
   target.mastered = target.mastered || target.correctedOn < today;
-  storageSet(wrongBookKeyForBase(unit), list);
+  storageSet(notebookKey(unit), list);
   return target.mastered;
 }
 
-export function loadLeaderboard(unitId?: PhysicsUnitId): LeaderboardEntry[] {
+export function loadLeaderboard(unitId?: PhysicsUnitId, study?: string[]): LeaderboardEntry[] {
   const saved = storageGet<LeaderboardEntry[]>(KEY_LEADERBOARD, []);
   return Array.isArray(saved)
     ? saved.filter(
@@ -238,7 +276,8 @@ export function loadLeaderboard(unitId?: PhysicsUnitId): LeaderboardEntry[] {
           typeof e.id === 'string' &&
           !e.id.startsWith('preset_') &&
           (!e.rank || RANKS.includes(e.rank)) &&
-          (!unitId || e.unitId === unitId),
+          (!unitId || e.unitId === unitId) &&
+          (!study || sameStudy(e.study ?? studyFor(e.unitId ?? 'U1'), study)),
       )
     : [];
 }
@@ -263,7 +302,11 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
     playerName: profile.playerName,
     score: run.score,
     floorReached: run.floor,
-    ...(run.itinerary ? { layerReached: layerAt(run.floor) + 1 } : {}),
+    ...(run.study
+      ? { study: run.study }
+      : run.itinerary
+        ? { layerReached: routeIndex(run) + 1 }
+        : {}),
     accuracyPct,
     seedString: run.seedString,
     dateKey: run.dailyDateKey ?? getDailyDateKey(),
@@ -281,12 +324,16 @@ export function submitScoreToLeaderboard(run: RunState, profile: PlayerProfile):
 
   // Separate the WeChat score namespace from v1. No class, name or answers
   // belong in the optional friends' score payload.
+  const keyFor = (e: LeaderboardEntry) =>
+    e.study && !physicsOnly(e.study)
+      ? 'v4_' + e.study.reduce((bits, id) => bits + 2 ** COURSE_IDS.indexOf(id), 0).toString(36)
+      : 'v2_' + (e.unitId ?? 'U1').replace(/\+/g, '').toLowerCase();
+  const unitKey = keyFor(entry);
   if (
     isWeChatMiniGame() &&
-    !list.some((e) => e !== entry && e.unitId === entry.unitId && e.score >= entry.score)
+    !list.some((e) => e !== entry && keyFor(e) === unitKey && e.score >= entry.score)
   ) {
     try {
-      const unitKey = 'v2_' + entry.unitId!.replace(/\+/g, '').toLowerCase();
       wx.setUserCloudStorage?.({
         KVDataList: [
           {
@@ -319,6 +366,7 @@ export function buildShareUrl(
   classCode?: string,
   unitId?: PhysicsUnitId,
   rank?: Rank,
+  study?: string[],
 ): string | null {
   if (typeof window === 'undefined' || !window.location) return null;
   if (!window.location.protocol.startsWith('http')) return null;
@@ -326,7 +374,8 @@ export function buildShareUrl(
     const url = new URL(window.location.href);
     url.hash = '';
     url.search = '';
-    if (unitId) url.searchParams.set('unit', serializeUnitQueryParam(unitId));
+    if (study && !physicsOnly(study)) url.searchParams.set('courses', study.join(','));
+    else if (unitId) url.searchParams.set('unit', serializeUnitQueryParam(unitId));
     if (rank) url.searchParams.set('rank', rank);
     if (seedString) url.searchParams.set('seed', seedString);
     if (classCode) url.searchParams.set('class', classCode);
@@ -337,6 +386,7 @@ export function buildShareUrl(
 }
 
 export function readUrlChallengeParams(): {
+  study?: string[];
   unitId?: PhysicsUnitId;
   seed?: string;
   rank?: Rank;
@@ -346,6 +396,7 @@ export function readUrlChallengeParams(): {
     const info = wx.getLaunchOptionsSync()?.query ?? {};
     return {
       unitId: normalizeUnitId(info.unit),
+      study: selectionFromUrl(info.courses ?? info.subject),
       seed: info.seed,
       classCode: info.class,
       rank: RANKS.find((r) => r === info.rank),
@@ -357,7 +408,13 @@ export function readUrlChallengeParams(): {
     const unitId = normalizeUnitId(sp.get('unit'));
     const seed = sp.get('seed')?.trim() || undefined;
     const classCode = sp.get('class')?.trim() || undefined;
-    return { unitId, seed, classCode, rank: RANKS.find((r) => r === sp.get('rank')) };
+    return {
+      study: selectionFromUrl(sp.get('courses') ?? sp.get('subject')),
+      unitId,
+      seed,
+      classCode,
+      rank: RANKS.find((r) => r === sp.get('rank')),
+    };
   } catch {
     return {};
   }
@@ -365,15 +422,31 @@ export function readUrlChallengeParams(): {
 
 export async function shareChallengeText(
   text: string,
-  opts?: { seedString?: string; classCode?: string; unitId?: PhysicsUnitId; rank?: Rank },
+  opts?: {
+    study?: string[];
+    seedString?: string;
+    classCode?: string;
+    unitId?: PhysicsUnitId;
+    rank?: Rank;
+  },
 ): Promise<string> {
-  const shareUrl = buildShareUrl(opts?.seedString, opts?.classCode, opts?.unitId, opts?.rank);
+  const shareUrl = buildShareUrl(
+    opts?.seedString,
+    opts?.classCode,
+    opts?.unitId,
+    opts?.rank,
+    opts?.study,
+  );
   const fullText = shareUrl ? `${text}\n微信点开直接同局应战：${shareUrl}` : text;
 
   if (isWeChatMiniGame() && typeof wx.shareAppMessage === 'function') {
     const query = [
       opts?.rank ? `rank=${opts.rank}` : '',
-      opts?.unitId ? `unit=${encodeURIComponent(serializeUnitQueryParam(opts.unitId))}` : '',
+      opts?.study && !physicsOnly(opts.study)
+        ? 'courses=' + encodeURIComponent(opts.study.join(','))
+        : opts?.unitId
+          ? `unit=${encodeURIComponent(serializeUnitQueryParam(opts.unitId))}`
+          : '',
       opts?.seedString ? `seed=${encodeURIComponent(opts.seedString)}` : '',
       opts?.classCode ? `class=${encodeURIComponent(opts.classCode)}` : '',
     ]

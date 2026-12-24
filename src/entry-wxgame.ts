@@ -50,7 +50,7 @@ function bootstrapWeChatMiniGame(): void {
       menus: ['shareAppMessage', 'shareTimeline'],
     });
     wx.onShareAppMessage?.(() => ({
-      title: '星轨物理塔 · U1 / U4 / U5 单人爬塔与双人接力',
+      title: '星轨全科塔 · 六科 60 层单人爬塔与双人接力',
     }));
   } catch {
     // Ignore if share menu unavailable in simulator

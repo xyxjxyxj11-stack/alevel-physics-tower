@@ -1,6 +1,12 @@
+import { deadline } from './platform/release-feed.js';
 import { openClassroom } from './platform/classroom.js';
 import { openQuickRoom } from './platform/online.js';
-import { newerGame, registerBuild, studentEntry, type WebBuild } from './platform/student-updates.js';
+import {
+  newerGame,
+  registerBuild,
+  studentEntry,
+  type WebBuild,
+} from './platform/student-updates.js';
 import { PhysicsTowerGameApp, type PlayChoice } from './ui/game-app.js';
 
 declare const __VERSION__: string;
@@ -49,7 +55,7 @@ function bootstrapWeb(initial: WebBuild): void {
     if (!checking) {
       info.towerCheck = 'checking';
       checking = newerGame(version)
-        .then((build) => {
+        .then(async (build) => {
           const state = menu();
           if (build && state) {
             const replacement = build.create(canvas!);
@@ -71,7 +77,9 @@ function bootstrapWeb(initial: WebBuild): void {
             }
             info.gameVersion = version;
             info.gameSource = 'update';
-            if (entry.installed) void build.remember().catch(() => {});
+            // Let a slow device finish the transaction before opening the
+            // map. Storage may be blocked, so it must never stall the game.
+            if (entry.installed) await deadline(build.remember(), 1500).catch(() => {});
           }
           info.towerCheck = build && !state ? 'deferred' : 'current';
         })
@@ -159,6 +167,8 @@ registerBuild(
   {
     version: 'v' + __VERSION__,
     create(canvas) {
+      document.title = '星轨全科塔 · A-Level 六科远征';
+      canvas.setAttribute('aria-label', 'A-Level 六科卡牌爬塔游戏');
       // The canvas handles taps on pointerup. A later compatibility click
       // can otherwise hit Cancel on the dialog that tap just opened. Install
       // this on the canvas in create() so a live menu upgrade fixes it too.

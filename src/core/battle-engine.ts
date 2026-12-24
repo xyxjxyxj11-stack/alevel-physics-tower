@@ -8,7 +8,7 @@ import {
   shift,
   discharge,
 } from './circuits.js';
-import { layerAt, currentUnit, questionFloor } from './expedition.js';
+import { routeIndex, combatDepth, routeStudy, currentUnit, questionFloor } from './expedition.js';
 import { inferBaseUnitFromTopic } from './types.js';
 export { drawCards } from './circuits.js';
 import { noteImpact } from './impacts.js';
@@ -78,7 +78,8 @@ export function canChargeCard(battle: BattleState, card: CardInstance, def: Card
 export const BASIC_CHARGE_CHANCE = 0.5;
 export const MOMENTUM_CAP = 25;
 
-export const remainingMomentum = (stacks: number, keep: boolean) => Math.max(0, stacks - (keep ? 0 : 1));
+export const remainingMomentum = (stacks: number, keep: boolean) =>
+  Math.max(0, stacks - (keep ? 0 : 1));
 export const remainingDecay = (stacks: number) => Math.floor(stacks / 2);
 
 /** Called after the enemy acts. The preview also accounts for a scheduled shield recharge. */
@@ -165,7 +166,7 @@ export function createBattleState(
   const enemies: EnemyInstance[] = enemyDefs.map((def, idx) => {
     const firstMove = def.moves[0]!;
     const maxHp = enemyHealth(run, def, cooperative);
-    const lateBoss = run.itinerary && def.tier === 'boss' && layerAt(run.floor) >= 3;
+    const lateBoss = run.itinerary && def.tier === 'boss' && combatDepth(run) >= 3;
     const layers =
       (def.topicShield?.chargesRequired ?? 0) +
       (run.rank === 'star' && def.tier === 'boss' ? 1 : 0) +
@@ -240,7 +241,8 @@ export function createBattleState(
 
   if (run.itinerary) {
     const stance = run.mapNodes.find(
-      (node) => node.visited && node.lane !== undefined && layerAt(node.floor) === layerAt(run.floor),
+      (node) =>
+        node.visited && node.lane !== undefined && routeIndex(run, node.floor) === routeIndex(run),
     )?.lane;
     if (stance === 0) battle.playerStatuses.momentum += 2;
     if (stance === 2) battle.playerBuffer += 8;
@@ -287,7 +289,9 @@ export function startPlayerTurn(
   let drawCount = 5 + battle.playerStatuses.terminalVelocity;
   if (battle.turn % 2 === 0 && hasRelicEffect(run, catalog, 'orbit')) drawCount += 2;
 
-  const turn1Relic = isFirstTurn ? getRelicByEffect(run, catalog, 'turn1_draw2_energy1') : undefined;
+  const turn1Relic = isFirstTurn
+    ? getRelicByEffect(run, catalog, 'turn1_draw2_energy1')
+    : undefined;
   if (turn1Relic) {
     battle.energy += 1;
     drawCount += 2;
@@ -438,7 +442,10 @@ function executeCardEffects(
           if (hasRelicEffect(run, catalog, 'trace')) drawCards(battle, 1, rng);
           if (hasRelicEffect(run, catalog, 'inductor')) battle.playerBuffer += 5;
         }
-        logBattle(battle, release ? `放电 · 电压平方追加 ${extra}` : `简谐冲击 · 相位追加 ${extra}`);
+        logBattle(
+          battle,
+          release ? `放电 · 电压平方追加 ${extra}` : `简谐冲击 · 相位追加 ${extra}`,
+        );
         break;
       }
       case 'spend_momentum': {
@@ -456,7 +463,14 @@ function executeCardEffects(
       case 'damage': {
         const target = findTargetEnemy(battle, targetEnemyUid);
         if (target) {
-          const dealt = applyDamageToEnemy(run, battle, target, ef.value, isAttackCategory, catalog);
+          const dealt = applyDamageToEnemy(
+            run,
+            battle,
+            target,
+            ef.value,
+            isAttackCategory,
+            catalog,
+          );
           logBattle(battle, `对 ${target.name} 造成 ${dealt} 点伤害。`);
         }
         break;
@@ -601,10 +615,13 @@ export function playCard(
     battle.chargesUsed++;
     const question = drawQuestion({
       unitId: currentUnit(run),
+      study: routeStudy(run),
       floor: questionFloor(run),
       // A card retained from the last chapter draws from the new chapter's syllabus.
       topic:
-        !run.itinerary || inferBaseUnitFromTopic(def.topic) === currentUnit(run) ? def.topic : undefined,
+        !run.itinerary || inferBaseUnitFromTopic(def.topic) === currentUnit(run)
+          ? def.topic
+          : undefined,
       purpose: 'charge_card',
       usedQuestionIds: run.usedQuestionIds,
       handcraftedBank: catalog.questions,
@@ -614,7 +631,8 @@ export function playCard(
       purpose: 'charge_card',
       question,
       timeLimitSec:
-        questionTime(run, question) + (hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 5 : 0),
+        questionTime(run, question) +
+        (hasRelicEffect(run, catalog, 'quiz_time_plus5_block3') ? 5 : 0),
       cardUid,
       targetEnemyUid,
     };
@@ -652,7 +670,8 @@ function consumeCardFromHand(
   catalog: GameCatalog,
 ): void {
   battle.playsThisTurn++;
-  if (battle.playsThisTurn === 3 && hasRelicEffect(run, catalog, 'pressure')) battle.playerBuffer += 3;
+  if (battle.playsThisTurn === 3 && hasRelicEffect(run, catalog, 'pressure'))
+    battle.playerBuffer += 3;
   battle.energy -= cost;
   battle.hand.splice(handIdx, 1);
 }
@@ -689,6 +708,7 @@ export function startTopicShieldQuiz(
 
   const question = drawQuestion({
     unitId: currentUnit(run),
+    study: routeStudy(run),
     floor: questionFloor(run),
     topic: enemy.topicShield.topic,
     purpose: 'topic_shield',
@@ -749,7 +769,9 @@ export function resolveBattleQuiz(
       battle.playerBuffer += 3;
     }
     const quizEnergyRelic =
-      battle.quizWins === 1 ? getRelicByEffect(run, catalog, 'first_quiz_energy1_draw1') : undefined;
+      battle.quizWins === 1
+        ? getRelicByEffect(run, catalog, 'first_quiz_energy1_draw1')
+        : undefined;
     if (quizEnergyRelic) {
       battle.energy += 1;
       drawCards(battle, 1, rng);
@@ -916,7 +938,8 @@ export function resolveEnemyTurn(
         const blocked = Math.min(battle.playerBuffer, dmg);
         battle.playerBuffer -= blocked;
         const hpLoss = dmg - blocked;
-        if (run.hp > 0) noteImpact(battle, 'retaliation', enemy.uid, Math.min(run.hp, hpLoss), blocked);
+        if (run.hp > 0)
+          noteImpact(battle, 'retaliation', enemy.uid, Math.min(run.hp, hpLoss), blocked);
         run.hp = Math.max(0, run.hp - hpLoss);
       }
       logBattle(battle, `${enemy.name} 施放【${move.name}】！`);

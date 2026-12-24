@@ -5,6 +5,7 @@ const def = (id) => cards.find((v) => v.id === id);
 const used = new Set();
 
 const dir = process.argv[2] || 'solo';
+const courses = process.env.QA_COURSES;
 const team = dir === 'duo';
 const take = async (p, n) => {
   if (!used.has(n)) {
@@ -40,7 +41,7 @@ const info = (p) =>
               ? r.mapNodes.find((c) => c.id === r.currentNodeId).nextIds.includes(n.id)
               : n.floor === 1,
           )
-          .map((n) => ({ id: n.id, type: n.type })),
+          .map((n) => ({ id: n.id, type: n.type, treasure: n.treasure, ambush: n.ambush })),
     };
   });
 const solve = async (p, q, right) => {
@@ -63,6 +64,17 @@ async function step(p, s, k) {
   if (s.quiz) {
     if (s.phase === 'battle') {
       assert.equal(await p.evaluate(() => window.__WPH11_APP__.activeQuiz.subtitle), '');
+    }
+    if (courses) {
+      const { studyAt, selectionFromUrl } = require('../../src/core/courses.ts');
+      const expected = studyAt(selectionFromUrl(courses), r.floor);
+      if (s.quiz.course)
+        assert.ok(
+          expected.includes(s.quiz.course),
+          JSON.stringify({ floor: r.floor, actual: s.quiz.course, expected }),
+        );
+      if (r.activeEvent?.def?.course) assert.equal(s.quiz.course, r.activeEvent.def.course);
+      await take(p, 'course-' + (s.quiz.course || 'native'));
     }
     await take(p, 'quiz-' + s.quiz.kind);
     if (team && !used.has('handoff') && s.zones.some((v) => v.includes('交给队友'))) {
@@ -98,9 +110,20 @@ async function step(p, s, k) {
       '前往 ' +
         pick.id +
         ' ' +
-        { battle: '遭遇', elite: '精英', event: '实验', shop: '商店', rest: '营地', boss: '首领' }[
-          pick.type
-        ],
+        (pick.treasure
+          ? '宝箱'
+          : pick.ambush
+            ? '双敌'
+            : s.zones.includes('前往 ' + pick.id + ' 委托')
+              ? '委托'
+              : {
+                  battle: '遭遇',
+                  elite: '精英',
+                  event: '实验',
+                  shop: '商店',
+                  rest: '营地',
+                  boss: '首领',
+                }[pick.type]),
     );
     return;
   }
@@ -108,7 +131,8 @@ async function step(p, s, k) {
     console.log('stage', s.stage + 1, 'hp', s.health);
 
     await take(p, 'stage' + s.stage);
-    await tap(p, '路线 0');
+    if (s.zones.some((z) => z.startsWith('选择 '))) await tap(p, /^选择 /);
+    else await tap(p, '路线 0');
     return;
   }
   if (s.phase === 'rewards') {
@@ -182,7 +206,8 @@ async function step(p, s, k) {
       const pickNum = i % 5;
       const coords = await p.evaluate((idx) => {
         const a = window.__WPH11_APP__,
-          z = a.hitZones.filter((v) => v.label.startsWith('手牌 ') && !v.label.includes('/'))[idx].rect;
+          z = a.hitZones.filter((v) => v.label.startsWith('手牌 ') && !v.label.includes('/'))[idx]
+            .rect;
         return [(z.x + z.w / 2) * a.scale + a.offsetX, (z.y + z.h / 2) * a.scale + a.offsetY];
       }, pickNum);
       await p.touchscreen.tap(...coords);
@@ -193,7 +218,11 @@ async function step(p, s, k) {
       const fixed = c.upgraded || ['rare', 'uncommon'].includes(d.rarity);
       const offered = fixed || b.litCardUids.includes(c.uid);
       const visible = st.zones.filter((label) => label.startsWith('手牌 ') && !label.includes('/'));
-      assert.equal(visible[pickNum].endsWith(' · 可蓄力'), offered, 'Hand marker must match the roll');
+      assert.equal(
+        visible[pickNum].endsWith(' · 可蓄力'),
+        offered,
+        'Hand marker must match the roll',
+      );
       assert.equal(canCharge, offered, 'Each lit card offers a quiz, and only those cards');
       assert.ok(st.zones.includes('直接打出'), 'Any affordable card can still be played directly');
       await take(p, fixed ? 'fixed' : offered ? 'lit' : 'unlit');
@@ -247,6 +276,7 @@ async function step(p, s, k) {
     return;
   }
   if (s.phase === 'event') {
+    if (r.activeEvent.def.course) await take(p, 'mission-' + r.activeEvent.def.course);
     await take(p, 'event');
     if (r.activeEvent.outcomeText) {
       await tap(p, /继续爬塔/);
@@ -263,13 +293,19 @@ async function step(p, s, k) {
   let p;
   try {
     const unit = process.argv[3] || 'U4-U5';
-    p = await page(b, 375, 667, unit, base + '?unit=' + unit + '&seed=QA-145-0');
+    p = await page(
+      b,
+      375,
+      667,
+      unit,
+      base + (courses ? '?courses=' + courses : '?unit=' + unit) + '&seed=QA-145-0',
+    );
     await tap(p, '研习');
     if (team) {
       await tap(p, /双人组队/);
       await tap(p, /同屏组队/);
     } else await tap(p, /同题挑战/);
-    for (let k = 0; k < 3000; k++) {
+    for (let k = 0; k < 6500; k++) {
       // A terminal hit briefly keeps the old arena visible with input disabled.
       await p.waitForFunction(() => !window.__WPH11_APP__.vfx.finishing, null, { timeout: 2500 });
       const s = await read(p);

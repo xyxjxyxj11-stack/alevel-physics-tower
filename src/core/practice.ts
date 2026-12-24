@@ -5,10 +5,11 @@ import { parseUnitMode, type PhysicsUnitId, type RunState } from './types.js';
 
 // A small training deck, but the same battle, relic triggers and shuffle order as a normal run.
 // No practice-specific effect is injected into playCard or the answer resolver.
-export function createCircuitPractice(selection: PhysicsUnitId): RunState {
+export function createCircuitPractice(selection: PhysicsUnitId, study?: string[]): RunState {
   const unitId = parseUnitMode(selection)[0]!;
   const catalog = getCatalogForUnit(unitId);
   const run = createNewRun({ unitId, seedString: 'FLYWHEEL', rank: 'study' }, catalog);
+  if (study) run.study = study;
   run.practice = true;
   const [attack, guard, trim] = engineIds(unitId) as [string, string, string];
   run.deck = run.deck.slice(0, 2);
@@ -32,7 +33,8 @@ export function circuitHint(run: RunState) {
   const name = (id: string) => cat.cards.find((d) => d.id === id)!.name;
   if (!b.energy) return '能量用完了，结束回合再试。';
   const hand = ids.map((id) => b.hand.some((c) => c.defId === id));
-  if (hand[2] && b.exhaustPile.length < 2) return '先打「' + name(ids[2]!) + '」，消耗两张初始牌回能。';
+  if (hand[2] && b.exhaustPile.length < 2)
+    return '先打「' + name(ids[2]!) + '」，消耗两张初始牌回能。';
   const next = hand[0] ? ids[0] : hand[1] ? ids[1] : null;
   if (!next) return '抽牌堆空时，抽牌会把弃牌洗回。';
   if (b.playsThisTurn < 3) return '打「' + name(next) + '」，抽牌触发洗牌回能。';

@@ -256,7 +256,10 @@ export function formatUnitMode(units: readonly PhysicsBaseUnitId[]): PhysicsUnit
   return unique.join('+') as PhysicsUnitId;
 }
 
-export function toggleBaseUnitInMode(current: PhysicsUnitId, target: PhysicsBaseUnitId): PhysicsUnitId {
+export function toggleBaseUnitInMode(
+  current: PhysicsUnitId,
+  target: PhysicsBaseUnitId,
+): PhysicsUnitId {
   const list = parseUnitMode(current);
   if (list.includes(target)) {
     if (list.length <= 1) return current; // Keep at least 1 unit selected
@@ -325,7 +328,13 @@ export type Difficulty = 1 | 2 | 3;
 
 export interface BaseQuestion {
   id: string;
-  source: 'handcrafted' | 'generator';
+  source: 'handcrafted' | 'generator' | 'academy';
+  /** In academy questions topic identifies the battle trigger only.
+   * course is the independent academic key used by review and presentation. */
+  course?: string;
+  english?: string;
+  concept?: string;
+  family?: string;
   generatorId?: string;
   topic: PhysicsTopic;
   difficulty: Difficulty;
@@ -691,6 +700,8 @@ export interface MapNode {
   visited: boolean;
   bossId?: string;
   lane?: number;
+  ambush?: boolean;
+  treasure?: boolean;
 }
 
 export interface EventChoiceOutcome {
@@ -713,6 +724,7 @@ export interface LabEventOption {
 }
 
 export type EventDiagramType =
+  | 'assignment'
   // Unit 1
   | 'vt_graph'
   | 'stress_strain'
@@ -732,6 +744,7 @@ export type EventDiagramType =
   | 'hr_diagram';
 
 export interface LabEventDef {
+  course?: string;
   id: string;
   title: string;
   topic: PhysicsTopic;
@@ -784,7 +797,15 @@ export interface RunStats {
   finishedAtMs?: number;
 }
 
-export type RunPhase = 'map' | 'battle' | 'reward' | 'rest' | 'shop' | 'event' | 'victory' | 'defeat';
+export type RunPhase =
+  | 'map'
+  | 'battle'
+  | 'reward'
+  | 'rest'
+  | 'shop'
+  | 'event'
+  | 'victory'
+  | 'defeat';
 
 export interface RewardState {
   goldEarned: number;
@@ -795,10 +816,13 @@ export interface RewardState {
   relicClaimed: boolean;
   /** Boss spoils are a choice, not an automatic elite drop. */
   bossRelics?: string[];
+  treasure?: boolean;
   recovery?: number;
 }
 
 export interface RunState {
+  /** Present only on 60-floor runs. Older saves keep their own map and rules. */
+  study?: string[];
   rank: Rank;
   unitId: PhysicsUnitId;
   seedString: string;
@@ -835,6 +859,7 @@ export interface RunState {
 }
 
 export interface LeaderboardEntry {
+  study?: string[];
   daily?: boolean;
   rank?: Rank;
   id: string;

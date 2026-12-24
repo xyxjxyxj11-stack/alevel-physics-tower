@@ -1,19 +1,21 @@
-# 星轨物理塔
+# 星轨全科塔
 
-面向 Edexcel IAL Physics 的中文物理卡牌游戏。U1、U4、U5 可单选或混编，共 7 种组合。选择「A2 联考」直接进入 U4＋U5。
+一款面向 Edexcel IAL 的卡牌爬塔游戏。数学、物理、化学、生物、经济和会计共 33 个单元，可选一个单元专项练习，也能跨科组队。原「星轨物理塔」网址与物理单元链接继续可用。
 
-**[打开试玩](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/)　[U4＋U5](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4-U5)　[全部历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/)　[课堂用法](docs/双人挑战课堂使用.md)**
+**[打开试玩](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/)　[全科混合](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?courses=all)　[物理 U4＋U5](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4-U5)　[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/)　[课堂用法](docs/双人挑战课堂使用.md)**
 
-发给学生时使用上面的试玩首页或 U4＋U5 链接。从 v2.1.2 起，联网打开、切回菜单和开局前会检查正式版。正在进行的对局保持原版本，回首页后再更新。要回看某一版，请从「全部历史版本」单独进入。
+联网打开、切回菜单和开局前会检查正式版。进行中的对局保持原版本，回首页后再更新。回看某一版时请从历史版本单独进入。
 
-## 三重星域 · v3.0.0
+## 全科远征 · v4.0.0
 
-[回能练习](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4&lab=loop)　[U4 构筑示例](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4&rank=standard&seed=SPIN-83)　[全选九层](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U1-U4-U5)　[首领与构筑说明](docs/三重星域-v3.0.0.md)
+[数学 P3 → 生物 U5 → 经济 U4](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?courses=math-P3,bio-U5,econ-U4)　[回能练习](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4&lab=loop)　[构筑示例](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?unit=U4&rank=standard&seed=SPIN-83)　[选科和题库维护](docs/全科远征-v4.0.0.md)
 
-- 每个单元一章，每章三层。单章三层、双章六层、全选九层。每层由种子从三位不同首领中确定一位。图鉴可提前查看反制条件。
-- 共 132 张牌、48 件遗物。首页「回能练习」自带一副小牌组，使用当前所选的第一个单元。练习独立于存档、错题和战绩。
-- 单人每层有五站。从三条开局路线中选择加成，再选择遭遇、精英、实验、商店等。营地后进入首领战。非最终首领提供遗物选择、经费和治疗，已有牌组和遗物跨层保留。
-- 双人每层三战。两人轮流领队，独立牌组，共用生命和护盾。可以送盾、补能或把题交给队友。网页版支持扫码、邀请链接或六位码，也保留同屏、手动直连及教师电脑的局域网教室。
+- 单人和双人新局都走 **3 关 × 20 层**。第 20、40、60 层各有一场首领战，每关有三种不同机制的候选首领。本局首领可在图鉴里提前查看。
+- 首页点学科图标或「选单元 / 混选」。选一个单元就练满三关。选两个时第三关混合复习。选三个时每关一个单元。更多单元按最近做题记录轮换。卡牌和遗物跨关保留。
+- 单人沿途有遭遇、双敌、精英、商店、实验或学科委托、宝箱和营地。岔路只计算走过的节点。点「定位」回到当前可选路线。非最终首领会提供遗物选择、经费和治疗。
+- 双人各有一副牌，共用生命和护盾，轮换领队。在战斗中送盾、补能或把题交给队友。网页版支持扫码、邀请链接或六位码，也保留同屏、手动直连和局域网教室。
+- 保留 132 张牌和 48 件遗物。首页「回能练习」自带练习牌组，进度与正式存档、错题和战绩分开。
+
 - 进阶、稀有和升级牌固定带闪电。初始、普通牌每回合随机点亮。闪电牌答对有加成，答错保留基础效果。
 - 击败精英立即获得遗物。单人跳过选牌仍保留奖励，双人共享一件，两人分别选牌。
 - 研习档适合第一次玩，标准档是默认难度，进阶和 A★ 档增强首领。每日挑战固定使用标准档，同一单元组合使用当天同一初始种子。行动不同会改变后续抽牌和出题。
@@ -21,15 +23,15 @@
 
 ## 版本、进度和使用边界
 
-[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v2.3.1](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v2.3.1/) 可继续使用原始存档。
+[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v3.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v3.0.0/) 仍可单独打开。
 
-v3 首次读取可识别的 v2 单人和双人存档。旧局保留原有 15 层或双人 5 关结构，继续玩时另存到 v3 的存档位。开新局才使用分章地图。请在原设备、同一站点和浏览器继续。清理网站数据会丢失本地进度，独立域名、局域网和离线文件各自保存。
+v4 在对应物理单元下读取可识别的 v2、v3 单人和双人存档。旧局保留原有地图，继续时使用新版存档位。各组单人选科独立保存，新开局启用 60 层。请在原设备、同一站点和浏览器继续。清理网站数据会丢失本地进度。独立域名、局域网和离线文件各自保存。
 
 网页只显示本机战绩。班级码用于本机筛选。微信版在支持开放数据域时可写入单元最高分、进度和正确率，不附带姓名、班级或错题。微信开发包使用 `touristappid`，未提交微信审核。浏览器练习和同局挑战不提供防作弊或跨校成绩管理。
 
 ## 教师资料
 
-246 道自编选择题、39 个可变参数计算模板，覆盖 17 个主题。计算题分别核对数值和单位，数值容差为 ±2%。首次改对标记为待复测，后续日期再答对才记为掌握。
+[六科题库与教师审校工具](docs/全科远征-v4.0.0.md) 提供 3,085 道选择题（含同题型变式）和 39 个物理计算模板。下方三份物理清单单独列出原有 246 道选择题与计算模板。计算题分别核对数值和单位，数值容差为 ±2%。首次改对标记为待复测，后续日期再答对才记为掌握。
 
 - [U1 力学与材料](docs/WPH11-题库审核清单.md)
 - [U4 进阶力学、场与粒子](docs/WPH14-题库审核清单.md)
@@ -49,7 +51,7 @@ v3 首次读取可识别的 v2 单人和双人存档。旧局保留原有 15 层
 
 ## 本地开发
 
-使用 Node.js、npm 和 Git。V2 已在 Node.js 26 上构建。下载源码后，在项目根目录执行以下命令。
+使用 Node.js、npm 和 Git。v4 已在 Node.js 26 上构建。下载源码后，在项目根目录执行以下命令。
 
 ```sh
 npm ci
@@ -59,7 +61,7 @@ npm test
 npm run dev
 ```
 
-浏览器打开终端显示的本机地址。也可以直接打开 `dist/物理刷题爬塔-U1U4U5单文件版.html`。微信开发者工具选择小游戏项目，导入 `dist/wxgame`。本地设置与密钥请勿提交。
+浏览器打开终端显示的本机地址。也可以直接打开 `dist/星轨全科塔-单文件版.html`。微信开发者工具选择小游戏项目，导入 `dist/wxgame`。本地设置与密钥请勿提交。
 
 ```sh
 npx playwright install chromium webkit
@@ -67,8 +69,12 @@ npm run test:browser
 WEBKIT=1 npm run test:browser
 npm run balance -- 500 standard
 npm run duo:balance -- 250
+npm run bank:check
+npm run bank:review -- /tmp/tower-review.html
 npm run export:questions
 ```
+
+单独验证六科学习、语言切换、错题与组队接力时，构建后运行 `node scripts/qa/run.mjs academy`。使用 `QA_COURSES=math-P3,bio-U5,econ-U4 node scripts/qa/run.mjs play` 验证跨科完整对局。
 
 单独验证战斗动画时，构建后运行 `node scripts/qa/run.mjs combat`。47 个场景各以完整和减少动态效果两种模式回放，按帧检查伤害目标、格挡、生命值和奖励页切换。
 

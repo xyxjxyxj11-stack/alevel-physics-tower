@@ -1,5 +1,14 @@
+import { ACT_SIZE, TOTAL_FLOORS, canonicalStudy, inAct, studyFor, themeFor } from './courses.js';
 import { linkCounters } from './circuits.js';
-import { itinerary, layerUnit, localStation, totalLayers, CORE } from './expedition.js';
+import {
+  itinerary,
+  tourItinerary,
+  tourUnit,
+  layerUnit,
+  localStation,
+  totalLayers,
+  CORE,
+} from './expedition.js';
 import { engineIds } from './expansion.js';
 import {
   createBattleState,
@@ -38,7 +47,7 @@ export const ROLES = ['先锋', '守望'] as const;
 export const partner = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
 export const STAGES = ['观测平台', '分岔轨道', '精英哨站', '星际走廊', '天穹之巅'];
 const FLOORS = [3, 6, 9, 12, 15];
-export type TeamConfig = { seed: string; unitId: PhysicsUnitId; rank: Rank };
+export type TeamConfig = { study?: string[]; seed: string; unitId: PhysicsUnitId; rank: Rank };
 export type TeamAction =
   | { type: 'route'; index: number }
   | { type: 'play'; uid: string; charge: boolean }
@@ -48,7 +57,7 @@ export type TeamAction =
   | { type: 'shield' | 'pass' | 'relay' | 'continue' };
 export type TeamMove = { seat: Seat; action: TeamAction };
 export type TeamSave = {
-  version: 2 | 3;
+  version: 2 | 3 | 4;
   config: TeamConfig;
   moves: TeamMove[];
   // The prefix imported from v2.0.0 retains its shuffle order on every replay.
@@ -83,7 +92,13 @@ export type TeamSession = {
   rewards: [string[], string[]];
   message: string;
 };
-type TeamStats = { hits: number; attempts: number; correct: number; assists: number; cards: number };
+type TeamStats = {
+  hits: number;
+  attempts: number;
+  correct: number;
+  assists: number;
+  cards: number;
+};
 const emptyStats = (): TeamStats => ({ hits: 0, attempts: 0, correct: 0, assists: 0, cards: 0 });
 const bonus: Record<PhysicsBaseUnitId, [string, string]> = {
   U1: ['card_notch_stress', 'card_hooke_coil'],
@@ -93,12 +108,29 @@ const bonus: Record<PhysicsBaseUnitId, [string, string]> = {
 
 export const MAX_MOVES = 6000;
 export const teamLength = (t: TeamSession) =>
-  t.save.version === 2 ? 5 : totalLayers(t.save.config.unitId) * 3;
-export const teamLayer = (t: TeamSession) => Math.floor(t.stage / 3);
+  t.save.version === 4
+    ? TOTAL_FLOORS
+    : t.save.version === 2
+      ? 5
+      : totalLayers(t.save.config.unitId) * 3;
+export const teamLayer = (t: TeamSession) =>
+  Math.floor(t.stage / (t.save.version === 4 ? ACT_SIZE : 3));
 export const teamFloor = (t: TeamSession) =>
-  t.save.version === 2 ? FLOORS[t.stage]! : teamLayer(t) * 5 + 1 + (t.stage % 3) * 2;
-export const teamBoss = (t: TeamSession) => (t.save.version === 2 ? t.stage === 4 : t.stage % 3 === 2);
-export function makeTeam({ unitId, seed, rank }: TeamConfig, version: 2 | 3 = 3): TeamSession {
+  t.save.version === 4
+    ? t.stage + 1
+    : t.save.version === 2
+      ? FLOORS[t.stage]!
+      : teamLayer(t) * 5 + 1 + (t.stage % 3) * 2;
+export const teamBoss = (t: TeamSession) =>
+  t.save.version === 4
+    ? (t.stage + 1) % ACT_SIZE === 0
+    : t.save.version === 2
+      ? t.stage === 4
+      : t.stage % 3 === 2;
+export function makeTeam(
+  { unitId, seed, rank, study: requested }: TeamConfig,
+  version: 2 | 3 | 4 = 4,
+): TeamSession {
   if (
     typeof unitId !== 'string' ||
     !Object.prototype.hasOwnProperty.call(PHYSICS_UNITS, unitId) ||
@@ -108,14 +140,27 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig, version: 2 | 3 = 3)
     seed.length > 80
   )
     throw Error('无效的组队信息');
+  const study = version === 4 ? canonicalStudy(requested ?? studyFor(unitId)) : undefined;
+  if (study) unitId = themeFor(study);
   const units = parseUnitMode(unitId);
   const create = (seat: Seat) => {
     const primary = units[seat ? units.length - 1 : 0]!;
     const run = createNewRun(
-      { classic: version === 2, unitId: primary, rank, seedString: seed + '-P' + seat, startedAtMs: 0 },
+      {
+        classic: version === 2,
+        legacy3: version === 3,
+        unitId: primary,
+        rank,
+        seedString: seed + '-P' + seat,
+        startedAtMs: 0,
+      },
       getCatalogForUnit(primary),
     );
     run.unitId = unitId;
+    if (study) {
+      run.study = study;
+      run.itinerary = tourItinerary(seed, unitId);
+    }
     if (version === 3) run.itinerary = itinerary(seed, unitId);
     run.mapNodes = [];
     run.hp = run.maxHp = 80;
@@ -128,7 +173,7 @@ export function makeTeam({ unitId, seed, rank }: TeamConfig, version: 2 | 3 = 3)
   return {
     save: {
       version,
-      config: { unitId, seed, rank },
+      config: { unitId, seed, rank, ...(study ? { study } : {}) },
       moves: [],
       legacyMoves: 0,
       preLightningMoves: 0,
@@ -156,8 +201,11 @@ export function routeOptions(t: TeamSession) {
   const { seed, unitId } = t.save.config;
   const rng = new SeededRng(seed + '-path-' + t.stage);
   const classic = t.save.version === 2;
-  const floor = localStation(teamFloor(t));
-  const catalog = getCatalogForUnit(classic ? unitId : layerUnit(unitId, teamLayer(t)), classic);
+  const tour = t.save.version === 4;
+  if (tour && teamStop(t)) return [];
+  const station = inAct(t.stage + 1);
+  const floor = tour ? Math.ceil((station * 15) / ACT_SIZE) : localStation(teamFloor(t));
+  const catalog = getCatalogForUnit(classic ? unitId : teamTheme(t), classic);
   const pick = (tier: EnemyDef['tier']) => {
     const pool = catalog.enemies.filter(
       (e) => e.tier === tier && floor >= e.minFloor && floor <= e.maxFloor,
@@ -167,7 +215,19 @@ export function routeOptions(t: TeamSession) {
   if (!classic) {
     if (teamBoss(t))
       return [catalog.enemies.find((e) => e.id === t.players[0].itinerary![teamLayer(t)])!];
-    if (t.stage % 3 === 1) return t.stage % 9 === 4 ? [pick('elite')] : [pick('normal'), pick('elite')];
+    if (tour) {
+      const risk =
+        [5, 13, 18].includes(station) ||
+        (station === 8 && teamLayer(t) > 0) ||
+        (station === 16 && teamLayer(t) > 1);
+      if (risk) return [pick('normal'), pick('elite')];
+      const normals = catalog.enemies.filter(
+        (e) => e.tier === 'normal' && floor >= e.minFloor && floor <= e.maxFloor,
+      );
+      return normals.length ? rng.sample(normals, 2) : [pick('normal')];
+    }
+    if (t.stage % 3 === 1)
+      return t.stage % 9 === 4 ? [pick('elite')] : [pick('normal'), pick('elite')];
     const normal = catalog.enemies.filter(
       (e) => e.tier === 'normal' && floor >= e.minFloor && floor <= e.maxFloor,
     );
@@ -177,7 +237,9 @@ export function routeOptions(t: TeamSession) {
   if (t.stage === 2) return [pick('elite')];
   if (t.stage === 0)
     return rng.sample(
-      catalog.enemies.filter((e) => e.tier === 'normal' && floor >= e.minFloor && floor <= e.maxFloor),
+      catalog.enemies.filter(
+        (e) => e.tier === 'normal' && floor >= e.minFloor && floor <= e.maxFloor,
+      ),
       2,
     );
   return [pick('normal'), pick('elite')];
@@ -187,7 +249,7 @@ function enter(t: TeamSession, def: EnemyDef) {
   const catalog = getCatalogForUnit(t.save.config.unitId);
   t.elite = def.tier === 'elite';
   t.eliteRelicId = null;
-  if (t.save.version === 3) delete t.bossRelicId;
+  if (t.save.version >= 3) delete t.bossRelicId;
   const enemy = { ...def, maxHp: Math.round(def.maxHp * (def.tier === 'boss' ? 1.13 : 1.18)) };
   for (const p of t.players) {
     p.phase = 'battle';
@@ -220,7 +282,7 @@ function finishFight(t: TeamSession) {
   }
   if (!run.battle?.victory) return;
   if (t.stage === teamLength(t) - 1) {
-    if (t.save.version === 3)
+    if (t.save.version >= 3)
       for (const player of t.players) {
         player.stats.bossesDefeated = (player.stats.bossesDefeated ?? 0) + 1;
       }
@@ -230,7 +292,8 @@ function finishFight(t: TeamSession) {
   t.phase = 'rewards';
   t.active = t.leader;
   const { seed, unitId } = t.save.config;
-  const unit = layerUnit(unitId, teamLayer(t)),
+  if (t.save.version === 4) for (const p of t.players) p.gold += t.elite ? 40 : 20;
+  const unit = teamTheme(t),
     classic = t.save.version === 2;
   const pool = getCatalogForUnit(classic ? unitId : unit, classic).cards.filter(
     (c) => c.rarity !== 'starter',
@@ -247,7 +310,8 @@ function finishFight(t: TeamSession) {
         )
         .map((c) => c.id),
     ];
-    if (!classic && t.stage % 9 === 0) t.rewards[seat] = engineIds(unit);
+    if (!classic && t.stage % (t.save.version === 4 ? ACT_SIZE : 9) === 0)
+      t.rewards[seat] = engineIds(unit);
     t.players[seat].battle = null;
   }
   if (!classic && teamBoss(t)) {
@@ -391,9 +455,30 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
     finishFight(t);
   } else if (t.phase === 'route') {
     if (action.type !== 'route' || !Number.isInteger(action.index)) return false;
-    const def = routeOptions(t)[action.index];
-    if (!def) return false;
-    enter(t, def);
+    const stop = teamStop(t);
+    if (stop) {
+      const choice = stop.options[action.index];
+      if (!choice || choice.price > p.gold || choice.cost >= p.hp) return false;
+      for (const player of t.players) {
+        player.floor = teamFloor(t);
+        player.gold -= choice.price;
+        player.hp = Math.min(player.maxHp, player.hp + choice.heal - choice.cost);
+        if (choice.relic) addRelicToRun(player, choice.relic, cat);
+        if (choice.upgrade) {
+          const card =
+            player.deck.find((c) => !c.upgraded && getCardDef(cat, c.defId).rarity !== 'starter') ??
+            player.deck.find((c) => !c.upgraded);
+          if (card) card.upgraded = true;
+        }
+      }
+      t.synergy = Math.min(3, t.synergy + choice.synergy);
+      advanceRoute(t);
+      t.message = choice.label + ' · ' + ROLES[t.active] + '领队';
+    } else {
+      const def = routeOptions(t)[action.index];
+      if (!def) return false;
+      enter(t, def);
+    }
   } else if (t.phase === 'rewards') {
     if (action.type !== 'reward' || !Number.isInteger(action.index)) return false;
     if (action.index === 3) {
@@ -405,11 +490,7 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
     }
     if (t.active === t.leader) t.active = partner(t.active);
     else {
-      t.stage++;
-      t.leader = partner(t.leader);
-      t.active = t.leader;
-      t.phase = 'route';
-      t.message = ROLES[t.active] + '领队 · 由你选择下一站';
+      advanceRoute(t);
     }
   } else if (b) {
     const before = b.enemies[0]!.hp;
@@ -441,7 +522,9 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
         )
           return false;
         const legacy = t.save.moves.length < (t.save.legacyMoves ?? 0);
-        const result = withRunRng(p, (rng) => resolveBattleQuiz(p, answer, cat, rng, undefined, legacy));
+        const result = withRunRng(p, (rng) =>
+          resolveBattleQuiz(p, answer, cat, rng, undefined, legacy),
+        );
         stats.attempts++;
         if (result.correct) {
           stats.correct++;
@@ -490,11 +573,19 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
 
 export function resumeTeam(save: TeamSave): TeamSession {
   if (
-    (save?.version !== 2 && save?.version !== 3) ||
+    (save?.version !== 2 && save?.version !== 3 && save?.version !== 4) ||
     !Array.isArray(save.moves) ||
     save.moves.length > MAX_MOVES
   )
     throw Error('队伍记录不兼容');
+  if (
+    save.version === 4 &&
+    (!save.config.study ||
+      save.legacyMoves !== 0 ||
+      save.preLightningMoves !== 0 ||
+      save.preRelicMoves !== 0)
+  )
+    throw Error('全科记录缺少选科或规则不匹配');
   const t = makeTeam(save.config, save.version);
   const legacy = save.legacyMoves ?? save.moves.length;
   if (!Number.isInteger(legacy) || legacy < 0 || legacy > save.moves.length)
@@ -512,4 +603,113 @@ export function resumeTeam(save: TeamSave): TeamSession {
     if (!teamStep(t, seat, action)) throw Error('组队记录无法还原');
   }
   return t;
+}
+
+export const teamTheme = (t: TeamSession) =>
+  t.save.version === 4
+    ? tourUnit(t.save.config.unitId, teamLayer(t))
+    : layerUnit(t.save.config.unitId, teamLayer(t));
+
+function advanceRoute(t: TeamSession) {
+  t.stage++;
+  t.leader = partner(t.leader);
+  t.active = t.leader;
+  t.phase = 'route';
+  t.message = ROLES[t.active] + '领队 · 由你选择下一站';
+}
+type StopOption = {
+  label: string;
+  detail: string;
+  price: number;
+  cost: number;
+  heal: number;
+  upgrade: boolean;
+  synergy: number;
+  relic?: string;
+};
+const option = (label: string, detail: string, extras: Partial<StopOption> = {}): StopOption => ({
+  label,
+  detail,
+  price: 0,
+  cost: 0,
+  heal: 0,
+  upgrade: false,
+  synergy: 0,
+  ...extras,
+});
+
+// Non-combat choices use the same route index on both devices. The host
+// sends the choice only. Peers recompute the item, price and eligibility.
+export function teamStop(t: TeamSession): { title: string; options: StopOption[] } | undefined {
+  if (t.save.version !== 4 || t.phase !== 'route') return;
+  const n = inAct(teamFloor(t));
+  if (![3, 4, 7, 10, 12, 14, 17, 19].includes(n)) return;
+  const p = t.players[0],
+    cat = getCatalogForUnit(p.unitId);
+  const canUpgrade = t.players.every((player) => player.deck.some((c) => !c.upgraded));
+  if (n === 7 || n === 19)
+    return {
+      title: '星火营地',
+      options: [
+        option('共同休整', '全队回复 24 点生命', { heal: 24 }),
+        option('整备接力装置', canUpgrade ? '双方各升级一张牌，协作点回满' : '协作点回满', {
+          upgrade: canUpgrade,
+          synergy: 3,
+        }),
+      ],
+    };
+  if (n === 3 || n === 14 || n === 10) {
+    const chest = n === 10;
+    const rng = new SeededRng(t.save.config.seed + '-store-' + t.stage);
+    const price = chest ? 0 : 90;
+    const rewards = rng
+      .sample(teamRelics(t, cat), chest ? 3 : 1)
+      .map((r) => option(r.name, r.description, { relic: r.id, price }));
+    if (chest)
+      return {
+        title: '星核宝箱',
+        options: rewards.length
+          ? rewards
+          : [option('星轨勋章', '生命上限与生命各 +4', { relic: 'elite_medal_' + teamFloor(t) })],
+      };
+    return {
+      title: '轨道商店',
+      options: [
+        option('保留金币', '继续前进，协作点 +1', { synergy: 1 }),
+        ...(canUpgrade
+          ? [option('双人锻造', '双方各升级一张牌', { price: 40, upgrade: true })]
+          : []),
+        ...rewards,
+      ],
+    };
+  }
+  if (n === 4)
+    return {
+      title: '漂流补给舱',
+      options: [
+        option('回收货物', '获得 45 金币', { price: -45 }),
+        option('点燃推进器', '协作点回满，生命 +6', { synergy: 3, heal: 6 }),
+      ],
+    };
+  if (n === 12)
+    return {
+      title: '反应堆余热',
+      options: [
+        option('降温修复', '全队回复 12 点生命', { heal: 12 }),
+        option(
+          '过载充能',
+          canUpgrade
+            ? '支付 6 生命，双方各升级一张牌，协作点回满'
+            : '支付 6 生命，获得 60 金币，协作点回满',
+          { cost: 6, price: canUpgrade ? 0 : -60, upgrade: canUpgrade, synergy: 3 },
+        ),
+      ],
+    };
+  return {
+    title: '信标救援',
+    options: [
+      option('分配电池', '生命 +6，协作点 +1', { heal: 6, synergy: 1 }),
+      option('交换零件', '获得 70 金币', { price: -70 }),
+    ],
+  };
 }

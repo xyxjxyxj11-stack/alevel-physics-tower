@@ -1,16 +1,28 @@
+import {
+  canonicalStudy,
+  studyFor,
+  studyAt,
+  studyLabel,
+  themeFor,
+  physicsOnly,
+  courseInfo,
+  inAct,
+} from '../core/courses.js';
+import { questionsFor } from '../core/academy.js';
+import { missionBanner, pickerState, subjectPicker, subjectShelf } from './subject-picker.js';
 import { createCircuitPractice } from '../core/practice.js';
 import { routeMap, fieldGuide, bossSpoils, portrait, inventory } from './star-map.js';
 import {
   currentUnit,
   questionFloor,
+  routeStudy,
   shownLayer,
-  totalLayers,
   layerUnit,
   ZONES,
   progressText,
   expectedBoss,
 } from '../core/expedition.js';
-import { teamLength, teamLayer, teamBoss } from '../core/team.js';
+import { teamLength, teamLayer, teamBoss, teamStop, teamTheme } from '../core/team.js';
 import { drawSprite, getAtlasImage } from '../assets/cc0-atlas.js';
 import {
   canChargeCard,
@@ -25,7 +37,7 @@ import {
   startTopicShieldQuiz,
 } from '../core/battle-engine.js';
 import { getCatalogForUnit } from '../core/catalog.js';
-import { RANKS, RULES, type Rank } from '../core/difficulty.js';
+import { questionTime, RANKS, RULES, type Rank } from '../core/difficulty.js';
 import { GENERATOR_METAS, validateQuizSubmission } from '../core/generators.js';
 import { getDailyDateKey, getDailySeedString, SeededRng } from '../core/prng.js';
 import { drawQuestion, makeReviewQuestion } from '../core/question-engine.js';
@@ -61,11 +73,9 @@ import {
   type TeamSession,
 } from '../core/team.js';
 import {
-  BASE_UNIT_ORDER,
   getUnitModeMeta,
   inferBaseUnitFromTopic,
   parseUnitMode,
-  toggleBaseUnitInMode,
   TOPIC_LABELS,
   type CardInstance,
   type MapNodeType,
@@ -110,9 +120,7 @@ import { VfxManager } from './vfx.js';
 import {
   C,
   Paint,
-  accent,
   unitIndex,
-  unitName,
   preloadArt,
   chargeMode,
   emblem,
@@ -138,6 +146,7 @@ export type PlayChoice =
   | 'invite'
   | 'notebook';
 export type MenuState = {
+  study?: string[];
   screen: 'home' | 'lobby';
   unit: PhysicsUnitId;
   rank: Rank;
@@ -154,7 +163,12 @@ type Popup = {
   cta?: string;
   alternate?: { label: string; action: Tap };
 };
-type Deck = { title: string; cards: CardInstance[]; mode: 'view' | 'remove' | 'upgrade'; page: number };
+type Deck = {
+  title: string;
+  cards: CardInstance[];
+  mode: 'view' | 'remove' | 'upgrade';
+  page: number;
+};
 const tileNames: Record<MapNodeType, string> = {
   battle: '遭遇',
   elite: '精英',
@@ -173,7 +187,8 @@ const tileTone: Record<MapNodeType, string> = {
 };
 declare const __VERSION__: string;
 const rankKey = 'ial_tower_rank_v2';
-const progress = (right: number, all: number) => (all ? Math.round((right / all) * 100) + '%' : '—');
+const progress = (right: number, all: number) =>
+  all ? Math.round((right / all) * 100) + '%' : '—';
 const alive = (r: RunState | null): r is RunState =>
   !!r && r.phase !== 'victory' && r.phase !== 'defeat';
 
@@ -188,6 +203,7 @@ export class PhysicsTowerGameApp {
   private screen: RootScreen = 'home';
   private profile = loadProfile();
   private selectedUnit: PhysicsUnitId = 'U1';
+  private selectedCourses = studyFor('U1');
   private rank: Rank = RANKS.find((r) => r === storageGet(rankKey, 'standard')) ?? 'standard';
   private run: RunState | null = null;
   private seedPresetIdx = 0;
@@ -229,15 +245,26 @@ export class PhysicsTowerGameApp {
     preloadArt();
     getAtlasImage();
     const params = readUrlChallengeParams();
-    this.selectedUnit = params.unitId ?? this.profile.selectedUnit;
+    this.selectedCourses =
+      params.study ??
+      (params.unitId
+        ? studyFor(params.unitId)
+        : (this.profile.study ?? studyFor(this.profile.selectedUnit)));
+    this.selectedUnit = themeFor(this.selectedCourses);
+    if (
+      !physicsOnly(this.selectedCourses) &&
+      !params.classCode &&
+      this.profile.classCode.includes('物理')
+    )
+      this.profile.classCode = 'IAL 联合挑战';
     if (params.unitId && params.unitId !== this.profile.selectedUnit)
       this.profile.classCode = getUnitModeMeta(params.unitId).classPresets[0]!;
     if (params.classCode) this.profile.classCode = params.classCode.slice(0, 32);
     if (params.seed) this.urlChallengeSeed = params.seed.slice(0, 80);
     if (params.rank) this.rank = params.rank;
     sound.muted = this.profile.muted;
-    this.run = loadActiveRun(this.selectedUnit);
-    this.wrongList = loadWrongBook(this.selectedUnit);
+    this.run = loadActiveRun(this.selectedUnit, this.selectedCourses);
+    this.wrongList = loadWrongBook(this.selectedUnit, this.selectedCourses);
     this.team.report = (msg) => this.toast(msg);
     this.team.onChange = (fresh, action) => this.onTeam(fresh, action);
   }
@@ -260,6 +287,7 @@ export class PhysicsTowerGameApp {
     return {
       screen: this.screen,
       unit: this.selectedUnit,
+      study: this.selectedCourses,
       rank: this.rank,
       classCode: this.profile.classCode,
       preset: this.seedPresetIdx,
@@ -268,25 +296,27 @@ export class PhysicsTowerGameApp {
   }
   public restoreMenu(state: MenuState) {
     this.screen = state.screen;
-    this.selectedUnit = state.unit;
+    this.selectedCourses = state.study ?? readUrlChallengeParams().study ?? studyFor(state.unit);
+    this.selectedUnit = themeFor(this.selectedCourses);
     this.rank = state.rank;
     this.profile.classCode = state.classCode;
     this.seedPresetIdx = state.preset;
     this.urlChallengeSeed = state.challenge;
-    this.run = loadActiveRun(state.unit);
-    this.wrongList = loadWrongBook(state.unit);
+    this.run = loadActiveRun(this.selectedUnit, this.selectedCourses);
+    this.wrongList = loadWrongBook(this.selectedUnit, this.selectedCourses);
   }
   public play(choice: PlayChoice) {
     switch (choice) {
       case 'practice':
         this.clearAction();
-        this.run = createCircuitPractice(this.selectedUnit);
+        this.run = createCircuitPractice(this.selectedUnit, this.selectedCourses);
         this.screen = 'run';
         return;
       case 'solo': {
         const challenge = this.urlChallengeSeed;
         return this.startNewGame(
-          challenge === getDailySeedString(getDailyDateKey(), getUnitModeMeta(this.selectedUnit).code),
+          challenge ===
+            getDailySeedString(getDailyDateKey(), getUnitModeMeta(this.selectedUnit).code),
           challenge ?? undefined,
         );
       }
@@ -521,7 +551,8 @@ export class PhysicsTowerGameApp {
     }
     if (r.battle?.victory && r.phase === 'battle') {
       // A live finisher already provides its own hold. Only resumed victories lack one.
-      if (!this.pendingVictory) this.pendingVictory = performance.now() + (this.vfx.finishing ? 0 : 430);
+      if (!this.pendingVictory)
+        this.pendingVictory = performance.now() + (this.vfx.finishing ? 0 : 430);
       if (performance.now() >= this.pendingVictory && !this.vfx.finishing) {
         this.pendingVictory = 0;
         proceedAfterBattleVictory(r, getCatalogForUnit(r.unitId));
@@ -541,8 +572,8 @@ export class PhysicsTowerGameApp {
         saveProfile(this.profile);
       }
       submitScoreToLeaderboard(r, this.profile);
-      saveActiveRun(null, r.unitId);
-      this.wrongList = loadWrongBook(r.unitId);
+      saveActiveRun(null, r.unitId, r.study);
+      this.wrongList = loadWrongBook(r.unitId, r.study);
     }
     if (r.phase === 'rest' && r.upgradePending) this.chooseUpgrade(r);
   }
@@ -660,19 +691,23 @@ export class PhysicsTowerGameApp {
     this.team.leave();
     this.screen = 'home';
     this.page = 0;
-    this.run = loadActiveRun(this.selectedUnit);
-    this.wrongList = loadWrongBook(this.selectedUnit);
+    this.run = loadActiveRun(this.selectedUnit, this.selectedCourses);
+    this.wrongList = loadWrongBook(this.selectedUnit, this.selectedCourses);
     this.toastUntilMs = 0;
     this.onHome?.();
   }
-  private unit(id: PhysicsUnitId) {
+  private unit(id: PhysicsUnitId, ids = studyFor(id)) {
+    this.selectedCourses = canonicalStudy(ids);
+    this.profile.study = this.selectedCourses;
     this.selectedUnit = id;
     this.profile.selectedUnit = id;
-    this.profile.classCode = getUnitModeMeta(id).classPresets[0]!;
+    this.profile.classCode = physicsOnly(ids)
+      ? getUnitModeMeta(id).classPresets[0]!
+      : 'IAL 联合挑战';
     this.seedPresetIdx = 0;
     this.urlChallengeSeed = null;
-    this.run = loadActiveRun(id);
-    this.wrongList = loadWrongBook(id);
+    this.run = loadActiveRun(id, ids);
+    this.wrongList = loadWrongBook(id, ids);
     saveProfile(this.profile);
   }
   private changeRank(rank: Rank) {
@@ -696,12 +731,14 @@ export class PhysicsTowerGameApp {
   private startNewGame(daily = false, explicit?: string) {
     const unitId = this.selectedUnit,
       meta = getUnitModeMeta(unitId);
-    const seed = explicit ?? (this.seedPresetIdx ? meta.seedPresets[this.seedPresetIdx] : undefined);
+    const seed =
+      explicit ?? (this.seedPresetIdx ? meta.seedPresets[this.seedPresetIdx] : undefined);
     const launch = () => {
       this.clearAction();
       this.run = createNewRun(
         {
           unitId,
+          study: this.selectedCourses,
           rank: this.rank,
           isDailyChallenge: daily,
           seedString: seed,
@@ -713,6 +750,7 @@ export class PhysicsTowerGameApp {
       this.submitted = '';
       this.profile.runsPlayed++;
       this.profile.selectedUnit = unitId;
+      this.profile.study = this.selectedCourses;
       saveProfile(this.profile);
       saveActiveRun(this.run);
       this.scrollToMap();
@@ -727,14 +765,22 @@ export class PhysicsTowerGameApp {
     else launch();
   }
   private scrollToMap() {
-    this.mapScrollY = Math.max(0, (14 - (this.run?.floor ?? 0)) * 72 - 250);
+    this.mapScrollY = this.run?.study ? -1 : Math.max(0, (14 - (this.run?.floor ?? 0)) * 72 - 250);
   }
 
   private home(p: Paint) {
     const id = this.selectedUnit,
-      units = parseUnitMode(id),
       cat = getCatalogForUnit(id);
-    const gen = GENERATOR_METAS.filter((m) => units.includes(m.unitId)).length;
+    const gen = GENERATOR_METAS.filter((m) =>
+      this.selectedCourses.includes('physics-' + m.unitId),
+    ).length;
+    const count = this.selectedCourses.reduce(
+      (sum, key) =>
+        sum +
+        questionsFor(key).length +
+        (physicsOnly([key]) ? getCatalogForUnit(themeFor([key])).questions.length : 0),
+      0,
+    );
     const h = p.h,
       top = p.top;
     const tools = h - 63,
@@ -747,63 +793,40 @@ export class PhysicsTowerGameApp {
     const heroSpace = coverHeight - top;
     const mainSize = heroSpace > 267 ? 44 : 36;
     const y = top + Math.max(22, heroSpace * 0.14);
-    p.label('A–LEVEL   /   PHYSICS', 21, y, 12.5, C.teal, 800, 'left', 193, true);
-    p.label('星轨物理塔', 18, y + mainSize, mainSize, C.paper, 850, 'left', 215);
-    p.label('卡牌构筑   ·   物理闯关', 22, y + mainSize + 36, 15, C.ink, 600, 'left', 194);
+    p.label('A–LEVEL   /   IAL', 21, y, 12.5, C.teal, 800, 'left', 193, true);
+    p.label('星轨全科塔', 18, y + mainSize, mainSize, C.paper, 850, 'left', 215);
+    p.label('卡牌构筑   ·   六科远征', 22, y + mainSize + 36, 15, C.ink, 600, 'left', 194);
     p.line(23, y + mainSize + 58, 74, y + mainSize + 58, C.gold, 2);
-    p.label('WPH11   14   15', 84, y + mainSize + 58, 11.5, C.gold, 650, 'left', 134, true);
+    p.label('3  ACTS  /  60  FLOORS', 84, y + mainSize + 58, 11.5, C.gold, 650, 'left', 134, true);
     p.button('回能练习', 185, top + 3, 82, 34, () => this.beforePlay('practice'), 'dark', 14);
     p.button('机制', 275, top + 3, 65, 34, () => this.explain(), 'dark', 14);
     p.button('玩法', 348, top + 3, 65, 34, () => this.guide(), 'dark', 14);
-    p.label('挑战单元', 18, unitsY - 18, 18, C.ink, 700);
-    p.button(
-      'A2 联考',
-      239,
-      unitsY - 36,
-      83,
-      31,
-      () => this.unit('U4+U5'),
-      id === 'U4+U5' ? C.teal : 'dark',
-      13,
-    );
-    p.button(
-      '全选',
-      330,
-      unitsY - 36,
-      83,
-      31,
-      () => this.unit('U1+U4+U5'),
-      units.length === 3 ? C.teal : 'dark',
-      13,
-    );
-    BASE_UNIT_ORDER.forEach((base, i) => {
-      const x = 17 + 134 * i,
-        selected = units.includes(base),
-        tone = accent[i]!;
-      p.rect(
-        x,
-        unitsY + 5,
-        127,
-        79,
-        selected ? '#1a3652' : '#10223b',
-        selected ? tone : C.line,
-        12,
-        selected ? 1.8 : 1,
-      );
-      p.tile(i, x + 3, unitsY + 9, 47, true);
-      p.label(base, x + 53, unitsY + 33, 23, selected ? tone : C.soft, 800, 'left', 42, true);
-      p.dot(x + 108, unitsY + 24, 8, selected ? tone : C.deep, selected ? tone : C.muted, 1.3);
-      if (selected) p.label('✓', x + 108, unitsY + 24, 12, C.dark, 900, 'center', 14);
-      p.label(unitName[i]!, x + 63, unitsY + 65, 13.5, selected ? C.ink : C.soft, 600, 'center', 112);
-      p.zone('单元 ' + base, x, unitsY + 5, 127, 79, () => {
-        const next = toggleBaseUnitInMode(id, base);
-        if (next === id) this.toast('至少保留一个单元');
-        else this.unit(next);
-      });
+    subjectShelf(p, unitsY, this.selectedCourses, (tab) => {
+      const state = pickerState(this.selectedCourses, tab);
+      this.popup = {
+        title: '选择单元',
+        content: '',
+        render: (paint) =>
+          subjectPicker(
+            paint,
+            state,
+            () => {
+              this.popup = null;
+            },
+            (ids) => {
+              this.unit(themeFor(ids), ids);
+              this.popup = null;
+            },
+          ),
+      };
     });
     p.label('难度', 18, rankY - 24, 17, C.ink, 700);
     p.label(
-      cat.cards.length + ' 张牌   /   ' + cat.questions.length + ' 道题   /   ' + gen + ' 种计算模板',
+      cat.cards.length +
+        ' 张牌   /   ' +
+        count +
+        ' 道题' +
+        (gen ? '   /   ' + gen + ' 种计算模板' : ''),
       412,
       rankY - 24,
       12.5,
@@ -813,12 +836,20 @@ export class PhysicsTowerGameApp {
       326,
     );
     this.rankSelector(p, rankY);
-    p.center(RULES[this.rank].hint, rankY + 61, 13, C.soft, 500);
+    p.center(
+      physicsOnly(this.selectedCourses) && this.rank !== 'standard' && this.rank !== 'study'
+        ? RULES[this.rank].hint
+        : ['熟悉卡组，宽裕答题', '攻防均衡，长题加时', '敌人强化，考验构筑', '首领护盾加厚'][
+            RANKS.indexOf(this.rank)
+          ]!,
+      rankY + 61,
+      13,
+      C.soft,
+      500,
+    );
     const existing = alive(this.run);
     const challenge = this.urlChallengeSeed;
-    const text = challenge
-      ? '同题挑战 · ' + challenge
-      : '单人爬塔　·　' + units.length + ' 章 ' + totalLayers(id) + ' 层';
+    const text = challenge ? '同题挑战 · ' + challenge : '单人爬塔　·　3 关 60 层';
     const start = () => this.beforePlay('solo');
     if (existing) {
       const r = this.run!;
@@ -851,7 +882,16 @@ export class PhysicsTowerGameApp {
     ];
     buttons.forEach(([label, action], i) => {
       const x = 17 + i * 133;
-      p.label(label, x + 63, tools + 24, 14.5, i === 0 && pending ? C.gold : C.soft, 650, 'center', 120);
+      p.label(
+        label,
+        x + 63,
+        tools + 24,
+        14.5,
+        i === 0 && pending ? C.gold : C.soft,
+        650,
+        'center',
+        120,
+      );
       if (i > 0) p.line(x - 3, tools + 14, x - 3, tools + 34, C.line);
       p.zone(label, x, tools, 131, 48, action);
     });
@@ -873,7 +913,7 @@ export class PhysicsTowerGameApp {
       title: '登塔玩法',
       rules: {},
       content: [
-        '每章三层，打败首领后带着牌组和遗物继续。',
+        '三关各 20 层，带着牌组和遗物继续。',
         '闪电牌答对有加成，答错保留基础效果。',
         '计算题需选单位，误差 ±2%。',
         '科学计数法　3e5 = 3 × 10⁵。',
@@ -893,6 +933,7 @@ export class PhysicsTowerGameApp {
   private teamConfig() {
     return {
       unitId: this.selectedUnit,
+      study: this.selectedCourses,
       rank: this.rank,
       seed: this.seedPresetIdx
         ? getUnitModeMeta(this.selectedUnit).seedPresets[this.seedPresetIdx]!
@@ -928,7 +969,7 @@ export class PhysicsTowerGameApp {
     );
     p.center('先锋　 × 　守望', y + artH + 6, 21, C.gold, 750);
     p.center(
-      this.selectedUnit + '　/　' + totalLayers(this.selectedUnit) + ' 层接力　/　共享生命',
+      studyLabel(this.selectedCourses, true) + '　/　60 层接力　/　共享生命',
       y + artH + 38,
       14,
       C.soft,
@@ -986,7 +1027,8 @@ export class PhysicsTowerGameApp {
     );
     if (saved) {
       p.button(
-        '同屏续玩 · ' + saved.config.unitId,
+        '同屏续玩 · ' +
+          (saved.config.study ? studyLabel(saved.config.study, true) : saved.config.unitId),
         17,
         bottom,
         this.team.openRoom ? 220 : 396,
@@ -1004,11 +1046,13 @@ export class PhysicsTowerGameApp {
     const i = t ? teamLayer(t) : shownLayer(r);
     const title = r.practice
       ? '回能练习'
-      : r.itinerary
-        ? layerUnit(r.unitId, i) + ' · ' + ((i % 3) + 1) + '/3 层'
-        : t
-          ? '第 ' + (t.stage + 1) + '/5 关'
-          : (r.unitId === 'U1+U4+U5' ? '全科' : r.unitId) + ' · ' + r.floor + '/15';
+      : r.study
+        ? i + 1 + '关 · ' + (t ? t.stage + 1 : r.floor + (r.phase === 'map' ? 1 : 0)) + '/60'
+        : r.itinerary
+          ? layerUnit(r.unitId, i) + ' · ' + ((i % 3) + 1) + '/3 层'
+          : t
+            ? '第 ' + (t.stage + 1) + '/5 关'
+            : (r.unitId === 'U1+U4+U5' ? '全科' : r.unitId) + ' · ' + r.floor + '/15';
     p.label(title, 12, y + 20, 14, C.ink, 750, 'left', t ? 73 : 94);
     p.label(
       '♥ ' + this.vfx.heroHp(r.hp) + '/' + r.maxHp,
@@ -1149,6 +1193,11 @@ export class PhysicsTowerGameApp {
     if (r.itinerary) {
       this.mapLimit = 0;
       routeMap(p, r, {
+        scroll: this.mapScrollY,
+        onScroll: (value, limit) => {
+          this.mapScrollY = value;
+          this.mapLimit = limit;
+        },
         enter: (n) => {
           enterMapNode(r, n.id, getCatalogForUnit(r.unitId));
           this.clearAction();
@@ -1287,8 +1336,8 @@ export class PhysicsTowerGameApp {
   }
   private share(r: RunState) {
     const msg =
-      '【星轨物理塔】' +
-      r.unitId +
+      '【星轨全科塔】' +
+      (r.study ? studyLabel(r.study) : r.unitId) +
       ' · ' +
       RULES[r.rank].name +
       ' · ' +
@@ -1296,6 +1345,7 @@ export class PhysicsTowerGameApp {
       '，来试试同一张地图。';
     void shareChallengeText(msg, {
       seedString: r.seedString,
+      study: r.study,
       classCode: r.classCode,
       unitId: r.unitId,
       rank: r.rank,
@@ -1368,7 +1418,7 @@ export class PhysicsTowerGameApp {
     const stat = card && inst ? getCardStats(card, inst.upgraded) : null;
     const shield =
       e.topicShield && !e.topicShield.shattered
-        ? TOPIC_LABELS[e.topicShield.topic] +
+        ? (r.study && !physicsOnly(r.study) ? '答题护盾' : TOPIC_LABELS[e.topicShield.topic]) +
           ' · 减伤 ' +
           Math.round(e.topicShield.damageReductionRatio * 100) +
           '%'
@@ -1385,7 +1435,7 @@ export class PhysicsTowerGameApp {
             (canChargeCard(b, inst, card) ? chargeMode(inst, card) : '点亮后') +
               ' · ' +
               (stat.chargeHint ?? ''),
-            card.physicsNote,
+            r.study && !physicsOnly(r.study) ? '' : card.physicsNote,
           ]
         : [
             e.name + ' · ' + e.nextMove.name,
@@ -1449,6 +1499,10 @@ export class PhysicsTowerGameApp {
   ) {
     this.hitZones = [];
     this.activeQuiz = {
+      english: !!question.english && storageGet('ial_tower_english_v4', true),
+      onLanguage: (english) => {
+        storageSet('ial_tower_english_v4', english);
+      },
       question,
       title,
       subtitle,
@@ -1491,7 +1545,9 @@ export class PhysicsTowerGameApp {
           : '已打出基础效果';
       this.selectedHandCardUid = null;
       saveActiveRun(r);
-      this.feedback(q, sub, title, () => this.vfx.play({ type: 'answer', correct: result.correct }));
+      this.feedback(q, sub, title, () =>
+        this.vfx.play({ type: 'answer', correct: result.correct }),
+      );
     });
   }
   private feedback(q: Question, sub: QuizSubmission, title: string, after?: Tap) {
@@ -1518,7 +1574,8 @@ export class PhysicsTowerGameApp {
     saveActiveRun(r);
   }
   private relicText(relic: RelicDef, team: boolean) {
-    if (team && relic.effectTag === 'win_heal5_gold12') return '每场战斗胜利后，全队回复 5 点生命。';
+    if (team && relic.effectTag === 'win_heal5_gold12')
+      return '每场战斗胜利后，全队回复 5 点生命。';
     if (team && relic.effectTag === 'maxhp12_rest36') return '全队生命上限 +12，回复 12 点生命。';
     return relic.description;
   }
@@ -1609,7 +1666,16 @@ export class PhysicsTowerGameApp {
     p.rect(8, y, 414, p.h - y - 10, C.bg, C.line, 20);
     p.label(d.title, 24, y + 34, 18, C.ink, 700, 'left', d.mode === 'view' ? 197 : 286);
     if (d.mode === 'view')
-      p.button('遗物 ' + r.relicIds.length, 227, y + 13, 94, 40, () => this.showRelics(r), 'plain', 14);
+      p.button(
+        '遗物 ' + r.relicIds.length,
+        227,
+        y + 13,
+        94,
+        40,
+        () => this.showRelics(r),
+        'plain',
+        14,
+      );
     if (d.mode !== 'upgrade')
       p.button(
         '关闭',
@@ -1646,8 +1712,7 @@ export class PhysicsTowerGameApp {
                 chargeMode(card, def) +
                 ' · ' +
                 (getCardStats(def, card.upgraded).chargeHint ?? '') +
-                '\n\n' +
-                def.physicsNote,
+                (r.study && !physicsOnly(r.study) ? '' : '\n\n' + def.physicsNote),
             };
             return;
           }
@@ -1742,7 +1807,7 @@ export class PhysicsTowerGameApp {
         ? () => {
             const { question: q, fromNotebook } = drawRestReviewQuestion(
               r,
-              loadWrongBook(r.unitId),
+              loadWrongBook(r.unitId, r.study),
               cat,
             );
             this.quiz(
@@ -1778,7 +1843,11 @@ export class PhysicsTowerGameApp {
       500,
     );
     p.button(
-      available ? '不整备，直接离开' : r.itinerary ? '前往首领　›' : '前往下一层　›',
+      available
+        ? '不整备，直接离开'
+        : r.itinerary && (!r.study || inAct(r.floor) === 19)
+          ? '前往首领　›'
+          : '前往下一层　›',
       22,
       p.h - 72,
       386,
@@ -1867,8 +1936,7 @@ export class PhysicsTowerGameApp {
               chargeMode(item.card, def) +
               ' · ' +
               (stats.chargeHint ?? '') +
-              '\n\n' +
-              def.physicsNote,
+              (r.study && !physicsOnly(r.study) ? '' : '\n\n' + def.physicsNote),
           };
         });
         p.button(
@@ -1952,7 +2020,8 @@ export class PhysicsTowerGameApp {
       y = p.top + 60;
     p.label(def.title, 17, y + 21, 18, C.gold, 750, 'left', 396);
     const diagramH = Math.min(208, (p.h - y - 358) * 0.65);
-    drawEventDiagram(p.c, def.diagramType, { x: 19, y: y + 52, w: 392, h: diagramH });
+    if (def.course) missionBanner(p, def.course, y + 52, diagramH);
+    else drawEventDiagram(p.c, def.diagramType, { x: 19, y: y + 52, w: 392, h: diagramH });
     const Y = y + diagramH + 79;
     p.para(def.scenario, 20, Y, 388, 15, C.ink, 22, 4, 550);
     const first = Y + 101;
@@ -1960,7 +2029,16 @@ export class PhysicsTowerGameApp {
       const boxH = p.h - first - 89;
       p.rect(17, first, 396, boxH, C.panel, C.line);
       const [reason, change] = ev.outcomeText.split('\n');
-      p.para(reason!, 35, first + 22, 360, 15, C.ink, 20, Math.max(3, Math.floor((boxH - 59) / 20)));
+      p.para(
+        reason!,
+        35,
+        first + 22,
+        360,
+        15,
+        C.ink,
+        20,
+        Math.max(3, Math.floor((boxH - 59) / 20)),
+      );
       if (change) p.para(change, 35, first + boxH - 39, 360, 14.5, C.teal, 19, 2, 650);
       p.button(
         '继续爬塔　›',
@@ -1981,7 +2059,16 @@ export class PhysicsTowerGameApp {
       const y = first + slot * i;
       p.rect(17, y, 396, slot - 8, C.panel, opt.requiresQuiz ? C.gold : C.line);
       p.para(opt.label, 31, y + 20, 367, 14.5, C.ink, 19, slot > 105 ? 3 : 2, 600);
-      p.label(opt.detail, 31, y + slot - 25, 13, opt.requiresQuiz ? C.gold : C.teal, 600, 'left', 365);
+      p.label(
+        opt.detail,
+        31,
+        y + slot - 25,
+        13,
+        opt.requiresQuiz ? C.gold : C.teal,
+        600,
+        'left',
+        365,
+      );
       p.zone('实验 ' + i, 17, y, 396, slot - 8, () => {
         if (!opt.requiresQuiz) {
           ev.outcomeText = applyEventOutcome(r, opt.onPass, cat);
@@ -1991,27 +2078,44 @@ export class PhysicsTowerGameApp {
         const q = withRunRng(r, (rng) =>
           drawQuestion({
             unitId: currentUnit(r),
+            study: def.course ? [def.course] : routeStudy(r),
             floor: questionFloor(r),
-            topic: opt.quizTopic ?? def.topic,
+            topic: def.course ? undefined : (opt.quizTopic ?? def.topic),
             purpose: 'event_quiz',
             usedQuestionIds: r.usedQuestionIds,
             handcraftedBank: cat.questions,
             rng,
           }),
         );
-        this.quiz(q, '实验挑战', opt.detail, q.kind === 'numeric' ? 46 : 27, (sub) => {
-          const res = validateQuizSubmission(q, sub);
-          r.stats.questionsAttempted++;
-          if (res.correct) r.stats.questionsCorrect++;
-          else recordWrongQuestionToStorage(q, formatSubmissionSummary(q, sub));
-          ev.outcomeText = applyEventOutcome(
-            r,
-            res.correct ? opt.onPass : (opt.onFail ?? opt.onPass),
-            cat,
-          );
-          saveActiveRun(r);
-          this.feedback(q, sub, res.correct ? '实验成功' : '实验出现偏差');
-        });
+        this.quiz(
+          q,
+          def.course ? '学科委托' : '实验挑战',
+          opt.detail,
+          Math.max(questionTime(r, q), q.kind === 'numeric' ? 46 : 27),
+          (sub) => {
+            const res = validateQuizSubmission(q, sub);
+            r.stats.questionsAttempted++;
+            if (res.correct) r.stats.questionsCorrect++;
+            else recordWrongQuestionToStorage(q, formatSubmissionSummary(q, sub));
+            ev.outcomeText = applyEventOutcome(
+              r,
+              res.correct ? opt.onPass : (opt.onFail ?? opt.onPass),
+              cat,
+            );
+            saveActiveRun(r);
+            this.feedback(
+              q,
+              sub,
+              def.course
+                ? res.correct
+                  ? '委托完成'
+                  : '委托未完成'
+                : res.correct
+                  ? '实验成功'
+                  : '实验出现偏差',
+            );
+          },
+        );
       });
     });
   }
@@ -2126,11 +2230,78 @@ export class PhysicsTowerGameApp {
     const who =
       (ctrl.seat === null ? '同屏' : isMine ? '你的回合' : '等待队友') + '　·　' + ROLES[t.active];
     p.tag(who, 16, y, 165, isMine ? C.teal : C.gold, 34);
-    p.label(RULES[r.rank].name + '  /  ' + r.unitId, 413, y + 17, 15, C.soft, 650, 'right', 207);
+    p.label(
+      RULES[r.rank].name +
+        '  /  ' +
+        (r.study ? studyLabel(studyAt(r.study, t.stage + 1), true) : r.unitId),
+      413,
+      y + 17,
+      15,
+      C.soft,
+      650,
+      'right',
+      207,
+    );
     if (t.phase === 'route') {
       const i = teamLayer(t),
-        unit = layerUnit(r.unitId, i),
+        unit = teamTheme(t),
         gate = expectedBoss(r, i);
+      const stop = teamStop(t);
+      if (stop) {
+        const first = y + Math.min(260, (p.h - y) * 0.33);
+        p.stage(unitIndex(unit), y + 49, first - y - 66);
+        p.c.fillStyle = '#07142f99';
+        p.c.fillRect(0, y + 49, 430, first - y - 66);
+        p.center(stop.title, y + 49 + (first - y - 66) * 0.36, 24, C.paper, 800);
+        p.center(
+          '第 ' + (t.stage + 1) + ' 层   ·   ◆ ' + r.gold + '   ·   协作 ' + t.synergy + '/3',
+          y + 49 + (first - y - 66) * 0.68,
+          15,
+          C.gold,
+          700,
+        );
+        const height = Math.min(132, (p.h - first - 69) / stop.options.length);
+        stop.options.forEach((choice, index) => {
+          const top = first + height * index,
+            ok = choice.price <= r.gold && choice.cost < r.hp;
+          const clickable = isMine && ok;
+          p.rect(
+            16,
+            top,
+            398,
+            height - 9,
+            clickable ? C.panel : C.deep,
+            clickable ? C.teal : C.line,
+            13,
+          );
+          if (choice.relic) relicIllustration(p.c, choice.relic, 27, top + height * 0.45 - 22, 44);
+          const x = choice.relic ? 83 : 32;
+          p.label(choice.label, x, top + height * 0.27, 17, ok ? C.ink : C.muted, 700, 'left', 220);
+          p.label(
+            ok
+              ? choice.price > 0
+                ? '◆ ' + choice.price + '   ›'
+                : '›'
+              : choice.cost >= r.hp
+                ? '生命不足'
+                : '金币不足',
+            398,
+            top + height * 0.27,
+            14,
+            ok ? C.gold : C.red,
+            650,
+            'right',
+            107,
+          );
+          p.para(choice.detail, x, top + height * 0.57, 398 - x, 13.5, C.soft, 18, 2, 550);
+          if (clickable)
+            p.zone('选择 ' + choice.label, 16, top, 398, height - 9, () =>
+              ctrl.act({ type: 'route', index }),
+            );
+        });
+        p.center(isMine ? '为全队选择一项' : '等待领队选择', p.h - 32, 14, C.soft);
+        return;
+      }
       const options = routeOptions(t);
       const artH = Math.min(241, (p.h - y) * 0.28);
       p.stage(unitIndex(inferBaseUnitFromTopic(options[0]!.topic)), y + 49, artH);
@@ -2174,13 +2345,24 @@ export class PhysicsTowerGameApp {
           relicIllustration(p.c, id, x + 4, y + 61, 32);
           if (relic)
             p.zone('遗物 ' + relic.name, x, y + 57, 40, 40, () => {
-              this.popup = { title: '全队遗物 · ' + relic.name, content: this.relicText(relic, true) };
+              this.popup = {
+                title: '全队遗物 · ' + relic.name,
+                content: this.relicText(relic, true),
+              };
             });
         });
       const first = y + artH + 76;
       if (gate) {
         p.center(
-          ZONES[unit][i % 3] + '　·　' + ['遭遇', '岔路', '首领'][t.stage % 3],
+          ZONES[unit][i % 3] +
+            '　·　' +
+            (r.study
+              ? teamBoss(t)
+                ? '首领'
+                : options.some((e) => e.tier === 'elite')
+                  ? '岔路'
+                  : '遭遇'
+              : ['遭遇', '岔路', '首领'][t.stage % 3]),
           first,
           23,
           C.gold,
@@ -2195,13 +2377,15 @@ export class PhysicsTowerGameApp {
         );
         p.zone('查看关底首领', 21, first + 12, 388, 33, () => this.bossBook(r, i));
         p.center(
-          '第 ' +
-            (i + 1) +
-            ' / ' +
-            r.itinerary!.length +
-            ' 层　·　第 ' +
-            ((t.stage % 3) + 1) +
-            ' / 3 战',
+          r.study
+            ? '第 ' + (i + 1) + ' 关　·　第 ' + inAct(t.stage + 1) + ' / 20 层'
+            : '第 ' +
+                (i + 1) +
+                ' / ' +
+                r.itinerary!.length +
+                ' 层　·　第 ' +
+                ((t.stage % 3) + 1) +
+                ' / 3 战',
           first + 58,
           13,
           C.soft,
@@ -2226,8 +2410,10 @@ export class PhysicsTowerGameApp {
             : boss
               ? t.stage === teamLength(t) - 1
                 ? '最终决战 · 共享胜负'
-                : '本层首领 · 全队遗物'
-              : TOPIC_LABELS[e.topic],
+                : '关底首领 · 全队遗物'
+              : r.study
+                ? studyLabel(studyAt(r.study, t.stage + 1), true)
+                : TOPIC_LABELS[e.topic],
           93,
           top + H * 0.58,
           13,
@@ -2249,7 +2435,13 @@ export class PhysicsTowerGameApp {
         );
         if (isMine) p.zone('路线 ' + i, 16, top, 398, H - 10, go);
       });
-      p.center(isMine ? '下一关交换领队' : '队友正在选路', p.h - 32, 14, C.soft, 500);
+      p.center(
+        isMine ? (r.study ? '下一层交换领队' : '下一关交换领队') : '队友正在选路',
+        p.h - 32,
+        14,
+        C.soft,
+        500,
+      );
     } else {
       const relic = rewardRelic(getCatalogForUnit(r.unitId), t.bossRelicId ?? t.eliteRelicId);
       if (relic) {
@@ -2294,7 +2486,12 @@ export class PhysicsTowerGameApp {
     p.cover(0, Math.min(285, p.h * 0.3));
     p.label(win ? '共登塔顶' : '再试一次', 21, y + 42, 30, C.paper, 800);
     p.label(
-      t.stage + 1 + '/' + teamLength(t) + ' 战　·　' + RULES[t.save.config.rank].name,
+      t.stage +
+        1 +
+        '/' +
+        teamLength(t) +
+        (t.save.version === 4 ? ' 层　·　' : ' 战　·　') +
+        RULES[t.save.config.rank].name,
       22,
       y + 82,
       15,
@@ -2314,7 +2511,14 @@ export class PhysicsTowerGameApp {
         15,
         C.ink,
       );
-      p.label('打出 ' + s.cards + ' 张牌　　支援 ' + s.assists + ' 次', 118, Y + 87, 14, C.soft, 500);
+      p.label(
+        '打出 ' + s.cards + ' 张牌　　支援 ' + s.assists + ' 次',
+        118,
+        Y + 87,
+        14,
+        C.soft,
+        500,
+      );
     });
     p.center('团队生命 ' + t.players[0].hp + ' / ' + t.players[0].maxHp, first + 332, 15, C.soft);
     p.button('返回首页', 17, p.h - 77, 396, 51, () => this.back(), C.teal);
@@ -2367,7 +2571,7 @@ export class PhysicsTowerGameApp {
     p.button('返回首页', 16, p.h - 70, 398, 48, () => this.back(), C.gold);
   }
   private notebook(p: Paint) {
-    const y = this.header(p, '错题本　·　' + this.selectedUnit);
+    const y = this.header(p, '错题本　·　' + studyLabel(this.selectedCourses, true));
     const list = this.wrongList;
     if (!list.length) {
       p.tile(15, 139, p.h * 0.3, 152, false, 32);
@@ -2390,7 +2594,18 @@ export class PhysicsTowerGameApp {
         item.mastered ? C.teal : item.correctedOn ? C.gold : C.red,
         26,
       );
-      p.label(TOPIC_LABELS[q.topic], 137, Y + 25, 13, C.soft, 600, 'left', 262);
+      p.label(
+        q.course
+          ? courseInfo.get(q.course)!.label + ' · ' + (q.concept ?? TOPIC_LABELS[q.topic])
+          : TOPIC_LABELS[q.topic],
+        137,
+        Y + 25,
+        13,
+        C.soft,
+        600,
+        'left',
+        262,
+      );
       p.para(
         q.prompt,
         30,
@@ -2415,9 +2630,14 @@ export class PhysicsTowerGameApp {
             const ok = validateQuizSubmission(test, sub).correct;
             const mastered = ok && recordReviewSuccess(test);
             if (!ok) recordWrongQuestionToStorage(test, formatSubmissionSummary(test, sub));
-            this.feedback(test, sub, mastered ? '已掌握' : ok ? '改对了 · 隔日再测' : '继续巩固', () => {
-              this.wrongList = loadWrongBook(this.selectedUnit);
-            });
+            this.feedback(
+              test,
+              sub,
+              mastered ? '已掌握' : ok ? '改对了 · 隔日再测' : '继续巩固',
+              () => {
+                this.wrongList = loadWrongBook(this.selectedUnit, this.selectedCourses);
+              },
+            );
           });
         },
         C.teal,
@@ -2436,6 +2656,9 @@ export class PhysicsTowerGameApp {
   }
   private records(p: Paint) {
     const m = getUnitModeMeta(this.selectedUnit);
+    const presets = physicsOnly(this.selectedCourses)
+      ? m.classPresets
+      : ['IAL 联合挑战', 'AS 练习组', 'A2 练习组', '公开挑战组'];
     if (this.page === -1) {
       const y = this.header(p, '设置');
       p.label('单人 / 双人地图种子', 18, y + 32, 16, C.soft);
@@ -2445,7 +2668,7 @@ export class PhysicsTowerGameApp {
       p.label('战绩筛选班级码', 18, y + 156, 16, C.soft);
       p.button(this.profile.classCode + '　›', 17, y + 182, 396, 52, () => {
         this.profile.classCode =
-          m.classPresets[(m.classPresets.indexOf(this.profile.classCode) + 1) % m.classPresets.length]!;
+          presets[(presets.indexOf(this.profile.classCode) + 1) % presets.length]!;
         saveProfile(this.profile);
       });
       p.button('音效　' + (sound.muted ? '已关闭' : '已开启'), 17, y + 269, 396, 52, () => {
@@ -2464,10 +2687,10 @@ export class PhysicsTowerGameApp {
         22,
         3,
       );
-      p.center('星轨物理塔   /   V' + __VERSION__, p.h - 49, 13, C.muted, 550);
+      p.center('星轨全科塔   /   V' + __VERSION__, p.h - 49, 13, C.muted, 550);
       return;
     }
-    const y = this.header(p, '本机战绩　·　' + this.selectedUnit);
+    const y = this.header(p, '本机战绩　·　' + studyLabel(this.selectedCourses, true));
     const today = getDailyDateKey(),
       seed = getDailySeedString(today, m.code);
     p.button(
@@ -2496,7 +2719,7 @@ export class PhysicsTowerGameApp {
       'plain',
       14,
     );
-    const list = loadLeaderboard(this.selectedUnit).filter(
+    const list = loadLeaderboard(this.selectedUnit, this.selectedCourses).filter(
       (e) =>
         (this.leaderboardDailyOnly
           ? e.dateKey === today && e.seedString === seed && !!e.daily
@@ -2553,12 +2776,16 @@ export class PhysicsTowerGameApp {
       396,
       49,
       () => {
-        void shareChallengeText('一起挑战星轨物理塔 · ' + this.selectedUnit + ' 今日同局', {
-          unitId: this.selectedUnit,
-          seedString: seed,
-          rank: 'standard',
-          classCode: this.profile.classCode,
-        }).then((m) => this.toast(m));
+        void shareChallengeText(
+          '一起挑战星轨全科塔 · ' + studyLabel(this.selectedCourses) + ' 今日同局',
+          {
+            unitId: this.selectedUnit,
+            study: this.selectedCourses,
+            seedString: seed,
+            rank: 'standard',
+            classCode: this.profile.classCode,
+          },
+        ).then((m) => this.toast(m));
       },
       C.gold,
     );

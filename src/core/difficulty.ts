@@ -1,4 +1,5 @@
-import { layerAt } from './expedition.js';
+import { actAt } from './courses.js';
+import { combatDepth } from './expedition.js';
 import type { Counter, BattleState, EnemyDef, EnemyInstance, Question, RunState } from './types.js';
 
 export const RANKS = ['study', 'standard', 'advanced', 'star'] as const;
@@ -41,10 +42,20 @@ export const RULES = {
   },
 } as const;
 export function questionTime(run: RunState, q: Question, shield = false): number {
-  return RULES[run.rank].timer + (shield ? 5 : 0) + (q.kind === 'numeric' ? 10 + q.difficulty * 3 : 0);
+  return (
+    RULES[run.rank].timer +
+    (q.source === 'academy'
+      ? Math.min(
+          20,
+          Math.ceil((q.prompt.length + (q.english?.length ?? 0)) / 24) + q.difficulty * 2,
+        )
+      : 0) +
+    (shield ? 5 : 0) +
+    (q.kind === 'numeric' ? 10 + q.difficulty * 3 : 0)
+  );
 }
 export function enemyHealth(run: RunState, def: EnemyDef, cooperative = false): number {
-  const i = layerAt(run.floor);
+  const i = combatDepth(run);
   const rise = run.rank === 'star' ? Math.min(run.floor, 15) / 160 : 0;
   let raw = def.maxHp;
   if (run.itinerary) {
@@ -62,7 +73,7 @@ export function enemyHealth(run: RunState, def: EnemyDef, cooperative = false): 
   // A short run sees fewer fights between camps. Keep the capstone a challenge
   // even with a fully assembled deck and the last camp's health recovery.
   const soloBonus =
-    boss && !cooperative && run.rank !== 'study' && run.itinerary!.length === 3
+    boss && !run.study && !cooperative && run.rank !== 'study' && run.itinerary!.length === 3
       ? 1.12 + 0.05 * Math.min(i, 2)
       : 1;
   const hp = Math.round(raw * (RULES[run.rank].hp + rise) * soloBonus);
@@ -122,7 +133,10 @@ export function bossTactic(
         '2 电压或打掉 12 生命',
       );
     case 'alternating':
-      return test(swapped || (c?.alternations ?? 0) + (mate?.alternations ?? 0) > 0, '攻击与非攻击交替');
+      return test(
+        swapped || (c?.alternations ?? 0) + (mate?.alternations ?? 0) > 0,
+        '攻击与非攻击交替',
+      );
     case 'spend':
       return test(spent >= 3, '花费 3 能量 ' + Math.min(3, spent) + '/3');
     case 'pierce':
@@ -133,8 +147,8 @@ export function bossTactic(
       return test(atk >= 2, '打 2 张攻击牌');
     case 'exhaust':
       return test(
-        (c?.exhausts ?? 0) + (c?.shuffles ?? 0) + (mate?.exhausts ?? 0) + (mate?.shuffles ?? 0) > 0 ||
-          answers > 0,
+        (c?.exhausts ?? 0) + (c?.shuffles ?? 0) + (mate?.exhausts ?? 0) + (mate?.shuffles ?? 0) >
+          0 || answers > 0,
         '消耗、洗牌或答对',
       );
     case 'precision':
@@ -157,9 +171,14 @@ export function bossTactic(
     case 'entropy':
       return test(enemy.statuses.decay >= 4 || answers > 0, '4 衰变或答对一题');
     case 'tidal':
-      return battle.turn % 2 ? test(atk >= 2, '奇数轮打 2 张攻击') : test(block >= 10, '偶数轮叠 10 盾');
+      return battle.turn % 2
+        ? test(atk >= 2, '奇数轮打 2 张攻击')
+        : test(block >= 10, '偶数轮叠 10 盾');
     case 'resist':
-      return test(enemy.statuses.dampingTurns > 0 || (answers > 0 && block >= 8), '虚弱或答对并叠 8 盾');
+      return test(
+        enemy.statuses.dampingTurns > 0 || (answers > 0 && block >= 8),
+        '虚弱或答对并叠 8 盾',
+      );
     case 'brake':
       return {
         met: battle.damageThisTurn >= 18,
@@ -230,9 +249,9 @@ export function forecast(run: RunState, battle: BattleState, enemy: EnemyInstanc
   let hits = move.hits ?? (move.damage ? 1 : 0);
   let power = move.damage ? (move.damage + enemy.statuses.strength) * RULES[run.rank].attack : 0;
   if (run.itinerary && power) {
-    const i = layerAt(run.floor);
+    const i = combatDepth(run);
     if (enemy.tier === 'boss') {
-      const nominal = [16, 21, 26][i % 3]!;
+      const nominal = [16, 21, 26][run.study ? actAt(run.floor) : i % 3]!;
       // Normalize a heavy move before per-hit rounding. Keep combo hits distinct.
       if (move.counter)
         power = (summitAttack(i) / hits + enemy.statuses.strength) * RULES[run.rank].attack;
@@ -244,16 +263,28 @@ export function forecast(run: RunState, battle: BattleState, enemy: EnemyInstanc
           (run.rank === 'advanced' ? 0.04 : run.rank === 'star' ? 0.08 : 0);
       // A slow clock eventually forces a decision, with damage always shown in advance.
       power += Math.max(0, battle.turn - 6) * 0.65;
+      // A warden whose shield is left up attacks harder from the third
+      // turn on. The exact number is always included in the intent preview.
+      if (run.study && battle.turn >= 3 && enemy.topicShield && !enemy.topicShield.shattered)
+        power += (8 + actAt(run.floor) * 5 + Math.min(6, battle.turn - 3)) / hits;
     } else
       power *=
-        enemy.tier === 'elite' ? 0.74 + 0.1 * Math.min(3, i) + 0.045 * Math.max(0, i - 3) : 1 + 0.04 * i;
+        enemy.tier === 'elite'
+          ? 0.74 + 0.1 * Math.min(3, i) + 0.045 * Math.max(0, i - 3)
+          : 1 + 0.04 * i;
   }
   if (enraged) power *= 1.15;
   if (battle.cooperative && power) {
     // One counterattack per party round. Late rounds discourage endless blocking.
     power =
       power *
-        (run.rank === 'study' ? 1.36 : run.rank === 'standard' ? (run.itinerary ? 1.93 : 2.02) : 1.98) +
+        (run.rank === 'study'
+          ? 1.36
+          : run.rank === 'standard'
+            ? run.itinerary
+              ? 1.93
+              : 2.02
+            : 1.98) +
       Math.max(0, battle.turn - 4);
   }
   if (countered && move.counter === 'ground') hits--;
@@ -263,7 +294,7 @@ export function forecast(run: RunState, battle: BattleState, enemy: EnemyInstanc
   const damage = Math.max(0, Math.round(power));
   const backlash =
     run.itinerary && !countered && move.counter
-      ? unopposed(run.rank, move.counter, layerAt(run.floor))
+      ? unopposed(run.rank, move.counter, combatDepth(run))
       : undefined;
   return { damage, hits, total: damage * hits, enraged, countered, backlash };
 }

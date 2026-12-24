@@ -11,7 +11,7 @@ module.exports = async function replay(host, guest) {
   const rng = new SeededRng('qa-coop');
   let checkedRelic = false;
   while (!['victory', 'defeat'].includes(t.phase)) {
-    duoBot(t, 1, rng);
+    duoBot(t, 1, rng, true);
     const { seat, action } = t.save.moves.at(-1);
     const revision = t.save.moves.length;
     await players[seat].evaluate((action) => window.__WPH11_APP__.team.act(action), action);
@@ -31,7 +31,9 @@ module.exports = async function replay(host, guest) {
       );
       await Promise.all(
         players.map(async (p, i) => {
-          await p.waitForFunction(() => !window.__WPH11_APP__.vfx.finishing, null, { timeout: 2500 });
+          await p.waitForFunction(() => !window.__WPH11_APP__.vfx.finishing, null, {
+            timeout: 2500,
+          });
           await refresh(p);
           await shot(p, 'relay-relic-' + i);
         }),
@@ -42,5 +44,11 @@ module.exports = async function replay(host, guest) {
   assert(checkedRelic);
   assert.equal(t.phase, 'victory');
   assert.deepEqual(errs, []);
-  console.log('Entire co-op session in sync', t.stage + 1, 'stages', t.save.moves.length, 'actions');
+  console.log(
+    'Entire co-op session in sync',
+    t.stage + 1,
+    'stages',
+    t.save.moves.length,
+    'actions',
+  );
 };

@@ -14,7 +14,7 @@ const path = require('node:path');
     ]) {
       const url =
         name === 'offline'
-          ? pathToFileURL(path.resolve('dist/物理刷题爬塔-U1U4U5单文件版.html')).href
+          ? pathToFileURL(path.resolve('dist/星轨全科塔-单文件版.html')).href
           : base + '?unit=U4-U5';
       const p = await page(b, w, h, 'U4-U5', url);
       const take = (n) => shot(p, system + '-' + name + '-' + n);

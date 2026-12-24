@@ -35,7 +35,7 @@ function indexPage(records: Release[]): string {
   return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星轨物理塔 · 版本档案</title>
+<title>星轨全科塔 · 版本档案</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#09162c;color:#f5f5ec;font:16px/1.7 system-ui,sans-serif}
 main{width:min(100%,560px);margin:8vh auto;padding:24px}
@@ -46,8 +46,8 @@ a:first-of-type{border-color:#70e2ce}a:hover,a:focus-visible{background:#1d3756}
 small{font-size:15px;color:#70e2ce}strong{color:#ffcb72;letter-spacing:.1em}
 footer a{padding:14px;justify-content:center;color:#09162c;background:#70e2ce}
 footer a:hover,footer a:focus-visible{background:#ffcb72}
-</style></head><body><main><strong>U1　/　U4　/　U5</strong>
-<h1>星轨物理塔 · 版本档案</h1><p>选择任一版本继续游玩。请使用原来的浏览器和设备读取本地进度。同一代游戏的不同版本可能共用存档。</p>
+</style></head><body><main><strong>A-LEVEL　/　星轨系列</strong>
+<h1>星轨全科塔 · 版本档案</h1><p>选择任一版本继续游玩。请使用原来的浏览器和设备读取本地进度。同一代游戏的不同版本可能共用存档。</p>
 <nav aria-label="已发布的版本">${links}</nav>
 <footer><a href="../">回到当前试玩版</a></footer></main></body></html>\n`;
 }
@@ -87,7 +87,9 @@ export function stageRelease(
   if (
     records.length &&
     (records[0]!.version !== initial ||
-      readdirSync(dir).some((name) => !seen.has(name) && !['index.html', 'history.json'].includes(name)))
+      readdirSync(dir).some(
+        (name) => !seen.has(name) && !['index.html', 'history.json'].includes(name),
+      ))
   ) {
     throw Error('清单与历史目录不符');
   }

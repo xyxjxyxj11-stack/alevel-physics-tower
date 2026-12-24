@@ -1,0 +1,5202 @@
+[
+ {
+  "id": "math-P1-01",
+  "unit": "math-P1",
+  "en": "Simplify √72.",
+  "zh": "化简根号72。",
+  "options": [
+   "6√2",
+   "8√3",
+   "3√2",
+   "12√2"
+  ],
+  "why": "72等于36乘2，提出完全平方因数36的平方根6。"
+ },
+ {
+  "id": "math-P1-02",
+  "unit": "math-P1",
+  "en": "Solve 2x − 5 > 7.",
+  "zh": "解不等式 2x − 5 > 7。",
+  "options": [
+   "x > 6",
+   "x < 6",
+   "x > 1",
+   "x > 12"
+  ],
+  "why": "两边加5再除以正数2，不等号方向保持不变。"
+ },
+ {
+  "id": "math-P1-03",
+  "unit": "math-P1",
+  "en": "Find the minimum value of x² − 6x + 5.",
+  "zh": "求 x² − 6x + 5 的最小值。",
+  "options": [
+   "−4",
+   "3",
+   "5",
+   "−9"
+  ],
+  "why": "配方得(x−3)²−4。平方项最小为零，此时函数值为负4。"
+ },
+ {
+  "id": "math-P1-04",
+  "unit": "math-P1",
+  "en": "Find the gradient through (−1, 4) and (3, 12).",
+  "zh": "求过点(−1, 4)和(3, 12)的直线斜率。",
+  "options": [
+   "2",
+   "4",
+   "−2",
+   "1/2"
+  ],
+  "why": "纵坐标差8除以横坐标差4，得到2。"
+ },
+ {
+  "id": "math-P1-05",
+  "unit": "math-P1",
+  "en": "What is the gradient of a line perpendicular to y = 3x + 2?",
+  "zh": "与 y = 3x + 2 垂直的直线斜率是多少？",
+  "options": [
+   "−1/3",
+   "1/3",
+   "−3",
+   "3"
+  ],
+  "why": "两条非竖直且互相垂直的直线斜率之积为负1。"
+ },
+ {
+  "id": "math-P1-06",
+  "unit": "math-P1",
+  "en": "Find dy/dx at x = 2 if y = x³ − 4x.",
+  "zh": "已知 y = x³ − 4x，求 x = 2 处导数。",
+  "options": [
+   "8",
+   "0",
+   "12",
+   "20"
+  ],
+  "why": "导函数为3x²−4，代入2得12−4等于8。"
+ },
+ {
+  "id": "math-P1-07",
+  "unit": "math-P1",
+  "en": "An antiderivative of 6x² is which expression?",
+  "zh": "6x² 的一个原函数是什么？",
+  "options": [
+   "2x³",
+   "3x³",
+   "12x",
+   "6x³"
+  ],
+  "why": "幂次加1，再除以新幂次。对2x³求导可验得6x²。"
+ },
+ {
+  "id": "math-P1-08",
+  "unit": "math-P1",
+  "en": "Two sides are 5 and 8 with included angle 30°. Find the triangle area.",
+  "zh": "两边长为5和8，夹角30°，求三角形面积。",
+  "options": [
+   "10",
+   "20",
+   "10√3",
+   "40"
+  ],
+  "why": "面积为两边乘积乘夹角正弦的一半，sin30°为0.5。"
+ },
+ {
+  "id": "math-P2-01",
+  "unit": "math-P2",
+  "en": "What is the remainder when x³ + 2x − 1 is divided by x − 2?",
+  "zh": "x³ + 2x − 1 除以 x − 2 的余数是多少？",
+  "options": [
+   "11",
+   "7",
+   "−13",
+   "9"
+  ],
+  "why": "由余式定理，代入x等于2得8加4减1等于11。"
+ },
+ {
+  "id": "math-P2-02",
+  "unit": "math-P2",
+  "en": "Find the coefficient of x² in (1 + 2x)⁵.",
+  "zh": "求 (1 + 2x)⁵ 中 x² 的系数。",
+  "options": [
+   "40",
+   "20",
+   "10",
+   "80"
+  ],
+  "why": "从5个因式中选2个取2x，有10种选法，再乘2的平方。"
+ },
+ {
+  "id": "math-P2-03",
+  "unit": "math-P2",
+  "en": "The first term of an arithmetic sequence is 4 and the difference 3. Find term 15.",
+  "zh": "等差数列首项4、公差3，第15项是多少？",
+  "options": [
+   "46",
+   "49",
+   "42",
+   "45"
+  ],
+  "why": "从首项到第15项增加14次公差，4加14乘3等于46。"
+ },
+ {
+  "id": "math-P2-04",
+  "unit": "math-P2",
+  "en": "Find the infinite sum 12 + 6 + 3 + … for a geometric series.",
+  "zh": "求等比级数12 + 6 + 3 + …的无穷和。",
+  "options": [
+   "24",
+   "18",
+   "36",
+   "6"
+  ],
+  "why": "公比为0.5，绝对值小于1，首项除以1减公比得到24。"
+ },
+ {
+  "id": "math-P2-05",
+  "unit": "math-P2",
+  "en": "Solve log₂ x + log₂ 4 = 5.",
+  "zh": "解方程 log₂ x + log₂ 4 = 5。",
+  "options": [
+   "8",
+   "4",
+   "16",
+   "32"
+  ],
+  "why": "log₂ 4等于2，因此log₂ x等于3，x为2的三次方。"
+ },
+ {
+  "id": "math-P2-06",
+  "unit": "math-P2",
+  "en": "Find the centre of x² + y² − 6x + 4y = 12.",
+  "zh": "求圆 x² + y² − 6x + 4y = 12 的圆心。",
+  "options": [
+   "(3, −2)",
+   "(−3, 2)",
+   "(6, −4)",
+   "(−6, 4)"
+  ],
+  "why": "配方得到(x−3)²+(y+2)²=25，圆心为(3,−2)。"
+ },
+ {
+  "id": "math-P2-07",
+  "unit": "math-P2",
+  "en": "Solve cos x = −1/2 for 0° < x < 180°.",
+  "zh": "在0°与180°之间求解 cos x = −1/2。",
+  "options": [
+   "120°",
+   "60°",
+   "150°",
+   "240°"
+  ],
+  "why": "参考角为60°，给定范围内余弦为负时在第二象限。"
+ },
+ {
+  "id": "math-P2-08",
+  "unit": "math-P2",
+  "en": "Evaluate the integral of 3x² from 1 to 3.",
+  "zh": "求3x²从1到3的定积分。",
+  "options": [
+   "26",
+   "27",
+   "24",
+   "8"
+  ],
+  "why": "原函数为x³，代入上限和下限后相减得27减1。"
+ },
+ {
+  "id": "math-P3-01",
+  "unit": "math-P3",
+  "en": "For f(x) = 4x − 7, find f⁻¹(9).",
+  "zh": "已知 f(x) = 4x − 7，求 f⁻¹(9)。",
+  "options": [
+   "4",
+   "29",
+   "1/4",
+   "1/2"
+  ],
+  "why": "令4x−7等于9，解得x为4。反函数求原来的输入值。"
+ },
+ {
+  "id": "math-P3-02",
+  "unit": "math-P3",
+  "en": "Let f(x) = x² and g(x) = x + 3. Find f(g(2)).",
+  "zh": "设 f(x) = x²，g(x) = x + 3，求 f(g(2))。",
+  "options": [
+   "25",
+   "7",
+   "10",
+   "13"
+  ],
+  "why": "先算g(2)等于5，再对5平方，函数复合顺序不能交换。"
+ },
+ {
+  "id": "math-P3-03",
+  "unit": "math-P3",
+  "en": "Differentiate ln(3x + 1) with respect to x.",
+  "zh": "对 ln(3x + 1) 关于 x 求导。",
+  "options": [
+   "3/(3x + 1)",
+   "1/(3x + 1)",
+   "3 ln x",
+   "1/x"
+  ],
+  "why": "复合对数函数求导为内层导数除以内层函数，分子为3。"
+ },
+ {
+  "id": "math-P3-04",
+  "unit": "math-P3",
+  "en": "Differentiate x exp(x).",
+  "zh": "求 x exp(x) 的导数。",
+  "options": [
+   "(1 + x)exp(x)",
+   "x exp(x)",
+   "exp(x)",
+   "x²exp(x)"
+  ],
+  "why": "用乘积法则，两项分别为exp(x)与x exp(x)。"
+ },
+ {
+  "id": "math-P3-05",
+  "unit": "math-P3",
+  "en": "What is the maximum value of 3 sin x + 4 cos x?",
+  "zh": "求 3 sin x + 4 cos x 的最大值。",
+  "options": [
+   "5",
+   "7",
+   "1",
+   "25"
+  ],
+  "why": "化成单个正弦函数，振幅为3和4的平方和开根号，即5。"
+ },
+ {
+  "id": "math-P3-06",
+  "unit": "math-P3",
+  "en": "Evaluate sin(2θ) when sin θ = 3/5 and θ is acute.",
+  "zh": "已知锐角θ的正弦为3/5，求 sin(2θ)。",
+  "options": [
+   "24/25",
+   "12/25",
+   "7/25",
+   "6/5"
+  ],
+  "why": "锐角余弦为4/5，用二倍角公式2 sin θ cos θ得到24/25。"
+ },
+ {
+  "id": "math-P3-07",
+  "unit": "math-P3",
+  "en": "Find the range of y = 2 − exp(x) for real x.",
+  "zh": "实数 x 上，y = 2 − exp(x) 的值域是什么？",
+  "options": [
+   "y < 2",
+   "y ≤ 2",
+   "y > 2",
+   "0 < y < 2"
+  ],
+  "why": "指数函数严格大于零且无上界，所以结果小于2但取不到2。"
+ },
+ {
+  "id": "math-P3-08",
+  "unit": "math-P3",
+  "en": "Use xₙ₊₁ = √(6 + xₙ) with x₀ = 3. Find x₁.",
+  "zh": "迭代式 xₙ₊₁ = √(6 + xₙ)，已知 x₀ = 3，求 x₁。",
+  "options": [
+   "3",
+   "9",
+   "√6",
+   "√3"
+  ],
+  "why": "将3代入得到根号9，正平方根为3，该值是迭代不动点。"
+ },
+ {
+  "id": "math-P4-01",
+  "unit": "math-P4",
+  "en": "Find dy/dx on x² + y² = 25 at (3,4).",
+  "zh": "在圆 x² + y² = 25 上求点(3,4)处导数。",
+  "options": [
+   "−3/4",
+   "3/4",
+   "−4/3",
+   "4/3"
+  ],
+  "why": "隐式求导得2x+2y乘dy/dx等于0，故导数为负x除以y。"
+ },
+ {
+  "id": "math-P4-02",
+  "unit": "math-P4",
+  "en": "If x = t² and y = t³, find dy/dx at t = 2.",
+  "zh": "参数方程 x = t²，y = t³，求 t = 2 时 dy/dx。",
+  "options": [
+   "3",
+   "12",
+   "4",
+   "2/3"
+  ],
+  "why": "纵坐标对参数的导数除以横坐标对参数的导数，得12除以4。"
+ },
+ {
+  "id": "math-P4-03",
+  "unit": "math-P4",
+  "en": "Find A if 1/[(x+1)(x+3)] = A/(x+1) + B/(x+3).",
+  "zh": "分解 1/[(x+1)(x+3)] = A/(x+1) + B/(x+3)，求 A。",
+  "options": [
+   "1/2",
+   "−1/2",
+   "1",
+   "2"
+  ],
+  "why": "去分母得1=A(x+3)+B(x+1)，令x为负1即可求得A。"
+ },
+ {
+  "id": "math-P4-04",
+  "unit": "math-P4",
+  "en": "Find the x² coefficient in the expansion of (1 + x)⁻² near 0.",
+  "zh": "求 (1 + x)⁻² 在0附近展开的 x² 系数。",
+  "options": [
+   "3",
+   "−2",
+   "−3",
+   "2"
+  ],
+  "why": "二次项系数为负2乘负3再除以2，即3。"
+ },
+ {
+  "id": "math-P4-05",
+  "unit": "math-P4",
+  "en": "Which expression is an antiderivative of x cos x in radians?",
+  "zh": "采用弧度制，哪一个是 x cos x 的原函数？",
+  "options": [
+   "x sin x + cos x",
+   "x sin x − cos x",
+   "−x sin x",
+   "x² sin x / 2"
+  ],
+  "why": "分部积分时对x求导，对cos x积分，得到x sin x减去sin x的积分。"
+ },
+ {
+  "id": "math-P4-06",
+  "unit": "math-P4",
+  "en": "Rotate the region under y = x from x = 0 to 2 about the x-axis. Find the volume.",
+  "zh": "将直线 y = x 下方从0到2的区域绕x轴旋转，求体积。",
+  "options": [
+   "8π/3",
+   "4π",
+   "2π",
+   "8π"
+  ],
+  "why": "圆盘截面积为πx²，对x从0积分至2得到8π/3。"
+ },
+ {
+  "id": "math-P4-07",
+  "unit": "math-P4",
+  "en": "Find the dot product of (1, 2, −3) and (4, −1, 2).",
+  "zh": "求向量(1, 2, −3)与(4, −1, 2)的点积。",
+  "options": [
+   "−4",
+   "8",
+   "−2",
+   "12"
+  ],
+  "why": "对应分量相乘再相加，4减2减6等于负4。"
+ },
+ {
+  "id": "math-P4-08",
+  "unit": "math-P4",
+  "en": "Solve dy/dx = 2y with y(0) = 3.",
+  "zh": "解微分方程 dy/dx = 2y，初始条件 y(0) = 3。",
+  "options": [
+   "y = 3exp(2x)",
+   "y = 2exp(3x)",
+   "y = 3 + 2x",
+   "y = exp(2x) + 2"
+  ],
+  "why": "分离变量积分得y为常数乘exp(2x)，初值确定常数为3。"
+ },
+ {
+  "id": "math-S1-01",
+  "unit": "math-S1",
+  "en": "Find the median of 3, 9, 4, 12, 8.",
+  "zh": "求3、9、4、12、8的中位数。",
+  "options": [
+   "8",
+   "4",
+   "7.2",
+   "9"
+  ],
+  "why": "排序后为3、4、8、9、12，中间一项为8。"
+ },
+ {
+  "id": "math-S1-02",
+  "unit": "math-S1",
+  "en": "Find the interquartile range if Q1 = 13 and Q3 = 27.",
+  "zh": "已知下四分位数Q1为13、上四分位数Q3为27，求四分位距。",
+  "options": [
+   "14",
+   "20",
+   "40",
+   "7"
+  ],
+  "why": "四分位距等于上四分位数减下四分位数，反映中间一半数据的离散程度。"
+ },
+ {
+  "id": "math-S1-03",
+  "unit": "math-S1",
+  "en": "A histogram class has width 4 and frequency 18. Find frequency density.",
+  "zh": "直方图一组的组距为4，频数18，频数密度是多少？",
+  "options": [
+   "4.5",
+   "72",
+   "14",
+   "0.22"
+  ],
+  "why": "直方图矩形面积为频数，因此高度为频数除以组距。"
+ },
+ {
+  "id": "math-S1-04",
+  "unit": "math-S1",
+  "en": "Independent events A and B have probabilities 0.6 and 0.4. Find P(A and B).",
+  "zh": "独立事件A、B的概率分别为0.6、0.4，两者同时发生的概率是多少？",
+  "options": [
+   "0.24",
+   "1",
+   "0.2",
+   "0.76"
+  ],
+  "why": "独立事件同时发生的概率等于各自概率相乘。"
+ },
+ {
+  "id": "math-S1-05",
+  "unit": "math-S1",
+  "en": "P(A and B) = 0.18 and P(B) = 0.6. Find P(A given B).",
+  "zh": "A与B同时发生的概率为0.18，B的概率为0.6，已知B发生时A的条件概率是多少？",
+  "options": [
+   "0.30",
+   "0.108",
+   "0.42",
+   "0.78"
+  ],
+  "why": "交集概率除以条件事件B的概率，0.18除以0.6为0.3。"
+ },
+ {
+  "id": "math-S1-06",
+  "unit": "math-S1",
+  "en": "Var(X) = 5. Find Var(3X + 2).",
+  "zh": "已知 Var(X) = 5，求 Var(3X + 2)。",
+  "options": [
+   "45",
+   "17",
+   "47",
+   "15"
+  ],
+  "why": "加常数不改变方差，乘3使方差乘以9。"
+ },
+ {
+  "id": "math-S1-07",
+  "unit": "math-S1",
+  "en": "X is normal with mean 50 and standard deviation 8. Find the z-score of 62.",
+  "zh": "正态变量均值50、标准差8，数值62的标准分数是多少？",
+  "options": [
+   "1.5",
+   "−1.5",
+   "12",
+   "0.1875"
+  ],
+  "why": "观测值减均值再除以标准差，即12除以8。"
+ },
+ {
+  "id": "math-S1-08",
+  "unit": "math-S1",
+  "en": "A regression line is y = 2.5x + 6. Predict y at x = 8.",
+  "zh": "回归直线 y = 2.5x + 6，预测 x = 8 时的 y。",
+  "options": [
+   "26",
+   "20",
+   "14",
+   "35"
+  ],
+  "why": "把8代入回归式，斜率乘8再加截距6。"
+ },
+ {
+  "id": "math-S2-01",
+  "unit": "math-S2",
+  "en": "X is binomial with n = 12 and p = 0.25. Find E(X).",
+  "zh": "二项分布中 n = 12，p = 0.25，求期望。",
+  "options": [
+   "3",
+   "2.25",
+   "4",
+   "9"
+  ],
+  "why": "二项分布的期望为np，即12乘0.25。"
+ },
+ {
+  "id": "math-S2-02",
+  "unit": "math-S2",
+  "en": "A fair coin is tossed 4 times. Find the probability of exactly 2 heads.",
+  "zh": "公平硬币抛4次，恰好出现2次正面的概率是多少？",
+  "options": [
+   "3/8",
+   "1/4",
+   "1/2",
+   "1/16"
+  ],
+  "why": "16种等可能结果中有6种恰有两个正面，概率为6/16。"
+ },
+ {
+  "id": "math-S2-03",
+  "unit": "math-S2",
+  "en": "Events occur at a constant Poisson rate of 6 per hour. Find the mean in 20 minutes.",
+  "zh": "泊松过程每小时平均发生6次，20分钟平均发生几次？",
+  "options": [
+   "2",
+   "3",
+   "6",
+   "18"
+  ],
+  "why": "20分钟为一小时的三分之一，均值按时间成比例缩放。"
+ },
+ {
+  "id": "math-S2-04",
+  "unit": "math-S2",
+  "en": "X has a Poisson distribution with mean 4. What is P(X = 0)?",
+  "zh": "泊松分布的均值为4，求 P(X = 0)。",
+  "options": [
+   "exp(−4)",
+   "4exp(−4)",
+   "1 − exp(−4)",
+   "1/4"
+  ],
+  "why": "代入泊松公式，4的零次方与零的阶乘都为1。"
+ },
+ {
+  "id": "math-S2-05",
+  "unit": "math-S2",
+  "en": "X is continuous uniform on [2, 10]. Find P(X > 7).",
+  "zh": "X在[2,10]上服从连续均匀分布，求X大于7的概率。",
+  "options": [
+   "3/8",
+   "7/10",
+   "5/8",
+   "3/10"
+  ],
+  "why": "区间长度为8，其中大于7的部分长度为3，概率为3/8。"
+ },
+ {
+  "id": "math-S2-06",
+  "unit": "math-S2",
+  "en": "The density is kx on 0 < x < 2 and zero elsewhere. Find k.",
+  "zh": "概率密度在0到2之间为kx，其余为零，求k。",
+  "options": [
+   "1/2",
+   "1",
+   "2",
+   "1/4"
+  ],
+  "why": "总概率为1。kx从0到2的积分是2k，故k等于0.5。"
+ },
+ {
+  "id": "math-S2-07",
+  "unit": "math-S2",
+  "en": "Use a normal approximation for P(X ≥ 9) with integer X. Which lower boundary is used?",
+  "zh": "用正态近似计算整数变量X至少为9的概率，连续性修正下界是多少？",
+  "options": [
+   "8.5",
+   "9",
+   "9.5",
+   "8"
+  ],
+  "why": "包含整数9的整个区间，应从8.5开始。"
+ },
+ {
+  "id": "math-S2-08",
+  "unit": "math-S2",
+  "en": "What is a Type I error?",
+  "zh": "什么是第一类错误？",
+  "options": [
+   "Rejecting a true null",
+   "Keeping a false null",
+   "Rejecting a false null",
+   "Keeping a true null"
+  ],
+  "why": "原假设实际上成立却被拒绝，属于第一类错误。"
+ },
+ {
+  "id": "math-M1-01",
+  "unit": "math-M1",
+  "en": "A car speeds up uniformly from 4 to 16 m/s in 6 s. Find acceleration.",
+  "zh": "汽车6秒内从4米每秒匀加速至16米每秒，加速度是多少？",
+  "options": [
+   "2 m/s²",
+   "3 m/s²",
+   "12 m/s²",
+   "72 m/s²"
+  ],
+  "why": "速度变化12米每秒除以6秒。"
+ },
+ {
+  "id": "math-M1-02",
+  "unit": "math-M1",
+  "en": "A particle starts at rest with constant acceleration 3 m/s². Find distance in 4 s.",
+  "zh": "质点从静止开始以3米每二次方秒匀加速，4秒内路程是多少？",
+  "options": [
+   "24 m",
+   "12 m",
+   "48 m",
+   "6 m"
+  ],
+  "why": "初速度为零，位移为加速度乘时间平方的一半。"
+ },
+ {
+  "id": "math-M1-03",
+  "unit": "math-M1",
+  "en": "Opposing forces of 18 N and 6 N act on a 4 kg block. Find its acceleration magnitude.",
+  "zh": "4千克物块受反向力18牛和6牛，求加速度大小。",
+  "options": [
+   "3 m/s²",
+   "6 m/s²",
+   "4.5 m/s²",
+   "12 m/s²"
+  ],
+  "why": "水平合力为12牛，除以质量4千克得3。"
+ },
+ {
+  "id": "math-M1-04",
+  "unit": "math-M1",
+  "en": "A normal reaction is 50 N and friction coefficient 0.3. Find limiting friction.",
+  "zh": "支持力为50牛，摩擦系数0.3，最大静摩擦力是多少？",
+  "options": [
+   "15 N",
+   "50 N",
+   "0.3 N",
+   "150 N"
+  ],
+  "why": "极限摩擦力等于摩擦系数乘支持力。未达极限时可小于此值。"
+ },
+ {
+  "id": "math-M1-05",
+  "unit": "math-M1",
+  "en": "A 20 N force has a perpendicular lever arm of 0.6 m. Find its moment about the pivot.",
+  "zh": "20牛的力到支点的垂直力臂为0.6米，力矩大小是多少？",
+  "options": [
+   "12 N m",
+   "33.3 N m",
+   "20 N m",
+   "6 N m"
+  ],
+  "why": "力矩大小等于力乘支点到力作用线的垂直距离。"
+ },
+ {
+  "id": "math-M1-06",
+  "unit": "math-M1",
+  "en": "A constant force of 7 N acts for 0.4 s. Find its impulse.",
+  "zh": "恒力7牛作用0.4秒，冲量为多少？",
+  "options": [
+   "2.8 N s",
+   "17.5 N s",
+   "7.4 N s",
+   "1.4 N s"
+  ],
+  "why": "恒力的冲量为力与作用时间的乘积。"
+ },
+ {
+  "id": "math-M1-07",
+  "unit": "math-M1",
+  "en": "Velocity is (3i − 4j) m/s. Find speed.",
+  "zh": "速度向量为(3i − 4j)米每秒，求速率。",
+  "options": [
+   "5 m/s",
+   "7 m/s",
+   "1 m/s",
+   "25 m/s"
+  ],
+  "why": "速率是速度向量的模，即3与负4的平方和开根号。"
+ },
+ {
+  "id": "math-M1-08",
+  "unit": "math-M1",
+  "en": "Blocks of 3 kg and 2 kg move together on smooth ice under a 15 N horizontal force. Find acceleration.",
+  "zh": "3千克和2千克物块在光滑冰面一起受15牛水平外力运动，求加速度。",
+  "options": [
+   "3 m/s²",
+   "5 m/s²",
+   "7.5 m/s²",
+   "15 m/s²"
+  ],
+  "why": "把两物块视为整体，外力15牛除以总质量5千克。"
+ },
+ {
+  "id": "math-M2-01",
+  "unit": "math-M2",
+  "en": "A projectile is fired at 20 m/s at 30° above horizontal. Find initial vertical speed.",
+  "zh": "以20米每秒沿水平上方30°抛出，初始竖直分速度大小是多少？",
+  "options": [
+   "10 m/s",
+   "17.3 m/s",
+   "20 m/s",
+   "5 m/s"
+  ],
+  "why": "角度相对水平，竖直分量为20乘sin30°。"
+ },
+ {
+  "id": "math-M2-02",
+  "unit": "math-M2",
+  "en": "A horizontal launch is 20 m above ground. Ignore air resistance and take g = 10 m/s². Find flight time.",
+  "zh": "从20米高处平抛，忽略阻力，g取10，飞行时间多长？",
+  "options": [
+   "2 s",
+   "4 s",
+   "1 s",
+   "0.5 s"
+  ],
+  "why": "竖直方向初速度为零，用20等于5乘时间平方得时间2秒。"
+ },
+ {
+  "id": "math-M2-03",
+  "unit": "math-M2",
+  "en": "A 40 N pull is 60° above a horizontal displacement of 5 m. Find work done by this pull.",
+  "zh": "拉力40牛与水平位移成60°，位移5米，拉力做功多少？",
+  "options": [
+   "100 J",
+   "200 J",
+   "173 J",
+   "20 J"
+  ],
+  "why": "功为力乘位移再乘夹角余弦，cos60°等于0.5。"
+ },
+ {
+  "id": "math-M2-04",
+  "unit": "math-M2",
+  "en": "A vehicle travels at 12 m/s against 500 N resistance at steady speed on level ground. Find driving power.",
+  "zh": "车辆在水平路面以12米每秒匀速克服500牛阻力，驱动功率是多少？",
+  "options": [
+   "6 kW",
+   "600 kW",
+   "41.7 kW",
+   "0.024 kW"
+  ],
+  "why": "匀速时驱动力等于阻力，功率为500乘12瓦，即6千瓦。"
+ },
+ {
+  "id": "math-M2-05",
+  "unit": "math-M2",
+  "en": "Velocity is v = 2t² + 3t. Find acceleration at t = 2.",
+  "zh": "速度 v = 2t² + 3t，求 t = 2 时的加速度。",
+  "options": [
+   "11",
+   "14",
+   "7",
+   "8"
+  ],
+  "why": "速度对时间求导得到4t+3，代入2得11。"
+ },
+ {
+  "id": "math-M2-06",
+  "unit": "math-M2",
+  "en": "Two spheres approach at relative speed 8 m/s and separate at 6 m/s along the line of centres. Find e.",
+  "zh": "两球沿连心线相对接近速度8米每秒，分离速度6米每秒，求恢复系数。",
+  "options": [
+   "0.75",
+   "1.33",
+   "0.25",
+   "0.5"
+  ],
+  "why": "恢复系数为相对分离速率除以相对接近速率，即6/8。"
+ },
+ {
+  "id": "math-M2-07",
+  "unit": "math-M2",
+  "en": "Masses 2 kg and 3 kg are at x = 0 and x = 10 m respectively. Find the centre of mass x.",
+  "zh": "2千克和3千克质点分别位于0米和10米，求质心坐标。",
+  "options": [
+   "6 m",
+   "5 m",
+   "4 m",
+   "3 m"
+  ],
+  "why": "位置的质量加权平均为(2乘0加3乘10)除以5。"
+ },
+ {
+  "id": "math-M2-08",
+  "unit": "math-M2",
+  "en": "A uniform triangular lamina has height 12 cm. How far is its centroid from the base?",
+  "zh": "均匀三角形薄片高12厘米，重心到底边的垂直距离是多少？",
+  "options": [
+   "4 cm",
+   "6 cm",
+   "8 cm",
+   "3 cm"
+  ],
+  "why": "重心在从底边到对顶点的三分之一高度处。"
+ },
+ {
+  "id": "math-D1-01",
+  "unit": "math-D1",
+  "en": "How many edges does a tree with 9 vertices have?",
+  "zh": "一棵有9个顶点的树有几条边？",
+  "options": [
+   "8",
+   "9",
+   "10",
+   "18"
+  ],
+  "why": "含n个顶点的树连通且无回路，边数等于n减1。"
+ },
+ {
+  "id": "math-D1-02",
+  "unit": "math-D1",
+  "en": "Which algorithm finds shortest paths from one vertex with non-negative edge weights?",
+  "zh": "边权非负时，哪种算法用于求单源最短路径？",
+  "options": [
+   "Dijkstra",
+   "Kruskal",
+   "Prim",
+   "First fit"
+  ],
+  "why": "Dijkstra算法反复永久标记距离当前最小的顶点并更新相邻距离。"
+ },
+ {
+  "id": "math-D1-03",
+  "unit": "math-D1",
+  "en": "In Kruskal’s algorithm, which edge is added next?",
+  "zh": "克鲁斯卡尔算法下一步加入哪条边？",
+  "options": [
+   "Lightest edge avoiding cycles",
+   "Heaviest available edge",
+   "Any edge making a cycle",
+   "An edge at a fixed root"
+  ],
+  "why": "按权值从小到大考察边，若连接后会形成回路就跳过。"
+ },
+ {
+  "id": "math-D1-04",
+  "unit": "math-D1",
+  "en": "A connected graph has exactly two odd vertices. What exists?",
+  "zh": "连通图恰有两个奇度顶点，存在什么？",
+  "options": [
+   "Open Euler trail",
+   "Euler circuit",
+   "No Euler trail",
+   "Exactly two edges"
+  ],
+  "why": "从一个奇度顶点出发，可经过每条边一次并在另一奇度顶点结束。"
+ },
+ {
+  "id": "math-D1-05",
+  "unit": "math-D1",
+  "en": "A project has paths of 11, 14 and 16 days. With unlimited resources, find minimum duration.",
+  "zh": "项目三条完整路径用时11、14、16天，资源不限时最短工期多久？",
+  "options": [
+   "16 days",
+   "11 days",
+   "14 days",
+   "41 days"
+  ],
+  "why": "所有前置任务必须完成，最长路径决定最短总工期。"
+ },
+ {
+  "id": "math-D1-06",
+  "unit": "math-D1",
+  "en": "An activity lasts 4 days, starts no earlier than day 3 and must finish by day 10. Find total float.",
+  "zh": "活动用4天，最早时刻3开始、最迟时刻10结束，总时差多少？",
+  "options": [
+   "3 days",
+   "7 days",
+   "6 days",
+   "1 day"
+  ],
+  "why": "总时差等于最迟结束时刻减最早开始时刻，再减活动时长。"
+ },
+ {
+  "id": "math-D1-07",
+  "unit": "math-D1",
+  "en": "Bins hold 10 units each. For items of total size 42, what is the volume lower bound?",
+  "zh": "每箱容量10，物品总体积42，按总体积计算的箱数下界是多少？",
+  "options": [
+   "5",
+   "4",
+   "6",
+   "42"
+  ],
+  "why": "总量除以容量得4.2，箱数要向上取整。实际可能需要更多箱。"
+ },
+ {
+  "id": "math-D1-08",
+  "unit": "math-D1",
+  "en": "Maximise 2x + 3y over a triangle with vertices (0,0), (4,0) and (0,3). Find the maximum.",
+  "zh": "在顶点为(0,0)、(4,0)、(0,3)的三角形上求2x+3y最大值。",
+  "options": [
+   "9",
+   "8",
+   "17",
+   "12"
+  ],
+  "why": "线性目标可在顶点取得最优值，三个顶点的值依次为0、8和9。"
+ },
+ {
+  "id": "physics-U1-01",
+  "unit": "physics-U1",
+  "en": "Which quantity is a vector?",
+  "zh": "哪个物理量是矢量？",
+  "options": [
+   "Displacement",
+   "Energy",
+   "Speed",
+   "Mass"
+  ],
+  "why": "位移需要大小和方向才能完整描述，速率只有大小。"
+ },
+ {
+  "id": "physics-U1-02",
+  "unit": "physics-U1",
+  "en": "Which quantity is the signed area under a velocity-time graph?",
+  "zh": "速度与时间图像下方的有向面积表示什么？",
+  "options": [
+   "Displacement",
+   "Acceleration",
+   "Force",
+   "Power"
+  ],
+  "why": "速度对时间的积分给出位移，时间轴下方的面积计负。"
+ },
+ {
+  "id": "physics-U1-03",
+  "unit": "physics-U1",
+  "en": "A 5 kg box accelerates at 2 m/s². Find the resultant force.",
+  "zh": "5千克箱子的加速度为2米每二次方秒，求合力。",
+  "options": [
+   "10 N",
+   "2.5 N",
+   "7 N",
+   "0.4 N"
+  ],
+  "why": "质量恒定时，合力等于质量乘加速度，即5乘2牛。"
+ },
+ {
+  "id": "physics-U1-04",
+  "unit": "physics-U1",
+  "en": "A stone doubles its speed at constant mass. How does kinetic energy change?",
+  "zh": "石块质量不变，速率加倍，动能如何变化？",
+  "options": [
+   "Multiplies by 4",
+   "Doubles",
+   "Halves",
+   "Stays constant"
+  ],
+  "why": "动能为质量乘速率平方的一半，速率加倍使动能成为四倍。"
+ },
+ {
+  "id": "physics-U1-05",
+  "unit": "physics-U1",
+  "en": "A wire of area 2 mm² carries tension 80 N. Find tensile stress.",
+  "zh": "截面积为2平方毫米的金属丝承受80牛拉力，应力是多少？",
+  "options": [
+   "40 MPa",
+   "160 MPa",
+   "40 Pa",
+   "0.04 MPa"
+  ],
+  "why": "2平方毫米等于2乘10的负6次方平方米。应力为力除以面积。"
+ },
+ {
+  "id": "physics-U1-06",
+  "unit": "physics-U1",
+  "en": "A 2 m wire extends by 1 mm. Find tensile strain.",
+  "zh": "长2米的金属丝伸长1毫米，拉伸应变是多少？",
+  "options": [
+   "0.0005",
+   "0.005",
+   "0.5",
+   "0.002"
+  ],
+  "why": "应变为伸长量除以原长，先将1毫米换成0.001米。"
+ },
+ {
+  "id": "physics-U1-07",
+  "unit": "physics-U1",
+  "en": "A spring of stiffness 200 N/m stretches elastically by 0.05 m within its linear range. Find stored energy.",
+  "zh": "劲度系数200牛每米的弹簧在线性范围拉长0.05米，储能多少？",
+  "options": [
+   "0.25 J",
+   "0.5 J",
+   "5 J",
+   "10 J"
+  ],
+  "why": "弹性势能等于劲度系数乘伸长量平方的一半。"
+ },
+ {
+  "id": "physics-U1-08",
+  "unit": "physics-U1",
+  "en": "A ball falls at terminal speed in oil. What equals its weight in magnitude?",
+  "zh": "小球在油中以终端速度下落，什么力的大小等于重力？",
+  "options": [
+   "Drag plus upthrust",
+   "Drag alone",
+   "Upthrust alone",
+   "Resultant force"
+  ],
+  "why": "终端速度时加速度为零，向上的黏滞阻力和浮力之和与重力平衡。"
+ },
+ {
+  "id": "physics-U2-01",
+  "unit": "physics-U2",
+  "en": "A wave has frequency 50 Hz and wavelength 0.8 m. Find its speed.",
+  "zh": "波的频率50赫兹，波长0.8米，波速多少？",
+  "options": [
+   "40 m/s",
+   "62.5 m/s",
+   "50.8 m/s",
+   "0.016 m/s"
+  ],
+  "why": "波速等于频率乘波长，每秒传播50个0.8米的波长。"
+ },
+ {
+  "id": "physics-U2-02",
+  "unit": "physics-U2",
+  "en": "Two points on a progressive wave are a quarter wavelength apart along its path. Find phase difference.",
+  "zh": "沿行波传播方向相距四分之一波长的两点相位差多少？",
+  "options": [
+   "π/2 rad",
+   "π rad",
+   "2π rad",
+   "π/4 rad"
+  ],
+  "why": "一个波长对应2π弧度，四分之一波长对应π/2。"
+ },
+ {
+  "id": "physics-U2-03",
+  "unit": "physics-U2",
+  "en": "What does polarisation of light demonstrate?",
+  "zh": "光的偏振说明什么？",
+  "options": [
+   "Light is transverse",
+   "Light is longitudinal",
+   "Light has no momentum",
+   "Light needs air"
+  ],
+  "why": "偏振限制横波的振动方向，纵波无法这样偏振。"
+ },
+ {
+  "id": "physics-U2-04",
+  "unit": "physics-U2",
+  "en": "A 1.2 m string fixed at both ends vibrates in its fundamental mode. Find wavelength.",
+  "zh": "两端固定的1.2米弦作基频振动，波长是多少？",
+  "options": [
+   "2.4 m",
+   "1.2 m",
+   "0.6 m",
+   "4.8 m"
+  ],
+  "why": "基频时两端是相邻波节，弦长等于半个波长。"
+ },
+ {
+  "id": "physics-U2-05",
+  "unit": "physics-U2",
+  "en": "A charge of 18 C flows in 6 s. Find mean current.",
+  "zh": "6秒内通过18库仑电荷，平均电流多少？",
+  "options": [
+   "3 A",
+   "108 A",
+   "0.33 A",
+   "12 A"
+  ],
+  "why": "平均电流为通过的电荷量除以用时。"
+ },
+ {
+  "id": "physics-U2-06",
+  "unit": "physics-U2",
+  "en": "A 12 V supply is across a 6 Ω resistor. Find power.",
+  "zh": "6欧电阻两端电压12伏，功率多少？",
+  "options": [
+   "24 W",
+   "2 W",
+   "72 W",
+   "12 W"
+  ],
+  "why": "电功率为电压平方除以电阻，即144除以6瓦。"
+ },
+ {
+  "id": "physics-U2-07",
+  "unit": "physics-U2",
+  "en": "Resistors of 3 Ω and 6 Ω are in parallel. Find total resistance.",
+  "zh": "3欧和6欧电阻并联，总电阻多少？",
+  "options": [
+   "2 Ω",
+   "9 Ω",
+   "4.5 Ω",
+   "18 Ω"
+  ],
+  "why": "并联电阻的倒数为各电阻倒数之和，即二分之一。"
+ },
+ {
+  "id": "physics-U2-08",
+  "unit": "physics-U2",
+  "en": "Light frequency doubles. What happens to energy per photon?",
+  "zh": "光的频率加倍，单个光子的能量怎样变化？",
+  "options": [
+   "Doubles",
+   "Halves",
+   "Quadruples",
+   "Stays constant"
+  ],
+  "why": "光子能量等于普朗克常量乘频率，两者成正比。"
+ },
+ {
+  "id": "physics-U3-01",
+  "unit": "physics-U3",
+  "en": "A 0.02 mm absolute uncertainty applies to a 2.50 mm diameter. Find percentage uncertainty.",
+  "zh": "直径2.50毫米，绝对不确定度0.02毫米，百分不确定度多少？",
+  "options": [
+   "0.8%",
+   "0.08%",
+   "8%",
+   "1.25%"
+  ],
+  "why": "绝对不确定度除以测量值再乘100%，即0.02除以2.50乘100%。"
+ },
+ {
+  "id": "physics-U3-02",
+  "unit": "physics-U3",
+  "en": "Radius has a 3% uncertainty. Estimate the uncertainty in circular area.",
+  "zh": "半径百分不确定度3%，圆面积的百分不确定度近似多少？",
+  "options": [
+   "6%",
+   "3%",
+   "9%",
+   "1.5%"
+  ],
+  "why": "面积与半径的平方成正比，小相对不确定度近似乘以指数2。"
+ },
+ {
+  "id": "physics-U3-03",
+  "unit": "physics-U3",
+  "en": "What does the gradient of force against extension give for a Hookean spring?",
+  "zh": "弹簧遵守胡克定律，力为纵轴、伸长量为横轴时斜率代表什么？",
+  "options": [
+   "Spring constant",
+   "Elastic energy",
+   "Original length",
+   "Elastic limit"
+  ],
+  "why": "在线性范围内F等于k乘x，力的变化除以伸长量变化为劲度系数。"
+ },
+ {
+  "id": "physics-U3-04",
+  "unit": "physics-U3",
+  "en": "A balance reads +0.03 g when empty. Correct a reading of 5.42 g.",
+  "zh": "空秤示数为正0.03克，读数5.42克应修正为多少？",
+  "options": [
+   "5.39 g",
+   "5.45 g",
+   "5.42 g",
+   "5.36 g"
+  ],
+  "why": "正零点误差使示数偏大，每次读数减0.03克即可修正。"
+ },
+ {
+  "id": "physics-U3-05",
+  "unit": "physics-U3",
+  "en": "Why time 20 oscillations instead of one?",
+  "zh": "为什么测20次振动用时而不只测一次？",
+  "options": [
+   "Lower relative timing uncertainty",
+   "Remove all systematic errors",
+   "Increase the true period",
+   "Reduce amplitude to zero"
+  ],
+  "why": "总时间变长而起停反应误差相近，故计时相对不确定度变小。"
+ },
+ {
+  "id": "physics-U3-06",
+  "unit": "physics-U3",
+  "en": "Which arrangement measures current and potential difference for a resistor correctly?",
+  "zh": "怎样连接电表才能正确测电阻中的电流及两端电压？",
+  "options": [
+   "Ammeter series, voltmeter parallel",
+   "Both in series",
+   "Both in parallel",
+   "Ammeter parallel, voltmeter series"
+  ],
+  "why": "电流表串联使待测电流流经它，电压表并联比较电阻两端电势。"
+ },
+ {
+  "id": "physics-U3-07",
+  "unit": "physics-U3",
+  "en": "Why read a ruler with the line of sight normal to its scale?",
+  "zh": "读刻度尺时为什么视线要垂直于刻度面？",
+  "options": [
+   "Reduce parallax",
+   "Increase resolution",
+   "Remove zero error",
+   "Stop thermal expansion"
+  ],
+  "why": "斜视会使物体边缘与刻度相对错位，垂直观察可减小视差。"
+ },
+ {
+  "id": "physics-U3-08",
+  "unit": "physics-U3",
+  "en": "Repeated times are 1.8, 2.0 and 2.2 s. Estimate uncertainty using half the range.",
+  "zh": "重复计时1.8、2.0、2.2秒，按极差的一半估算不确定度。",
+  "options": [
+   "0.2 s",
+   "0.4 s",
+   "0.1 s",
+   "2.0 s"
+  ],
+  "why": "最大值减最小值得0.4秒，取其一半得到0.2秒。"
+ },
+ {
+  "id": "physics-U4-01",
+  "unit": "physics-U4",
+  "en": "A 2 kg trolley at 6 m/s sticks to a 1 kg trolley at rest. No external impulse. Find final speed.",
+  "zh": "2千克小车以6米每秒与静止的1千克小车粘合，外冲量为零，末速率多少？",
+  "options": [
+   "4 m/s",
+   "3 m/s",
+   "6 m/s",
+   "12 m/s"
+  ],
+  "why": "总动量为12千克米每秒，粘合后总质量3千克，故共同速度为4米每秒。"
+ },
+ {
+  "id": "physics-U4-02",
+  "unit": "physics-U4",
+  "en": "An object moves at 6 m/s in a circle of radius 3 m. Find centripetal acceleration.",
+  "zh": "物体以6米每秒在半径3米的圆上运动，向心加速度多大？",
+  "options": [
+   "12 m/s²",
+   "2 m/s²",
+   "18 m/s²",
+   "3 m/s²"
+  ],
+  "why": "向心加速度为速率平方除以半径，即36除以3。"
+ },
+ {
+  "id": "physics-U4-03",
+  "unit": "physics-U4",
+  "en": "An electric field has strength 500 N/C. Find the force magnitude on 4 µC.",
+  "zh": "电场强度500牛每库，4微库电荷受力多大？",
+  "options": [
+   "2 mN",
+   "2 N",
+   "125 N",
+   "20 mN"
+  ],
+  "why": "电场力大小为场强乘电荷量绝对值，得到0.002牛。"
+ },
+ {
+  "id": "physics-U4-04",
+  "unit": "physics-U4",
+  "en": "Find energy stored in a 4 µF capacitor charged to 10 V.",
+  "zh": "4微法电容器充电至10伏，储能多少？",
+  "options": [
+   "200 µJ",
+   "400 µJ",
+   "40 µJ",
+   "20 µJ"
+  ],
+  "why": "电容器储能为电容乘电压平方的一半。"
+ },
+ {
+  "id": "physics-U4-05",
+  "unit": "physics-U4",
+  "en": "A 2 kΩ resistor and 50 µF capacitor form an RC circuit. Find its time constant.",
+  "zh": "2千欧电阻与50微法电容组成RC电路，时间常数是多少？",
+  "options": [
+   "0.1 s",
+   "100 s",
+   "0.01 s",
+   "10 s"
+  ],
+  "why": "时间常数为电阻乘电容，2000乘0.00005得0.1秒。"
+ },
+ {
+  "id": "physics-U4-06",
+  "unit": "physics-U4",
+  "en": "Which motion gives zero magnetic force on a moving proton in a uniform magnetic field?",
+  "zh": "质子在匀强磁场中沿哪个方向运动时磁力为零？",
+  "options": [
+   "Parallel to the field",
+   "At 90° to the field",
+   "At 45° to the field",
+   "At 30° to the field"
+  ],
+  "why": "磁力大小含速度与磁场夹角的正弦，平行时正弦为零。"
+ },
+ {
+  "id": "physics-U4-07",
+  "unit": "physics-U4",
+  "en": "Flux linkage changes by 0.24 Wb in 0.08 s. Find mean induced emf magnitude.",
+  "zh": "磁通匝链数在0.08秒内变化0.24韦伯，平均感应电动势大小为多少？",
+  "options": [
+   "3 V",
+   "0.0192 V",
+   "0.33 V",
+   "30 V"
+  ],
+  "why": "法拉第定律给出电动势大小为磁通匝链数变化量除以对应时间。"
+ },
+ {
+  "id": "physics-U4-08",
+  "unit": "physics-U4",
+  "en": "Which quarks make up a proton?",
+  "zh": "质子的夸克组成是什么？",
+  "options": [
+   "uud",
+   "udd",
+   "uuu",
+   "ddd"
+  ],
+  "why": "两个上夸克与一个下夸克的电荷相加为一个正元电荷。"
+ },
+ {
+  "id": "physics-U5-01",
+  "unit": "physics-U5",
+  "en": "Heat 0.5 kg of water by 10 K with c = 4200 J/(kg K). Find energy supplied without losses.",
+  "zh": "0.5千克水升温10开尔文，比热容4200焦每千克每开尔文，无损耗需多少热量？",
+  "options": [
+   "21 kJ",
+   "42 kJ",
+   "2.1 kJ",
+   "84 kJ"
+  ],
+  "why": "热量等于质量、比热容与温差的乘积，得到21000焦。"
+ },
+ {
+  "id": "physics-U5-02",
+  "unit": "physics-U5",
+  "en": "An ideal gas at fixed volume and amount warms from 300 K to 450 K. Find final/initial pressure.",
+  "zh": "定量理想气体体积不变，从300开尔文升至450开尔文，末压与初压之比是多少？",
+  "options": [
+   "1.5",
+   "0.67",
+   "2.25",
+   "1.15"
+  ],
+  "why": "定容时压强与热力学温度成正比，比例为450除以300。"
+ },
+ {
+  "id": "physics-U5-03",
+  "unit": "physics-U5",
+  "en": "An isotope has half-life 6 h. What fraction remains after 18 h?",
+  "zh": "某核素半衰期6小时，18小时后剩下初始核数的几分之几？",
+  "options": [
+   "1/8",
+   "1/6",
+   "1/3",
+   "1/4"
+  ],
+  "why": "18小时包含3个半衰期，未衰变核数变为原来的二分之一的三次方。"
+ },
+ {
+  "id": "physics-U5-04",
+  "unit": "physics-U5",
+  "en": "Which radiation is a helium nucleus?",
+  "zh": "哪种辐射粒子是氦原子核？",
+  "options": [
+   "Alpha",
+   "Beta minus",
+   "Gamma",
+   "Beta plus"
+  ],
+  "why": "α粒子含两个质子和两个中子，是氦4原子核。"
+ },
+ {
+  "id": "physics-U5-05",
+  "unit": "physics-U5",
+  "en": "Which relation defines simple harmonic motion about x = 0?",
+  "zh": "哪项关系定义了平衡点为 x = 0 的简谐运动？",
+  "options": [
+   "a = −ω²x",
+   "a = ω²x",
+   "v = −ω²x",
+   "a = constant"
+  ],
+  "why": "加速度与位移成正比且方向相反，始终指向平衡位置。"
+ },
+ {
+  "id": "physics-U5-06",
+  "unit": "physics-U5",
+  "en": "Distance from a point mass doubles. What happens to gravitational field strength?",
+  "zh": "到质点的距离加倍，引力场强大小如何变化？",
+  "options": [
+   "Falls to one quarter",
+   "Halves",
+   "Doubles",
+   "Quadruples"
+  ],
+  "why": "点质量的引力场强与距离平方成反比。"
+ },
+ {
+  "id": "physics-U5-07",
+  "unit": "physics-U5",
+  "en": "A star’s observed peak wavelength halves. By Wien’s law, what happens to its temperature, ignoring redshift?",
+  "zh": "忽略红移，恒星峰值波长减半，据维恩定律其温度怎样变化？",
+  "options": [
+   "Doubles",
+   "Halves",
+   "Quadruples",
+   "Stays constant"
+  ],
+  "why": "峰值波长与绝对温度的乘积为常量，峰值波长减半则温度加倍。"
+ },
+ {
+  "id": "physics-U5-08",
+  "unit": "physics-U5",
+  "en": "A galaxy’s line shifts from 500 nm to 510 nm. Find redshift z.",
+  "zh": "星系谱线从静止波长500纳米移至510纳米，红移量z是多少？",
+  "options": [
+   "0.020",
+   "0.98",
+   "1.02",
+   "0.20"
+  ],
+  "why": "红移量为波长增加量除以静止波长，10除以500等于0.02。"
+ },
+ {
+  "id": "physics-U6-01",
+  "unit": "physics-U6",
+  "en": "A graph of ln V against t is plotted for a discharging capacitor. What is its gradient?",
+  "zh": "电容放电时，以ln V为纵轴、t为横轴，斜率是什么？",
+  "options": [
+   "−1/(RC)",
+   "−RC",
+   "1/(RC)",
+   "ln V₀"
+  ],
+  "why": "将指数衰减式取自然对数，得到ln V等于ln V₀减t除以RC。"
+ },
+ {
+  "id": "physics-U6-02",
+  "unit": "physics-U6",
+  "en": "A pendulum follows T = 2π√(L/g). Which plot has gradient 4π²/g?",
+  "zh": "单摆满足 T = 2π√(L/g)，哪张图的斜率为4π²/g？",
+  "options": [
+   "T² against L",
+   "T against L",
+   "L against T²",
+   "T against L²"
+  ],
+  "why": "周期公式两边平方得T²=(4π²/g)L，故纵轴为周期平方。"
+ },
+ {
+  "id": "physics-U6-03",
+  "unit": "physics-U6",
+  "en": "Counts with a source are 420 in 60 s. Background is 1.5 counts/s. Find net rate.",
+  "zh": "带源60秒计数420次，本底每秒1.5次，净计数率为多少？",
+  "options": [
+   "5.5 counts/s",
+   "7 counts/s",
+   "8.5 counts/s",
+   "6.5 counts/s"
+  ],
+  "why": "总计数率为每秒7次，扣除本底得到每秒5.5次。"
+ },
+ {
+  "id": "physics-U6-04",
+  "unit": "physics-U6",
+  "en": "The uncertainty in N counts is √N. Find percentage uncertainty for 400 counts.",
+  "zh": "计数N的不确定度为根号N，计数400次的百分不确定度为多少？",
+  "options": [
+   "5%",
+   "20%",
+   "2%",
+   "0.25%"
+  ],
+  "why": "绝对不确定度为20次，除以400再乘100%得到5%。"
+ },
+ {
+  "id": "physics-U6-05",
+  "unit": "physics-U6",
+  "en": "A quantity obeys y = kxⁿ. On a log y against log x plot, what gives n?",
+  "zh": "已知 y = kxⁿ，在log y对log x图上，什么量给出n？",
+  "options": [
+   "Gradient",
+   "Vertical intercept",
+   "Horizontal intercept",
+   "Area underneath"
+  ],
+  "why": "两边取相同底数的对数，得到log y等于log k加n乘log x。"
+ },
+ {
+  "id": "physics-U6-06",
+  "unit": "physics-U6",
+  "en": "A sensor samples every 2 ms. Find sampling frequency.",
+  "zh": "传感器每2毫秒采样一次，采样频率是多少？",
+  "options": [
+   "500 Hz",
+   "2 Hz",
+   "50 Hz",
+   "2000 Hz"
+  ],
+  "why": "采样频率等于时间间隔的倒数，1除以0.002为500赫兹。"
+ },
+ {
+  "id": "physics-U6-07",
+  "unit": "physics-U6",
+  "en": "A best-fit gradient is 5.0 and the steepest allowed is 5.4. Use these to estimate percentage uncertainty.",
+  "zh": "最佳斜率5.0，最大可接受斜率5.4，按这两值估算斜率百分不确定度。",
+  "options": [
+   "8%",
+   "4%",
+   "0.4%",
+   "10%"
+  ],
+  "why": "可接受极端值与最佳值相差0.4，除以最佳值5.0再乘100%。"
+ },
+ {
+  "id": "physics-U6-08",
+  "unit": "physics-U6",
+  "en": "In a specific heat experiment, heat loss is ignored and all electrical energy is assigned to the block. What bias results?",
+  "zh": "测比热容时忽略散热，把全部电能当作金属块吸热，会造成什么偏差？",
+  "options": [
+   "Calculated c is too high",
+   "Calculated c is too low",
+   "No bias",
+   "Mass becomes too large"
+  ],
+  "why": "实际被金属块吸收的热量小于输入电能。用偏大的能量除以质量和温升会高估比热容。"
+ },
+ {
+  "id": "chem-U1-01",
+  "unit": "chem-U1",
+  "en": "How many neutrons are in chlorine-37 if the atomic number is 17?",
+  "zh": "氯的原子序数为17，氯37含多少中子？",
+  "options": [
+   "20",
+   "17",
+   "37",
+   "54"
+  ],
+  "why": "质量数为质子数与中子数之和，37减17为20。"
+ },
+ {
+  "id": "chem-U1-02",
+  "unit": "chem-U1",
+  "en": "How many moles are in 11 g of CO₂ with molar mass 44 g/mol?",
+  "zh": "二氧化碳摩尔质量44克每摩尔，11克含多少摩尔？",
+  "options": [
+   "0.25 mol",
+   "4 mol",
+   "0.5 mol",
+   "2 mol"
+  ],
+  "why": "物质的量等于质量除以摩尔质量，即11除以44。"
+ },
+ {
+  "id": "chem-U1-03",
+  "unit": "chem-U1",
+  "en": "What is the empirical formula of C₆H₁₂O₆?",
+  "zh": "C₆H₁₂O₆的最简式是什么？",
+  "options": [
+   "CH₂O",
+   "C₂H₄O₂",
+   "C₆H₁₂O₆",
+   "CHO"
+  ],
+  "why": "把各元素原子数同时除以最大公因数6，比例为1比2比1。"
+ },
+ {
+  "id": "chem-U1-04",
+  "unit": "chem-U1",
+  "en": "Which ion has the same number of electrons as neon (Z = 10)?",
+  "zh": "哪个离子和氖原子（原子序数10）电子数相同？",
+  "options": [
+   "Mg²⁺",
+   "K⁺",
+   "Cl⁻",
+   "Li⁺"
+  ],
+  "why": "镁的原子序数为12，失去两个电子后有10个电子。"
+ },
+ {
+  "id": "chem-U1-05",
+  "unit": "chem-U1",
+  "en": "What is the shape of a methane molecule?",
+  "zh": "甲烷分子的空间构型是什么？",
+  "options": [
+   "Tetrahedral",
+   "Square planar",
+   "Trigonal pyramidal",
+   "Bent"
+  ],
+  "why": "中心碳原子周围四对成键电子等效，呈正四面体排列。"
+ },
+ {
+  "id": "chem-U1-06",
+  "unit": "chem-U1",
+  "en": "Why does molten sodium chloride conduct electricity?",
+  "zh": "熔融氯化钠为何能导电？",
+  "options": [
+   "Ions are mobile",
+   "Electrons leave nuclei",
+   "Molecules dissociate into atoms",
+   "Protons move between atoms"
+  ],
+  "why": "熔化后离子脱离固定晶格，可在电场作用下定向移动。"
+ },
+ {
+  "id": "chem-U1-07",
+  "unit": "chem-U1",
+  "en": "Which compound shows E/Z isomerism?",
+  "zh": "哪种化合物存在E/Z异构？",
+  "options": [
+   "But-2-ene",
+   "But-1-ene",
+   "Ethene",
+   "2-Methylpropene"
+  ],
+  "why": "双键两端的每个碳上都必须各连两个不同的基团，2-丁烯符合条件。"
+ },
+ {
+  "id": "chem-U1-08",
+  "unit": "chem-U1",
+  "en": "Which reaction type describes adding bromine to ethene?",
+  "zh": "溴与乙烯的加成属于哪类反应？",
+  "options": [
+   "Electrophilic addition",
+   "Nucleophilic substitution",
+   "Free radical substitution",
+   "Elimination"
+  ],
+  "why": "双键的π电子云使溴分子极化并吸引亲电端，随后发生加成。"
+ },
+ {
+  "id": "chem-U2-01",
+  "unit": "chem-U2",
+  "en": "A reaction releases 85 kJ per mole. What is its molar enthalpy change?",
+  "zh": "反应每摩尔放热85千焦，摩尔焓变是多少？",
+  "options": [
+   "−85 kJ/mol",
+   "+85 kJ/mol",
+   "0 kJ/mol",
+   "−170 kJ/mol"
+  ],
+  "why": "放热时反应体系焓降低，焓变取负值。"
+ },
+ {
+  "id": "chem-U2-02",
+  "unit": "chem-U2",
+  "en": "Breaking bonds requires 420 kJ and bond formation releases 510 kJ. Estimate ΔH.",
+  "zh": "断键吸热420千焦，成键放热510千焦，估算焓变。",
+  "options": [
+   "−90 kJ",
+   "+90 kJ",
+   "+930 kJ",
+   "−930 kJ"
+  ],
+  "why": "反应焓变近似为断键吸收的能量减去成键释放的能量。"
+ },
+ {
+  "id": "chem-U2-03",
+  "unit": "chem-U2",
+  "en": "Which intermolecular force explains the unusually high boiling point of water?",
+  "zh": "哪种分子间作用力解释了水异常高的沸点？",
+  "options": [
+   "Hydrogen bonding",
+   "Ionic bonding",
+   "Metallic bonding",
+   "Covalent network"
+  ],
+  "why": "水分子之间形成氢键，分离这些分子需要较多能量。"
+ },
+ {
+  "id": "chem-U2-04",
+  "unit": "chem-U2",
+  "en": "Which halogen is the strongest oxidising agent listed?",
+  "zh": "下列卤素单质中氧化性最强的是？",
+  "options": [
+   "Cl₂",
+   "Br₂",
+   "I₂",
+   "At₂"
+  ],
+  "why": "沿第17族向下，原子半径和屏蔽作用增大，卤素得电子能力总体减弱。"
+ },
+ {
+  "id": "chem-U2-05",
+  "unit": "chem-U2",
+  "en": "What is the oxidation number of sulfur in SO₄²⁻?",
+  "zh": "硫酸根中硫的氧化数是多少？",
+  "options": [
+   "+6",
+   "+4",
+   "−2",
+   "+8"
+  ],
+  "why": "四个氧的氧化数之和为负8，硫与氧的总和应为负2。"
+ },
+ {
+  "id": "chem-U2-06",
+  "unit": "chem-U2",
+  "en": "Which compound is a secondary alcohol?",
+  "zh": "哪一种是仲醇？",
+  "options": [
+   "Propan-2-ol",
+   "Propan-1-ol",
+   "Methanol",
+   "2-Methylpropan-2-ol"
+  ],
+  "why": "2-丙醇中连接羟基的碳还连着两个碳原子和一个氢原子。"
+ },
+ {
+  "id": "chem-U2-07",
+  "unit": "chem-U2",
+  "en": "What does a catalyst change at fixed temperature?",
+  "zh": "温度恒定时催化剂改变什么？",
+  "options": [
+   "Effective activation energy",
+   "Overall enthalpy change",
+   "Equilibrium constant",
+   "Equilibrium composition"
+  ],
+  "why": "催化剂提供活化能较低的反应途径，同时加快正逆反应。"
+ },
+ {
+  "id": "chem-U2-08",
+  "unit": "chem-U2",
+  "en": "For N₂ + 3H₂ ⇌ 2NH₃, which change favours ammonia at fixed temperature?",
+  "zh": "N₂ + 3H₂ ⇌ 2NH₃，温度恒定时哪个变化有利于生成氨？",
+  "options": [
+   "Decrease container volume",
+   "Increase container volume",
+   "Add a catalyst",
+   "Remove some hydrogen"
+  ],
+  "why": "减小容积提高压强，平衡向气体总物质的量较少的一侧移动。"
+ },
+ {
+  "id": "chem-U3-01",
+  "unit": "chem-U3",
+  "en": "A burette starts at 1.20 cm³ and ends at 24.65 cm³. Find the titre.",
+  "zh": "滴定管初读数1.20毫升，末读数24.65毫升，滴定体积多少？",
+  "options": [
+   "23.45 cm³",
+   "25.85 cm³",
+   "24.65 cm³",
+   "23.55 cm³"
+  ],
+  "why": "滴定管刻度自上向下增大，流出体积等于末读数减初读数。"
+ },
+ {
+  "id": "chem-U3-02",
+  "unit": "chem-U3",
+  "en": "Each of two burette readings has uncertainty ±0.05 cm³. Find maximum absolute uncertainty in the titre.",
+  "zh": "滴定管两次读数各有正负0.05毫升不确定度，滴定体积的最大绝对不确定度是多少？",
+  "options": [
+   "±0.10 cm³",
+   "±0.05 cm³",
+   "±0.025 cm³",
+   "±0.0025 cm³"
+  ],
+  "why": "两个读数相减时，最大绝对不确定度为两次绝对不确定度之和。"
+ },
+ {
+  "id": "chem-U3-03",
+  "unit": "chem-U3",
+  "en": "A solution contains 0.020 mol in 250 cm³. Find concentration in mol/dm³.",
+  "zh": "250毫升溶液含溶质0.020摩尔，求摩尔每立方分米表示的浓度。",
+  "options": [
+   "0.080",
+   "0.0050",
+   "0.80",
+   "0.000080"
+  ],
+  "why": "250毫升等于0.250立方分米，物质的量除以体积得0.080。"
+ },
+ {
+  "id": "chem-U3-04",
+  "unit": "chem-U3",
+  "en": "A salt gives a lilac flame. Which cation is indicated?",
+  "zh": "一种盐的焰色为淡紫色，提示含哪种阳离子？",
+  "options": [
+   "K⁺",
+   "Na⁺",
+   "Ca²⁺",
+   "Cu²⁺"
+  ],
+  "why": "钾离子的特征焰色为淡紫色，钠为黄色，钙为砖红色。"
+ },
+ {
+  "id": "chem-U3-05",
+  "unit": "chem-U3",
+  "en": "Which silver halide is a cream precipitate?",
+  "zh": "哪种卤化银是奶油色沉淀？",
+  "options": [
+   "AgBr",
+   "AgCl",
+   "AgI",
+   "AgF"
+  ],
+  "why": "溴化银呈奶油色，氯化银白色，碘化银黄色，氟化银易溶。"
+ },
+ {
+  "id": "chem-U3-06",
+  "unit": "chem-U3",
+  "en": "Which apparatus makes a solution up to an accurate fixed final volume?",
+  "zh": "配制溶液时，哪种仪器用于准确定容？",
+  "options": [
+   "Volumetric flask",
+   "Conical flask",
+   "Beaker",
+   "Test tube"
+  ],
+  "why": "容量瓶按标线校准，适合配制准确固定体积的溶液。"
+ },
+ {
+  "id": "chem-U3-07",
+  "unit": "chem-U3",
+  "en": "A product mass is 6.4 g and theoretical yield 8.0 g. Find percentage yield.",
+  "zh": "实际产物6.4克，理论产量8.0克，百分产率是多少？",
+  "options": [
+   "80%",
+   "125%",
+   "20%",
+   "64%"
+  ],
+  "why": "实际产量除以理论产量，再乘100%，得80%。"
+ },
+ {
+  "id": "chem-U3-08",
+  "unit": "chem-U3",
+  "en": "A thermometer reads 19.5 °C initially and 26.0 °C finally. Find temperature rise in kelvin.",
+  "zh": "温度计初读数19.5摄氏度，末读数26.0摄氏度，温升为多少开尔文？",
+  "options": [
+   "6.5 K",
+   "−6.5 K",
+   "45.5 K",
+   "279.65 K"
+  ],
+  "why": "摄氏温差与开尔文温差数值相等，26.0减19.5为6.5。"
+ },
+ {
+  "id": "chem-U4-01",
+  "unit": "chem-U4",
+  "en": "Rate = k[A]²[B]. What is the overall order?",
+  "zh": "速率方程为 k[A]²[B]，总反应级数是多少？",
+  "options": [
+   "3",
+   "1",
+   "2",
+   "4"
+  ],
+  "why": "速率方程中各反应物浓度的指数相加，2加1得3。"
+ },
+ {
+  "id": "chem-U4-02",
+  "unit": "chem-U4",
+  "en": "Doubling [A] alone quadruples the initial rate. What is the order in A?",
+  "zh": "仅将A浓度加倍，初速率变为四倍，对A的级数是多少？",
+  "options": [
+   "2",
+   "0",
+   "1",
+   "4"
+  ],
+  "why": "若级数为n，则2的n次方等于4，故n等于2。"
+ },
+ {
+  "id": "chem-U4-03",
+  "unit": "chem-U4",
+  "en": "What is the unit of k for rate = k[A] with rate in mol dm⁻³ s⁻¹?",
+  "zh": "速率为 k[A]，速率单位为摩尔每立方分米每秒，k的单位是什么？",
+  "options": [
+   "s⁻¹",
+   "mol dm⁻³",
+   "dm³ mol⁻¹ s⁻¹",
+   "s"
+  ],
+  "why": "速率除以浓度后浓度单位约去，只余每秒。"
+ },
+ {
+  "id": "chem-U4-04",
+  "unit": "chem-U4",
+  "en": "Which change increases the entropy of a pure substance?",
+  "zh": "哪种变化使纯物质的熵增加？",
+  "options": [
+   "Melting",
+   "Freezing",
+   "Condensation",
+   "Gas to solid"
+  ],
+  "why": "固体熔为液体后粒子可采取的排列和运动状态增多，熵增加。"
+ },
+ {
+  "id": "chem-U4-05",
+  "unit": "chem-U4",
+  "en": "At 298 K, [H⁺] = 1.0 × 10⁻³ mol/dm³. Find pH.",
+  "zh": "298开尔文时氢离子浓度为1.0 × 10⁻³ mol/dm³，求pH。",
+  "options": [
+   "3",
+   "−3",
+   "11",
+   "0.003"
+  ],
+  "why": "pH为氢离子浓度数值的常用对数取负，得到3。"
+ },
+ {
+  "id": "chem-U4-06",
+  "unit": "chem-U4",
+  "en": "Which pair forms an acidic buffer in comparable amounts?",
+  "zh": "下列哪一对物质以相近物质的量混合形成酸性缓冲液？",
+  "options": [
+   "CH₃COOH and CH₃COONa",
+   "HCl and NaCl",
+   "NaOH and NaCl",
+   "HNO₃ and KNO₃"
+  ],
+  "why": "弱酸及其共轭碱能分别消耗少量加入的碱和酸，抵抗pH变化。"
+ },
+ {
+  "id": "chem-U4-07",
+  "unit": "chem-U4",
+  "en": "For H₂ + I₂ ⇌ 2HI in the gas phase, write Kc.",
+  "zh": "对于气相反应 H₂ + I₂ ⇌ 2HI，Kc怎样表示？",
+  "options": [
+   "[HI]²/([H₂][I₂])",
+   "[HI]/([H₂][I₂])",
+   "[H₂][I₂]/[HI]²",
+   "[HI]²/[H₂]"
+  ],
+  "why": "平衡常数以生成物平衡浓度幂的乘积除以反应物的，指数为化学计量数。"
+ },
+ {
+  "id": "chem-U4-08",
+  "unit": "chem-U4",
+  "en": "Which carbon atom can be a chiral centre in a simple organic molecule?",
+  "zh": "简单有机分子中的哪种碳原子可以成为手性中心？",
+  "options": [
+   "Four different groups attached",
+   "Two identical groups attached",
+   "A carbonyl carbon",
+   "A carbon in a triple bond"
+  ],
+  "why": "四面体碳连接四种不同基团时，镜像通常不能与原结构重合。"
+ },
+ {
+  "id": "chem-U5-01",
+  "unit": "chem-U5",
+  "en": "Two standard reduction potentials are +0.80 V and +0.34 V. Find the positive standard cell emf.",
+  "zh": "两个标准还原电势为正0.80伏和正0.34伏，求正的标准电池电动势。",
+  "options": [
+   "0.46 V",
+   "1.14 V",
+   "−0.46 V",
+   "0.23 V"
+  ],
+  "why": "用阴极较正的还原电势减去阳极的还原电势。"
+ },
+ {
+  "id": "chem-U5-02",
+  "unit": "chem-U5",
+  "en": "In a galvanic cell, where does oxidation occur?",
+  "zh": "原电池中氧化反应发生在哪里？",
+  "options": [
+   "Anode",
+   "Cathode",
+   "Salt bridge",
+   "Voltmeter"
+  ],
+  "why": "阳极发生失电子的氧化反应，原电池中阳极为负极。"
+ },
+ {
+  "id": "chem-U5-03",
+  "unit": "chem-U5",
+  "en": "What is the oxidation state of Fe in [Fe(CN)₆]⁴⁻?",
+  "zh": "配离子[Fe(CN)₆]⁴⁻中铁的氧化数是多少？",
+  "options": [
+   "+2",
+   "+3",
+   "+4",
+   "+6"
+  ],
+  "why": "六个氰根共带六个负电荷，总电荷为负4，铁应为正2价。"
+ },
+ {
+  "id": "chem-U5-04",
+  "unit": "chem-U5",
+  "en": "What is the coordination number of cobalt in [Co(NH₃)₆]³⁺?",
+  "zh": "配离子[Co(NH₃)₆]³⁺中钴的配位数是多少？",
+  "options": [
+   "6",
+   "3",
+   "9",
+   "18"
+  ],
+  "why": "六个单齿氨配体各用一个氮原子与中心金属形成配位键。"
+ },
+ {
+  "id": "chem-U5-05",
+  "unit": "chem-U5",
+  "en": "Why are many transition-metal complexes coloured?",
+  "zh": "许多过渡金属配合物为何有颜色？",
+  "options": [
+   "Visible light promotes d electrons",
+   "All electrons are paired",
+   "Nuclei emit visible light",
+   "All wavelengths pass equally"
+  ],
+  "why": "配体使d轨道能级分裂，电子跃迁吸收特定波长可见光。"
+ },
+ {
+  "id": "chem-U5-06",
+  "unit": "chem-U5",
+  "en": "Which reaction type is typical for benzene with an electrophile?",
+  "zh": "苯与亲电试剂的典型反应类型是什么？",
+  "options": [
+   "Electrophilic substitution",
+   "Nucleophilic addition",
+   "Elimination",
+   "Addition polymerisation"
+  ],
+  "why": "苯环取代后可恢复离域π电子体系，因而通常倾向于取代。"
+ },
+ {
+  "id": "chem-U5-07",
+  "unit": "chem-U5",
+  "en": "Why can a simple amine act as a base?",
+  "zh": "简单胺为什么能作碱？",
+  "options": [
+   "Nitrogen can accept H⁺",
+   "Carbon releases electrons freely",
+   "Nitrogen always carries charge",
+   "It contains an O–H bond"
+  ],
+  "why": "氮原子带有孤电子对，能与质子形成配位键。"
+ },
+ {
+  "id": "chem-U5-08",
+  "unit": "chem-U5",
+  "en": "Which linkage forms when a diamine reacts with a dicarboxylic acid to form a polymer?",
+  "zh": "二胺与二羧酸缩聚形成哪种连接基团？",
+  "options": [
+   "–CONH–",
+   "–COO–",
+   "–O–",
+   "–C=C–"
+  ],
+  "why": "羧基与氨基缩合形成酰胺键，相应聚合物为聚酰胺。"
+ },
+ {
+  "id": "chem-U6-01",
+  "unit": "chem-U6",
+  "en": "Three titres are 22.40, 22.45 and 23.20 cm³. Find the mean of the closest pair before rounding.",
+  "zh": "三次滴定为22.40、22.45和23.20毫升，最接近两次的未舍入均值是多少？",
+  "options": [
+   "22.425 cm³",
+   "22.825 cm³",
+   "22.683 cm³",
+   "22.800 cm³"
+  ],
+  "why": "最接近的两次相差0.05毫升，取22.40与22.45的平均值。"
+ },
+ {
+  "id": "chem-U6-02",
+  "unit": "chem-U6",
+  "en": "Why extrapolate a cooling line back to the mixing time in calorimetry?",
+  "zh": "量热时为什么将冷却曲线外推至混合时刻？",
+  "options": [
+   "Estimate heat loss correction",
+   "Find the reactant mass",
+   "Increase reaction yield",
+   "Change heat capacity"
+  ],
+  "why": "外推能估算若没有向环境散热时应达到的温度。"
+ },
+ {
+  "id": "chem-U6-03",
+  "unit": "chem-U6",
+  "en": "A chromatogram has Rf = 0.70 with solvent front 80 mm from origin. Find the spot distance.",
+  "zh": "色谱中Rf为0.70，溶剂前沿距起点80毫米，斑点移动多远？",
+  "options": [
+   "56 mm",
+   "114 mm",
+   "70 mm",
+   "24 mm"
+  ],
+  "why": "斑点移动距离为Rf乘溶剂前沿移动距离，即0.70乘80。"
+ },
+ {
+  "id": "chem-U6-04",
+  "unit": "chem-U6",
+  "en": "A pure reference melts at 120 °C. Which range suggests the purest matching sample?",
+  "zh": "纯品参考熔点120摄氏度，哪个区间最符合高纯度同种样品？",
+  "options": [
+   "119.8–120.2 °C",
+   "105–116 °C",
+   "111–120 °C",
+   "115–118 °C"
+  ],
+  "why": "较纯固体通常熔程窄且接近文献熔点，杂质往往降低并拓宽熔程。"
+ },
+ {
+  "id": "chem-U6-05",
+  "unit": "chem-U6",
+  "en": "A calibration line is A = 0.20c with c in mmol/L. Find c if A = 0.60.",
+  "zh": "校准直线 A = 0.20c，c单位为毫摩尔每升，A为0.60时c是多少？",
+  "options": [
+   "3 mmol/L",
+   "0.12 mmol/L",
+   "0.33 mmol/L",
+   "1.2 mmol/L"
+  ],
+  "why": "将吸光度0.60除以校准线斜率0.20得到3。"
+ },
+ {
+  "id": "chem-U6-06",
+  "unit": "chem-U6",
+  "en": "What can be calculated from the gradient of ln k against 1/T in an Arrhenius plot?",
+  "zh": "按阿伦尼乌斯方程作ln k对1/T的图，能从斜率求出什么？",
+  "options": [
+   "Activation energy",
+   "Initial concentration",
+   "Product mass",
+   "Equilibrium yield"
+  ],
+  "why": "阿伦尼乌斯直线的斜率为负活化能除以气体常量。"
+ },
+ {
+  "id": "chem-U6-07",
+  "unit": "chem-U6",
+  "en": "Which reading is needed to find the initial rate from a concentration-time curve for a product?",
+  "zh": "根据生成物浓度随时间的曲线，怎样求初速率？",
+  "options": [
+   "Tangent gradient at t = 0",
+   "Area under the curve",
+   "Final concentration only",
+   "Time to completion only"
+  ],
+  "why": "瞬时速率是曲线切线斜率，初速率应在反应开始时取值。"
+ },
+ {
+  "id": "chem-U6-08",
+  "unit": "chem-U6",
+  "en": "A sample of mass 2.00 g contains 1.70 g of the desired compound. Find percentage purity.",
+  "zh": "2.00克样品中目标物质为1.70克，百分纯度是多少？",
+  "options": [
+   "85%",
+   "15%",
+   "117.6%",
+   "58.8%"
+  ],
+  "why": "目标物质量除以样品总质量再乘100%，即1.70除以2.00乘100%。"
+ },
+ {
+  "id": "bio-U1-01",
+  "unit": "bio-U1",
+  "en": "What links two glucose units in maltose?",
+  "zh": "麦芽糖中两个葡萄糖由什么键相连？",
+  "options": [
+   "Glycosidic bond",
+   "Ester bond",
+   "Peptide bond",
+   "Phosphodiester bond"
+  ],
+  "why": "两个 α-葡萄糖缩合脱水，形成 α-1,4 糖苷键。"
+ },
+ {
+  "id": "bio-U1-02",
+  "unit": "bio-U1",
+  "en": "Which element occurs in every amino acid but not in glucose?",
+  "zh": "所有氨基酸都含有而葡萄糖没有哪种元素？",
+  "options": [
+   "Nitrogen",
+   "Sulfur",
+   "Carbon",
+   "Oxygen"
+  ],
+  "why": "氨基含氮，葡萄糖只含碳、氢和氧。并非所有氨基酸都含硫。"
+ },
+ {
+  "id": "bio-U1-03",
+  "unit": "bio-U1",
+  "en": "Which vessel normally carries oxygenated blood into the adult human heart?",
+  "zh": "哪条血管通常将富氧血液送入成人心脏？",
+  "options": [
+   "Pulmonary vein",
+   "Pulmonary artery",
+   "Aorta",
+   "Vena cava"
+  ],
+  "why": "肺静脉将血液从肺送至左心房。静脉按血流方向命名。"
+ },
+ {
+  "id": "bio-U1-04",
+  "unit": "bio-U1",
+  "en": "A heart pumps 70 cm³ per beat at 80 beats per minute. Find its output.",
+  "zh": "每搏输出70立方厘米，每分钟80次，心输出量是多少？",
+  "options": [
+   "5.6 L/min",
+   "0.56 L/min",
+   "56 L/min",
+   "1.5 L/min"
+  ],
+  "why": "每搏量乘心率得每分钟5600立方厘米，换算为5.6升。"
+ },
+ {
+  "id": "bio-U1-05",
+  "unit": "bio-U1",
+  "en": "Which process requires ATP directly?",
+  "zh": "哪个过程直接消耗ATP？",
+  "options": [
+   "Sodium-potassium pump",
+   "Osmosis",
+   "Simple diffusion",
+   "Channel diffusion"
+  ],
+  "why": "钠钾泵水解ATP，逆电化学梯度转运离子。其余为被动运输。"
+ },
+ {
+  "id": "bio-U1-06",
+  "unit": "bio-U1",
+  "en": "Which base pairs with guanine in double-stranded DNA?",
+  "zh": "双链DNA中与鸟嘌呤配对的是？",
+  "options": [
+   "Cytosine",
+   "Thymine",
+   "Uracil",
+   "Adenine"
+  ],
+  "why": "鸟嘌呤与胞嘧啶以三个氢键配对。腺嘌呤与胸腺嘧啶配对。"
+ },
+ {
+  "id": "bio-U1-07",
+  "unit": "bio-U1",
+  "en": "Two carriers of an autosomal recessive disorder have a child. Risk of disease?",
+  "zh": "两位常染色体隐性病携带者生育一胎，患病概率多大？",
+  "options": [
+   "25%",
+   "0%",
+   "50%",
+   "75%"
+  ],
+  "why": "Aa与Aa杂交，子代基因型AA、Aa、aa比例为1比2比1，只有aa患病。"
+ },
+ {
+  "id": "bio-U1-08",
+  "unit": "bio-U1",
+  "en": "What happens when a red blood cell enters pure water?",
+  "zh": "红细胞进入纯水会怎样？",
+  "options": [
+   "Swells by osmosis",
+   "Shrinks by osmosis",
+   "Forms a cell wall",
+   "Pumps water out"
+  ],
+  "why": "纯水水势较高，水经渗透进入细胞。红细胞没有细胞壁，可能破裂。"
+ },
+ {
+  "id": "bio-U1-09",
+  "unit": "bio-U1",
+  "en": "What joins glycerol to a fatty acid in a triglyceride?",
+  "zh": "甘油三酯中甘油和脂肪酸由什么键相连？",
+  "options": [
+   "Ester bond",
+   "Hydrogen bond",
+   "Peptide bond",
+   "Ionic bond"
+  ],
+  "why": "羧基与羟基缩合形成酯键，一个甘油三酯含三个酯键。"
+ },
+ {
+  "id": "bio-U1-10",
+  "unit": "bio-U1",
+  "en": "Which feature of alveoli shortens the diffusion path?",
+  "zh": "肺泡的哪一特点缩短气体扩散距离？",
+  "options": [
+   "Thin epithelium",
+   "Many alveoli",
+   "Rich blood supply",
+   "Rapid ventilation"
+  ],
+  "why": "单层薄上皮使扩散距离短。血流和通气主要维持浓度差。"
+ },
+ {
+  "id": "bio-U1-11",
+  "unit": "bio-U1",
+  "en": "Which molecule carries a codon sequence from nucleus to ribosome?",
+  "zh": "哪种分子将密码子序列从细胞核带至核糖体？",
+  "options": [
+   "mRNA",
+   "tRNA",
+   "DNA polymerase",
+   "ATP"
+  ],
+  "why": "转录产生信使RNA，经核孔进入细胞质，为翻译提供模板。"
+ },
+ {
+  "id": "bio-U1-12",
+  "unit": "bio-U1",
+  "en": "How does defective CFTR directly affect airway cells?",
+  "zh": "CFTR功能缺陷直接影响气道细胞的哪项功能？",
+  "options": [
+   "Chloride transport",
+   "Haemoglobin binding",
+   "DNA replication",
+   "Fat hydrolysis"
+  ],
+  "why": "CFTR是氯离子通道，氯离子分泌减少会影响水的移动，使黏液变稠。"
+ },
+ {
+  "id": "bio-U2-01",
+  "unit": "bio-U2",
+  "en": "Where are secreted proteins usually synthesised?",
+  "zh": "分泌蛋白通常在哪里合成？",
+  "options": [
+   "Ribosomes on rough ER",
+   "Golgi vesicles",
+   "Lysosomes",
+   "Centrioles"
+  ],
+  "why": "粗面内质网上的核糖体合成分泌蛋白，高尔基体随后加工和分选。"
+ },
+ {
+  "id": "bio-U2-02",
+  "unit": "bio-U2",
+  "en": "Which structure is found in bacteria but not animal cells?",
+  "zh": "哪种结构可见于细菌而动物细胞没有？",
+  "options": [
+   "Peptidoglycan wall",
+   "Nuclear envelope",
+   "Cell membrane",
+   "Mitochondrion"
+  ],
+  "why": "多数细菌具有肽聚糖细胞壁。动物细胞没有细胞壁。"
+ },
+ {
+  "id": "bio-U2-03",
+  "unit": "bio-U2",
+  "en": "What separates during anaphase I of meiosis?",
+  "zh": "减数第一次分裂后期分离的是？",
+  "options": [
+   "Homologous chromosomes",
+   "Sister chromatids",
+   "DNA strands",
+   "Ribosomal subunits"
+  ],
+  "why": "同源染色体移向两极，姐妹染色单体在减数第二次分裂才分离。"
+ },
+ {
+  "id": "bio-U2-04",
+  "unit": "bio-U2",
+  "en": "What does crossing over exchange?",
+  "zh": "减数分裂的交叉互换交换什么？",
+  "options": [
+   "DNA of non-sister chromatids",
+   "Whole nuclei",
+   "Ribosomes",
+   "Cell membranes"
+  ],
+  "why": "同源染色体的非姐妹染色单体交换对应片段，产生新的等位基因组合。"
+ },
+ {
+  "id": "bio-U2-05",
+  "unit": "bio-U2",
+  "en": "Which enzyme source helps a sperm penetrate the egg coat?",
+  "zh": "精子中何处的酶有助于穿透卵细胞外层？",
+  "options": [
+   "Acrosome",
+   "Flagellum",
+   "Midpiece",
+   "Nucleus"
+  ],
+  "why": "精子头部顶体释放水解酶，有助于穿过透明带。"
+ },
+ {
+  "id": "bio-U2-06",
+  "unit": "bio-U2",
+  "en": "Why do genetically identical cells specialise differently?",
+  "zh": "基因相同的细胞为何能分化成不同类型？",
+  "options": [
+   "Different gene expression",
+   "Different genetic codes",
+   "Loss of all introns",
+   "Doubling every gene"
+  ],
+  "why": "不同基因被激活或抑制，细胞合成不同的蛋白质而发生分化。"
+ },
+ {
+  "id": "bio-U2-07",
+  "unit": "bio-U2",
+  "en": "Which polymer forms plant cell wall microfibrils?",
+  "zh": "植物细胞壁微纤丝由什么聚合物构成？",
+  "options": [
+   "Cellulose",
+   "Glycogen",
+   "Amylose",
+   "Chitin"
+  ],
+  "why": "纤维素直链之间以氢键结合形成微纤丝，提供抗拉强度。"
+ },
+ {
+  "id": "bio-U2-08",
+  "unit": "bio-U2",
+  "en": "What is the function of lignin in xylem vessels?",
+  "zh": "木质部导管中的木质素有何作用？",
+  "options": [
+   "Resists collapse",
+   "Synthesises sucrose",
+   "Opens stomata",
+   "Digests starch"
+  ],
+  "why": "木质素强化导管壁，防止导管在运输水分的负压下塌陷。"
+ },
+ {
+  "id": "bio-U2-09",
+  "unit": "bio-U2",
+  "en": "Which mineral ion is required to make chlorophyll directly?",
+  "zh": "合成叶绿素直接需要哪种矿物离子？",
+  "options": [
+   "Mg²⁺",
+   "Na⁺",
+   "K⁺",
+   "Cl⁻"
+  ],
+  "why": "镁离子位于叶绿素分子环结构的中央，缺镁使叶片黄化。"
+ },
+ {
+  "id": "bio-U2-10",
+  "unit": "bio-U2",
+  "en": "Which measure counts different species in a habitat?",
+  "zh": "什么指标统计生境内不同物种的数量？",
+  "options": [
+   "Species richness",
+   "Population density",
+   "Allele frequency",
+   "Biomass"
+  ],
+  "why": "物种丰富度只数物种种数，不反映各物种的相对数量。"
+ },
+ {
+  "id": "bio-U2-11",
+  "unit": "bio-U2",
+  "en": "A drought favours plants with waxy leaves. What must be true for evolution?",
+  "zh": "干旱有利于蜡质叶植物，发生这种适应性进化需要什么条件？",
+  "options": [
+   "The trait is heritable",
+   "All plants survive equally",
+   "The leaves grow faster",
+   "No variation exists"
+  ],
+  "why": "可遗传差异导致繁殖成功率不同，相关等位基因频率才能逐代改变。"
+ },
+ {
+  "id": "bio-U2-12",
+  "unit": "bio-U2",
+  "en": "Which is an example of ex situ conservation?",
+  "zh": "哪项属于迁地保护？",
+  "options": [
+   "Seed bank",
+   "National park in habitat",
+   "Wildlife corridor",
+   "Marine reserve"
+  ],
+  "why": "种子库在原生境外保存种质。其他措施在自然生境内实施。"
+ },
+ {
+  "id": "bio-U3-01",
+  "unit": "bio-U3",
+  "en": "A 4 mm image shows a 20 µm cell. What is the magnification?",
+  "zh": "细胞实际长20微米，像长4毫米，放大倍数为多少？",
+  "options": [
+   "×200",
+   "×5",
+   "×20",
+   "×800"
+  ],
+  "why": "像长换算为4000微米，再除以20微米，得到200倍。"
+ },
+ {
+  "id": "bio-U3-02",
+  "unit": "bio-U3",
+  "en": "Which instrument delivers 25.00 cm³ most precisely in one transfer?",
+  "zh": "一次准确移取25.00毫升液体应选哪种仪器？",
+  "options": [
+   "25 cm³ volumetric pipette",
+   "100 cm³ beaker",
+   "Measuring cylinder",
+   "Dropping pipette"
+  ],
+  "why": "单标线移液管专为准确转移固定体积而校准。"
+ },
+ {
+  "id": "bio-U3-03",
+  "unit": "bio-U3",
+  "en": "Why use a water bath in an enzyme pH investigation?",
+  "zh": "研究pH对酶的影响时为什么用水浴？",
+  "options": [
+   "Keep temperature constant",
+   "Set the pH",
+   "Measure gas volume",
+   "Increase substrate mass"
+  ],
+  "why": "保持温度恒定，减少温度对酶活性的干扰。pH由缓冲液调节。"
+ },
+ {
+  "id": "bio-U3-04",
+  "unit": "bio-U3",
+  "en": "Potato mass changes from 2.50 g to 2.25 g. Find percentage change.",
+  "zh": "马铃薯质量从2.50克变为2.25克，百分比变化是多少？",
+  "options": [
+   "−10%",
+   "−11.1%",
+   "+10%",
+   "−0.25%"
+  ],
+  "why": "用末值减初值，再除以初值并乘100%，得到负10%。"
+ },
+ {
+  "id": "bio-U3-05",
+  "unit": "bio-U3",
+  "en": "Why blot potato cylinders before reweighing them?",
+  "zh": "再次称量马铃薯条前为什么要吸去表面水分？",
+  "options": [
+   "Remove external solution",
+   "Stop all respiration",
+   "Raise water potential",
+   "Destroy cell walls"
+  ],
+  "why": "附着的溶液也会被称量。统一吸干表面，能更准确反映组织质量变化。"
+ },
+ {
+  "id": "bio-U3-06",
+  "unit": "bio-U3",
+  "en": "Which control tests whether a starch solution breaks down without amylase?",
+  "zh": "哪个对照可检验淀粉在无淀粉酶时是否分解？",
+  "options": [
+   "Replace enzyme with water",
+   "Double the enzyme",
+   "Add more starch",
+   "Heat the test sample"
+  ],
+  "why": "用等体积水替代酶液，其他条件相同，观察无酶时是否发生分解。"
+ },
+ {
+  "id": "bio-U3-07",
+  "unit": "bio-U3",
+  "en": "In 240 cells, 36 are dividing. What is the mitotic index as a percentage?",
+  "zh": "240个细胞中36个正在分裂，有丝分裂指数为百分之几？",
+  "options": [
+   "15%",
+   "6.7%",
+   "36%",
+   "85%"
+  ],
+  "why": "分裂期细胞数除以所有观察到的细胞数，36除以240为0.15。"
+ },
+ {
+  "id": "bio-U3-08",
+  "unit": "bio-U3",
+  "en": "How does a colorimeter blank improve a reading?",
+  "zh": "比色计用空白样校零有什么作用？",
+  "options": [
+   "Corrects solvent absorbance",
+   "Raises dye concentration",
+   "Removes random variation",
+   "Changes the wavelength"
+  ],
+  "why": "空白样含相同溶剂和背景试剂，校零可扣除它们对吸光度的贡献。"
+ },
+ {
+  "id": "bio-U3-09",
+  "unit": "bio-U3",
+  "en": "A dye absorbs green light most strongly. Which filter is best for sensitivity?",
+  "zh": "染料对绿光吸收最强，选什么滤光片最灵敏？",
+  "options": [
+   "Green",
+   "Red",
+   "Blue",
+   "Violet"
+  ],
+  "why": "吸收最强的波段，对相同浓度变化通常有更大的吸光度变化。"
+ },
+ {
+  "id": "bio-U3-10",
+  "unit": "bio-U3",
+  "en": "A fixed endpoint takes 40 s. Estimate relative rate using 1/t.",
+  "zh": "达到固定终点用40秒，以1/t估算相对速率。",
+  "options": [
+   "0.025 s⁻¹",
+   "0.04 s⁻¹",
+   "2.5 s⁻¹",
+   "40 s⁻¹"
+  ],
+  "why": "达到相同终点所需时间越短，速率越高。1除以40等于0.025。"
+ },
+ {
+  "id": "bio-U3-11",
+  "unit": "bio-U3",
+  "en": "What reduces random error in an estimate of mean cell length?",
+  "zh": "什么做法能减小平均细胞长度估计中的随机误差？",
+  "options": [
+   "Measure more randomly chosen cells",
+   "Round every value",
+   "Choose only large cells",
+   "Use one sharp image"
+  ],
+  "why": "随机增加样本量可减小均值的抽样误差。只选大细胞会导致偏倚。"
+ },
+ {
+  "id": "bio-U3-12",
+  "unit": "bio-U3",
+  "en": "Why use a root tip rather than mature root tissue to observe mitosis?",
+  "zh": "观察有丝分裂为什么选根尖而非成熟区？",
+  "options": [
+   "More cells undergoing mitosis",
+   "Larger vacuoles",
+   "No cell walls",
+   "More chlorophyll"
+  ],
+  "why": "根尖分生区细胞频繁分裂，更容易观察到不同的分裂时期。"
+ },
+ {
+  "id": "bio-U4-01",
+  "unit": "bio-U4",
+  "en": "Which process releases oxygen during photosynthesis?",
+  "zh": "光合作用的哪个过程释放氧气？",
+  "options": [
+   "Photolysis of water",
+   "Carbon fixation",
+   "ATP hydrolysis",
+   "Reduction of GP"
+  ],
+  "why": "水在光系统II处被分解，产生氧气、电子和氢离子。"
+ },
+ {
+  "id": "bio-U4-02",
+  "unit": "bio-U4",
+  "en": "Where does the Calvin cycle occur in a chloroplast?",
+  "zh": "卡尔文循环在叶绿体的什么部位进行？",
+  "options": [
+   "Stroma",
+   "Thylakoid lumen",
+   "Outer membrane",
+   "Intermembrane space"
+  ],
+  "why": "基质含碳固定所需的酶。类囊体膜主要进行光依赖反应。"
+ },
+ {
+  "id": "bio-U4-03",
+  "unit": "bio-U4",
+  "en": "Which molecule combines with carbon dioxide in the Calvin cycle?",
+  "zh": "卡尔文循环中与二氧化碳结合的是哪种分子？",
+  "options": [
+   "RuBP",
+   "ATP",
+   "NADP",
+   "Glucose"
+  ],
+  "why": "Rubisco催化五碳RuBP与二氧化碳结合，产物迅速分为两个三碳GP。"
+ },
+ {
+  "id": "bio-U4-04",
+  "unit": "bio-U4",
+  "en": "GPP is 950 and plant respiration is 280 in the same units. Find NPP.",
+  "zh": "同一单位下总初级生产力为950，植物呼吸消耗280，净初级生产力是多少？",
+  "options": [
+   "670",
+   "1230",
+   "280",
+   "950"
+  ],
+  "why": "净初级生产力等于总初级生产力减去植物自身呼吸消耗。"
+ },
+ {
+  "id": "bio-U4-05",
+  "unit": "bio-U4",
+  "en": "Consumers gain 80 kJ from 1600 kJ in producer biomass. Find efficiency.",
+  "zh": "生产者生物量含1600千焦，消费者新增80千焦，传递效率是多少？",
+  "options": [
+   "5%",
+   "20%",
+   "0.05%",
+   "95%"
+  ],
+  "why": "新增能量除以上一营养级能量，80除以1600再乘100%为5%。"
+ },
+ {
+  "id": "bio-U4-06",
+  "unit": "bio-U4",
+  "en": "Why can pioneer species help later plants colonise bare rock?",
+  "zh": "先锋物种为什么有助于后续植物在裸岩定居？",
+  "options": [
+   "Add organic matter to soil",
+   "Eliminate all decomposers",
+   "Remove every water source",
+   "Stop rock weathering"
+  ],
+  "why": "先锋生物死亡后经分解增加有机质，使新生土壤更能储水并提供矿物质。"
+ },
+ {
+  "id": "bio-U4-07",
+  "unit": "bio-U4",
+  "en": "Which barrier can initiate allopatric speciation?",
+  "zh": "哪种变化能引发异域物种形成？",
+  "options": [
+   "A river prevents gene flow",
+   "More random mating",
+   "Higher migration",
+   "Identical selection everywhere"
+  ],
+  "why": "地理隔离阻断基因交流，两群体长期独立演化后可能产生生殖隔离。"
+ },
+ {
+  "id": "bio-U4-08",
+  "unit": "bio-U4",
+  "en": "Which cells secrete large amounts of specific antibody?",
+  "zh": "哪种细胞大量分泌特异性抗体？",
+  "options": [
+   "Plasma cells",
+   "Cytotoxic T cells",
+   "Red blood cells",
+   "Platelets"
+  ],
+  "why": "被激活的B细胞克隆增殖并分化为浆细胞，分泌相应抗体。"
+ },
+ {
+  "id": "bio-U4-09",
+  "unit": "bio-U4",
+  "en": "Why is the secondary antibody response usually faster?",
+  "zh": "二次免疫应答通常为何更快？",
+  "options": [
+   "Memory cells remain",
+   "The pathogen loses DNA",
+   "All antigens disappear",
+   "Phagocytes stop working"
+  ],
+  "why": "记忆细胞遇到相同抗原后可迅速增殖分化，产生大量效应细胞。"
+ },
+ {
+  "id": "bio-U4-10",
+  "unit": "bio-U4",
+  "en": "Which enzyme copies HIV RNA into DNA?",
+  "zh": "哪种酶把HIV的RNA复制为DNA？",
+  "options": [
+   "Reverse transcriptase",
+   "DNA ligase",
+   "Protease",
+   "RNA polymerase"
+  ],
+  "why": "逆转录酶以RNA为模板合成DNA，随后病毒DNA可整合入宿主基因组。"
+ },
+ {
+  "id": "bio-U4-11",
+  "unit": "bio-U4",
+  "en": "Why do short DNA fragments travel further in an agarose gel?",
+  "zh": "相同时间内，较短DNA片段为何在琼脂糖凝胶中移动更远？",
+  "options": [
+   "Pass through pores more easily",
+   "Carry a positive charge",
+   "Bind more primers",
+   "Have no phosphate groups"
+  ],
+  "why": "凝胶像分子筛，短片段受阻较小。DNA带负电，移向正极。"
+ },
+ {
+  "id": "bio-U4-12",
+  "unit": "bio-U4",
+  "en": "Which process removes carbon dioxide from the atmosphere?",
+  "zh": "哪个过程从大气中吸收二氧化碳？",
+  "options": [
+   "Photosynthesis",
+   "Aerobic respiration",
+   "Fossil fuel combustion",
+   "Forest fires"
+  ],
+  "why": "植物通过光合作用将二氧化碳中的碳固定为有机物，另外三项会释放二氧化碳。"
+ },
+ {
+  "id": "bio-U5-01",
+  "unit": "bio-U5",
+  "en": "Where does glycolysis take place?",
+  "zh": "糖酵解在哪里进行？",
+  "options": [
+   "Cytoplasm",
+   "Mitochondrial matrix",
+   "Cristae",
+   "Nucleus"
+  ],
+  "why": "糖酵解在细胞质基质中把葡萄糖分解为丙酮酸。"
+ },
+ {
+  "id": "bio-U5-02",
+  "unit": "bio-U5",
+  "en": "What is the net ATP yield of glycolysis per glucose molecule?",
+  "zh": "每个葡萄糖分子经糖酵解净生成多少ATP？",
+  "options": [
+   "2",
+   "1",
+   "4",
+   "6"
+  ],
+  "why": "前期消耗2个ATP，后期产生4个，净生成2个。"
+ },
+ {
+  "id": "bio-U5-03",
+  "unit": "bio-U5",
+  "en": "What is the final electron acceptor in aerobic respiration?",
+  "zh": "有氧呼吸的最终电子受体是什么？",
+  "options": [
+   "Oxygen",
+   "Carbon dioxide",
+   "Pyruvate",
+   "ATP"
+  ],
+  "why": "氧在电子传递链末端接受电子并与氢离子结合形成水。"
+ },
+ {
+  "id": "bio-U5-04",
+  "unit": "bio-U5",
+  "en": "Why is pyruvate reduced to lactate during intense exercise?",
+  "zh": "剧烈运动时丙酮酸还原为乳酸有何作用？",
+  "options": [
+   "Regenerates NAD",
+   "Releases oxygen",
+   "Removes all ATP",
+   "Starts the Krebs cycle"
+  ],
+  "why": "还原型NAD把氢转移给丙酮酸，再生氧化型NAD让糖酵解继续。"
+ },
+ {
+  "id": "bio-U5-05",
+  "unit": "bio-U5",
+  "en": "What do calcium ions bind to in contracting skeletal muscle?",
+  "zh": "骨骼肌收缩时钙离子与什么结合？",
+  "options": [
+   "Troponin",
+   "ATP synthase",
+   "Haemoglobin",
+   "Collagen"
+  ],
+  "why": "钙结合肌钙蛋白，促使原肌球蛋白移动，露出肌动蛋白上的结合位点。"
+ },
+ {
+  "id": "bio-U5-06",
+  "unit": "bio-U5",
+  "en": "What stays the same length when a sarcomere shortens?",
+  "zh": "肌节缩短时哪一部分长度不变？",
+  "options": [
+   "A band",
+   "I band",
+   "H zone",
+   "Distance between Z lines"
+  ],
+  "why": "粗细肌丝相对滑行，粗肌丝长度不变，因此暗带长度不变。"
+ },
+ {
+  "id": "bio-U5-07",
+  "unit": "bio-U5",
+  "en": "Which region of a resting heart normally sets its rhythm?",
+  "zh": "静息心脏的正常起搏点在哪里？",
+  "options": [
+   "Sinoatrial node",
+   "Atrioventricular valve",
+   "Septum",
+   "Aorta"
+  ],
+  "why": "窦房结自发产生兴奋并传至心房，决定正常心律。"
+ },
+ {
+  "id": "bio-U5-08",
+  "unit": "bio-U5",
+  "en": "Tidal volume is 0.5 L and breathing rate is 14 per minute. Find minute ventilation.",
+  "zh": "潮气量为0.5升，每分钟呼吸14次，每分通气量是多少？",
+  "options": [
+   "7 L/min",
+   "14 L/min",
+   "28 L/min",
+   "3.5 L/min"
+  ],
+  "why": "每分通气量等于潮气量乘呼吸频率，即0.5乘14。"
+ },
+ {
+  "id": "bio-U5-09",
+  "unit": "bio-U5",
+  "en": "What causes rapid depolarisation in a typical axon?",
+  "zh": "典型轴突快速去极化由什么引起？",
+  "options": [
+   "Na⁺ enters",
+   "K⁺ enters",
+   "Na⁺ leaves",
+   "Cl⁻ enters"
+  ],
+  "why": "电压门控钠通道开放，钠离子内流，使膜内电位升高。"
+ },
+ {
+  "id": "bio-U5-10",
+  "unit": "bio-U5",
+  "en": "Which ion triggers neurotransmitter release at a chemical synapse?",
+  "zh": "化学突触中哪种离子触发递质释放？",
+  "options": [
+   "Ca²⁺",
+   "Cl⁻",
+   "Fe²⁺",
+   "Mg²⁺"
+  ],
+  "why": "动作电位引起突触前膜钙通道开放，钙内流促使囊泡与膜融合。"
+ },
+ {
+  "id": "bio-U5-11",
+  "unit": "bio-U5",
+  "en": "Why does a shoot bend towards light?",
+  "zh": "植物茎为什么向光弯曲？",
+  "options": [
+   "Shaded side elongates faster",
+   "Lit side elongates faster",
+   "Shaded side loses all auxin",
+   "Both sides stop growing"
+  ],
+  "why": "背光侧生长素较多，促进该侧细胞伸长，使茎弯向光源。"
+ },
+ {
+  "id": "bio-U5-12",
+  "unit": "bio-U5",
+  "en": "Which response helps cool a person in hot air when sweat can evaporate?",
+  "zh": "炎热环境下汗液可蒸发时，哪种反应帮助降温？",
+  "options": [
+   "More sweat secretion",
+   "Shivering",
+   "Less sweating",
+   "Higher metabolic rate"
+  ],
+  "why": "汗液蒸发需要吸收热量，能带走皮肤表面的热。"
+ },
+ {
+  "id": "bio-U6-01",
+  "unit": "bio-U6",
+  "en": "Which variable belongs on the x-axis when changing light intensity to test its effect on photosynthesis?",
+  "zh": "改变光强研究光合作用，横轴应表示什么？",
+  "options": [
+   "Light intensity",
+   "Oxygen production rate",
+   "Leaf colour",
+   "Carbon uptake rate"
+  ],
+  "why": "自变量为实验者改变的光强，通常标在横轴。"
+ },
+ {
+  "id": "bio-U6-02",
+  "unit": "bio-U6",
+  "en": "Why measure oxygen volume instead of counting bubbles from pondweed?",
+  "zh": "水草实验为何测氧气体积优于数气泡？",
+  "options": [
+   "Bubble sizes vary",
+   "Volume is always larger",
+   "Bubbles contain no gas",
+   "It stops respiration"
+  ],
+  "why": "大小不同的气泡含气体体积不同，计数不一定反映总产气量。"
+ },
+ {
+  "id": "bio-U6-03",
+  "unit": "bio-U6",
+  "en": "Why use an alkali in a respirometer measuring oxygen uptake?",
+  "zh": "测耗氧量的呼吸计为何使用碱液？",
+  "options": [
+   "Absorb carbon dioxide",
+   "Release oxygen",
+   "Supply glucose",
+   "Increase respiration"
+  ],
+  "why": "吸收呼吸产生的二氧化碳后，气体体积下降才能反映耗氧量。"
+ },
+ {
+  "id": "bio-U6-04",
+  "unit": "bio-U6",
+  "en": "A marker moves 8 mm along a tube of area 2 mm². Find gas volume change in magnitude.",
+  "zh": "标记液滴在截面积2平方毫米的管中移动8毫米，气体体积变化量为多少？",
+  "options": [
+   "16 mm³",
+   "4 mm³",
+   "10 mm³",
+   "32 mm³"
+  ],
+  "why": "圆柱形气柱的体积变化量等于横截面积乘移动距离。"
+ },
+ {
+  "id": "bio-U6-05",
+  "unit": "bio-U6",
+  "en": "Which sampling method tracks plant distribution along a salt gradient?",
+  "zh": "沿盐度梯度研究植物分布应怎样取样？",
+  "options": [
+   "Quadrats along a transect",
+   "One quadrat at the edge",
+   "Pick the tallest plants",
+   "Collect only flowers"
+  ],
+  "why": "沿样带等距放样方可比较不同盐度下的植物分布。"
+ },
+ {
+  "id": "bio-U6-06",
+  "unit": "bio-U6",
+  "en": "What does a Spearman coefficient of −0.94 suggest?",
+  "zh": "斯皮尔曼等级相关系数为负0.94说明什么？",
+  "options": [
+   "Strong negative association",
+   "Weak positive association",
+   "No association",
+   "Proof of causation"
+  ],
+  "why": "接近负1表示较强负向单调关系，相关本身不证明因果。"
+ },
+ {
+  "id": "bio-U6-07",
+  "unit": "bio-U6",
+  "en": "Which test compares observed and expected phenotype counts?",
+  "zh": "比较表型观察频数与理论频数可用什么检验？",
+  "options": [
+   "Chi-squared test",
+   "Paired t-test",
+   "Spearman correlation",
+   "A mean only"
+  ],
+  "why": "卡方拟合优度检验比较不同类别中的实际频数与预期频数。"
+ },
+ {
+  "id": "bio-U6-08",
+  "unit": "bio-U6",
+  "en": "A plant occurs in 9 of 15 quadrats. What is its percentage frequency?",
+  "zh": "一种植物在15个样方中的9个出现，出现频率百分比为多少？",
+  "options": [
+   "60%",
+   "40%",
+   "15%",
+   "6%"
+  ],
+  "why": "记录到该物种的样方数除以总样方数，再乘100%，得到60%。"
+ },
+ {
+  "id": "bio-U6-09",
+  "unit": "bio-U6",
+  "en": "A spot moves 21 mm as solvent travels 60 mm. Calculate Rf.",
+  "zh": "色素斑点移动21毫米，溶剂前沿移动60毫米，Rf为多少？",
+  "options": [
+   "0.35",
+   "2.86",
+   "0.21",
+   "0.60"
+  ],
+  "why": "两段距离都由原点算起。Rf为斑点距离除以溶剂前沿距离，无单位。"
+ },
+ {
+  "id": "bio-U6-10",
+  "unit": "bio-U6",
+  "en": "In a leaf disc experiment, why match disc diameters?",
+  "zh": "叶圆片实验为何要统一圆片直径？",
+  "options": [
+   "Control leaf area",
+   "Control the light source",
+   "Change the species",
+   "Stop gas exchange"
+  ],
+  "why": "统一叶片面积可减小组织量差异引起的混杂影响。"
+ },
+ {
+  "id": "bio-U6-11",
+  "unit": "bio-U6",
+  "en": "The p-value is 0.02 at a 5% significance level. What decision follows?",
+  "zh": "显著性水平5%，p值为0.02，应作什么判断？",
+  "options": [
+   "Reject the null hypothesis",
+   "Prove the null hypothesis",
+   "Increase p to 0.05",
+   "Accept every prediction"
+  ],
+  "why": "0.02小于预设阈值0.05，有足够统计证据拒绝原假设。"
+ },
+ {
+  "id": "bio-U6-12",
+  "unit": "bio-U6",
+  "en": "Which graph best shows a relationship between two continuous variables measured in pairs?",
+  "zh": "成对测得的两个连续变量之间的关系适合用什么图？",
+  "options": [
+   "Scatter graph",
+   "Pie chart",
+   "Stacked bar chart",
+   "Single histogram"
+  ],
+  "why": "散点图把每对测量值作为一个点，可直接观察关系和异常值。"
+ },
+ {
+  "id": "econ-U1-01",
+  "unit": "econ-U1",
+  "en": "What is the opportunity cost of choosing a degree course?",
+  "zh": "选择读学位课程的机会成本是什么？",
+  "options": [
+   "Next best alternative forgone",
+   "All possible alternatives",
+   "Tuition fees alone",
+   "Value of the chosen degree"
+  ],
+  "why": "机会成本是决策所放弃的最佳替代选择的价值，例如直接就业的收益。"
+ },
+ {
+  "id": "econ-U1-02",
+  "unit": "econ-U1",
+  "en": "A 5% price rise cuts quantity demanded by 15%. Calculate signed PED.",
+  "zh": "价格上涨5%，需求量下降15%，带正负号的需求价格弹性是多少？",
+  "options": [
+   "−3",
+   "−0.33",
+   "3",
+   "−10"
+  ],
+  "why": "需求量变化率除以价格变化率，负15%除以5%得到负3。"
+ },
+ {
+  "id": "econ-U1-03",
+  "unit": "econ-U1",
+  "en": "Which event shifts demand for tea right if coffee is a substitute?",
+  "zh": "咖啡是茶的替代品，什么使茶的需求曲线右移？",
+  "options": [
+   "Higher coffee price",
+   "Higher tea price",
+   "Lower coffee price",
+   "Lower tea production cost"
+  ],
+  "why": "咖啡变贵使部分消费者改买茶。茶自身价格变化只导致沿需求曲线移动。"
+ },
+ {
+  "id": "econ-U1-04",
+  "unit": "econ-U1",
+  "en": "Which price floor is binding in a competitive market?",
+  "zh": "哪种最低限价会约束竞争市场？",
+  "options": [
+   "Above equilibrium price",
+   "Below equilibrium price",
+   "At equilibrium price",
+   "A zero price floor"
+  ],
+  "why": "有效的最低限价高于均衡价，通常造成供给量大于需求量。"
+ },
+ {
+  "id": "econ-U1-05",
+  "unit": "econ-U1",
+  "en": "Which good is non-rival and non-excludable?",
+  "zh": "哪种物品既非竞争又非排他？",
+  "options": [
+   "Pure public good",
+   "Private good",
+   "Club good",
+   "Common resource"
+  ],
+  "why": "纯公共物品可供多人同时享用，也难以排除未付费者。"
+ },
+ {
+  "id": "econ-U1-06",
+  "unit": "econ-U1",
+  "en": "A factory pollutes a river. How do marginal costs compare?",
+  "zh": "工厂污染河流，边际成本有何关系？",
+  "options": [
+   "MSC exceeds MPC",
+   "MPC exceeds MSC",
+   "MSC is zero",
+   "MSC equals MPC"
+  ],
+  "why": "社会边际成本包含私人边际成本和第三方承担的额外污染成本。"
+ },
+ {
+  "id": "econ-U1-07",
+  "unit": "econ-U1",
+  "en": "Supply is perfectly inelastic. Who bears a unit tax?",
+  "zh": "供给完全无弹性时，谁承担单位税负？",
+  "options": [
+   "Producers",
+   "Consumers",
+   "Both equally",
+   "Neither group"
+  ],
+  "why": "供给量不变，买方价格由需求决定而不变，卖方税后收入减少。"
+ },
+ {
+  "id": "econ-U1-08",
+  "unit": "econ-U1",
+  "en": "Income rises 8% and demand falls 4%. Classify the good.",
+  "zh": "收入增加8%，需求减少4%，该商品属于哪类？",
+  "options": [
+   "Inferior good",
+   "Luxury good",
+   "Normal necessity",
+   "Pure public good"
+  ],
+  "why": "收入弹性为负0.5。收入上升而需求减少，符合低档品定义。"
+ },
+ {
+  "id": "econ-U2-01",
+  "unit": "econ-U2",
+  "en": "Which measure adjusts domestic output for price changes?",
+  "zh": "哪项国内产出指标剔除了价格变化？",
+  "options": [
+   "Real GDP",
+   "Nominal GDP",
+   "Current-price GDP",
+   "Nominal consumption"
+  ],
+  "why": "实际GDP用不变价格或链式数量指标衡量产出变化。"
+ },
+ {
+  "id": "econ-U2-02",
+  "unit": "econ-U2",
+  "en": "CPI rises from 125 to 130 in one year. Find inflation.",
+  "zh": "一年内CPI从125升至130，通胀率是多少？",
+  "options": [
+   "4%",
+   "5%",
+   "3.85%",
+   "25%"
+  ],
+  "why": "指数上升5点，除以上期125并乘100%，得到4%。"
+ },
+ {
+  "id": "econ-U2-03",
+  "unit": "econ-U2",
+  "en": "Which item is a withdrawal from the circular flow?",
+  "zh": "哪项是经济循环中的漏出？",
+  "options": [
+   "Imports",
+   "Investment",
+   "Exports",
+   "Government spending"
+  ],
+  "why": "进口支出流向国外，储蓄、税收和进口都属于漏出。"
+ },
+ {
+  "id": "econ-U2-04",
+  "unit": "econ-U2",
+  "en": "Consumption is 70, investment 20, government spending 25, exports 10 and imports 15. Find AD.",
+  "zh": "消费70、投资20、政府支出25、出口10、进口15，总需求是多少？",
+  "options": [
+   "110",
+   "140",
+   "120",
+   "100"
+  ],
+  "why": "总需求为消费加投资加政府支出加净出口，净出口为负5。"
+ },
+ {
+  "id": "econ-U2-05",
+  "unit": "econ-U2",
+  "en": "Which type of unemployment follows a recession-driven drop in demand?",
+  "zh": "衰退导致总需求减少，由此出现哪类失业？",
+  "options": [
+   "Cyclical",
+   "Seasonal",
+   "Frictional",
+   "Voluntary"
+  ],
+  "why": "总需求不足使企业削减产出，派生的劳动力需求随之下降。"
+ },
+ {
+  "id": "econ-U2-06",
+  "unit": "econ-U2",
+  "en": "Which policy is expansionary fiscal policy?",
+  "zh": "哪项属于扩张性财政政策？",
+  "options": [
+   "Higher public spending",
+   "Higher income tax",
+   "Lower policy rate",
+   "Selling central bank assets"
+  ],
+  "why": "增加政府支出直接扩大总需求。调节利率属于货币政策。"
+ },
+ {
+  "id": "econ-U2-07",
+  "unit": "econ-U2",
+  "en": "What shifts short-run aggregate supply left, other things equal?",
+  "zh": "其他条件不变，什么使短期总供给左移？",
+  "options": [
+   "Higher energy costs",
+   "Lower payroll taxes",
+   "Improved productivity",
+   "Lower material prices"
+  ],
+  "why": "能源成本上升提高单位生产成本，同一物价水平下企业愿意生产的数量减少。"
+ },
+ {
+  "id": "econ-U2-08",
+  "unit": "econ-U2",
+  "en": "In a model with only saving as leakage, MPC is 0.75. Find the multiplier.",
+  "zh": "只有储蓄漏出，边际消费倾向为0.75，乘数是多少？",
+  "options": [
+   "4",
+   "1.33",
+   "0.25",
+   "3"
+  ],
+  "why": "边际储蓄倾向为0.25，简单支出乘数为其倒数4。"
+ },
+ {
+  "id": "econ-U3-01",
+  "unit": "econ-U3",
+  "en": "Where does a firm normally maximise profit at an interior optimum?",
+  "zh": "企业在内部最优点实现利润最大化通常满足什么条件？",
+  "options": [
+   "MC crosses MR from below",
+   "MR is zero",
+   "AC equals AR only",
+   "Revenue is greatest"
+  ],
+  "why": "当边际成本从下方穿过边际收益，多生产一单位会从增加利润转为减少利润。"
+ },
+ {
+  "id": "econ-U3-02",
+  "unit": "econ-U3",
+  "en": "A firm earns £900 with total costs of £720 on 60 units. Find profit per unit.",
+  "zh": "销售60件收入900英镑，总成本720英镑，每件利润多少？",
+  "options": [
+   "£3",
+   "£12",
+   "£15",
+   "£180"
+  ],
+  "why": "总利润为180英镑，除以60得每件3英镑。"
+ },
+ {
+  "id": "econ-U3-03",
+  "unit": "econ-U3",
+  "en": "Price is below AVC. What minimises short-run loss for a price taker if this holds at all outputs?",
+  "zh": "价格在所有正产量下均低于平均可变成本，竞争企业短期如何减少损失？",
+  "options": [
+   "Stop producing",
+   "Expand production",
+   "Maximise sales",
+   "Raise fixed costs"
+  ],
+  "why": "收入不足以覆盖可变成本，停产时企业只承担不可避免的固定成本。"
+ },
+ {
+  "id": "econ-U3-04",
+  "unit": "econ-U3",
+  "en": "Which is an internal economy of scale?",
+  "zh": "哪项属于内部规模经济？",
+  "options": [
+   "Bulk input discounts",
+   "A regional training hub",
+   "Roads built for an industry",
+   "Industry-wide research"
+  ],
+  "why": "企业自身规模扩大后能批量采购并取得折扣，从而降低平均成本。"
+ },
+ {
+  "id": "econ-U3-05",
+  "unit": "econ-U3",
+  "en": "The top three firms have 32%, 24% and 19% market shares. Find CR3.",
+  "zh": "前三家企业市场份额分别为32%、24%和19%，三企业集中度CR3是多少？",
+  "options": [
+   "75%",
+   "25%",
+   "56%",
+   "81%"
+  ],
+  "why": "把市场份额最大的三家企业的占比相加即可。"
+ },
+ {
+  "id": "econ-U3-06",
+  "unit": "econ-U3",
+  "en": "Which feature makes a market more contestable?",
+  "zh": "哪个特点提高市场的可竞争性？",
+  "options": [
+   "Low sunk costs",
+   "Exclusive licences",
+   "High exit barriers",
+   "Permanent patents"
+  ],
+  "why": "沉没成本低，潜在进入者退出时的损失较小，更容易形成进入威胁。"
+ },
+ {
+  "id": "econ-U3-07",
+  "unit": "econ-U3",
+  "en": "A bakery buys a flour mill. What type of integration is this?",
+  "zh": "面包厂收购面粉厂属于哪种一体化？",
+  "options": [
+   "Backward vertical",
+   "Forward vertical",
+   "Horizontal",
+   "Conglomerate"
+  ],
+  "why": "面粉是面包的投入品，收购上游供应商属于后向纵向一体化。"
+ },
+ {
+  "id": "econ-U3-08",
+  "unit": "econ-U3",
+  "en": "Which condition helps sustain third-degree price discrimination?",
+  "zh": "哪项条件有助于维持三级价格歧视？",
+  "options": [
+   "Limited resale across groups",
+   "Free resale across groups",
+   "No market power",
+   "Identical prices by law"
+  ],
+  "why": "若低价组可自由转售给高价组，套利会削弱市场分割和差别定价。"
+ },
+ {
+  "id": "econ-U4-01",
+  "unit": "econ-U4",
+  "en": "What gives a country a comparative advantage in cars?",
+  "zh": "什么使一国在生产汽车上具有比较优势？",
+  "options": [
+   "Lowest opportunity cost",
+   "Highest wage",
+   "Largest population",
+   "Highest total car sales"
+  ],
+  "why": "比较优势取决于生产一辆汽车所放弃的其他产品数量。"
+ },
+ {
+  "id": "econ-U4-02",
+  "unit": "econ-U4",
+  "en": "Export price index is 120 and import price index is 150. Find terms of trade.",
+  "zh": "出口价格指数120，进口价格指数150，贸易条件指数是多少？",
+  "options": [
+   "80",
+   "125",
+   "30",
+   "270"
+  ],
+  "why": "出口价格指数除以进口价格指数，再乘100，得到80。"
+ },
+ {
+  "id": "econ-U4-03",
+  "unit": "econ-U4",
+  "en": "Which transaction is a current account credit?",
+  "zh": "哪笔交易记入国际收支经常账户贷方？",
+  "options": [
+   "Exporting tourism services",
+   "Buying foreign shares",
+   "Importing oil",
+   "Repaying a loan abroad"
+  ],
+  "why": "外国游客在本国购买服务构成服务出口，带来经常账户收入。"
+ },
+ {
+  "id": "econ-U4-04",
+  "unit": "econ-U4",
+  "en": "How does a tariff affect import prices if passed on fully?",
+  "zh": "进口关税完全转嫁给购买者时，进口品国内售价怎样变化？",
+  "options": [
+   "Rises by the tax per unit",
+   "Falls by the tax per unit",
+   "Always doubles",
+   "Remains unchanged"
+  ],
+  "why": "完全转嫁意味着每件商品的税额全部反映在买方支付的价格中。"
+ },
+ {
+  "id": "econ-U4-05",
+  "unit": "econ-U4",
+  "en": "A currency appreciates. With foreign prices fixed, what happens to import prices in local currency?",
+  "zh": "本币升值且外币价格不变，进口品本币价格怎样变化？",
+  "options": [
+   "Falls",
+   "Rises",
+   "Stays constant",
+   "Becomes zero"
+  ],
+  "why": "一单位本币可以换取更多外币，购买同一进口品需要的本币减少。"
+ },
+ {
+  "id": "econ-U4-06",
+  "unit": "econ-U4",
+  "en": "Which dimension is included in the HDI?",
+  "zh": "人类发展指数包含哪项指标？",
+  "options": [
+   "Life expectancy",
+   "Inflation",
+   "Trade balance",
+   "Exchange rate volatility"
+  ],
+  "why": "人类发展指数综合健康、教育和收入，健康维度用预期寿命衡量。"
+ },
+ {
+  "id": "econ-U4-07",
+  "unit": "econ-U4",
+  "en": "A Gini coefficient falls from 0.48 to 0.32. What does this show?",
+  "zh": "基尼系数从0.48降到0.32，说明什么？",
+  "options": [
+   "Less income inequality",
+   "Higher mean income",
+   "Lower national output",
+   "No absolute poverty"
+  ],
+  "why": "收入基尼系数越接近零，分配越均等，但不能据此推断平均收入或绝对贫困。"
+ },
+ {
+  "id": "econ-U4-08",
+  "unit": "econ-U4",
+  "en": "What distinguishes a customs union from a free trade area?",
+  "zh": "关税同盟相较自由贸易区多了什么？",
+  "options": [
+   "Common external tariff",
+   "A single currency",
+   "A common language",
+   "One central bank"
+  ],
+  "why": "关税同盟成员在内部自由贸易之外，还对非成员实行统一对外关税。"
+ },
+ {
+  "id": "acc-U1-01",
+  "unit": "acc-U1",
+  "en": "Goods for resale are bought on credit under periodic inventory. Which account is debited?",
+  "zh": "采用定期盘存制，赊购待售商品应借记哪个账户？",
+  "options": [
+   "Purchases",
+   "Trade payables",
+   "Bank",
+   "Sales"
+  ],
+  "why": "购货借记采购账户，同时贷记应付账款。赊购时银行存款未变。"
+ },
+ {
+  "id": "acc-U1-02",
+  "unit": "acc-U1",
+  "en": "Opening inventory £800, purchases £4100, closing inventory £900. Find cost of sales.",
+  "zh": "期初存货800英镑，购货4100英镑，期末存货900英镑，销售成本多少？",
+  "options": [
+   "£4000",
+   "£4200",
+   "£4900",
+   "£5800"
+  ],
+  "why": "期初存货加购货，再扣除期末尚未售出的存货。"
+ },
+ {
+  "id": "acc-U1-03",
+  "unit": "acc-U1",
+  "en": "A machine costs £9600, has a £600 residual value and lasts 5 years. Annual straight-line depreciation?",
+  "zh": "设备成本9600英镑，残值600，使用5年，直线法年折旧是多少？",
+  "options": [
+   "£1800",
+   "£1920",
+   "£2040",
+   "£9000"
+  ],
+  "why": "成本减残值得可折旧金额9000英镑，按五年平均分摊。"
+ },
+ {
+  "id": "acc-U1-04",
+  "unit": "acc-U1",
+  "en": "Rent paid is £3000 including £400 prepaid for next year. No opening balances. Find rent expense.",
+  "zh": "已付租金3000英镑中含次年预付400，期初无余额，本年费用多少？",
+  "options": [
+   "£2600",
+   "£3400",
+   "£3000",
+   "£400"
+  ],
+  "why": "按权责发生制，属于次年的400英镑列为预付款，从本年费用中扣除。"
+ },
+ {
+  "id": "acc-U1-05",
+  "unit": "acc-U1",
+  "en": "What type of item is an accrued electricity expense at year end?",
+  "zh": "年末应计未付电费在财务状况表上如何分类？",
+  "options": [
+   "Current liability",
+   "Current asset",
+   "Non-current asset",
+   "Drawings"
+  ],
+  "why": "本期已消耗电力，款项尚未支付，企业承担短期偿付义务。"
+ },
+ {
+  "id": "acc-U1-06",
+  "unit": "acc-U1",
+  "en": "Which error leaves a trial balance in balance?",
+  "zh": "哪项错误不会造成试算表借贷不平？",
+  "options": [
+   "Complete omission of a sale",
+   "Missing the debit only",
+   "Posting both sides as debits",
+   "Missing the credit only"
+  ],
+  "why": "整笔销售漏记时，借贷双方同时少记相同金额。"
+ },
+ {
+  "id": "acc-U1-07",
+  "unit": "acc-U1",
+  "en": "Sales £12000 and cost of sales £9000. Find gross profit margin.",
+  "zh": "销售收入12000英镑，销售成本9000，毛利率是多少？",
+  "options": [
+   "25%",
+   "33.3%",
+   "75%",
+   "20%"
+  ],
+  "why": "毛利为3000，毛利率用毛利除以销售收入。除以销售成本得到的是加成率。"
+ },
+ {
+  "id": "acc-U1-08",
+  "unit": "acc-U1",
+  "en": "Trade receivables are £5000 after write-offs. What is a 4% closing allowance?",
+  "zh": "核销后应收账款为5000英镑，按4%计提的期末坏账准备是多少？",
+  "options": [
+   "£200",
+   "£4800",
+   "£1250",
+   "£5200"
+  ],
+  "why": "期末准备余额等于核销后应收款乘预计损失率。"
+ },
+ {
+  "id": "acc-U2-01",
+  "unit": "acc-U2",
+  "en": "A company issues 1000 £1 shares at £1.40 each. Find the share premium credited.",
+  "zh": "公司以每股1.40英镑发行1000股面值1英镑的股票，股本溢价贷记多少？",
+  "options": [
+   "£400",
+   "£1000",
+   "£1400",
+   "£2400"
+  ],
+  "why": "每股发行价超过面值0.40英镑，乘发行股数得到400。"
+ },
+ {
+  "id": "acc-U2-02",
+  "unit": "acc-U2",
+  "en": "Selling price £28 and variable cost £17 per unit. Find unit contribution.",
+  "zh": "单价28英镑，单位变动成本17，单位边际贡献是多少？",
+  "options": [
+   "£11",
+   "£45",
+   "£17",
+   "£28"
+  ],
+  "why": "单位边际贡献为售价减单位变动成本，可用于弥补固定成本和形成利润。"
+ },
+ {
+  "id": "acc-U2-03",
+  "unit": "acc-U2",
+  "en": "Fixed costs are £6000 and unit contribution £15. Find break-even output.",
+  "zh": "固定成本6000英镑，单位边际贡献15英镑，盈亏平衡产量多少？",
+  "options": [
+   "400 units",
+   "600 units",
+   "90 units",
+   "900 units"
+  ],
+  "why": "固定成本除以单位边际贡献得到400件，此时总贡献恰好覆盖固定成本。"
+ },
+ {
+  "id": "acc-U2-04",
+  "unit": "acc-U2",
+  "en": "Actual sales are 850 units and break-even sales 620. Find margin of safety in units.",
+  "zh": "实际销量850件，盈亏平衡销量620件，安全边际是多少件？",
+  "options": [
+   "230",
+   "1470",
+   "620",
+   "425"
+  ],
+  "why": "安全边际为实际销量超过盈亏平衡销量的部分。"
+ },
+ {
+  "id": "acc-U2-05",
+  "unit": "acc-U2",
+  "en": "A project costs £9000 and pays £3000 net cash each year. Simple payback period?",
+  "zh": "项目投资9000英镑，每年净现金流入3000，静态回收期多久？",
+  "options": [
+   "3 years",
+   "6 years",
+   "0.33 years",
+   "12 years"
+  ],
+  "why": "每年现金流相同，初始投资额除以年净现金流入即得回收期。"
+ },
+ {
+  "id": "acc-U2-06",
+  "unit": "acc-U2",
+  "en": "Discounted inflows total £15400. The initial outlay is £13200. Find NPV.",
+  "zh": "未来流入现值共15400英镑，初始支出13200英镑，净现值是多少？",
+  "options": [
+   "£2200",
+   "£28600",
+   "−£2200",
+   "£15400"
+  ],
+  "why": "净现值等于现金流入现值减去现金流出现值，初始支出无需折现。"
+ },
+ {
+  "id": "acc-U2-07",
+  "unit": "acc-U2",
+  "en": "Which expense is excluded from cash payments in a cash budget?",
+  "zh": "现金预算的现金支出不包括哪项费用？",
+  "options": [
+   "Depreciation",
+   "Wages paid",
+   "Rent paid",
+   "Interest paid"
+  ],
+  "why": "折旧是对资产成本的分摊，计提时不发生现金流出。"
+ },
+ {
+  "id": "acc-U2-08",
+  "unit": "acc-U2",
+  "en": "Standard price £6 per kg, actual price £5 per kg, actual usage 200 kg. Find material price variance.",
+  "zh": "材料标准单价6英镑，实际单价5，实耗200千克，材料价格差异是多少？",
+  "options": [
+   "£200 favourable",
+   "£200 adverse",
+   "£1000 favourable",
+   "£1200 adverse"
+  ],
+  "why": "实际每千克比标准少花1英镑，乘实际数量得200英镑有利差异。"
+ },
+ {
+  "id": "math-P3-ln-2",
+  "unit": "math-P3",
+  "en": "Find the gradient of y = ln(x² + 2) at x = 1.",
+  "zh": "求 y = ln(x² + 2) 在 x = 1 处的斜率。",
+  "options": [
+   "2/3",
+   "1/3",
+   "2/2",
+   "1/5"
+  ],
+  "why": "链式法则给出 2x/(x² + 2)，代入 x = 1 得 2/3。"
+ },
+ {
+  "id": "math-P3-mod-2",
+  "unit": "math-P3",
+  "en": "Find the smaller root of ∣2x − 6∣ = 2.",
+  "zh": "求 ∣2x − 6∣ = 2 的较小根。",
+  "options": [
+   "2",
+   "4",
+   "-2",
+   "6"
+  ],
+  "why": "令括号内的式子分别等于 ±2，得到 x = 2 或 4。"
+ },
+ {
+  "id": "math-P4-param-2",
+  "unit": "math-P4",
+  "en": "x = e^t and y = 2t². Find dy/dx at t = 1.",
+  "zh": "x = e^t，y = 2t²。求 t = 1 时的 dy/dx。",
+  "options": [
+   "4/e",
+   "2/e",
+   "4e",
+   "e/4"
+  ],
+  "why": "dy/dt = 4t，dx/dt = e^t。用前者除以后者，再代入 t = 1。"
+ },
+ {
+  "id": "math-P4-parts-2",
+  "unit": "math-P4",
+  "en": "Evaluate the integral of 2x e^x from 0 to 1.",
+  "zh": "求 2x e^x 从 0 到 1 的定积分。",
+  "options": [
+   "2",
+   "0",
+   "2e",
+   "2(e − 1)"
+  ],
+  "why": "分部积分得原函数 2(x − 1)e^x，上限处为 0，下限处为 −2。"
+ },
+ {
+  "id": "math-S2-tail-2",
+  "unit": "math-S2",
+  "en": "X is Poisson with mean 2. What is P(X ≥ 1)?",
+  "zh": "X 服从均值为 2 的泊松分布。求 P(X ≥ 1)。",
+  "options": [
+   "1 − exp(−2)",
+   "exp(−2)",
+   "2 exp(−2)",
+   "1 − 2 exp(−2)"
+  ],
+  "why": "余事件为 X = 0，其概率为 exp(−2)。从 1 中减去这个概率。"
+ },
+ {
+  "id": "math-S2-var-2",
+  "unit": "math-S2",
+  "en": "8 independent trials have success probability 0.5. Find the variance of the number of successes.",
+  "zh": "8 次独立试验，每次成功概率为 0.5。求成功次数的方差。",
+  "options": [
+   "2",
+   "4",
+   "8",
+   "1.0"
+  ],
+  "why": "二项分布方差 np(1 − p) = 8 × 0.5 × 0.5 = 2。"
+ },
+ {
+  "id": "math-M2-power-2",
+  "unit": "math-M2",
+  "en": "A motor delivers 24 kW at 4 m/s. Resistance is 200 N. Find the net forward force on a level road.",
+  "zh": "车辆以 4 m/s 在水平路面行驶，输出功率 24 kW，阻力 200 N。求前进方向的合力。",
+  "options": [
+   "5800 N",
+   "6000 N",
+   "6200 N",
+   "200 N"
+  ],
+  "why": "牵引力 P/v = 24000/4 = 6000 N，再减去 200 N 阻力。"
+ },
+ {
+  "id": "math-M2-energy-2",
+  "unit": "math-M2",
+  "en": "A 2 kg sled starts from rest. Net work on it is 36 J. What is its speed?",
+  "zh": "2 kg 雪橇从静止出发，合力做功 36 J。求末速率。",
+  "options": [
+   "6 m/s",
+   "36 m/s",
+   "18 m/s",
+   "3 m/s"
+  ],
+  "why": "合力做功等于动能增量，v² = 2 × 36/2 = 36 m²/s²。"
+ },
+ {
+  "id": "physics-U3-gradient-2",
+  "unit": "physics-U3",
+  "en": "For a wire, a graph of V against I in mA has slope 0.02 V/mA. Find R.",
+  "zh": "某导线的 V 对 I 图斜率为 0.02 V/mA。求电阻。",
+  "options": [
+   "20 Ω",
+   "200 Ω",
+   "2 Ω",
+   "0.02 Ω"
+  ],
+  "why": "1 mA = 0.001 A，斜率等于 0.02 ÷ 0.001 = 20 V/A。"
+ },
+ {
+  "id": "physics-U4-impulse-2",
+  "unit": "physics-U4",
+  "en": "A triangular force–time pulse lasts 2 ms and peaks at 400 N. Find its impulse.",
+  "zh": "三角形力与时间图的脉冲宽度为 2 ms，峰值为 400 N。求冲量。",
+  "options": [
+   "0.4 N s",
+   "0.8 N s",
+   "400 N s",
+   "800 N s"
+  ],
+  "why": "冲量等于图下的面积，即 0.5 × 400 × 2/1000 = 0.4 N s。"
+ },
+ {
+  "id": "physics-U4-field-2",
+  "unit": "physics-U4",
+  "en": "A charge of 2 μC moves along a uniform electric field of 300 V/m through 0.20 m. Find work done by the field.",
+  "zh": "正电荷 2 μC 沿 300 V/m 匀强电场移动 0.20 m。求电场力做功。",
+  "options": [
+   "120 μJ",
+   "600 μJ",
+   "3000 μJ",
+   "60 μJ"
+  ],
+  "why": "电势降为 Ed = 60 V，电场力做功 qEd = 120 μJ。"
+ },
+ {
+  "id": "physics-U5-shm-2",
+  "unit": "physics-U5",
+  "en": "In SHM, amplitude is 2 cm and angular frequency is 5 rad/s. Find maximum acceleration.",
+  "zh": "简谐运动振幅为 2 cm，角频率为 5 rad/s。求最大加速度的大小。",
+  "options": [
+   "0.5 m/s²",
+   "10 m/s²",
+   "50 m/s²",
+   "0.1 m/s²"
+  ],
+  "why": "最大加速度大小为 ω²A = 25 × 2/100 = 0.5 m/s²。"
+ },
+ {
+  "id": "physics-U5-star-2",
+  "unit": "physics-U5",
+  "en": "A black body star keeps the same radius. Its surface temperature in K increases by a factor of 2. Find the luminosity factor.",
+  "zh": "黑体恒星半径保持不变，表面绝对温度变为原来的 2 倍。光度变为原来的几倍？",
+  "options": [
+   "16",
+   "4",
+   "2",
+   "8"
+  ],
+  "why": "L = 4πR²σT⁴。半径不变，光度比为 2⁴ = 16。"
+ },
+ {
+  "id": "physics-U6-log-2",
+  "unit": "physics-U6",
+  "en": "An exponential decay gives a slope of −0.02 per second for ln(A/A₀) against t. Find the time constant to 3 s.f.",
+  "zh": "指数衰减中 ln(A/A₀) 对 t 的斜率为 −0.02 每秒。求时间常数，保留三位有效数字。",
+  "options": [
+   "50.0 s",
+   "5.00 s",
+   "0.0200 s",
+   "500 s"
+  ],
+  "why": "斜率等于 −1/τ，取其负倒数得 τ = 100/2 s。"
+ },
+ {
+  "id": "physics-U6-loglog-2",
+  "unit": "physics-U6",
+  "en": "A plot of ln y against ln x has slope −2. By what factor does y change when x doubles?",
+  "zh": "ln y 对 ln x 作图，斜率为 −2。x 加倍时，y 变为原来的几倍？",
+  "options": [
+   "1/4",
+   "4",
+   "1/2",
+   "2"
+  ],
+  "why": "y 与 x 的负 2 次方成正比，故比例为 2^(−2)。"
+ },
+ {
+  "id": "chem-U4-buffer-2",
+  "unit": "chem-U4",
+  "en": "A buffer has equal concentrations of HA and A⁻. Given Ka = 10^(−2), find pH.",
+  "zh": "缓冲液中 HA 和 A⁻ 浓度相等，Ka = 10^(−2)。求 pH。",
+  "options": [
+   "2",
+   "12",
+   "7",
+   "3"
+  ],
+  "why": "酸和共轭碱浓度相等，[H⁺] = Ka，pH = pKa = 2。"
+ },
+ {
+  "id": "chem-U4-kinetics-2",
+  "unit": "chem-U4",
+  "en": "The rate is k[A]²[B]. If [A] is multiplied by 2 and [B] is halved, find the rate factor.",
+  "zh": "速率为 k[A]²[B]。[A] 变为 2 倍，[B] 减半。速率变为原来的几倍？",
+  "options": [
+   "2.0",
+   "4",
+   "8",
+   "1.0"
+  ],
+  "why": "按反应级数计算倍率，2² × 0.5 = 2。"
+ },
+ {
+  "id": "chem-U5-charge-2",
+  "unit": "chem-U5",
+  "en": "An ion M has charge +2. It binds six F⁻ ligands. What is the charge of the complex?",
+  "zh": "金属离子 M 带 +2 电荷，与六个 F⁻ 配位。配离子的电荷数是多少？",
+  "options": [
+   "-4",
+   "4",
+   "8",
+   "-8"
+  ],
+  "why": "六个 F⁻ 合计带 −6 电荷，配离子总电荷数为 2 − 6 = -4。"
+ },
+ {
+  "id": "chem-U6-abs-2",
+  "unit": "chem-U6",
+  "en": "Calibration gives absorbance A = 0.10c + 0.02, with c in mmol/L. Find c if A = 0.22.",
+  "zh": "校准关系为 A = 0.10c + 0.02，c 的单位为 mmol/L。A = 0.22 时 c 是多少？",
+  "options": [
+   "2 mmol/L",
+   "2.2 mmol/L",
+   "2.4 mmol/L",
+   "20 mmol/L"
+  ],
+  "why": "先减去截距，再除以斜率，c = (0.22 − 0.02)/0.10。"
+ },
+ {
+  "id": "bio-U4-efficiency-2",
+  "unit": "bio-U4",
+  "en": "Producers store 8000 kJ. Herbivores gain 800 kJ as new biomass. Find the energy transfer efficiency.",
+  "zh": "生产者储存 8000 kJ，草食动物新增生物量含 800 kJ。求能量传递效率。",
+  "options": [
+   "10%",
+   "90%",
+   "20%",
+   "2%"
+  ],
+  "why": "传递效率为新增生物量所含能量除以上一营养级能量，即 800/8000 × 100%。"
+ },
+ {
+  "id": "bio-U5-heart-2",
+  "unit": "bio-U5",
+  "en": "Cardiac output is 4 L/min at 100 beats per minute. Find the stroke volume.",
+  "zh": "心输出量为 4 L/min，心率为每分钟 100 次。求每搏输出量。",
+  "options": [
+   "40 mL",
+   "4 mL",
+   "400 mL",
+   "2000 mL"
+  ],
+  "why": "每搏量为每分钟输出体积除以心率，即 4000/100 mL。"
+ },
+ {
+  "id": "bio-U6-sample-2",
+  "unit": "bio-U6",
+  "en": "In 10 quadrats of 0.5 m² each, 40 plants are counted. Estimate the density per m².",
+  "zh": "在 10 个面积各 0.5 m² 的样方内共数到 40 株植物。估算每平方米的株数。",
+  "options": [
+   "8",
+   "4",
+   "16",
+   "2.0"
+  ],
+  "why": "总株数除以取样总面积，即 40 ÷ (10 × 0.5)。"
+ },
+ {
+  "id": "econ-U3-max-2",
+  "unit": "econ-U3",
+  "en": "P = 56 − 2Q. Marginal cost is £8. Find the profit-maximising output.",
+  "zh": "反需求函数为 P = 56 − 2Q，边际成本恒为 £8。求利润最大化产量。",
+  "options": [
+   "12",
+   "24",
+   "14",
+   "28"
+  ],
+  "why": "总收益为 56Q − 2Q²，边际收益为 56 − 4Q。令 MR = MC，得 Q = 12。"
+ },
+ {
+  "id": "econ-U3-cost-2",
+  "unit": "econ-U3",
+  "en": "Fixed costs are £300. Variable costs are £12 per unit. Find average total cost at 50 units.",
+  "zh": "固定成本 £300，每件变动成本 £12。产量为 50 时平均总成本是多少？",
+  "options": [
+   "18 GBP",
+   "6 GBP",
+   "12 GBP",
+   "24 GBP"
+  ],
+  "why": "平均总成本为 300 ÷ 50 + 12 = 18 英镑。"
+ },
+ {
+  "id": "econ-U4-exchange-2",
+  "unit": "econ-U4",
+  "en": "One pound rises from 4 to 5 local coins. How many extra coins does a £90 textbook cost?",
+  "zh": "每英镑由可兑换 4 枚本币升至 5 枚。一册 £90 的教材需多付多少枚本币？",
+  "options": [
+   "90",
+   "360",
+   "450",
+   "2"
+  ],
+  "why": "每英镑多付 1 枚本币，教材的英镑标价不变，需多付 90 枚。"
+ },
+ {
+  "id": "econ-U4-debt-2",
+  "unit": "econ-U4",
+  "en": "Nominal GDP grows by 25% and nominal debt is fixed. The initial debt-to-GDP ratio was 30%. Find the new ratio.",
+  "zh": "名义 GDP 增长 25%，名义债务不变。原债务占 GDP 比例为 30%，新比例是多少？",
+  "options": [
+   "24%",
+   "30%",
+   "5%",
+   "55%"
+  ],
+  "why": "分母变为原来的 1.25 倍，故新比率为 30% ÷ 1.25 = 24%。"
+ },
+ {
+  "id": "acc-U2-return-2",
+  "unit": "acc-U2",
+  "en": "Capital employed is £20000. Operating profit is £400. Find ROCE.",
+  "zh": "所用资本为 £20000，营业利润为 £400。求资本回报率 ROCE。",
+  "options": [
+   "2%",
+   "20%",
+   "0.2%",
+   "98%"
+  ],
+  "why": "营业利润除以所用资本，再乘 100%，即 400 ÷ 20000 × 100%。"
+ },
+ {
+  "id": "acc-U2-variance-2",
+  "unit": "acc-U2",
+  "en": "Standard labour time is 2 h per item at £12 per hour. Making 10 items takes 23 h. Find the labour efficiency variance.",
+  "zh": "每件标准工时 2 小时，标准工资每小时 £12。生产 10 件用了 23 小时。求人工效率差异。",
+  "options": [
+   "£36 adverse",
+   "£36 favourable",
+   "£3 adverse",
+   "£240 favourable"
+  ],
+  "why": "实际多耗 3 小时，按标准工资率计算，不利差异为 3 × £12 = £36。"
+ },
+ {
+  "id": "math-P3-ln-3",
+  "unit": "math-P3",
+  "en": "Find the gradient of y = ln(x² + 3) at x = 1.",
+  "zh": "求 y = ln(x² + 3) 在 x = 1 处的斜率。",
+  "options": [
+   "2/4",
+   "1/4",
+   "2/3",
+   "1/7"
+  ],
+  "why": "链式法则给出 2x/(x² + 3)，代入 x = 1 得 2/4。"
+ },
+ {
+  "id": "math-P3-mod-3",
+  "unit": "math-P3",
+  "en": "Find the smaller root of ∣2x − 9∣ = 3.",
+  "zh": "求 ∣2x − 9∣ = 3 的较小根。",
+  "options": [
+   "3",
+   "6",
+   "-3",
+   "9"
+  ],
+  "why": "令括号内的式子分别等于 ±3，得到 x = 3 或 6。"
+ },
+ {
+  "id": "math-P4-param-3",
+  "unit": "math-P4",
+  "en": "x = e^t and y = 3t². Find dy/dx at t = 1.",
+  "zh": "x = e^t，y = 3t²。求 t = 1 时的 dy/dx。",
+  "options": [
+   "6/e",
+   "3/e",
+   "6e",
+   "e/6"
+  ],
+  "why": "dy/dt = 6t，dx/dt = e^t。用前者除以后者，再代入 t = 1。"
+ },
+ {
+  "id": "math-P4-parts-3",
+  "unit": "math-P4",
+  "en": "Evaluate the integral of 3x e^x from 0 to 1.",
+  "zh": "求 3x e^x 从 0 到 1 的定积分。",
+  "options": [
+   "3",
+   "0",
+   "3e",
+   "3(e − 1)"
+  ],
+  "why": "分部积分得原函数 3(x − 1)e^x，上限处为 0，下限处为 −3。"
+ },
+ {
+  "id": "math-S2-tail-3",
+  "unit": "math-S2",
+  "en": "X is Poisson with mean 3. What is P(X ≥ 1)?",
+  "zh": "X 服从均值为 3 的泊松分布。求 P(X ≥ 1)。",
+  "options": [
+   "1 − exp(−3)",
+   "exp(−3)",
+   "3 exp(−3)",
+   "1 − 3 exp(−3)"
+  ],
+  "why": "余事件为 X = 0，其概率为 exp(−3)。从 1 中减去这个概率。"
+ },
+ {
+  "id": "math-S2-var-3",
+  "unit": "math-S2",
+  "en": "12 independent trials have success probability 0.5. Find the variance of the number of successes.",
+  "zh": "12 次独立试验，每次成功概率为 0.5。求成功次数的方差。",
+  "options": [
+   "3",
+   "6",
+   "12",
+   "1.5"
+  ],
+  "why": "二项分布方差 np(1 − p) = 12 × 0.5 × 0.5 = 3。"
+ },
+ {
+  "id": "math-M2-power-3",
+  "unit": "math-M2",
+  "en": "A motor delivers 36 kW at 6 m/s. Resistance is 300 N. Find the net forward force on a level road.",
+  "zh": "车辆以 6 m/s 在水平路面行驶，输出功率 36 kW，阻力 300 N。求前进方向的合力。",
+  "options": [
+   "5700 N",
+   "6000 N",
+   "6300 N",
+   "300 N"
+  ],
+  "why": "牵引力 P/v = 36000/6 = 6000 N，再减去 300 N 阻力。"
+ },
+ {
+  "id": "math-M2-energy-3",
+  "unit": "math-M2",
+  "en": "A 3 kg sled starts from rest. Net work on it is 96 J. What is its speed?",
+  "zh": "3 kg 雪橇从静止出发，合力做功 96 J。求末速率。",
+  "options": [
+   "8 m/s",
+   "64 m/s",
+   "32 m/s",
+   "4 m/s"
+  ],
+  "why": "合力做功等于动能增量，v² = 2 × 96/3 = 64 m²/s²。"
+ },
+ {
+  "id": "physics-U3-gradient-3",
+  "unit": "physics-U3",
+  "en": "For a wire, a graph of V against I in mA has slope 0.03 V/mA. Find R.",
+  "zh": "某导线的 V 对 I 图斜率为 0.03 V/mA。求电阻。",
+  "options": [
+   "30 Ω",
+   "300 Ω",
+   "3 Ω",
+   "0.03 Ω"
+  ],
+  "why": "1 mA = 0.001 A，斜率等于 0.03 ÷ 0.001 = 30 V/A。"
+ },
+ {
+  "id": "physics-U4-impulse-3",
+  "unit": "physics-U4",
+  "en": "A triangular force–time pulse lasts 3 ms and peaks at 400 N. Find its impulse.",
+  "zh": "三角形力与时间图的脉冲宽度为 3 ms，峰值为 400 N。求冲量。",
+  "options": [
+   "0.6 N s",
+   "1.2 N s",
+   "600 N s",
+   "1200 N s"
+  ],
+  "why": "冲量等于图下的面积，即 0.5 × 400 × 3/1000 = 0.6 N s。"
+ },
+ {
+  "id": "physics-U4-field-3",
+  "unit": "physics-U4",
+  "en": "A charge of 3 μC moves along a uniform electric field of 300 V/m through 0.20 m. Find work done by the field.",
+  "zh": "正电荷 3 μC 沿 300 V/m 匀强电场移动 0.20 m。求电场力做功。",
+  "options": [
+   "180 μJ",
+   "900 μJ",
+   "4500 μJ",
+   "90 μJ"
+  ],
+  "why": "电势降为 Ed = 60 V，电场力做功 qEd = 180 μJ。"
+ },
+ {
+  "id": "physics-U5-shm-3",
+  "unit": "physics-U5",
+  "en": "In SHM, amplitude is 3 cm and angular frequency is 5 rad/s. Find maximum acceleration.",
+  "zh": "简谐运动振幅为 3 cm，角频率为 5 rad/s。求最大加速度的大小。",
+  "options": [
+   "0.75 m/s²",
+   "15 m/s²",
+   "75 m/s²",
+   "0.15 m/s²"
+  ],
+  "why": "最大加速度大小为 ω²A = 25 × 3/100 = 0.75 m/s²。"
+ },
+ {
+  "id": "physics-U5-star-3",
+  "unit": "physics-U5",
+  "en": "A black body star keeps the same radius. Its surface temperature in K increases by a factor of 3. Find the luminosity factor.",
+  "zh": "黑体恒星半径保持不变，表面绝对温度变为原来的 3 倍。光度变为原来的几倍？",
+  "options": [
+   "81",
+   "9",
+   "3",
+   "27"
+  ],
+  "why": "L = 4πR²σT⁴。半径不变，光度比为 3⁴ = 81。"
+ },
+ {
+  "id": "physics-U6-log-3",
+  "unit": "physics-U6",
+  "en": "An exponential decay gives a slope of −0.03 per second for ln(A/A₀) against t. Find the time constant to 3 s.f.",
+  "zh": "指数衰减中 ln(A/A₀) 对 t 的斜率为 −0.03 每秒。求时间常数，保留三位有效数字。",
+  "options": [
+   "33.3 s",
+   "3.33 s",
+   "0.0300 s",
+   "333 s"
+  ],
+  "why": "斜率等于 −1/τ，取其负倒数得 τ = 100/3 s。"
+ },
+ {
+  "id": "physics-U6-loglog-3",
+  "unit": "physics-U6",
+  "en": "A plot of ln y against ln x has slope −3. By what factor does y change when x doubles?",
+  "zh": "ln y 对 ln x 作图，斜率为 −3。x 加倍时，y 变为原来的几倍？",
+  "options": [
+   "1/8",
+   "8",
+   "1/3",
+   "3"
+  ],
+  "why": "y 与 x 的负 3 次方成正比，故比例为 2^(−3)。"
+ },
+ {
+  "id": "chem-U4-buffer-3",
+  "unit": "chem-U4",
+  "en": "A buffer has equal concentrations of HA and A⁻. Given Ka = 10^(−3), find pH.",
+  "zh": "缓冲液中 HA 和 A⁻ 浓度相等，Ka = 10^(−3)。求 pH。",
+  "options": [
+   "3",
+   "11",
+   "7",
+   "4"
+  ],
+  "why": "酸和共轭碱浓度相等，[H⁺] = Ka，pH = pKa = 3。"
+ },
+ {
+  "id": "chem-U4-kinetics-3",
+  "unit": "chem-U4",
+  "en": "The rate is k[A]²[B]. If [A] is multiplied by 3 and [B] is halved, find the rate factor.",
+  "zh": "速率为 k[A]²[B]。[A] 变为 3 倍，[B] 减半。速率变为原来的几倍？",
+  "options": [
+   "4.5",
+   "9",
+   "18",
+   "1.5"
+  ],
+  "why": "按反应级数计算倍率，3² × 0.5 = 4.5。"
+ },
+ {
+  "id": "chem-U5-charge-3",
+  "unit": "chem-U5",
+  "en": "An ion M has charge +3. It binds six F⁻ ligands. What is the charge of the complex?",
+  "zh": "金属离子 M 带 +3 电荷，与六个 F⁻ 配位。配离子的电荷数是多少？",
+  "options": [
+   "-3",
+   "3",
+   "9",
+   "-9"
+  ],
+  "why": "六个 F⁻ 合计带 −6 电荷，配离子总电荷数为 3 − 6 = -3。"
+ },
+ {
+  "id": "chem-U6-abs-3",
+  "unit": "chem-U6",
+  "en": "Calibration gives absorbance A = 0.10c + 0.02, with c in mmol/L. Find c if A = 0.32.",
+  "zh": "校准关系为 A = 0.10c + 0.02，c 的单位为 mmol/L。A = 0.32 时 c 是多少？",
+  "options": [
+   "3 mmol/L",
+   "3.2 mmol/L",
+   "3.4 mmol/L",
+   "30 mmol/L"
+  ],
+  "why": "先减去截距，再除以斜率，c = (0.32 − 0.02)/0.10。"
+ },
+ {
+  "id": "bio-U4-efficiency-3",
+  "unit": "bio-U4",
+  "en": "Producers store 8000 kJ. Herbivores gain 1200 kJ as new biomass. Find the energy transfer efficiency.",
+  "zh": "生产者储存 8000 kJ，草食动物新增生物量含 1200 kJ。求能量传递效率。",
+  "options": [
+   "15%",
+   "85%",
+   "30%",
+   "3%"
+  ],
+  "why": "传递效率为新增生物量所含能量除以上一营养级能量，即 1200/8000 × 100%。"
+ },
+ {
+  "id": "bio-U5-heart-3",
+  "unit": "bio-U5",
+  "en": "Cardiac output is 6 L/min at 100 beats per minute. Find the stroke volume.",
+  "zh": "心输出量为 6 L/min，心率为每分钟 100 次。求每搏输出量。",
+  "options": [
+   "60 mL",
+   "6 mL",
+   "600 mL",
+   "3000 mL"
+  ],
+  "why": "每搏量为每分钟输出体积除以心率，即 6000/100 mL。"
+ },
+ {
+  "id": "bio-U6-sample-3",
+  "unit": "bio-U6",
+  "en": "In 15 quadrats of 0.5 m² each, 75 plants are counted. Estimate the density per m².",
+  "zh": "在 15 个面积各 0.5 m² 的样方内共数到 75 株植物。估算每平方米的株数。",
+  "options": [
+   "10",
+   "5",
+   "20",
+   "2.5"
+  ],
+  "why": "总株数除以取样总面积，即 75 ÷ (15 × 0.5)。"
+ },
+ {
+  "id": "econ-U3-max-3",
+  "unit": "econ-U3",
+  "en": "P = 64 − 2Q. Marginal cost is £12. Find the profit-maximising output.",
+  "zh": "反需求函数为 P = 64 − 2Q，边际成本恒为 £12。求利润最大化产量。",
+  "options": [
+   "13",
+   "26",
+   "16",
+   "32"
+  ],
+  "why": "总收益为 64Q − 2Q²，边际收益为 64 − 4Q。令 MR = MC，得 Q = 13。"
+ },
+ {
+  "id": "econ-U3-cost-3",
+  "unit": "econ-U3",
+  "en": "Fixed costs are £450. Variable costs are £18 per unit. Find average total cost at 50 units.",
+  "zh": "固定成本 £450，每件变动成本 £18。产量为 50 时平均总成本是多少？",
+  "options": [
+   "27 GBP",
+   "9 GBP",
+   "18 GBP",
+   "36 GBP"
+  ],
+  "why": "平均总成本为 450 ÷ 50 + 18 = 27 英镑。"
+ },
+ {
+  "id": "econ-U4-exchange-3",
+  "unit": "econ-U4",
+  "en": "One pound rises from 6 to 7 local coins. How many extra coins does a £135 textbook cost?",
+  "zh": "每英镑由可兑换 6 枚本币升至 7 枚。一册 £135 的教材需多付多少枚本币？",
+  "options": [
+   "135",
+   "810",
+   "945",
+   "3"
+  ],
+  "why": "每英镑多付 1 枚本币，教材的英镑标价不变，需多付 135 枚。"
+ },
+ {
+  "id": "econ-U4-debt-3",
+  "unit": "econ-U4",
+  "en": "Nominal GDP grows by 25% and nominal debt is fixed. The initial debt-to-GDP ratio was 45%. Find the new ratio.",
+  "zh": "名义 GDP 增长 25%，名义债务不变。原债务占 GDP 比例为 45%，新比例是多少？",
+  "options": [
+   "36%",
+   "45%",
+   "20%",
+   "70%"
+  ],
+  "why": "分母变为原来的 1.25 倍，故新比率为 45% ÷ 1.25 = 36%。"
+ },
+ {
+  "id": "acc-U2-return-3",
+  "unit": "acc-U2",
+  "en": "Capital employed is £30000. Operating profit is £900. Find ROCE.",
+  "zh": "所用资本为 £30000，营业利润为 £900。求资本回报率 ROCE。",
+  "options": [
+   "3%",
+   "30%",
+   "0.3%",
+   "97%"
+  ],
+  "why": "营业利润除以所用资本，再乘 100%，即 900 ÷ 30000 × 100%。"
+ },
+ {
+  "id": "acc-U2-variance-3",
+  "unit": "acc-U2",
+  "en": "Standard labour time is 3 h per item at £12 per hour. Making 10 items takes 34 h. Find the labour efficiency variance.",
+  "zh": "每件标准工时 3 小时，标准工资每小时 £12。生产 10 件用了 34 小时。求人工效率差异。",
+  "options": [
+   "£48 adverse",
+   "£48 favourable",
+   "£4 adverse",
+   "£360 favourable"
+  ],
+  "why": "实际多耗 4 小时，按标准工资率计算，不利差异为 4 × £12 = £48。"
+ },
+ {
+  "id": "math-P3-ln-4",
+  "unit": "math-P3",
+  "en": "Find the gradient of y = ln(x² + 4) at x = 1.",
+  "zh": "求 y = ln(x² + 4) 在 x = 1 处的斜率。",
+  "options": [
+   "2/5",
+   "1/5",
+   "2/4",
+   "1/9"
+  ],
+  "why": "链式法则给出 2x/(x² + 4)，代入 x = 1 得 2/5。"
+ },
+ {
+  "id": "math-P3-mod-4",
+  "unit": "math-P3",
+  "en": "Find the smaller root of ∣2x − 12∣ = 4.",
+  "zh": "求 ∣2x − 12∣ = 4 的较小根。",
+  "options": [
+   "4",
+   "8",
+   "-4",
+   "12"
+  ],
+  "why": "令括号内的式子分别等于 ±4，得到 x = 4 或 8。"
+ },
+ {
+  "id": "math-P4-param-4",
+  "unit": "math-P4",
+  "en": "x = e^t and y = 4t². Find dy/dx at t = 1.",
+  "zh": "x = e^t，y = 4t²。求 t = 1 时的 dy/dx。",
+  "options": [
+   "8/e",
+   "4/e",
+   "8e",
+   "e/8"
+  ],
+  "why": "dy/dt = 8t，dx/dt = e^t。用前者除以后者，再代入 t = 1。"
+ },
+ {
+  "id": "math-P4-parts-4",
+  "unit": "math-P4",
+  "en": "Evaluate the integral of 4x e^x from 0 to 1.",
+  "zh": "求 4x e^x 从 0 到 1 的定积分。",
+  "options": [
+   "4",
+   "0",
+   "4e",
+   "4(e − 1)"
+  ],
+  "why": "分部积分得原函数 4(x − 1)e^x，上限处为 0，下限处为 −4。"
+ },
+ {
+  "id": "math-S2-tail-4",
+  "unit": "math-S2",
+  "en": "X is Poisson with mean 4. What is P(X ≥ 1)?",
+  "zh": "X 服从均值为 4 的泊松分布。求 P(X ≥ 1)。",
+  "options": [
+   "1 − exp(−4)",
+   "exp(−4)",
+   "4 exp(−4)",
+   "1 − 4 exp(−4)"
+  ],
+  "why": "余事件为 X = 0，其概率为 exp(−4)。从 1 中减去这个概率。"
+ },
+ {
+  "id": "math-S2-var-4",
+  "unit": "math-S2",
+  "en": "16 independent trials have success probability 0.5. Find the variance of the number of successes.",
+  "zh": "16 次独立试验，每次成功概率为 0.5。求成功次数的方差。",
+  "options": [
+   "4",
+   "8",
+   "16",
+   "2.0"
+  ],
+  "why": "二项分布方差 np(1 − p) = 16 × 0.5 × 0.5 = 4。"
+ },
+ {
+  "id": "math-M2-power-4",
+  "unit": "math-M2",
+  "en": "A motor delivers 48 kW at 8 m/s. Resistance is 400 N. Find the net forward force on a level road.",
+  "zh": "车辆以 8 m/s 在水平路面行驶，输出功率 48 kW，阻力 400 N。求前进方向的合力。",
+  "options": [
+   "5600 N",
+   "6000 N",
+   "6400 N",
+   "400 N"
+  ],
+  "why": "牵引力 P/v = 48000/8 = 6000 N，再减去 400 N 阻力。"
+ },
+ {
+  "id": "math-M2-energy-4",
+  "unit": "math-M2",
+  "en": "A 4 kg sled starts from rest. Net work on it is 200 J. What is its speed?",
+  "zh": "4 kg 雪橇从静止出发，合力做功 200 J。求末速率。",
+  "options": [
+   "10 m/s",
+   "100 m/s",
+   "50 m/s",
+   "5 m/s"
+  ],
+  "why": "合力做功等于动能增量，v² = 2 × 200/4 = 100 m²/s²。"
+ },
+ {
+  "id": "physics-U3-gradient-4",
+  "unit": "physics-U3",
+  "en": "For a wire, a graph of V against I in mA has slope 0.04 V/mA. Find R.",
+  "zh": "某导线的 V 对 I 图斜率为 0.04 V/mA。求电阻。",
+  "options": [
+   "40 Ω",
+   "400 Ω",
+   "4 Ω",
+   "0.04 Ω"
+  ],
+  "why": "1 mA = 0.001 A，斜率等于 0.04 ÷ 0.001 = 40 V/A。"
+ },
+ {
+  "id": "physics-U4-impulse-4",
+  "unit": "physics-U4",
+  "en": "A triangular force–time pulse lasts 4 ms and peaks at 400 N. Find its impulse.",
+  "zh": "三角形力与时间图的脉冲宽度为 4 ms，峰值为 400 N。求冲量。",
+  "options": [
+   "0.8 N s",
+   "1.6 N s",
+   "800 N s",
+   "1600 N s"
+  ],
+  "why": "冲量等于图下的面积，即 0.5 × 400 × 4/1000 = 0.8 N s。"
+ },
+ {
+  "id": "physics-U4-field-4",
+  "unit": "physics-U4",
+  "en": "A charge of 4 μC moves along a uniform electric field of 300 V/m through 0.20 m. Find work done by the field.",
+  "zh": "正电荷 4 μC 沿 300 V/m 匀强电场移动 0.20 m。求电场力做功。",
+  "options": [
+   "240 μJ",
+   "1200 μJ",
+   "6000 μJ",
+   "120 μJ"
+  ],
+  "why": "电势降为 Ed = 60 V，电场力做功 qEd = 240 μJ。"
+ },
+ {
+  "id": "physics-U5-shm-4",
+  "unit": "physics-U5",
+  "en": "In SHM, amplitude is 4 cm and angular frequency is 5 rad/s. Find maximum acceleration.",
+  "zh": "简谐运动振幅为 4 cm，角频率为 5 rad/s。求最大加速度的大小。",
+  "options": [
+   "1.0 m/s²",
+   "20 m/s²",
+   "100 m/s²",
+   "0.2 m/s²"
+  ],
+  "why": "最大加速度大小为 ω²A = 25 × 4/100 = 1 m/s²。"
+ },
+ {
+  "id": "physics-U5-star-4",
+  "unit": "physics-U5",
+  "en": "A black body star keeps the same radius. Its surface temperature in K increases by a factor of 4. Find the luminosity factor.",
+  "zh": "黑体恒星半径保持不变，表面绝对温度变为原来的 4 倍。光度变为原来的几倍？",
+  "options": [
+   "256",
+   "16",
+   "4",
+   "64"
+  ],
+  "why": "L = 4πR²σT⁴。半径不变，光度比为 4⁴ = 256。"
+ },
+ {
+  "id": "physics-U6-log-4",
+  "unit": "physics-U6",
+  "en": "An exponential decay gives a slope of −0.04 per second for ln(A/A₀) against t. Find the time constant to 3 s.f.",
+  "zh": "指数衰减中 ln(A/A₀) 对 t 的斜率为 −0.04 每秒。求时间常数，保留三位有效数字。",
+  "options": [
+   "25.0 s",
+   "2.50 s",
+   "0.0400 s",
+   "250 s"
+  ],
+  "why": "斜率等于 −1/τ，取其负倒数得 τ = 100/4 s。"
+ },
+ {
+  "id": "physics-U6-loglog-4",
+  "unit": "physics-U6",
+  "en": "A plot of ln y against ln x has slope −4. By what factor does y change when x doubles?",
+  "zh": "ln y 对 ln x 作图，斜率为 −4。x 加倍时，y 变为原来的几倍？",
+  "options": [
+   "1/16",
+   "16",
+   "1/4",
+   "4"
+  ],
+  "why": "y 与 x 的负 4 次方成正比，故比例为 2^(−4)。"
+ },
+ {
+  "id": "chem-U4-buffer-4",
+  "unit": "chem-U4",
+  "en": "A buffer has equal concentrations of HA and A⁻. Given Ka = 10^(−4), find pH.",
+  "zh": "缓冲液中 HA 和 A⁻ 浓度相等，Ka = 10^(−4)。求 pH。",
+  "options": [
+   "4",
+   "10",
+   "7",
+   "5"
+  ],
+  "why": "酸和共轭碱浓度相等，[H⁺] = Ka，pH = pKa = 4。"
+ },
+ {
+  "id": "chem-U4-kinetics-4",
+  "unit": "chem-U4",
+  "en": "The rate is k[A]²[B]. If [A] is multiplied by 4 and [B] is halved, find the rate factor.",
+  "zh": "速率为 k[A]²[B]。[A] 变为 4 倍，[B] 减半。速率变为原来的几倍？",
+  "options": [
+   "8.0",
+   "16",
+   "32",
+   "2.0"
+  ],
+  "why": "按反应级数计算倍率，4² × 0.5 = 8。"
+ },
+ {
+  "id": "chem-U5-charge-4",
+  "unit": "chem-U5",
+  "en": "An ion M has charge +4. It binds six F⁻ ligands. What is the charge of the complex?",
+  "zh": "金属离子 M 带 +4 电荷，与六个 F⁻ 配位。配离子的电荷数是多少？",
+  "options": [
+   "-2",
+   "2",
+   "10",
+   "-10"
+  ],
+  "why": "六个 F⁻ 合计带 −6 电荷，配离子总电荷数为 4 − 6 = -2。"
+ },
+ {
+  "id": "chem-U6-abs-4",
+  "unit": "chem-U6",
+  "en": "Calibration gives absorbance A = 0.10c + 0.02, with c in mmol/L. Find c if A = 0.42.",
+  "zh": "校准关系为 A = 0.10c + 0.02，c 的单位为 mmol/L。A = 0.42 时 c 是多少？",
+  "options": [
+   "4 mmol/L",
+   "4.2 mmol/L",
+   "4.4 mmol/L",
+   "40 mmol/L"
+  ],
+  "why": "先减去截距，再除以斜率，c = (0.42 − 0.02)/0.10。"
+ },
+ {
+  "id": "bio-U4-efficiency-4",
+  "unit": "bio-U4",
+  "en": "Producers store 8000 kJ. Herbivores gain 1600 kJ as new biomass. Find the energy transfer efficiency.",
+  "zh": "生产者储存 8000 kJ，草食动物新增生物量含 1600 kJ。求能量传递效率。",
+  "options": [
+   "20%",
+   "80%",
+   "40%",
+   "4%"
+  ],
+  "why": "传递效率为新增生物量所含能量除以上一营养级能量，即 1600/8000 × 100%。"
+ },
+ {
+  "id": "bio-U5-heart-4",
+  "unit": "bio-U5",
+  "en": "Cardiac output is 8 L/min at 100 beats per minute. Find the stroke volume.",
+  "zh": "心输出量为 8 L/min，心率为每分钟 100 次。求每搏输出量。",
+  "options": [
+   "80 mL",
+   "8 mL",
+   "800 mL",
+   "4000 mL"
+  ],
+  "why": "每搏量为每分钟输出体积除以心率，即 8000/100 mL。"
+ },
+ {
+  "id": "bio-U6-sample-4",
+  "unit": "bio-U6",
+  "en": "In 20 quadrats of 0.5 m² each, 120 plants are counted. Estimate the density per m².",
+  "zh": "在 20 个面积各 0.5 m² 的样方内共数到 120 株植物。估算每平方米的株数。",
+  "options": [
+   "12",
+   "6",
+   "24",
+   "3.0"
+  ],
+  "why": "总株数除以取样总面积，即 120 ÷ (20 × 0.5)。"
+ },
+ {
+  "id": "econ-U3-max-4",
+  "unit": "econ-U3",
+  "en": "P = 72 − 2Q. Marginal cost is £16. Find the profit-maximising output.",
+  "zh": "反需求函数为 P = 72 − 2Q，边际成本恒为 £16。求利润最大化产量。",
+  "options": [
+   "14",
+   "28",
+   "18",
+   "36"
+  ],
+  "why": "总收益为 72Q − 2Q²，边际收益为 72 − 4Q。令 MR = MC，得 Q = 14。"
+ },
+ {
+  "id": "econ-U3-cost-4",
+  "unit": "econ-U3",
+  "en": "Fixed costs are £600. Variable costs are £24 per unit. Find average total cost at 50 units.",
+  "zh": "固定成本 £600，每件变动成本 £24。产量为 50 时平均总成本是多少？",
+  "options": [
+   "36 GBP",
+   "12 GBP",
+   "24 GBP",
+   "48 GBP"
+  ],
+  "why": "平均总成本为 600 ÷ 50 + 24 = 36 英镑。"
+ },
+ {
+  "id": "econ-U4-exchange-4",
+  "unit": "econ-U4",
+  "en": "One pound rises from 8 to 9 local coins. How many extra coins does a £180 textbook cost?",
+  "zh": "每英镑由可兑换 8 枚本币升至 9 枚。一册 £180 的教材需多付多少枚本币？",
+  "options": [
+   "180",
+   "1440",
+   "1620",
+   "4"
+  ],
+  "why": "每英镑多付 1 枚本币，教材的英镑标价不变，需多付 180 枚。"
+ },
+ {
+  "id": "econ-U4-debt-4",
+  "unit": "econ-U4",
+  "en": "Nominal GDP grows by 25% and nominal debt is fixed. The initial debt-to-GDP ratio was 60%. Find the new ratio.",
+  "zh": "名义 GDP 增长 25%，名义债务不变。原债务占 GDP 比例为 60%，新比例是多少？",
+  "options": [
+   "48%",
+   "60%",
+   "35%",
+   "85%"
+  ],
+  "why": "分母变为原来的 1.25 倍，故新比率为 60% ÷ 1.25 = 48%。"
+ },
+ {
+  "id": "acc-U2-return-4",
+  "unit": "acc-U2",
+  "en": "Capital employed is £40000. Operating profit is £1600. Find ROCE.",
+  "zh": "所用资本为 £40000，营业利润为 £1600。求资本回报率 ROCE。",
+  "options": [
+   "4%",
+   "40%",
+   "0.4%",
+   "96%"
+  ],
+  "why": "营业利润除以所用资本，再乘 100%，即 1600 ÷ 40000 × 100%。"
+ },
+ {
+  "id": "acc-U2-variance-4",
+  "unit": "acc-U2",
+  "en": "Standard labour time is 4 h per item at £12 per hour. Making 10 items takes 45 h. Find the labour efficiency variance.",
+  "zh": "每件标准工时 4 小时，标准工资每小时 £12。生产 10 件用了 45 小时。求人工效率差异。",
+  "options": [
+   "£60 adverse",
+   "£60 favourable",
+   "£5 adverse",
+   "£480 favourable"
+  ],
+  "why": "实际多耗 5 小时，按标准工资率计算，不利差异为 5 × £12 = £60。"
+ },
+ {
+  "id": "math-P3-ln-5",
+  "unit": "math-P3",
+  "en": "Find the gradient of y = ln(x² + 5) at x = 1.",
+  "zh": "求 y = ln(x² + 5) 在 x = 1 处的斜率。",
+  "options": [
+   "2/6",
+   "1/6",
+   "2/5",
+   "1/11"
+  ],
+  "why": "链式法则给出 2x/(x² + 5)，代入 x = 1 得 2/6。"
+ },
+ {
+  "id": "math-P3-mod-5",
+  "unit": "math-P3",
+  "en": "Find the smaller root of ∣2x − 15∣ = 5.",
+  "zh": "求 ∣2x − 15∣ = 5 的较小根。",
+  "options": [
+   "5",
+   "10",
+   "-5",
+   "15"
+  ],
+  "why": "令括号内的式子分别等于 ±5，得到 x = 5 或 10。"
+ },
+ {
+  "id": "math-P4-param-5",
+  "unit": "math-P4",
+  "en": "x = e^t and y = 5t². Find dy/dx at t = 1.",
+  "zh": "x = e^t，y = 5t²。求 t = 1 时的 dy/dx。",
+  "options": [
+   "10/e",
+   "5/e",
+   "10e",
+   "e/10"
+  ],
+  "why": "dy/dt = 10t，dx/dt = e^t。用前者除以后者，再代入 t = 1。"
+ },
+ {
+  "id": "math-P4-parts-5",
+  "unit": "math-P4",
+  "en": "Evaluate the integral of 5x e^x from 0 to 1.",
+  "zh": "求 5x e^x 从 0 到 1 的定积分。",
+  "options": [
+   "5",
+   "0",
+   "5e",
+   "5(e − 1)"
+  ],
+  "why": "分部积分得原函数 5(x − 1)e^x，上限处为 0，下限处为 −5。"
+ },
+ {
+  "id": "math-S2-tail-5",
+  "unit": "math-S2",
+  "en": "X is Poisson with mean 5. What is P(X ≥ 1)?",
+  "zh": "X 服从均值为 5 的泊松分布。求 P(X ≥ 1)。",
+  "options": [
+   "1 − exp(−5)",
+   "exp(−5)",
+   "5 exp(−5)",
+   "1 − 5 exp(−5)"
+  ],
+  "why": "余事件为 X = 0，其概率为 exp(−5)。从 1 中减去这个概率。"
+ },
+ {
+  "id": "math-S2-var-5",
+  "unit": "math-S2",
+  "en": "20 independent trials have success probability 0.5. Find the variance of the number of successes.",
+  "zh": "20 次独立试验，每次成功概率为 0.5。求成功次数的方差。",
+  "options": [
+   "5",
+   "10",
+   "20",
+   "2.5"
+  ],
+  "why": "二项分布方差 np(1 − p) = 20 × 0.5 × 0.5 = 5。"
+ },
+ {
+  "id": "math-M2-power-5",
+  "unit": "math-M2",
+  "en": "A motor delivers 60 kW at 10 m/s. Resistance is 500 N. Find the net forward force on a level road.",
+  "zh": "车辆以 10 m/s 在水平路面行驶，输出功率 60 kW，阻力 500 N。求前进方向的合力。",
+  "options": [
+   "5500 N",
+   "6000 N",
+   "6500 N",
+   "500 N"
+  ],
+  "why": "牵引力 P/v = 60000/10 = 6000 N，再减去 500 N 阻力。"
+ },
+ {
+  "id": "math-M2-energy-5",
+  "unit": "math-M2",
+  "en": "A 5 kg sled starts from rest. Net work on it is 360 J. What is its speed?",
+  "zh": "5 kg 雪橇从静止出发，合力做功 360 J。求末速率。",
+  "options": [
+   "12 m/s",
+   "144 m/s",
+   "72 m/s",
+   "6 m/s"
+  ],
+  "why": "合力做功等于动能增量，v² = 2 × 360/5 = 144 m²/s²。"
+ },
+ {
+  "id": "physics-U3-gradient-5",
+  "unit": "physics-U3",
+  "en": "For a wire, a graph of V against I in mA has slope 0.05 V/mA. Find R.",
+  "zh": "某导线的 V 对 I 图斜率为 0.05 V/mA。求电阻。",
+  "options": [
+   "50 Ω",
+   "500 Ω",
+   "5 Ω",
+   "0.05 Ω"
+  ],
+  "why": "1 mA = 0.001 A，斜率等于 0.05 ÷ 0.001 = 50 V/A。"
+ },
+ {
+  "id": "physics-U4-impulse-5",
+  "unit": "physics-U4",
+  "en": "A triangular force–time pulse lasts 5 ms and peaks at 400 N. Find its impulse.",
+  "zh": "三角形力与时间图的脉冲宽度为 5 ms，峰值为 400 N。求冲量。",
+  "options": [
+   "1 N s",
+   "2 N s",
+   "1000 N s",
+   "2000 N s"
+  ],
+  "why": "冲量等于图下的面积，即 0.5 × 400 × 5/1000 = 1 N s。"
+ },
+ {
+  "id": "physics-U4-field-5",
+  "unit": "physics-U4",
+  "en": "A charge of 5 μC moves along a uniform electric field of 300 V/m through 0.20 m. Find work done by the field.",
+  "zh": "正电荷 5 μC 沿 300 V/m 匀强电场移动 0.20 m。求电场力做功。",
+  "options": [
+   "300 μJ",
+   "1500 μJ",
+   "7500 μJ",
+   "150 μJ"
+  ],
+  "why": "电势降为 Ed = 60 V，电场力做功 qEd = 300 μJ。"
+ },
+ {
+  "id": "physics-U5-shm-5",
+  "unit": "physics-U5",
+  "en": "In SHM, amplitude is 5 cm and angular frequency is 5 rad/s. Find maximum acceleration.",
+  "zh": "简谐运动振幅为 5 cm，角频率为 5 rad/s。求最大加速度的大小。",
+  "options": [
+   "1.25 m/s²",
+   "25 m/s²",
+   "125 m/s²",
+   "0.25 m/s²"
+  ],
+  "why": "最大加速度大小为 ω²A = 25 × 5/100 = 1.25 m/s²。"
+ },
+ {
+  "id": "physics-U5-star-5",
+  "unit": "physics-U5",
+  "en": "A black body star keeps the same radius. Its surface temperature in K increases by a factor of 5. Find the luminosity factor.",
+  "zh": "黑体恒星半径保持不变，表面绝对温度变为原来的 5 倍。光度变为原来的几倍？",
+  "options": [
+   "625",
+   "25",
+   "5",
+   "125"
+  ],
+  "why": "L = 4πR²σT⁴。半径不变，光度比为 5⁴ = 625。"
+ },
+ {
+  "id": "physics-U6-log-5",
+  "unit": "physics-U6",
+  "en": "An exponential decay gives a slope of −0.05 per second for ln(A/A₀) against t. Find the time constant to 3 s.f.",
+  "zh": "指数衰减中 ln(A/A₀) 对 t 的斜率为 −0.05 每秒。求时间常数，保留三位有效数字。",
+  "options": [
+   "20.0 s",
+   "2.00 s",
+   "0.0500 s",
+   "200 s"
+  ],
+  "why": "斜率等于 −1/τ，取其负倒数得 τ = 100/5 s。"
+ },
+ {
+  "id": "physics-U6-loglog-5",
+  "unit": "physics-U6",
+  "en": "A plot of ln y against ln x has slope −5. By what factor does y change when x doubles?",
+  "zh": "ln y 对 ln x 作图，斜率为 −5。x 加倍时，y 变为原来的几倍？",
+  "options": [
+   "1/32",
+   "32",
+   "1/5",
+   "5"
+  ],
+  "why": "y 与 x 的负 5 次方成正比，故比例为 2^(−5)。"
+ },
+ {
+  "id": "chem-U4-buffer-5",
+  "unit": "chem-U4",
+  "en": "A buffer has equal concentrations of HA and A⁻. Given Ka = 10^(−5), find pH.",
+  "zh": "缓冲液中 HA 和 A⁻ 浓度相等，Ka = 10^(−5)。求 pH。",
+  "options": [
+   "5",
+   "9",
+   "7",
+   "6"
+  ],
+  "why": "酸和共轭碱浓度相等，[H⁺] = Ka，pH = pKa = 5。"
+ },
+ {
+  "id": "chem-U4-kinetics-5",
+  "unit": "chem-U4",
+  "en": "The rate is k[A]²[B]. If [A] is multiplied by 5 and [B] is halved, find the rate factor.",
+  "zh": "速率为 k[A]²[B]。[A] 变为 5 倍，[B] 减半。速率变为原来的几倍？",
+  "options": [
+   "12.5",
+   "25",
+   "50",
+   "2.5"
+  ],
+  "why": "按反应级数计算倍率，5² × 0.5 = 12.5。"
+ },
+ {
+  "id": "chem-U5-charge-5",
+  "unit": "chem-U5",
+  "en": "An ion M has charge +5. It binds six F⁻ ligands. What is the charge of the complex?",
+  "zh": "金属离子 M 带 +5 电荷，与六个 F⁻ 配位。配离子的电荷数是多少？",
+  "options": [
+   "-1",
+   "1",
+   "11",
+   "-11"
+  ],
+  "why": "六个 F⁻ 合计带 −6 电荷，配离子总电荷数为 5 − 6 = -1。"
+ },
+ {
+  "id": "chem-U6-abs-5",
+  "unit": "chem-U6",
+  "en": "Calibration gives absorbance A = 0.10c + 0.02, with c in mmol/L. Find c if A = 0.52.",
+  "zh": "校准关系为 A = 0.10c + 0.02，c 的单位为 mmol/L。A = 0.52 时 c 是多少？",
+  "options": [
+   "5 mmol/L",
+   "5.2 mmol/L",
+   "5.4 mmol/L",
+   "50 mmol/L"
+  ],
+  "why": "先减去截距，再除以斜率，c = (0.52 − 0.02)/0.10。"
+ },
+ {
+  "id": "bio-U4-efficiency-5",
+  "unit": "bio-U4",
+  "en": "Producers store 8000 kJ. Herbivores gain 2000 kJ as new biomass. Find the energy transfer efficiency.",
+  "zh": "生产者储存 8000 kJ，草食动物新增生物量含 2000 kJ。求能量传递效率。",
+  "options": [
+   "25%",
+   "75%",
+   "50%",
+   "5%"
+  ],
+  "why": "传递效率为新增生物量所含能量除以上一营养级能量，即 2000/8000 × 100%。"
+ },
+ {
+  "id": "bio-U5-heart-5",
+  "unit": "bio-U5",
+  "en": "Cardiac output is 10 L/min at 100 beats per minute. Find the stroke volume.",
+  "zh": "心输出量为 10 L/min，心率为每分钟 100 次。求每搏输出量。",
+  "options": [
+   "100 mL",
+   "10 mL",
+   "1000 mL",
+   "5000 mL"
+  ],
+  "why": "每搏量为每分钟输出体积除以心率，即 10000/100 mL。"
+ },
+ {
+  "id": "bio-U6-sample-5",
+  "unit": "bio-U6",
+  "en": "In 25 quadrats of 0.5 m² each, 175 plants are counted. Estimate the density per m².",
+  "zh": "在 25 个面积各 0.5 m² 的样方内共数到 175 株植物。估算每平方米的株数。",
+  "options": [
+   "14",
+   "7",
+   "28",
+   "3.5"
+  ],
+  "why": "总株数除以取样总面积，即 175 ÷ (25 × 0.5)。"
+ },
+ {
+  "id": "econ-U3-max-5",
+  "unit": "econ-U3",
+  "en": "P = 80 − 2Q. Marginal cost is £20. Find the profit-maximising output.",
+  "zh": "反需求函数为 P = 80 − 2Q，边际成本恒为 £20。求利润最大化产量。",
+  "options": [
+   "15",
+   "30",
+   "20",
+   "40"
+  ],
+  "why": "总收益为 80Q − 2Q²，边际收益为 80 − 4Q。令 MR = MC，得 Q = 15。"
+ },
+ {
+  "id": "econ-U3-cost-5",
+  "unit": "econ-U3",
+  "en": "Fixed costs are £750. Variable costs are £30 per unit. Find average total cost at 50 units.",
+  "zh": "固定成本 £750，每件变动成本 £30。产量为 50 时平均总成本是多少？",
+  "options": [
+   "45 GBP",
+   "15 GBP",
+   "30 GBP",
+   "60 GBP"
+  ],
+  "why": "平均总成本为 750 ÷ 50 + 30 = 45 英镑。"
+ },
+ {
+  "id": "econ-U4-exchange-5",
+  "unit": "econ-U4",
+  "en": "One pound rises from 10 to 11 local coins. How many extra coins does a £225 textbook cost?",
+  "zh": "每英镑由可兑换 10 枚本币升至 11 枚。一册 £225 的教材需多付多少枚本币？",
+  "options": [
+   "225",
+   "2250",
+   "2475",
+   "5"
+  ],
+  "why": "每英镑多付 1 枚本币，教材的英镑标价不变，需多付 225 枚。"
+ },
+ {
+  "id": "econ-U4-debt-5",
+  "unit": "econ-U4",
+  "en": "Nominal GDP grows by 25% and nominal debt is fixed. The initial debt-to-GDP ratio was 75%. Find the new ratio.",
+  "zh": "名义 GDP 增长 25%，名义债务不变。原债务占 GDP 比例为 75%，新比例是多少？",
+  "options": [
+   "60%",
+   "75%",
+   "50%",
+   "100%"
+  ],
+  "why": "分母变为原来的 1.25 倍，故新比率为 75% ÷ 1.25 = 60%。"
+ },
+ {
+  "id": "acc-U2-return-5",
+  "unit": "acc-U2",
+  "en": "Capital employed is £50000. Operating profit is £2500. Find ROCE.",
+  "zh": "所用资本为 £50000，营业利润为 £2500。求资本回报率 ROCE。",
+  "options": [
+   "5%",
+   "50%",
+   "0.5%",
+   "95%"
+  ],
+  "why": "营业利润除以所用资本，再乘 100%，即 2500 ÷ 50000 × 100%。"
+ },
+ {
+  "id": "acc-U2-variance-5",
+  "unit": "acc-U2",
+  "en": "Standard labour time is 5 h per item at £12 per hour. Making 10 items takes 56 h. Find the labour efficiency variance.",
+  "zh": "每件标准工时 5 小时，标准工资每小时 £12。生产 10 件用了 56 小时。求人工效率差异。",
+  "options": [
+   "£72 adverse",
+   "£72 favourable",
+   "£6 adverse",
+   "£600 favourable"
+  ],
+  "why": "实际多耗 6 小时，按标准工资率计算，不利差异为 6 × £12 = £72。"
+ }
+]

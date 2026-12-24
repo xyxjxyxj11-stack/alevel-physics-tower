@@ -81,7 +81,17 @@ try {
   write(name, loader);
   write(
     'index.html',
-    html.replace('</style>', () => input('launch.css') + '\n</style>').replace(app, () => panel),
+    // Give the independent launcher its own title before the JS loads.
+    // The verified game shell and the immutable versioned copies above
+    // must retain their original bytes for existing installations.
+    html
+      .replace(/<title>[^<]*<\/title>/, '<title>星轨全科塔 · A-Level 六科远征</title>')
+      .replace(
+        'aria-label="A-Level 物理刷题爬塔双人挑战游戏画布"',
+        'aria-label="A-Level 六科卡牌爬塔游戏"',
+      )
+      .replace('</style>', () => input('launch.css') + '\n</style>')
+      .replace(app, () => panel),
   );
   write('app.js', read('app.js'));
   write('.nojekyll', '');

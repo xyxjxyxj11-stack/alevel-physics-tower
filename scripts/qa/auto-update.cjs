@@ -143,6 +143,9 @@ async function test(browser, host) {
     { timeout: 7000 },
   );
   assert.ok(calls.includes(baseline + '/app.js'));
+  assert.match(await page.title(), /星轨全科塔/);
+  assert.match(await page.locator('.tower-caption').innerText(), /六科.*33 单元/);
+  assert.equal(await page.locator('#tower-launch').getAttribute('data-entry'), '1.1.1');
   await page.locator('#tower-skip').tap();
   await page.waitForFunction(() => !document.getElementById('tower-launch'));
   for (const mode of ['traversal', 'wrong-shell', 'duplicate', 'wrong-project']) {

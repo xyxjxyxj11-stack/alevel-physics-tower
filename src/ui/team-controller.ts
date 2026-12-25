@@ -1,9 +1,12 @@
+import { ownerOf, viewOf, canReceive, settled } from '../core/simultaneous.js';
 import type { OpenRoom, PeerWire } from '../platform/peer.js';
 import { formatSubmissionSummary } from '../core/battle-engine.js';
 import {
   makeTeam,
   MAX_MOVES,
-  partner,
+  seats,
+  nextSeat,
+  isSeat,
   resumeTeam,
   teamActor,
   teamStep,
@@ -15,14 +18,16 @@ import {
 } from '../core/team.js';
 import { recordWrongQuestionToStorage, storageGet, storageSet } from '../platform/adapter.js';
 
-const KEY = 'ial_duo_save_v4';
-const RULESET = 'academy-4.0.0';
+const KEY = 'ial_party_save_v5';
+const LAST_SEAT = 'ial_party_seat_v5';
+const RULESET = 'academy-5.0.0';
 export class TeamController {
   public session: TeamSession | null = null;
   public wire: PeerWire | null = null;
   public seat: Seat | null = null;
   public openRoom?: OpenRoom;
   public deadline = 0;
+  private clocks: number[] = [];
   public waiting = false;
   public disconnected = false;
   public onChange: (newGame: boolean, last?: TeamAction) => void = () => {};
@@ -30,12 +35,15 @@ export class TeamController {
   public saved = storageGet<TeamSave | null>(
     KEY,
     storageGet(
-      'ial_duo_save_v3',
+      'ial_duo_save_v4',
       storageGet(
-        'ial_duo_save_v2_relics',
+        'ial_duo_save_v3',
         storageGet(
-          'ial_duo_save_v2_lightning',
-          storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+          'ial_duo_save_v2_relics',
+          storageGet(
+            'ial_duo_save_v2_lightning',
+            storageGet('ial_duo_save_v2_unlimited', storageGet('ial_duo_save_v2', null)),
+          ),
         ),
       ),
     ),
@@ -45,7 +53,9 @@ export class TeamController {
 
   start(config: TeamConfig) {
     this.leave();
-    this.session = makeTeam(config);
+    // A new 3/4 player hotseat uses the same round log as a network
+    // room, so moving that save online enables simultaneous control.
+    this.session = makeTeam((config.size ?? 2) > 2 ? { ...config, simultaneous: true } : config);
     this.update(true);
   }
   resume() {
@@ -68,6 +78,7 @@ export class TeamController {
     this.waiting = false;
     this.disconnected = false;
     this.deadline = 0;
+    this.clocks = [];
   }
   offline() {
     clearTimeout(this.handshake);
@@ -84,6 +95,7 @@ export class TeamController {
       this.report('请打开网页版联机');
       return;
     }
+    const size = host ? ((resume ? this.saved?.config : config)?.size ?? 2) : 2;
     this.openRoom(
       host,
       (wire) => {
@@ -102,65 +114,116 @@ export class TeamController {
           this.onChange(false);
         };
         wire.lost = fail;
-        this.handshake = setTimeout(fail, 12000);
+        this.handshake = setTimeout(fail, 30000);
+        // Transport IDs are assigned by the host, independent of the role
+        // requested by a returning guest. Never trust a request's own seat.
+        const preferences = new Map<number, number>();
+        const assigned = new Map<number, Seat>();
         const sendInit = () => {
           if (!this.session) return;
           const { config, moves, legacyMoves, preLightningMoves, preRelicMoves } =
             this.session.save;
-          wire.send({
-            type: 'init',
-            version: this.session.save.version,
-            config,
-            rules: RULESET,
-            legacyMoves,
-            preLightningMoves,
-            preRelicMoves,
-          });
+          for (const [peer, seat] of assigned)
+            wire.send(
+              {
+                type: 'init',
+                seat,
+                version: this.session.save.version,
+                config,
+                rules: RULESET,
+                legacyMoves,
+                preLightningMoves,
+                preRelicMoves,
+              },
+              peer,
+            );
           for (let i = 0; i < moves.length; i += 60)
             wire.send({ type: 'history', at: i, moves: moves.slice(i, i + 60) });
-          wire.send({ type: 'ready', at: moves.length, remaining: this.remaining() });
+          wire.send({ type: 'ready', at: moves.length, remaining: this.times() });
         };
-        // Host serializes commands. Both sides regenerate all gameplay from
+        // Host serializes commands. All players regenerate all gameplay from
         // the same initial seed and log. No profiles or notebooks are shared.
         let restoring: TeamSave | null = null;
-        wire.receive = (msg) => {
+        wire.receive = (msg, from = 1) => {
           if (!msg || typeof msg !== 'object' || this.wire !== wire) return;
           if (msg.type === (host ? 'hello' : 'init') && msg.rules !== RULESET) {
             fail();
-            this.report('双方游戏版本不同，请刷新至同一版本再组队');
+            this.report('队员游戏版本不同，请刷新至同一版本再组队');
             return;
           }
           if (host) {
+            if (!Number.isInteger(from) || from < 1 || from >= size) return;
             if (msg.type === 'hello' && !this.session) {
+              if (preferences.has(from)) return;
+              preferences.set(from, msg.preferred);
+              if (preferences.size !== size - 1) return;
               // Matching a code alone cannot overwrite a previous save.
               clearTimeout(this.handshake);
               try {
-                this.session = resume && this.saved ? resumeTeam(this.saved) : makeTeam(config);
+                this.session =
+                  resume && this.saved
+                    ? resumeTeam(this.saved)
+                    : makeTeam({ ...config, simultaneous: true });
               } catch {
                 fail();
                 return;
               }
+              const vacant = seats(this.session).slice(1);
+              if (resume)
+                for (const [peer, wanted] of preferences) {
+                  if (isSeat(this.session, wanted) && vacant.includes(wanted)) {
+                    assigned.set(peer, wanted);
+                    vacant.splice(vacant.indexOf(wanted), 1);
+                  }
+                }
+              for (let peer = 1; peer < size; peer++)
+                if (!assigned.has(peer)) assigned.set(peer, vacant.shift()!);
               this.update(true);
               sendInit();
               return;
             }
-            if (msg.type !== 'request' || !this.session) return;
+            const sender = assigned.get(from);
+            if (msg.type !== 'request' || !this.session || sender === undefined) return;
             // A backgrounded host may receive a command before its next animation frame.
             // Settle an expired quiz first, so relay or a late reply cannot beat the timer.
-            if (this.deadline && !this.remaining()) this.tick();
+            this.tick();
+            // Independent assists may cross on the wire. Revalidate against
+            // current resources only if nobody has played or passed since.
+            const concurrentAid =
+              msg.action?.type === 'aid' &&
+              Number.isInteger(msg.at) &&
+              msg.at >= 0 &&
+              msg.at < this.revision &&
+              this.revision - msg.at < size &&
+              this.session.save.moves.slice(msg.at).every((m) => m.action.type === 'aid');
+            // The other three players may have acted since this input.
+            // The same hand, question or reward must still belong to sender.
+            const current = this.session.live
+              ? Number.isInteger(msg.at) &&
+                msg.at >= 0 &&
+                msg.at <= this.revision &&
+                msg.scope === this.scope(sender) &&
+                !this.session.save.moves.slice(msg.at).some((m) => m.seat === sender)
+              : concurrentAid || msg.at === this.revision;
             if (
-              msg.at !== this.revision ||
+              !current ||
               JSON.stringify(msg.action ?? {}).length > 400 ||
-              !this.commit(1, msg.action)
+              !this.commit(sender, msg.action)
             )
-              wire.send({ type: 'reject', at: this.revision });
+              wire.send({ type: 'reject', at: this.revision }, from);
             return;
           }
           if (
             msg.type === 'init' &&
-            (msg.version === 2 || msg.version === 3 || msg.version === 4) &&
+            [2, 3, 4, 5].includes(msg.version) &&
+            !restoring &&
             !this.session
           ) {
+            if (!Number.isInteger(msg.seat) || msg.seat < 1 || msg.seat > 3) {
+              fail();
+              return;
+            }
+            this.seat = msg.seat;
             restoring = {
               version: msg.version,
               config: msg.config,
@@ -185,7 +248,10 @@ export class TeamController {
           if (msg.type === 'ready' && restoring && msg.at === restoring.moves.length) {
             clearTimeout(this.handshake);
             try {
-              this.session = resumeTeam(restoring);
+              const restored = resumeTeam(restoring);
+              if (!isSeat(restored, this.seat)) throw Error('座位无效');
+              this.session = restored;
+              storageSet(LAST_SEAT, this.seat);
             } catch {
               fail();
               return;
@@ -198,6 +264,8 @@ export class TeamController {
           if (!this.session) return;
           if (msg.type === 'reject') {
             this.waiting = false;
+            this.report('队伍状态已改变，请重新选择');
+            this.onChange(false);
             return;
           }
           if (msg.type === 'timer' && msg.at === this.revision) {
@@ -209,13 +277,15 @@ export class TeamController {
             fail();
             return;
           }
-          this.waiting = false;
+          if (msg.seat === this.seat) this.waiting = false;
           this.update(false, msg.action);
           this.alignTimer(msg.remaining);
         };
-        if (!host) wire.send({ type: 'hello', rules: RULESET });
+        if (!host)
+          wire.send({ type: 'hello', rules: RULESET, preferred: storageGet(LAST_SEAT, 0) });
       },
       invite,
+      size,
     );
   }
   get revision() {
@@ -224,18 +294,50 @@ export class TeamController {
   canAct(seat: Seat) {
     return !this.disconnected && !this.waiting && (this.seat === null || this.seat === seat);
   }
+  get view() {
+    return this.session ? viewOf(this.session, this.seat) : null;
+  }
+  private scope(seat: Seat) {
+    const t = this.session!;
+    if (!t.live) return '';
+    const i = ownerOf(t, seat);
+    const q = t.live.pending[i],
+      f = t.live.feedback[i];
+    const focus = q
+      ? ['question', q.question.id]
+      : f
+        ? ['feedback', f.question.id]
+        : [t.phase, t.players[i]!.battle?.turn, t.live.ready[i]];
+    return JSON.stringify([t.stage, i, t.live.responders[i], ...focus]);
+  }
+  get supportSeat(): Seat | undefined {
+    const t = this.session;
+    if (t?.live && t.phase === 'battle') {
+      const seat = this.seat ?? t.active;
+      return this.canAct(seat) && canReceive(t, seat) && !t.assisted[seat] ? seat : undefined;
+    }
+    if (!t || t.phase !== 'battle' || t.feedback || t.players[t.active]!.battle?.pendingQuiz)
+      return;
+    for (let s = nextSeat(t); s !== t.active; s = nextSeat(t, s))
+      if (!t.assisted[s] && this.canAct(s)) return s;
+  }
+  private get guest() {
+    return this.seat !== null && this.seat !== 0;
+  }
   act(action: TeamAction) {
     const t = this.session;
     if (!t) return;
-    const seat = action.type === 'aid' ? partner(t.active) : teamActor(t);
-    if (!this.canAct(seat)) return;
-    if (this.seat !== 1 && this.deadline && !this.remaining()) {
+    const seat = action.type === 'aid' ? this.supportSeat : teamActor(this.view!);
+    if (seat === undefined || !this.canAct(seat)) return;
+    if (!this.guest) {
+      const before = this.scope(seat),
+        revision = this.revision;
       this.tick();
-      return;
+      if (t.live ? before !== this.scope(seat) : revision !== this.revision) return;
     }
-    if (this.seat === 1 && this.wire) {
+    if (this.guest && this.wire) {
       this.waiting = true;
-      this.wire.send({ type: 'request', at: this.revision, action });
+      this.wire.send({ type: 'request', at: this.revision, scope: this.scope(seat), action });
       return;
     }
     if (!this.commit(seat, action)) this.report('当前行动不可用');
@@ -248,23 +350,33 @@ export class TeamController {
       seat,
       action,
       at: this.revision - 1,
-      remaining: this.remaining(),
+      remaining: this.times(),
     });
     return true;
   }
   private update(fresh: boolean, action?: TeamAction) {
     const t = this.session;
     if (!t) return;
-    const pending = t.players[t.active].battle?.pendingQuiz;
-    if (!pending) this.deadline = 0;
-    else if (!this.deadline || fresh) this.deadline = Date.now() + pending.timeLimitSec * 1000;
+    if (t.live) {
+      const now = Date.now();
+      this.clocks = t.live.pending.map((q, i) =>
+        !q ? 0 : !fresh && this.clocks[i] ? this.clocks[i]! : now + q.timeLimitSec * 1000,
+      );
+    } else {
+      const pending = t.players[t.active]!.battle?.pendingQuiz;
+      if (!pending) this.deadline = 0;
+      else if (!this.deadline || fresh) this.deadline = Date.now() + pending.timeLimitSec * 1000;
+    }
+    const actor = t.save.moves.at(-1)?.seat;
+    const feedback =
+      t.live && actor !== undefined ? t.live.feedback[ownerOf(t, actor)] : t.feedback;
     if (
       action?.type === 'answer' &&
-      t.feedback &&
-      !t.feedback.result.correct &&
-      (this.seat === null || this.seat === t.feedback.seat)
+      feedback &&
+      !feedback.result.correct &&
+      (this.seat === null || this.seat === feedback.seat)
     ) {
-      const { question, answer } = t.feedback;
+      const { question, answer } = feedback;
       recordWrongQuestionToStorage(question, formatSubmissionSummary(question, answer));
     }
     this.saveProgress();
@@ -274,19 +386,50 @@ export class TeamController {
     const t = this.session;
     if (!t) return false;
     // Store an explicit null at the end so an imported v2.0.x game stays retired.
-    this.saved = t.phase === 'victory' || t.phase === 'defeat' ? null : t.save;
+    this.saved = settled(t) ? null : t.save;
     return storageSet(KEY, this.saved);
   }
-  private alignTimer(ms: number) {
-    if (this.deadline && Number.isFinite(ms))
-      this.deadline = Date.now() + Math.min(90000, Math.max(0, ms));
+  private alignTimer(ms: number | number[]) {
+    const now = Date.now();
+    if (Array.isArray(ms)) {
+      this.clocks = this.clocks.map((time, i) =>
+        time && Number.isFinite(ms[i]) ? Math.min(time, now + Math.max(0, ms[i]!)) : time,
+      );
+    } else if (this.deadline && Number.isFinite(ms))
+      this.deadline = now + Math.min(180000, Math.max(0, ms));
+  }
+  private times() {
+    return this.session?.live
+      ? this.clocks.map((time) => Math.max(0, time - Date.now()))
+      : this.remaining();
   }
   remaining() {
-    return Math.max(0, this.deadline - Date.now());
+    const t = this.session;
+    const time = t?.live ? (this.clocks[ownerOf(t, this.seat ?? t.active)] ?? 0) : this.deadline;
+    return Math.max(0, time - Date.now());
   }
   tick() {
-    if (this.disconnected || !this.session || !this.deadline || this.seat === 1) return;
-    const q = this.session.players[this.session.active].battle?.pendingQuiz?.question;
+    if (this.disconnected || !this.session || this.guest) return;
+    if (this.session.live) {
+      const l = this.session.live;
+      if (!this.clocks.some(Boolean)) return;
+      const now = Date.now();
+      for (const i of seats(this.session)) {
+        const q = l.pending[i];
+        if (q && this.clocks[i]! <= now)
+          this.commit(l.responders[i]!, {
+            type: 'answer',
+            answer: { kind: q.question.kind, timedOut: true },
+          });
+      }
+      if (this.wire && now - this.lastSync > 2000) {
+        this.lastSync = now;
+        this.wire.send({ type: 'timer', remaining: this.times(), at: this.revision });
+      }
+      return;
+    }
+    if (!this.deadline) return;
+    const q = this.session.players[this.session.active]!.battle?.pendingQuiz?.question;
     if (!q) return;
     if (this.remaining() <= 0) {
       this.commit(teamActor(this.session), {
@@ -295,7 +438,7 @@ export class TeamController {
       });
     } else if (this.wire && Date.now() - this.lastSync > 2000) {
       this.lastSync = Date.now();
-      this.wire.send({ type: 'timer', remaining: this.remaining(), at: this.revision });
+      this.wire.send({ type: 'timer', remaining: this.times(), at: this.revision });
     }
   }
 }

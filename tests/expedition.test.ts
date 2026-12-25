@@ -361,7 +361,7 @@ describe('relay expedition', () => {
         if (t.phase === 'route' && teamBoss(t)) {
           const boss = routeOptions(t)[0]!;
           const i = teamLayer(t),
-            r = t.players[t.active];
+            r = t.players[t.active]!;
           expect(boss.id).toBe(expectedBoss(r, i)?.id);
           seen.push(boss.id);
           const preview = enemyHealth({ ...r, floor: teamFloor(t) }, boss, true);

@@ -57,7 +57,7 @@ const path = require('node:path');
       assert.equal(await snapshot(), saved, 'Resume must preserve the full battle state');
       await take('solo-resumed');
       await tap(p, '存档并返回主页');
-      await tap(p, /双人组队/);
+      await tap(p, /组队挑战|双人组队/);
       await tap(p, /同屏组队/);
       await tap(p, /路线/);
       await tap(p, /^手牌 .* · 可蓄力$/);
@@ -68,7 +68,7 @@ const path = require('node:path');
       assert.equal((await read(p)).answering, 1);
       await p.reload();
       await refresh(p);
-      await tap(p, /双人组队/);
+      await tap(p, /组队挑战|双人组队/);
       // A touch confirming a saved-game replacement must not activate
       // the Cancel button on the newly mounted dialog in the same gesture.
       await tap(p, '加入');

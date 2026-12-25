@@ -167,8 +167,8 @@ registerBuild(
   {
     version: 'v' + __VERSION__,
     create(canvas) {
-      document.title = '星轨全科塔 · A-Level 六科远征';
-      canvas.setAttribute('aria-label', 'A-Level 六科卡牌爬塔游戏');
+      document.title = '星轨全科塔 · A-Level 七科远征';
+      canvas.setAttribute('aria-label', 'A-Level 七科卡牌爬塔游戏');
       // The canvas handles taps on pointerup. A later compatibility click
       // can otherwise hit Cancel on the dialog that tap just opened. Install
       // this on the canvas in create() so a live menu upgrade fixes it too.

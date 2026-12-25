@@ -1,3 +1,4 @@
+import { canReceive, viewOf, teamPending, energyTarget } from '../src/core/simultaneous.js';
 import { forecast, RANKS, type Rank } from '../src/core/difficulty.js';
 import { canChargeCard, getCardDef, getCardStats } from '../src/core/battle-engine.js';
 import { getCatalogForUnit } from '../src/core/catalog.js';
@@ -6,6 +7,7 @@ import {
   makeTeam,
   routeOptions,
   partner,
+  seats,
   teamActor,
   teamStep,
   type TeamAction,
@@ -16,25 +18,46 @@ import type { PhysicsUnitId, Question, QuizSubmission } from '../src/core/types.
 function answer(q: Question, right: boolean): QuizSubmission {
   return q.kind === 'mcq'
     ? { kind: 'mcq', selectedIndex: right ? q.correctIndex : (q.correctIndex + 1) % 4 }
-    : { kind: 'numeric', numericInput: right ? q.numericAnswer : -1234, selectedUnit: q.correctUnit };
+    : {
+        kind: 'numeric',
+        numericInput: right ? q.numericAnswer : -1234,
+        selectedUnit: q.correctUnit,
+      };
 }
-export function duoBot(t: TeamSession, accuracy: number, rng: SeededRng, elite = false) {
+export function duoBot(game: TeamSession, accuracy: number, rng: SeededRng, elite = false) {
+  const s = game.live;
+  const candidates = seats(game).filter(
+    (i) =>
+      !s ||
+      (game.phase !== 'victory' &&
+        !s.ready[i] &&
+        (s.responders[i] === null || s.responders[i] === i)) ||
+      s.responders.includes(i),
+  );
+  const t = viewOf(game, s && game.phase !== 'route' ? rng.pick(candidates) : null);
   let moved = false;
   const go = (act: TeamAction) => {
-    moved = teamStep(t, act.type === 'aid' ? partner(t.active) : teamActor(t), act);
+    moved = teamStep(
+      game,
+      act.type === 'aid' && !s ? partner(t.active, t.players.length) : teamActor(t),
+      act,
+    );
   };
   if (t.feedback) go({ type: 'continue' });
-  else if (t.phase === 'route')
+  else if (teamPending(t)) {
+    const targets = seats(t).filter((i) => i !== t.active && canReceive(t, i));
+    if (!t.relayed && targets.length && rng.next() < 0.3 && t.phase === 'battle')
+      go(s ? { type: 'relay', to: rng.pick(targets) } : { type: 'relay' });
+    else go({ type: 'answer', answer: answer(teamPending(t)!.question, rng.next() < accuracy) });
+  } else if (t.phase === 'route')
     go({ type: 'route', index: elite && routeOptions(t)[1]?.tier === 'elite' ? 1 : 0 });
   else if (t.phase === 'rewards') go({ type: 'reward', index: t.players[0].hp < 55 ? 3 : 0 });
   else {
-    const run = t.players[t.active],
+    const run = t.players[t.active]!,
       b = run.battle!,
       target = b.enemies[0]!;
-    if (b.pendingQuiz) {
-      if (!t.relayed && rng.next() < 0.3) go({ type: 'relay' });
-      else go({ type: 'answer', answer: answer(b.pendingQuiz.question, rng.next() < accuracy) });
-    } else if (
+    if (
+      !s?.attempted[t.active] &&
       accuracy &&
       target.topicShield &&
       !target.topicShield.shattered &&
@@ -61,8 +84,15 @@ export function duoBot(t: TeamSession, accuracy: number, rng: SeededRng, elite =
         })
         .filter((row) => row.cost <= b.energy)
         .sort((a, b) => b.value - a.value);
-      const aid = !t.assisted[partner(t.active)];
-      if (aid && t.synergy >= 2 && !b.energy && b.hand.length) go({ type: 'aid', resource: 'energy' });
+      const aid = !t.assisted[s ? t.active : partner(t.active, t.players.length)];
+      if (
+        aid &&
+        (!s || energyTarget(t, t.active) !== undefined) &&
+        t.synergy >= 2 &&
+        !b.energy &&
+        b.hand.length
+      )
+        go({ type: 'aid', resource: 'energy' });
       else if (aid && t.synergy >= 1 && need >= 6) go({ type: 'aid', resource: 'guard' });
       else if (afford.length && b.playsThisTurn < 24) {
         const { c, def } = afford[0]!;

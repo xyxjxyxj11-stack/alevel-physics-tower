@@ -58,7 +58,7 @@ describe('v4 3 × 20', () => {
   for (const study of scopes)
     it(
       'keeps every branch connected and advances exactly one floor ' +
-        (study.length === 33 ? 'all' : study.join(',')),
+        (study.length === 38 ? 'all' : study.join(',')),
       () => {
         const cat = getCatalogForUnit(themeFor(study));
         let r = createNewRun({ study, seedString: 'SIXTY', startedAtMs: 0 }, cat);
@@ -192,7 +192,7 @@ describe('v4 3 × 20', () => {
               }
             }
           }
-          const q = t.players[t.active].battle?.pendingQuiz?.question;
+          const q = t.players[t.active]!.battle?.pendingQuiz?.question;
           if (q) {
             expect(studyAt(study, f)).toContain(q.course);
             attempts++;

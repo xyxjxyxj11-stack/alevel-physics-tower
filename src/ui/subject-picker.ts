@@ -18,6 +18,11 @@ function symbol(p: Paint, id: string, cx: number, cy: number, color: string) {
     c.stroke();
   };
   switch (id) {
+    case 'fm':
+      p.label('Σ', -2, 0, 23, color, 800, 'center', 20);
+      path(7, -3, 11, -3);
+      path(9, -5, 9, -1);
+      break;
     case 'physics':
       for (let k = 0; k < 3; k++) {
         c.beginPath();
@@ -71,35 +76,48 @@ export function subjectShelf(
 ) {
   p.label(studyLabel(selected, true), 18, y - 18, 17, C.ink, 750, 'left', 250);
   p.button('选单元 / 混选  ›', 272, y - 36, 141, 34, () => open(), 'plain', 13);
-  SUBJECTS.forEach((s, i) => {
-    const x = 17 + 134 * (i % 3),
-      top = y + 5 + Math.floor(i / 3) * 46;
-    const picked = s.units.filter((u) => selected.includes(u.id));
-    const active = picked.length > 0,
+  const order = ['math', 'fm', 'physics', 'chem', 'bio', 'econ', 'acc'];
+  order.forEach((id, i) => {
+    const s = SUBJECTS.find((v) => v.id === id)!;
+    const tight = i > 2,
+      step = tight ? 101 : 134,
+      width = step - 7;
+    const x = 17 + step * (tight ? i - 3 : i),
+      top = y + 5 + (tight ? 46 : 0);
+    const picked = s.units.filter((u) => selected.includes(u.id)),
+      active = picked.length > 0,
       ink = active ? s.color : C.soft;
     p.rect(
       x,
       top,
-      127,
+      width,
       40,
       active ? '#203653' : '#101f38',
       active ? s.color : '#2c4362',
       10,
       active ? 1.6 : 1,
     );
-    symbol(p, s.id, x + 21, top + 20, s.color);
-    p.label(s.name, x + 41, top + 20, 15, active ? C.ink : ink, 700);
+    symbol(p, s.id, x + (tight ? 17 : 20), top + 20, s.color);
     p.label(
-      !active ? '›' : picked.length === 1 ? picked[0]!.code : '×' + picked.length,
-      x + 115,
+      s.name,
+      x + (tight ? 33 : 36),
       top + 20,
-      active ? 13 : 18,
+      id === 'fm' ? 14 : 15,
+      active ? C.ink : ink,
+      700,
+    );
+    const suffix = !active ? '›' : picked.length === 1 ? picked[0]!.code : '×' + picked.length;
+    p.label(
+      suffix,
+      x + width - (tight || id === 'fm' ? 6 : 11),
+      top + 20,
+      active ? (id === 'fm' || tight ? 11.5 : 13) : 17,
       ink,
       700,
       'right',
-      32,
+      id === 'fm' ? 25 : tight ? 21 : 34,
     );
-    p.zone('选科 ' + s.name, x, top, 127, 40, () => open(s));
+    p.zone('选科 ' + s.name, x, top, width, 40, () => open(s));
   });
 }
 export function pickerState(ids: string[], tab?: Subject): CourseChoice {
@@ -137,12 +155,12 @@ export function subjectPicker(
     14,
   );
   SUBJECTS.forEach((sub, i) => {
-    const x = 16 + i * 67;
+    const x = 16 + i * 57;
     p.button(
-      sub.name,
+      sub.id === 'fm' ? '进阶' : sub.name,
       x,
       top + 58,
-      62,
+      54,
       42,
       () => {
         state.tab = sub;
@@ -151,28 +169,38 @@ export function subjectPicker(
       14,
     );
     if (chosen.some((id) => courseInfo.get(id)?.subject === sub.id))
-      p.dot(x + 53, top + 7 + 58, 2.5, s.id === sub.id ? C.dark : sub.color);
+      p.dot(x + 46, top + 7 + 58, 2.5, s.id === sub.id ? C.dark : sub.color);
   });
   const apply = (set: string[]) => {
     state.selected = [
       ...new Set([...chosen.filter((id) => courseInfo.get(id)?.subject !== s.id), ...set]),
     ];
   };
-  ['AS', 'A2', '本学科', '全科'].forEach((label, i) => {
-    p.button(
-      label,
-      16 + i * 101,
-      top + 114,
-      95,
-      36,
-      () =>
-        i === 3
-          ? (state.selected = [...COURSE_IDS])
-          : apply(s.units.filter((u) => i === 2 || u.stage === label).map((u) => u.id)),
-      'plain',
-      14,
-    );
-  });
+  (s.id === 'fm' ? ['进阶纯数', '应用', '本学科', '全科'] : ['AS', 'A2', '本学科', '全科']).forEach(
+    (label, i) => {
+      p.button(
+        label,
+        16 + i * 101,
+        top + 114,
+        95,
+        36,
+        () =>
+          i === 3
+            ? (state.selected = [...COURSE_IDS])
+            : apply(
+                s.units
+                  .filter(
+                    (u) =>
+                      i === 2 ||
+                      (s.id === 'fm' ? u.code.startsWith('FP') === (i === 0) : u.stage === label),
+                  )
+                  .map((u) => u.id),
+              ),
+        'plain',
+        14,
+      );
+    },
+  );
   const footer = p.h - 145,
     first = top + 170;
   const step = Math.min(89, (footer - first - 8) / Math.ceil(s.units.length / 2)),
@@ -191,6 +219,15 @@ export function subjectPicker(
       state.selected = yes ? chosen.filter((q) => q !== u.id) : [...chosen, u.id];
     });
   });
+  if (s.id === 'fm') {
+    const y = first + 2 * step;
+    p.rect(219, y, 195, height, '#12233f', C.line, 12);
+    p.label('数学选修　›', 232, y + height * 0.32, 15, C.blue, 700);
+    p.label('M1 · M2 · S1 · S2 · D1', 232, y + height * 0.72, 12.5, C.soft, 500);
+    p.zone('数学选修', 219, y, 195, height, () => {
+      state.tab = SUBJECTS[0]!;
+    });
+  }
   p.line(17, footer, 413, footer, C.line);
   const sorted = chosen.length ? canonicalStudy(chosen) : [];
   p.center(

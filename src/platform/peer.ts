@@ -2,16 +2,22 @@
 // account, analytics, STUN or TURN. Only a data channel is negotiated.
 export interface PeerWire {
   host: boolean;
-  send(payload: unknown): void;
+  send(payload: unknown, to?: number): void;
   close(): void;
-  receive: (message: any) => void;
+  receive: (message: any, from?: number) => void;
   lost: () => void;
 }
-export type OpenRoom = (host: boolean, onReady: (wire: PeerWire) => void, invitation?: string) => void;
+export type OpenRoom = (
+  host: boolean,
+  onReady: (wire: PeerWire) => void,
+  invitation?: string,
+  size?: import('../core/team.js').PartySize,
+) => void;
 
 export async function packSignal(sdp: string, host: boolean) {
   let bytes = new TextEncoder().encode(sdp);
-  const gzip = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+  const gzip =
+    typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
   if (gzip) {
     const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
     bytes = new Uint8Array(await new Response(stream).arrayBuffer());
@@ -23,7 +29,10 @@ export async function packSignal(sdp: string, host: boolean) {
   return (host ? 'PT2O' : 'PT2A') + (gzip ? 'Z' : 'R') + code;
 }
 
-export async function unpackSignal(text: string, wantOffer: boolean): Promise<RTCSessionDescriptionInit> {
+export async function unpackSignal(
+  text: string,
+  wantOffer: boolean,
+): Promise<RTCSessionDescriptionInit> {
   const code = (text.split('#duo=').pop() || '').trim().replace(/\s/g, '');
   if (
     code.length > 10000 ||
@@ -31,13 +40,17 @@ export async function unpackSignal(text: string, wantOffer: boolean): Promise<RT
     !/^PT2[OA][ZR][\w-]+$/.test(code)
   )
     throw Error('请检查是否完整复制了对方的' + (wantOffer ? '邀请' : '回执'));
-  const bytes = Uint8Array.from(atob(code.slice(5).replaceAll('-', '+').replaceAll('_', '/')), (x) =>
-    x.charCodeAt(0),
+  const bytes = Uint8Array.from(
+    atob(code.slice(5).replaceAll('-', '+').replaceAll('_', '/')),
+    (x) => x.charCodeAt(0),
   );
   let sdp = '';
   if (code[4] === 'Z') {
     if (typeof DecompressionStream === 'undefined') throw Error('请换用新版浏览器，或选择同屏玩');
-    const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    const reader = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream('gzip'))
+      .getReader();
     const decoder = new TextDecoder();
     while (true) {
       const r = await reader.read();
@@ -226,7 +239,9 @@ export const openRoom: OpenRoom = (host, ready, invitation) => {
       attach(pc.createDataChannel('ial-coop-v2', { ordered: true }));
       const token = await iceCode(pc, true);
       code.value =
-        location.protocol === 'https:' ? location.origin + location.pathname + '#duo=' + token : token;
+        location.protocol === 'https:'
+          ? location.origin + location.pathname + '#duo=' + token
+          : token;
       copy.disabled = false;
       connect.disabled = false;
       status.textContent = '邀请已就绪';

@@ -7,7 +7,7 @@ const errs = [];
 const read = (p) =>
   p.evaluate(() => {
     const a = window.__WPH11_APP__;
-    const t = a.team.session,
+    const t = a.team.view ?? a.team.session,
       r = a.screen === 'team' && t ? t.players[t.active] : a.run;
     return {
       screen: a.screen,
@@ -29,7 +29,8 @@ const read = (p) =>
       disconnect: a.team.disconnected,
     };
   });
-const shot = (p, k) => (output ? p.screenshot({ path: join(output, k + '.png') }) : Promise.resolve());
+const shot = (p, k) =>
+  output ? p.screenshot({ path: join(output, k + '.png') }) : Promise.resolve();
 const refresh = async (p) => {
   await p.evaluate(
     () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))),
@@ -37,7 +38,9 @@ const refresh = async (p) => {
 };
 async function tap(p, label, timeout = 3000) {
   const pat =
-    label instanceof RegExp ? label.source : '^' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$';
+    label instanceof RegExp
+      ? label.source
+      : '^' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$';
   const check = (pat) => {
     const a = window.__WPH11_APP__,
       item = a?.hitZones.find((v) => new RegExp(pat).test(v.label));

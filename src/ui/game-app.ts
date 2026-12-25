@@ -22,6 +22,7 @@ import {
   progressText,
   expectedBoss,
 } from '../core/expedition.js';
+import { canReceive, teamPending, energyTarget, settled } from '../core/simultaneous.js';
 import { teamLength, teamLayer, teamBoss, teamStop, teamTheme } from '../core/team.js';
 import { drawSprite, getAtlasImage } from '../assets/cc0-atlas.js';
 import {
@@ -65,7 +66,10 @@ import {
 import {
   ROLES,
   STAGES,
-  partner,
+  PARTY_SIZES,
+  seats,
+  teamHeal,
+  type PartySize,
   routeOptions,
   teamActor,
   teamScore,
@@ -146,6 +150,7 @@ export type PlayChoice =
   | 'invite'
   | 'notebook';
 export type MenuState = {
+  players?: PartySize;
   study?: string[];
   screen: 'home' | 'lobby';
   unit: PhysicsUnitId;
@@ -203,6 +208,7 @@ export class PhysicsTowerGameApp {
   private screen: RootScreen = 'home';
   private profile = loadProfile();
   private selectedUnit: PhysicsUnitId = 'U1';
+  private teamSize: PartySize = 2;
   private selectedCourses = studyFor('U1');
   private rank: Rank = RANKS.find((r) => r === storageGet(rankKey, 'standard')) ?? 'standard';
   private run: RunState | null = null;
@@ -245,6 +251,8 @@ export class PhysicsTowerGameApp {
     preloadArt();
     getAtlasImage();
     const params = readUrlChallengeParams();
+    this.teamSize = params.players ?? 2;
+    if (params.players) this.screen = 'lobby';
     this.selectedCourses =
       params.study ??
       (params.unitId
@@ -286,6 +294,7 @@ export class PhysicsTowerGameApp {
       return null;
     return {
       screen: this.screen,
+      players: this.teamSize,
       unit: this.selectedUnit,
       study: this.selectedCourses,
       rank: this.rank,
@@ -295,8 +304,13 @@ export class PhysicsTowerGameApp {
     };
   }
   public restoreMenu(state: MenuState) {
-    this.screen = state.screen;
-    this.selectedCourses = state.study ?? readUrlChallengeParams().study ?? studyFor(state.unit);
+    const params = readUrlChallengeParams();
+    // A cached v4 menu cannot represent a four-person invitation or new FM IDs.
+    const upgrading = state.players === undefined;
+    this.screen = upgrading && params.players ? 'lobby' : state.screen;
+    this.teamSize = state.players ?? this.teamSize;
+    this.selectedCourses =
+      (upgrading ? params.study : undefined) ?? state.study ?? params.study ?? studyFor(state.unit);
     this.selectedUnit = themeFor(this.selectedCourses);
     this.rank = state.rank;
     this.profile.classCode = state.classCode;
@@ -428,6 +442,15 @@ export class PhysicsTowerGameApp {
     if (this.quizFeedback) return 'feedback';
     if (this.activeQuiz) return 'quiz';
     if (this.deckModal) return 'deck';
+    const t = this.team.view;
+    if (t?.live)
+      return [
+        t.phase,
+        t.stage,
+        t.active,
+        t.players[t.active]!.battle?.turn,
+        t.live.ready[t.active],
+      ].join('-');
     return this.screen + '-' + (this.run?.phase ?? '') + '-' + this.team.revision;
   }
   public handlePointerDown(_x: number, y: number) {
@@ -605,7 +628,7 @@ export class PhysicsTowerGameApp {
     } else if (this.screen === 'home') this.home(p);
     else if (this.screen === 'lobby') this.lobby(p);
     else if (this.screen === 'run' && this.run) this.solo(p, this.run);
-    else if (this.screen === 'team' && this.team.session) this.renderTeam(p, this.team.session);
+    else if (this.screen === 'team' && this.team.session) this.renderTeam(p, this.team.view!);
     else if (this.screen === 'wrong_book') this.notebook(p);
     else if (this.screen === 'leaderboard') this.records(p);
     c.restore();
@@ -795,30 +818,14 @@ export class PhysicsTowerGameApp {
     const y = top + Math.max(22, heroSpace * 0.14);
     p.label('A–LEVEL   /   IAL', 21, y, 12.5, C.teal, 800, 'left', 193, true);
     p.label('星轨全科塔', 18, y + mainSize, mainSize, C.paper, 850, 'left', 215);
-    p.label('卡牌构筑   ·   六科远征', 22, y + mainSize + 36, 15, C.ink, 600, 'left', 194);
+    p.label('卡牌构筑   ·   七科远征', 22, y + mainSize + 36, 15, C.ink, 600, 'left', 194);
     p.line(23, y + mainSize + 58, 74, y + mainSize + 58, C.gold, 2);
     p.label('3  ACTS  /  60  FLOORS', 84, y + mainSize + 58, 11.5, C.gold, 650, 'left', 134, true);
     p.button('回能练习', 185, top + 3, 82, 34, () => this.beforePlay('practice'), 'dark', 14);
     p.button('机制', 275, top + 3, 65, 34, () => this.explain(), 'dark', 14);
     p.button('玩法', 348, top + 3, 65, 34, () => this.guide(), 'dark', 14);
     subjectShelf(p, unitsY, this.selectedCourses, (tab) => {
-      const state = pickerState(this.selectedCourses, tab);
-      this.popup = {
-        title: '选择单元',
-        content: '',
-        render: (paint) =>
-          subjectPicker(
-            paint,
-            state,
-            () => {
-              this.popup = null;
-            },
-            (ids) => {
-              this.unit(themeFor(ids), ids);
-              this.popup = null;
-            },
-          ),
-      };
+      this.pickStudy(tab);
     });
     p.label('难度', 18, rankY - 24, 17, C.ink, 700);
     p.label(
@@ -865,7 +872,16 @@ export class PhysicsTowerGameApp {
       );
       p.button(challenge ? '应战同局' : '开始新局', 268, primary, 145, 55, start, 'plain', 16);
     } else p.button(text + '　 ›', 17, primary, 396, 55, start, C.gold, 18);
-    p.button('双人组队　›', 17, secondary, 195, 49, () => this.beforePlay('lobby'), C.teal, 16);
+    p.button(
+      '组队挑战 · 2–4 人',
+      17,
+      secondary,
+      195,
+      49,
+      () => this.beforePlay('lobby'),
+      C.teal,
+      16,
+    );
     p.button('每日挑战', 222, secondary, 191, 49, () => this.beforePlay('daily'), 'plain', 16);
     p.line(19, tools - 3, 411, tools - 3, C.line);
     const pending = this.wrongList.filter((q) => !q.mastered).length;
@@ -930,68 +946,108 @@ export class PhysicsTowerGameApp {
     p.label(title, 107, p.top + 21, 20, C.ink, 750, 'left', 303);
     return p.top + 58;
   }
+  private pickStudy(tab?: Parameters<typeof pickerState>[1]) {
+    const state = pickerState(this.selectedCourses, tab);
+    this.popup = {
+      title: '选择单元',
+      content: '',
+      render: (paint) =>
+        subjectPicker(
+          paint,
+          state,
+          () => {
+            this.popup = null;
+          },
+          (ids) => {
+            this.unit(themeFor(ids), ids);
+            this.popup = null;
+          },
+        ),
+    };
+  }
   private teamConfig() {
     return {
+      size: this.teamSize,
       unitId: this.selectedUnit,
       study: this.selectedCourses,
       rank: this.rank,
-      seed: this.seedPresetIdx
-        ? getUnitModeMeta(this.selectedUnit).seedPresets[this.seedPresetIdx]!
-        : 'DUO-' + Date.now().toString(36).toUpperCase(),
+      seed:
+        this.urlChallengeSeed ??
+        (this.seedPresetIdx
+          ? getUnitModeMeta(this.selectedUnit).seedPresets[this.seedPresetIdx]!
+          : 'PARTY-' + Date.now().toString(36).toUpperCase()),
     };
   }
   private lobby(p: Paint) {
-    const y = this.header(p, '双人组队');
+    const y = this.header(p, '组队挑战');
     const saved = this.team.saved;
     const bottom = p.h - 70;
     const start = bottom - (saved ? 61 : 0);
     const online = !!this.team.openRoom;
-    const height = Math.min(110, Math.max(82, (start - y) * 0.15));
+    const height = Math.min(96, Math.max(74, (start - y) * 0.14));
     const actionY = start - height - 16;
-    const ranks = online ? actionY - 62 : start - 68;
-    const artH = Math.min(284, Math.max(105, (ranks - y) * 0.44));
+    const ranks = online ? actionY - 56 : start - 61;
+    const selector = ranks - 58;
+    const artH = Math.max(96, Math.min(262, (selector - y) * 0.61));
+    const count = this.teamSize;
+    const manual = this.roomMode === 'manual';
     p.stage(unitIndex(parseUnitMode(this.selectedUnit)[0]!), y, artH);
-    const size = Math.min(166, artH * 0.84);
-    const units = parseUnitMode(this.selectedUnit);
-    p.tile(
-      unitIndex(units[0]!),
-      145 - size / 2,
-      y + artH * 0.9 - size + Math.sin(p.time * 2) * 2,
-      size,
-      true,
+    const gap = Math.min(143, 394 / count),
+      size = Math.min(gap * 1.09, artH * 0.88);
+    for (let i = 0; i < count; i++) {
+      const x = 215 + (i - (count - 1) / 2) * gap;
+      const tint = [C.gold, C.blue, C.teal, '#ff9ac9'][i]!;
+      const foot = y + artH - 9;
+      p.pilot(i, x - size / 2, foot - size + Math.sin(p.time * 2 + i) * 2, size);
+      p.rect(x - 34, foot - 7, 68, 27, '#0c1b32', tint, 9);
+      p.label(ROLES[i]!, x, foot + 6.5, 14, tint, 750, 'center', 64);
+    }
+    const top = y + artH + 16,
+      span = selector - top;
+    const cardH = Math.min(115, span - 16),
+      topY = top + (span - cardH) / 2;
+    p.rect(17, topY, 396, cardH, '#132844', '#284767', 13);
+    p.label(
+      studyLabel(this.selectedCourses, true),
+      34,
+      topY + cardH * 0.31,
+      17,
+      C.ink,
+      750,
+      'left',
+      245,
     );
-    p.tile(
-      unitIndex(units[units.length - 1]!),
-      279 - size / 2,
-      y + artH * 0.9 - size + Math.cos(p.time * 2) * 2,
-      size,
-      true,
-    );
-    p.center('先锋　 × 　守望', y + artH + 6, 21, C.gold, 750);
-    p.center(
-      studyLabel(this.selectedCourses, true) + '　/　60 层接力　/　共享生命',
-      y + artH + 38,
+    p.button('选科　›', 314, topY + cardH * 0.31 - 17, 85, 34, () => this.pickStudy(), 'dark', 14);
+    p.line(34, topY + cardH * 0.56, 395, topY + cardH * 0.56, C.line);
+    p.label(
+      !online || (manual && count > 2)
+        ? '同屏轮流出牌 · 共享生命与护盾'
+        : '联机同时行动 · 全员准备后敌人反击',
+      34,
+      topY + cardH * 0.77,
       14,
-      C.soft,
-      550,
+      C.teal,
+      600,
+      'left',
+      294,
     );
-    const Y = y + artH + 64;
-    const guideHeight = ranks - Y - 23;
-    p.rect(17, Y, 396, guideHeight, C.panel, C.line);
-    const steps = [
-      ['轮流领队', '先手 3 能量，后手 2 能量'],
-      ['协作支援', '答对攒协作点，换护盾或能量'],
-      ['答题接力', '每轮一次，共用倒计时'],
-    ];
-    steps.forEach(([lead, txt], i) => {
-      const yy = Y + (guideHeight / 3) * (i + 0.5);
-      if (i) p.rect(34, Y + (i * guideHeight) / 3, 362, 1, '#28415c', '', 0);
-      p.label(lead!, 36, yy, 15, C.teal, 700, 'left', 68);
-      p.label(txt!, 126, yy, 14.5, C.ink, 550, 'left', 269);
+    p.label('60 层', 394, topY + cardH * 0.77, 14, C.gold, 700, 'right', 60);
+    PARTY_SIZES.forEach((n, i) => {
+      p.button(
+        n + ' 人',
+        17 + 134 * i,
+        selector,
+        128,
+        43,
+        () => {
+          this.teamSize = n;
+        },
+        count === n ? C.gold : 'dark',
+        16,
+      );
     });
     this.rankSelector(p, ranks);
     if (online) {
-      const manual = this.roomMode === 'manual';
       for (const host of [true, false]) {
         const x = host ? 17 : 220,
           mid = actionY + height / 2;
@@ -1008,15 +1064,23 @@ export class PhysicsTowerGameApp {
             p.rect(cx - 11 + (j % 3) * 8, mid - 11 + Math.floor(j / 3) * 8, 5.5, 5.5, color, '', 1);
         }
         p.label(host ? '创建房间' : '加入房间', x + 68, mid - 11, 19, C.dark, 800, 'left', 117);
-        const desc = manual ? (host ? '复制邀请' : '粘贴邀请') : host ? '分享二维码' : '输入六位码';
+        const desc = manual
+          ? host
+            ? '双人直连'
+            : '粘贴邀请'
+          : host
+            ? count + ' 人 · 扫码'
+            : '输入六位码';
         p.label(desc, x + 68, mid + 15, 14, host ? '#62451e' : '#155356', 650, 'left', 117);
         p.zone(host ? '建房' : '加入', x, actionY, 193, height, () =>
-          this.beforePlay(host ? 'host' : 'join'),
+          manual && host && count > 2
+            ? this.toast('离线文件支持双人直连，多人请打开网页或选同屏')
+            : this.beforePlay(host ? 'host' : 'join'),
         );
       }
     }
     p.button(
-      '同屏组队　›',
+      '同屏组队 · ' + count + ' 人　›',
       17,
       start,
       396,
@@ -1028,16 +1092,20 @@ export class PhysicsTowerGameApp {
     if (saved) {
       p.button(
         '同屏续玩 · ' +
+          (saved.config.size ?? 2) +
+          '人 ' +
           (saved.config.study ? studyLabel(saved.config.study, true) : saved.config.unitId),
         17,
         bottom,
-        this.team.openRoom ? 220 : 396,
+        this.team.openRoom && (!manual || !saved.config.size || saved.config.size === 2)
+          ? 220
+          : 396,
         48,
         () => this.beforePlay('teamResume'),
         'plain',
         14,
       );
-      if (this.team.openRoom)
+      if (this.team.openRoom && (!manual || !saved.config.size || saved.config.size === 2))
         p.button('续局邀请', 247, bottom, 166, 48, () => this.beforePlay('invite'), 'plain', 14);
     }
   }
@@ -1067,7 +1135,7 @@ export class PhysicsTowerGameApp {
     );
     if (t)
       p.label(
-        (this.team.seat === null ? '同屏' : ROLES[this.team.seat]) +
+        (this.team.seat === null ? (t.live ? ROLES[t.active] : '同屏') : ROLES[this.team.seat]) +
           ' · ' +
           (r.battle?.turn ?? 1) +
           '轮',
@@ -1360,8 +1428,10 @@ export class PhysicsTowerGameApp {
       run: r,
       team: t,
       vfx: this.vfx,
-      canAct: can,
-      canAid: !!t && this.team.canAct(partner(t.active)),
+      canAct: can && !t?.live?.ready[t.active],
+      canPass: can,
+      helper: this.team.supportSeat,
+      recipient: t?.live ? energyTarget(t, t.active) : undefined,
       selectedHandCardUid: this.selectedHandCardUid,
       selectedEnemyUid: this.selectedEnemyUid,
       handPage: this.handPage,
@@ -1389,7 +1459,8 @@ export class PhysicsTowerGameApp {
       cast: (uid, charge) =>
         t ? this.team.act({ type: 'play', uid, charge }) : this.cast(r, uid, charge),
       shield: (uid) => (t ? this.team.act({ type: 'shield' }) : this.cast(r, uid, false, true)),
-      aid: (resource) => this.team.act({ type: 'aid', resource }),
+      aid: (resource, to) =>
+        this.team.act({ type: 'aid', resource, ...(to !== undefined ? { to } : {}) }),
       pass: () => {
         if (t) {
           this.team.act({ type: 'pass' });
@@ -1656,8 +1727,8 @@ export class PhysicsTowerGameApp {
     );
   }
   private deck(p: Paint, d: Deck) {
-    const t = this.team.session,
-      r = t ? t.players[t.active] : this.run;
+    const t = this.team.view,
+      r = t ? t.players[t.active]! : this.run;
     if (!r) return;
     const cat = getCatalogForUnit(r.unitId);
     const y = Math.max(14, p.top);
@@ -2119,14 +2190,37 @@ export class PhysicsTowerGameApp {
       });
     });
   }
+  private lastPartyFocus = '';
   private onTeam(fresh: boolean, action?: TeamAction) {
     const ctrl = this.team,
-      t = ctrl.session;
+      t = ctrl.view;
     if (!t) return;
     this.screen = 'team';
-    const r = t.players[t.active],
+    const r = t.players[t.active]!,
       b = r.battle,
-      pend = b?.pendingQuiz;
+      pend = teamPending(t);
+    if (t.live) {
+      const moved = t.save.moves.at(-1)?.seat;
+      const focus =
+        pend || t.feedback
+          ? [t.stage, t.active, pend?.question.id, t.answering, t.feedback?.question.id].join(':')
+          : [t.stage, t.phase, t.active, b?.turn].join(':');
+      const same = focus === this.lastPartyFocus;
+      this.lastPartyFocus = focus;
+      // A teammate can play while I type, inspect a card, or read feedback.
+      // Only a change to my own focus may rebuild these controls.
+      if (
+        !fresh &&
+        action &&
+        ctrl.seat !== null &&
+        moved !== ctrl.seat &&
+        same &&
+        !ctrl.disconnected
+      ) {
+        if (b && !pend && !t.feedback) this.vfx.watch(r, t);
+        return;
+      }
+    }
     // The same committed move runs here on both peers. A quiz resolves under
     // its overlay, but its attack starts only after the answer is dismissed.
     if (!fresh && !pend && !t.feedback && action) {
@@ -2141,7 +2235,15 @@ export class PhysicsTowerGameApp {
       );
     if (b && t.phase === 'battle' && !t.feedback) this.vfx.watch(r, t);
     this.hitZones = [];
-    if (ctrl.disconnected && t.phase !== 'victory' && t.phase !== 'defeat') {
+    if (ctrl.disconnected && settled(t)) {
+      // A teammate may leave as soon as everyone's last response is scored.
+      // The result must still be dismissible on devices showing feedback.
+      this.popup = null;
+      this.activeQuiz = null;
+      this.quizFeedback = null;
+      return;
+    }
+    if (ctrl.disconnected) {
       this.popup = {
         title: '连接已中断',
         content:
@@ -2169,7 +2271,7 @@ export class PhysicsTowerGameApp {
         shield = enemy?.topicShield;
       const title = t.feedback.charged
         ? result.correct
-          ? '蓄力成功 · 已答对 ' + t.stats[seat].correct + ' 题'
+          ? '蓄力成功 · 已答对 ' + t.stats[seat]!.correct + ' 题'
           : '已打出基础效果'
         : result.correct
           ? shield && shield.chargesRemaining > 0
@@ -2205,7 +2307,21 @@ export class PhysicsTowerGameApp {
         (sub) => ctrl.act({ type: 'answer', answer: sub }),
       );
       this.activeQuiz!.watched = !me;
-      if (!t.relayed && me) this.activeQuiz!.relay = () => ctrl.act({ type: 'relay' });
+      if (!t.relayed && me && t.phase === 'battle') {
+        if (t.players.length === 2 && !t.live)
+          this.activeQuiz!.relay = () => ctrl.act({ type: 'relay' });
+        else
+          this.activeQuiz!.targets = () =>
+            seats(t)
+              .filter((i) => i !== t.active)
+              .map((to) => ({
+                label: t.players.length === 2 ? '交给队友' : '交给' + ROLES[to],
+                go:
+                  ctrl.session?.phase === 'battle' && canReceive(t, to)
+                    ? () => ctrl.act({ type: 'relay', to })
+                    : undefined,
+              }));
+      }
       this.activeQuiz!.remainingSec = ctrl.remaining() / 1000;
     } else {
       this.activeQuiz = null;
@@ -2213,9 +2329,9 @@ export class PhysicsTowerGameApp {
     if (t.phase === 'victory' && !this.vfx.finishing) sound.playVictory();
   }
   private renderTeam(p: Paint, t: TeamSession) {
-    const r = t.players[t.active],
+    const r = t.players[t.active]!,
       ctrl = this.team;
-    const isMine = ctrl.canAct(t.active);
+    const isMine = ctrl.canAct(t.active) && !t.live?.ready[t.active];
     if (t.phase === 'victory' || t.phase === 'defeat') {
       this.teamEnd(p, t);
       return;
@@ -2228,7 +2344,17 @@ export class PhysicsTowerGameApp {
     }
     const y = p.top + 62;
     const who =
-      (ctrl.seat === null ? '同屏' : isMine ? '你的回合' : '等待队友') + '　·　' + ROLES[t.active];
+      t.live && t.phase === 'rewards'
+        ? ROLES[t.active] +
+          (t.live.ready[t.active] ? ' 已选 ' : ' 补给 ') +
+          t.live.ready.filter(Boolean).length +
+          '/' +
+          t.players.length
+        : t.live && ctrl.seat !== null
+          ? (isMine ? '你来选路' : '领队选路') + '  ·  ' + ROLES[t.leader]
+          : (ctrl.seat === null ? '同屏' : isMine ? '你的回合' : '等待队友') +
+            '　·　' +
+            ROLES[t.active];
     p.tag(who, 16, y, 165, isMine ? C.teal : C.gold, 34);
     p.label(
       RULES[r.rank].name +
@@ -2306,15 +2432,24 @@ export class PhysicsTowerGameApp {
       const artH = Math.min(241, (p.h - y) * 0.28);
       p.stage(unitIndex(inferBaseUnitFromTopic(options[0]!.topic)), y + 49, artH);
       const size = artH * 0.69;
-      const units = parseUnitMode(r.unitId);
-      p.tile(unitIndex(units[0]!), 125 - size / 2, y + 49 + artH * 0.85 - size, size, true);
-      p.tile(
-        unitIndex(units[units.length - 1]!),
-        220 - size / 2,
-        y + 49 + artH * 0.85 - size,
-        size,
-        true,
-      );
+      const count = t.players.length,
+        gap = Math.min(100, 252 / count);
+      const leadY = y + 49 + artH * 0.86;
+      t.players.forEach((_, index) => {
+        const s = Math.min(size, gap * 1.36) * (index === t.leader ? 1 : 0.88);
+        const cx = 133 + (index - (count - 1) / 2) * gap;
+        p.pilot(index, cx - s / 2, leadY - s, s);
+        p.label(
+          ROLES[index]!,
+          cx,
+          leadY + 9,
+          12,
+          index === t.leader ? C.gold : C.ink,
+          700,
+          'center',
+          48,
+        );
+      });
       if (gate) {
         portrait(p, gate, unitIndex(unit), 335, y + 49 + artH * 0.84, size);
         p.zone('首领图鉴', 270, y + 49, 150, artH, () => this.bossBook(r, i));
@@ -2454,7 +2589,7 @@ export class PhysicsTowerGameApp {
       }
       const first = y + (relic ? 188 : 134),
         slot = Math.min(151, (p.h - first - 91) / 3);
-      t.rewards[t.active].forEach((id, i) => {
+      t.rewards[t.active]!.forEach((id, i) => {
         const cat = getCatalogForUnit(r.unitId),
           d = getCardDef(cat, id),
           up = t.elite && d.rarity !== 'rare';
@@ -2470,7 +2605,7 @@ export class PhysicsTowerGameApp {
         );
       });
       p.button(
-        isMine ? '跳过选牌 · 全队回复 6 生命' : '等待队友领取补给',
+        isMine ? '跳过选牌 · 全队回复 ' + teamHeal(t) + ' 生命' : '等待队友领取补给',
         16,
         p.h - 72,
         398,
@@ -2490,7 +2625,7 @@ export class PhysicsTowerGameApp {
         1 +
         '/' +
         teamLength(t) +
-        (t.save.version === 4 ? ' 层　·　' : ' 战　·　') +
+        (t.save.version >= 4 ? ' 层　·　' : ' 战　·　') +
         RULES[t.save.config.rank].name,
       22,
       y + 82,
@@ -2499,29 +2634,45 @@ export class PhysicsTowerGameApp {
     );
     const first = p.h * 0.34;
     p.center('团队得分　' + teamScore(t), first + 12, 24, C.gold, 750);
+    const step = Math.min(128, (p.h - first - 175) / t.stats.length);
     t.stats.forEach((s, i) => {
-      const Y = first + 51 + i * 130;
-      p.rect(16, Y, 398, 115, C.panel, C.line);
-      p.tile(i, 22, Y + 13, 84, true);
-      p.label(ROLES[i] + '   ·   ' + s.hits + ' 伤害', 118, Y + 26, 17, i ? C.teal : C.gold, 700);
+      const Y = first + 42 + i * step,
+        h = step - 7,
+        size = Math.min(85, h);
+      p.rect(16, Y, 398, h, C.panel, C.line);
+      p.pilot(i, 24 + (85 - size) / 2, Y + (h - size) / 2, size);
+      p.label(
+        ROLES[i] + '   ·   ' + s.hits + ' 伤害',
+        118,
+        Y + h * 0.23,
+        16,
+        i ? C.teal : C.gold,
+        700,
+      );
       p.label(
         '答对 ' + s.correct + ' / ' + s.attempts + '　·　' + progress(s.correct, s.attempts),
         118,
-        Y + 57,
-        15,
+        Y + h * 0.51,
+        14,
         C.ink,
       );
       p.label(
         '打出 ' + s.cards + ' 张牌　　支援 ' + s.assists + ' 次',
         118,
-        Y + 87,
-        14,
+        Y + h * 0.78,
+        13,
         C.soft,
         500,
       );
     });
-    p.center('团队生命 ' + t.players[0].hp + ' / ' + t.players[0].maxHp, first + 332, 15, C.soft);
-    p.button('返回首页', 17, p.h - 77, 396, 51, () => this.back(), C.teal);
+    p.center(
+      '团队生命 ' + t.players[0].hp + ' / ' + t.players[0].maxHp,
+      first + 58 + step * t.stats.length,
+      15,
+      C.soft,
+    );
+    if (settled(t)) p.button('返回首页', 17, p.h - 77, 396, 51, () => this.back(), C.teal);
+    else p.center('队友正在完成最后一题', p.h - 52, 16, C.teal, 600);
   }
   private settlement(p: Paint, r: RunState) {
     const win = r.phase === 'victory',
@@ -2661,7 +2812,7 @@ export class PhysicsTowerGameApp {
       : ['IAL 联合挑战', 'AS 练习组', 'A2 练习组', '公开挑战组'];
     if (this.page === -1) {
       const y = this.header(p, '设置');
-      p.label('单人 / 双人地图种子', 18, y + 32, 16, C.soft);
+      p.label('单人 / 组队地图种子', 18, y + 32, 16, C.soft);
       p.button(m.seedPresets[this.seedPresetIdx] + '　›', 17, y + 58, 396, 52, () => {
         this.seedPresetIdx = (this.seedPresetIdx + 1) % m.seedPresets.length;
       });

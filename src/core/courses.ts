@@ -60,6 +60,14 @@ export const SUBJECTS = [
     ['U3 企业行为', 'U4 全球经济发展'],
   ),
   subject('acc', '会计', '#ff9eac', ['U1 会计系统与成本核算'], ['U2 公司与管理会计']),
+  // Append new IDs to preserve the original 33-bit course positions.
+  subject(
+    'fm',
+    '进阶数学',
+    '#f2adff',
+    ['FP1 进阶纯数一'],
+    ['FP2 进阶纯数二', 'FP3 进阶纯数三', 'M3 力学三', 'S3 统计三'],
+  ),
 ];
 export const COURSES = SUBJECTS.flatMap((s) => s.units);
 export const COURSE_IDS = COURSES.map((u) => u.id);
@@ -81,7 +89,8 @@ export function selectionFromUrl(input?: string | null): string[] | undefined {
   const keys = input
     .trim()
     .toLowerCase()
-    .split(/[+,\s|]+/);
+    .split(/[+,\s|]+/)
+    .map((k) => k.replace(/^(further-maths|further|fmath)(?=-|$)/, 'fm'));
   const ids = COURSES.filter(
     (u) =>
       keys.includes(u.id.toLowerCase()) ||

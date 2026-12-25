@@ -129,7 +129,7 @@ async function test(browser, host) {
     assert.equal(state.damaged, false, 'An invalid bundle executed');
     assert.equal(state.marker, expected, scenario + ' ' + calls.join(', '));
     assert.equal(state.search, '?unit=U4-U5');
-    assert.ok(state.actions.some((a) => /双人组队/.test(a)));
+    assert.ok(state.actions.some((a) => /组队挑战|双人组队/.test(a)));
     assert.ok(calls.includes('history.json'), 'Expected a manifest check on each new visit');
     assert.deepEqual(errors, []);
     console.log('auto-update', scenario, state.marker, calls.join(' '));
@@ -144,8 +144,8 @@ async function test(browser, host) {
   );
   assert.ok(calls.includes(baseline + '/app.js'));
   assert.match(await page.title(), /星轨全科塔/);
-  assert.match(await page.locator('.tower-caption').innerText(), /六科.*33 单元/);
-  assert.equal(await page.locator('#tower-launch').getAttribute('data-entry'), '1.1.1');
+  assert.match(await page.locator('.tower-caption').innerText(), /七科.*38 单元/);
+  assert.equal(await page.locator('#tower-launch').getAttribute('data-entry'), '1.1.2');
   await page.locator('#tower-skip').tap();
   await page.waitForFunction(() => !document.getElementById('tower-launch'));
   for (const mode of ['traversal', 'wrong-shell', 'duplicate', 'wrong-project']) {
@@ -164,7 +164,7 @@ async function test(browser, host) {
   assert.ok(calls.includes(bad.version + '/app.js'));
   await open('good', good.version);
   assert.ok(calls.includes(good.version + '/app.js'));
-  await tap(page, /双人组队/);
+  await tap(page, /组队挑战|双人组队/);
   await page.evaluate(() => localStorage.setItem('qa-existing-progress', 'same-origin'));
   await open('good', good.version);
   assert.deepEqual(calls, ['history.json'], 'Should reuse verified code');

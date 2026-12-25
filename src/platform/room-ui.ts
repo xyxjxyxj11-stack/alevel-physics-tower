@@ -4,6 +4,7 @@ import type { PeerWire, OpenRoom } from './peer.js';
 export type RoomEvents = {
   code: (code: string) => void;
   progress: (text: string) => void;
+  roster: (count: number, size: number) => void;
   fail: (text: string) => void;
   ready: (wire: PeerWire) => void;
 };
@@ -84,7 +85,7 @@ export function roomPanel(
 <section hidden><button class="copy">复制邀请链接</button><button class="share">分享给队友</button></section>
 <input class="share-link" aria-label="邀请链接" readonly hidden>
 <div class="confirm"><button id="room-submit"></button></div>
-<footer><button class="manual">手动直连</button><button id="${cancelId}">返回组队</button></footer>
+<footer><button class="manual">双人直连</button><button id="${cancelId}">返回组队</button></footer>
 ` +
     (classroom
       ? '<p class="privacy">同一教室网络 · 仅连接教师电脑</p>'
@@ -103,7 +104,7 @@ export function roomPanel(
     attempt = 0,
     stop = () => {};
   find('h2').textContent = host ? '邀请队友' : '输入房间码';
-  find('header span').textContent = classroom ? '双人教室' : '双人组队';
+  find('header span').textContent = classroom ? '教室组队' : '组队挑战';
   find('.entry').hidden = host;
   confirm.textContent = '加入房间';
   confirm.hidden = host;
@@ -167,9 +168,16 @@ export function roomPanel(
               ? '把房间码告诉队友'
               : '队友扫码或输入房间码即可加入';
           },
+          roster(count, size) {
+            if (!current()) return;
+            find('header span').textContent =
+              (classroom ? '教室 ' : '已到 ') + count + ' / ' + size + ' 人';
+            status.textContent = host
+              ? '队友扫码或输入房间码 · 还差 ' + (size - count) + ' 人'
+              : '已加入，等待另外 ' + (size - count) + ' 人';
+          },
           progress(text) {
             if (!current()) return;
-            if (host) ticket.hidden = buttons.hidden = link.hidden = true;
             status.textContent = text;
           },
           fail,

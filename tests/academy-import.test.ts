@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { furtherMaths } from '../src/core/further-maths.js';
 import { generateDrills } from '../src/core/data-drills.js';
 import shared from '../src/ial-extra.json';
 import snapshot from '../src/data/academy.json';
@@ -24,6 +25,7 @@ describe('teacher import', () => {
       'src/ial-extra.json',
       'src/data/academy.json',
       'src/core/data-drills.ts',
+      'src/core/further-maths.ts',
       'package.json',
     ]) {
       mkdirSync(dirname(join(root, file)), { recursive: true });
@@ -46,6 +48,8 @@ describe('teacher import', () => {
     ['duplicate English variant', { unit: sample.unit, en: sample.en }],
     ['duplicate Chinese variant', { unit: sample.unit, zh: sample.zh }],
     ['imported source', { unit: snapshot[0]!.unit, zh: snapshot[0]!.zh }],
+    ['reserved FM ID', { id: 'further-own' }],
+    ['built-in Further Maths stem', { unit: 'fm-FP1', zh: furtherMaths()[0]!.zh }],
     ['reserved lab ID', { id: 'lab-own' }],
     ['missing unit', { unit: 'invalid' }],
   ] as const)('rejects %s without touching the bank', (_, fields) => {
@@ -58,7 +62,7 @@ describe('teacher import', () => {
     const file = join(root, 'valid.csv');
     writeFileSync(
       file,
-      '\ufeffid,unit,en,zh,A,B,C,D,answer,why\r\nqa-only-csv-1,chem-U6,"Read, then choose.",请选择,Item 1,Item 2,Item 3,Item 4,c,"Check ""3""."\r\n',
+      '\ufeffid,unit,en,zh,A,B,C,D,answer,why\r\nqa-only-csv-1,fm-FP3,"Read, then choose.",请选择,Item 1,Item 2,Item 3,Item 4,c,"Check ""3""."\r\n',
     );
     expect(run(file, false)).toContain('只读检查通过');
     expect(readFileSync(target, 'utf8')).toBe(original);
@@ -67,6 +71,7 @@ describe('teacher import', () => {
     const parsed = JSON.parse(written);
     expect(parsed).toHaveLength(shared.length + 1);
     expect(parsed.at(-1)).toMatchObject({
+      unit: 'fm-FP3',
       options: ['Item 3', 'Item 1', 'Item 2', 'Item 4'],
       why: 'Check "3".',
     });

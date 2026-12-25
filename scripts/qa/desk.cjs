@@ -13,7 +13,7 @@ const { assert, launch, page, read, tap, shot, refresh, errs, base } = require('
       guest = await page(c, 375, 667);
     for (const p of [host, guest]) {
       await tap(p, '研习');
-      await tap(p, /双人组队/);
+      await tap(p, /组队挑战|双人组队/);
     }
     await tap(host, '建房');
     await tap(guest, '加入');
@@ -82,10 +82,10 @@ const { assert, launch, page, read, tap, shot, refresh, errs, base } = require('
     await tap(host, /^手牌 .* · 可蓄力$/);
     await tap(host, '答题蓄力');
     await sync();
-    const initial = await host.evaluate(() => window.__WPH11_APP__.team.deadline);
+    const initial = await host.evaluate(() => window.__WPH11_APP__.team.clocks[0]);
     await tap(host, /交给队友/);
     await sync();
-    const after = await host.evaluate(() => window.__WPH11_APP__.team.deadline);
+    const after = await host.evaluate(() => window.__WPH11_APP__.team.clocks[0]);
     assert.equal(after, initial);
     assert.equal((await read(host)).zones.length, 0);
     await shot(guest, 'desk-relay');
@@ -102,10 +102,10 @@ const { assert, launch, page, read, tap, shot, refresh, errs, base } = require('
     assert.equal(await host.evaluate(() => window.__WPH11_APP__.team.session.stats[1].correct), 1);
     await tap(guest, '继续');
     await sync();
-    await tap(host, '交给队友');
+    await tap(host, '我准备好了');
     await sync();
-    assert.equal((await read(guest)).active, 1);
-    await tap(guest, '全队结束');
+    assert.equal(await guest.evaluate(() => window.__WPH11_APP__.team.session.live.ready[0]), true);
+    await tap(guest, '我准备好了');
     await sync();
     // A pass by the second player animates the counterattack on both peers.
     const moves = await Promise.all(
@@ -139,7 +139,7 @@ const { assert, launch, page, read, tap, shot, refresh, errs, base } = require('
     await tap(host, '存档并返回主页');
     await host.reload();
     await refresh(host);
-    await tap(host, /双人组队/);
+    await tap(host, /组队挑战|双人组队/);
     await tap(host, /同屏续玩/);
     assert.equal((await read(host)).revision, now.revision);
     console.log('Disconnect -> hotseat -> save -> reload -> replay verified', errs);

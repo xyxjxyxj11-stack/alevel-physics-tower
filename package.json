@@ -1,8 +1,8 @@
 {
   "name": "alevel-physics-tower-roguelike",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "星轨全科塔 · Edexcel IAL 六科 33 单元 · 单人和组队远征",
+  "description": "星轨全科塔 · Edexcel IAL 七科 38 单元 · 单人与 2–4 人同时行动",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {

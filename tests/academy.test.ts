@@ -61,8 +61,8 @@ function memory() {
 }
 describe('IAL shared catalogue', () => {
   it('uses the common unit identifiers and exact unshuffled answer keys', () => {
-    expect(SUBJECTS.map((s) => s.units.length)).toEqual([9, 6, 6, 6, 4, 2]);
-    expect(new Set(COURSE_IDS).size).toBe(33);
+    expect(SUBJECTS.map((s) => s.units.length)).toEqual([9, 6, 6, 6, 4, 2, 5]);
+    expect(new Set(COURSE_IDS).size).toBe(38);
     expect(byId.size).toBe(academy.length);
     expect(shared.length).toBeGreaterThanOrEqual(400);
     for (const item of shared)
@@ -175,11 +175,11 @@ describe('IAL shared catalogue', () => {
       }
     }
   });
-  it('rotates all 33, respects ordered 1/2/3-course selections, and never falls back to an unchosen unit', () => {
+  it('rotates all 38, respects ordered 1/2/3-course selections, and never falls back to an unchosen unit', () => {
     const used: string[] = [],
       rng = new SeededRng('shared');
     for (let round = 0; round < 3; round++) {
-      const drawn = Array.from({ length: 33 }, (_, i) =>
+      const drawn = Array.from({ length: 38 }, (_, i) =>
         questionCourse(next(COURSE_IDS, used, rng, i)),
       );
       expect(canonicalStudy(drawn)).toEqual(COURSE_IDS);

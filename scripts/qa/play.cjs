@@ -302,7 +302,7 @@ async function step(p, s, k) {
     );
     await tap(p, '研习');
     if (team) {
-      await tap(p, /双人组队/);
+      await tap(p, /组队挑战|双人组队/);
       await tap(p, /同屏组队/);
     } else await tap(p, /同题挑战/);
     for (let k = 0; k < 6500; k++) {

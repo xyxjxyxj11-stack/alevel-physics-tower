@@ -46,7 +46,14 @@ function piston(c: Ctx, x: number, y: number, u: number, v: number, thick: numbe
 
 // Both the sprite and the effects use this forward transform, so an arc
 // starts at the knuckles even while the elbow is still unfolding.
-function pose(id: number, wind: number, punch: number, hurt: number, brace: number, ranged: boolean) {
+function pose(
+  id: number,
+  wind: number,
+  punch: number,
+  hurt: number,
+  brace: number,
+  ranged: boolean,
+) {
   const red = id === 0;
   const wrist = red ? 248 : 229,
     cap = red ? 259 : 234,
@@ -54,18 +61,27 @@ function pose(id: number, wind: number, punch: number, hurt: number, brace: numb
   const stance = wind + brace * 0.8;
   const lean = -0.155 * wind + 0.267 * punch - 0.31 * hurt + 0.09 * brace;
   const socketY = 169,
-    armAngle = -(ranged ? 1.58 : red ? 1.7 : 1.75) * punch - 0.73 * brace + 0.18 * wind + 0.22 * hurt;
+    armAngle =
+      -(ranged ? 1.58 : red ? 1.7 : 1.75) * punch - 0.73 * brace + 0.18 * wind + 0.22 * hurt;
   const reach = ranged ? 4 : red ? 60 : 67;
   return { wrist, cap, ankle, stance, lean, socketY, armAngle, reach };
 }
 export function fistPoint(id: number, size: number, wind: number, punch: number, ranged: boolean) {
-  const { wrist, ankle, stance, lean, socketY, armAngle, reach } = pose(id, wind, punch, 0, 0, ranged);
+  const { wrist, ankle, stance, lean, socketY, armAngle, reach } = pose(
+    id,
+    wind,
+    punch,
+    0,
+    0,
+    ranged,
+  );
   const u = (id === 0 ? 24 : 16) + 4 * punch,
     v = 47 + reach * punch;
   const x = wrist - ankle + u * Math.cos(armAngle) - v * Math.sin(armAngle);
   const y = socketY - 219 + u * Math.sin(armAngle) + v * Math.cos(armAngle);
   return {
-    x: ((ankle - 160 - 6 * wind + 6 * punch + x * Math.cos(lean) - y * Math.sin(lean)) * size) / 320,
+    x:
+      ((ankle - 160 - 6 * wind + 6 * punch + x * Math.cos(lean) - y * Math.sin(lean)) * size) / 320,
     y: ((219 - 282 + 12 * stance + x * Math.sin(lean) + y * Math.cos(lean)) * size) / 320,
   };
 }
@@ -80,7 +96,7 @@ export function robot(
   ranged = false,
 ) {
   const c = p.c,
-    tile = () => p.tile(id, 0, 0, 320, true);
+    tile = () => p.pilot(id, 0, 0, 320);
   c.save();
   c.scale(size / 320, size / 320);
   c.translate(-160, -282);
@@ -90,7 +106,7 @@ export function robot(
     return;
   }
   const red = id === 0,
-    accent = red ? '#ff9c1c' : id === 1 ? '#41f8ff' : '#ffcb4a';
+    accent = red ? '#ff9c1c' : id === 1 ? '#41f8ff' : id === 3 ? '#ff85bd' : '#ffcb4a';
   const { wrist, cap, ankle, stance, lean, socketY, armAngle, reach } = pose(
     id,
     wind,
@@ -160,7 +176,9 @@ export function robot(
         237,
         ankle - 5,
         231,
-        ...(raised > 0.02 ? [179, 235, 185, 217, 171, 181, 148, 181, 130, 198, 131, 228] : [174, 242]),
+        ...(raised > 0.02
+          ? [179, 235, 185, 217, 171, 181, 148, 181, 130, 198, 131, 228]
+          : [174, 242]),
         117,
         236,
         95,
@@ -241,7 +259,8 @@ export function monster(
     return;
   }
   const gate = wardens.get(e.defId);
-  if (gate && gate.shape !== 'classic') return wardenArt(p, gate, region, size, wind, attack, cycle);
+  if (gate && gate.shape !== 'classic')
+    return wardenArt(p, gate, region, size, wind, attack, cycle);
   c.save();
   c.scale(size / 320, size / 320);
   c.translate(-160, -300);

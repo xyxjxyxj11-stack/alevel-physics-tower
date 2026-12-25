@@ -50,6 +50,8 @@ export function questionTime(run: RunState, q: Question, shield = false): number
           Math.ceil((q.prompt.length + (q.english?.length ?? 0)) / 24) + q.difficulty * 2,
         )
       : 0) +
+    // Further Maths includes multi-step algebra even in short MCQs.
+    (q.course?.startsWith('fm-') ? (q.difficulty === 3 ? 18 : q.difficulty === 2 ? 10 : 4) : 0) +
     (shield ? 5 : 0) +
     (q.kind === 'numeric' ? 10 + q.difficulty * 3 : 0)
   );
@@ -87,11 +89,12 @@ export function bossTactic(
 ): { met: boolean; hint: string } | null {
   if (!enemy.nextMove.damage) return null;
   const hits = enemy.nextMove.hits ?? 1;
-  const c = battle.circuit;
-  const mate = c?.partner;
+  const team = battle.partyTactic;
+  const c = team ? undefined : battle.circuit;
+  const mate = team ?? c?.partner;
   const atk = (c?.attacks ?? 0) + (mate?.attacks ?? 0),
     guards = (c?.guards ?? 0) + (mate?.guards ?? 0);
-  const count = battle.playsThisTurn + (mate?.plays ?? 0),
+  const count = (team ? 0 : battle.playsThisTurn) + (mate?.plays ?? 0),
     spent = (c?.spent ?? 0) + (mate?.spent ?? 0);
   const answers = battle.quizAnsweredThisTurn,
     hp = battle.damageThisTurn,
@@ -286,6 +289,10 @@ export function forecast(run: RunState, battle: BattleState, enemy: EnemyInstanc
               : 2.02
             : 1.98) +
       Math.max(0, battle.turn - 4);
+    if (battle.partySize) {
+      const perAlly = run.rank === 'study' ? 0.35 : run.rank === 'standard' ? 0.45 : 0.5;
+      power *= 1 + perAlly * (battle.partySize - 2);
+    }
   }
   if (countered && move.counter === 'ground') hits--;
   else if (countered) power *= 0.5;

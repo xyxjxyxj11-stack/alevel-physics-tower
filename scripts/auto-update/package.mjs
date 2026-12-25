@@ -52,7 +52,10 @@ try {
     for (const name of ['app.js', 'index.html']) {
       const path = 'versions/' + tag + '/' + name;
       const bytes = read(path);
-      if (sha(bytes) !== row.sha256[name] || !git('show', 'refs/tags/' + tag + ':' + name).equals(bytes))
+      if (
+        sha(bytes) !== row.sha256[name] ||
+        !git('show', 'refs/tags/' + tag + ':' + name).equals(bytes)
+      )
         throw Error('校验失败 ' + path);
       if (row === base && !read(name).equals(bytes)) throw Error('根目录与最新归档不符');
       write(path, bytes);
@@ -71,7 +74,10 @@ try {
     format: 'iife',
     target: ['es2020'],
     minify: true,
-    define: { __LOCAL_RELEASE__: JSON.stringify(base), __SHELL_TEMPLATE__: JSON.stringify(template) },
+    define: {
+      __LOCAL_RELEASE__: JSON.stringify(base),
+      __SHELL_TEMPLATE__: JSON.stringify(template),
+    },
   });
   const loader = readFileSync(script, 'utf8');
   if (loader.includes('__SHELL_TEMPLATE__') || loader.includes('__LOCAL_RELEASE__'))
@@ -85,10 +91,10 @@ try {
     // The verified game shell and the immutable versioned copies above
     // must retain their original bytes for existing installations.
     html
-      .replace(/<title>[^<]*<\/title>/, '<title>星轨全科塔 · A-Level 六科远征</title>')
+      .replace(/<title>[^<]*<\/title>/, '<title>星轨全科塔 · A-Level 七科远征</title>')
       .replace(
         'aria-label="A-Level 物理刷题爬塔双人挑战游戏画布"',
-        'aria-label="A-Level 六科卡牌爬塔游戏"',
+        'aria-label="A-Level 七科卡牌爬塔游戏"',
       )
       .replace('</style>', () => input('launch.css') + '\n</style>')
       .replace(app, () => panel),
@@ -107,7 +113,15 @@ try {
   );
   mkdirSync(dirname(file), { recursive: true });
   copyFileSync(tmp, file, constants.COPYFILE_EXCL);
-  console.log(base.version, '随包归档', history.length, '项', name, 'SHA-256', sha(readFileSync(file)));
+  console.log(
+    base.version,
+    '随包归档',
+    history.length,
+    '项',
+    name,
+    'SHA-256',
+    sha(readFileSync(file)),
+  );
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

@@ -925,7 +925,16 @@ export function resolveEnemyTurn(
   battle: BattleState,
   catalog: GameCatalog,
   rng: SeededRng,
+  observers: BattleState[] = [battle],
 ): void {
+  const notify = (
+    kind: 'retaliation' | 'brace' | 'ongoing',
+    enemy: string,
+    lost = 0,
+    blocked = 0,
+  ) => {
+    for (const board of observers) noteImpact(board, kind, enemy, lost, blocked);
+  };
   // Enemy actions
   for (const enemy of battle.enemies) {
     if (enemy.hp <= 0) continue;
@@ -938,13 +947,12 @@ export function resolveEnemyTurn(
         const blocked = Math.min(battle.playerBuffer, dmg);
         battle.playerBuffer -= blocked;
         const hpLoss = dmg - blocked;
-        if (run.hp > 0)
-          noteImpact(battle, 'retaliation', enemy.uid, Math.min(run.hp, hpLoss), blocked);
+        if (run.hp > 0) notify('retaliation', enemy.uid, Math.min(run.hp, hpLoss), blocked);
         run.hp = Math.max(0, run.hp - hpLoss);
       }
       logBattle(battle, `${enemy.name} 施放【${move.name}】！`);
     } else {
-      noteImpact(battle, 'brace', enemy.uid);
+      notify('brace', enemy.uid);
       logBattle(battle, `${enemy.name} 施放【${move.name}】。`);
     }
 
@@ -972,7 +980,7 @@ export function resolveEnemyTurn(
     // End-of-enemy-turn turbulence DoT
     if (enemy.statuses.turbulence > 0 || enemy.statuses.decay > 0) {
       const tick = ongoingDamage(enemy);
-      if (tick) noteImpact(battle, 'ongoing', enemy.uid, Math.min(enemy.hp, tick));
+      if (tick) notify('ongoing', enemy.uid, Math.min(enemy.hp, tick));
       enemy.hp = Math.max(0, enemy.hp - tick);
       enemy.statuses.decay = remainingDecay(enemy.statuses.decay);
       enemy.statuses.turbulence = Math.max(0, enemy.statuses.turbulence - 1);

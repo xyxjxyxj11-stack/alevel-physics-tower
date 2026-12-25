@@ -1,3 +1,4 @@
+import { furtherMaths } from './further-maths.js';
 import { generateDrills } from './data-drills.js';
 import snapshot from '../data/academy.json';
 import additions from '../ial-extra.json';
@@ -20,7 +21,12 @@ export type AcademyItem = {
 };
 const hard = new Set(advanced);
 const teacher = additions.map((q) => importShared(q, hard));
-export const academy: AcademyItem[] = [...snapshot, ...teacher, ...generateDrills()];
+export const academy: AcademyItem[] = [
+  ...snapshot,
+  ...teacher,
+  ...generateDrills(),
+  ...furtherMaths(),
+];
 const byId = new Map(academy.map((q) => [q.id, q]));
 const byCourse = new Map<string, AcademyItem[]>();
 for (const q of academy) {

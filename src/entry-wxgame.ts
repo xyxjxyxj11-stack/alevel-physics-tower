@@ -50,7 +50,7 @@ function bootstrapWeChatMiniGame(): void {
       menus: ['shareAppMessage', 'shareTimeline'],
     });
     wx.onShareAppMessage?.(() => ({
-      title: '星轨全科塔 · 六科 60 层单人爬塔与双人接力',
+      title: '星轨全科塔 · 七科 60 层单人爬塔与 2–4 人组队',
     }));
   } catch {
     // Ignore if share menu unavailable in simulator

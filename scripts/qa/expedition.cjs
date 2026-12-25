@@ -20,7 +20,9 @@ const state = (p) =>
       chain: a.run?.stats.bestChain,
       saved: JSON.stringify(
         Object.entries(localStorage)
-          .filter(([k]) => /active_run|ial_tower_run_v4|leaderboard|wrong|profile|duo_save/.test(k))
+          .filter(([k]) =>
+            /active_run|ial_tower_run_v[45]|leaderboard|wrong|profile|duo_save|party_save/.test(k),
+          )
           .sort(),
       ),
     };

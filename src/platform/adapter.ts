@@ -148,7 +148,8 @@ export function storageRemove(key: string): boolean {
   return false;
 }
 
-const tourKey = (ids: string[]) => 'ial_tower_run_v4_' + canonicalStudy(ids).join('.');
+const tourKey = (ids: string[], version = 5) =>
+  'ial_tower_run_v' + version + '_' + canonicalStudy(ids).join('.');
 export function loadActiveRun(
   unitId: PhysicsUnitId = 'U1',
   study = studyFor(unitId),
@@ -157,7 +158,10 @@ export function loadActiveRun(
   // already specify a different study scope, which owns the save.
   const selected = canonicalStudy(study);
   const canonical = themeFor(selected);
-  const latest = storageGet<RunState | null | undefined>(tourKey(selected), undefined);
+  const latest = storageGet<RunState | null | undefined>(
+    tourKey(selected),
+    storageGet<RunState | null | undefined>(tourKey(selected, 4), undefined),
+  );
   if (latest === undefined && !physicsOnly(study)) return null;
   const oldKey = activeRunKey(canonical);
   // Never expose a new card id or an extended map to the pinned v2 application.
@@ -385,7 +389,9 @@ export function buildShareUrl(
   }
 }
 
+const readParty = (s: unknown) => (s === '2' ? 2 : s === '3' ? 3 : s === '4' ? 4 : undefined);
 export function readUrlChallengeParams(): {
+  players?: 2 | 3 | 4;
   study?: string[];
   unitId?: PhysicsUnitId;
   seed?: string;
@@ -396,6 +402,7 @@ export function readUrlChallengeParams(): {
     const info = wx.getLaunchOptionsSync()?.query ?? {};
     return {
       unitId: normalizeUnitId(info.unit),
+      players: readParty(info.players),
       study: selectionFromUrl(info.courses ?? info.subject),
       seed: info.seed,
       classCode: info.class,
@@ -409,6 +416,7 @@ export function readUrlChallengeParams(): {
     const seed = sp.get('seed')?.trim() || undefined;
     const classCode = sp.get('class')?.trim() || undefined;
     return {
+      players: readParty(sp.get('players')),
       study: selectionFromUrl(sp.get('courses') ?? sp.get('subject')),
       unitId,
       seed,

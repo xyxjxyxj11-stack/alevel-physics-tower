@@ -96,7 +96,7 @@ async function buildAll(): Promise<void> {
   // 1b. Also emit a 100% self-contained Single-File HTML (for AirDrop / offline / email / desktop WeChat)
   const inlinedJs = fs.readFileSync(path.join(DIST_WEB, 'app.js'), 'utf8');
   const singleFileHtml = indexHtml
-    .replace('星轨物理塔 · A-Level 物理爬塔 U1 / U4 / U5', '星轨全科塔 · A-Level 六科远征')
+    .replace('星轨物理塔 · A-Level 物理爬塔 U1 / U4 / U5', '星轨全科塔 · A-Level 七科远征')
     .replace(appTag, () => `<script>${inlinedJs}</script>`);
   const singleHtmlPath = path.join(ROOT, 'dist', '星轨全科塔-单文件版.html');
   fs.writeFileSync(singleHtmlPath, singleFileHtml, 'utf8');
@@ -132,7 +132,7 @@ async function buildAll(): Promise<void> {
 
   // No secret or real AppID committed (§1 compliance: user fills own AppID in WeChat DevTools)
   const projectConfigJson = {
-    description: '星轨全科塔 · A-Level 六科 33 单元微信小游戏',
+    description: '星轨全科塔 · A-Level 七科 38 单元微信小游戏',
     setting: {
       urlCheck: true,
       es6: false,

@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { courseInfo, COURSE_IDS, SUBJECTS } from '../src/core/courses.js';
+import { furtherMaths } from '../src/core/further-maths.js';
 import { generateDrills } from '../src/core/data-drills.js';
 import { importShared } from '../src/core/ial-bank.js';
 import { createRequire } from 'node:module';
@@ -22,6 +23,7 @@ type Item = {
   level: number;
   topic?: string;
 };
+const sharedIds = COURSE_IDS.filter((id) => courseInfo.get(id)!.subject !== 'fm');
 const output = resolve('src/data/academy.json');
 const read = (file: string): Item[] => JSON.parse(readFileSync(file, 'utf8'));
 const norm = (str: string) => str.normalize('NFC').trim().replace(/\s+/g, ' ');
@@ -89,7 +91,7 @@ if (root && !process.argv.includes('--check')) {
   const gk = await import(pathToFileURL(join(dir, 'goosekeep/src/core/questions.ts')).href);
   assert.deepEqual(
     gk.units.map((u: { id: string }) => u.id).sort(),
-    [...COURSE_IDS].sort(),
+    [...sharedIds].sort(),
     '课程目录已变化，请核对单元',
   );
   // The published games may contain additional variants beyond the base
@@ -120,7 +122,7 @@ if (root && !process.argv.includes('--check')) {
     else index.set(item.id, item);
   }
   common = Array.from(index.values());
-  for (const u of COURSE_IDS) {
+  for (const u of sharedIds) {
     const entries = gk.entries(u);
     for (let i = 0; i < entries.length; i++) {
       const family = 'gk-' + u + '-' + i;
@@ -150,7 +152,7 @@ if (root && !process.argv.includes('--check')) {
   // to the shared file that is already merged above.
   type NorthportUnit = { tag: string; normal: (string | number)[]; advanced: (string | number)[] };
   const units: NorthportUnit[] = np.UNITS;
-  assert.deepEqual(units.map((u) => u.tag).sort(), [...COURSE_IDS].sort(), '北港单元目录已变化');
+  assert.deepEqual(units.map((u) => u.tag).sort(), [...sharedIds].sort(), '北港单元目录已变化');
   const numbers = units
     .flatMap((u) => [...u.normal, ...u.advanced])
     .filter((i): i is number => typeof i === 'number' && Number.isInteger(i))
@@ -183,7 +185,7 @@ const count = rows.length;
 const file = '[\n' + rows.map((v) => '  ' + JSON.stringify(v)).join(',\n') + '\n]\n';
 const hardIds = new Set(hard);
 for (const q of common) insert(importShared(q, hardIds));
-for (const item of generateDrills()) insert(item);
+for (const item of [...generateDrills(), ...furtherMaths()]) insert(item);
 for (const s of SUBJECTS) {
   console.log(
     s.name,
@@ -212,7 +214,11 @@ console.log(
   'shared',
   common.length,
   'lab',
-  rows.length - count - common.length,
+  generateDrills().length,
+  'further',
+  furtherMaths().length,
+  'total',
+  rows.length,
   'families',
   new Set(rows.map((v) => v.family)).size,
   'merged',

@@ -1,6 +1,11 @@
 import { cardIllustration } from './instruments.js';
 import { FONT_SANS, FONT_MONO, roundRectPath, wrapTextLines, type Rect } from './theme.js';
-import { getCardDef, getCardStats, hasFixedCharge, type GameCatalog } from '../core/battle-engine.js';
+import {
+  getCardDef,
+  getCardStats,
+  hasFixedCharge,
+  type GameCatalog,
+} from '../core/battle-engine.js';
 import { shortCardText, shortBonusText } from './card-text.js';
 import type { CardDef, CardInstance, PhysicsBaseUnitId, PhysicsTopic } from '../core/types.js';
 
@@ -250,6 +255,46 @@ export class Paint {
     g.addColorStop(1, C.bg);
     c.fillStyle = g;
     c.fillRect(0, y, 430, h + 1);
+  }
+  pilot(id: number, x: number, y: number, size: number) {
+    if (id !== 3) {
+      this.tile(id, x, y, size, true);
+      return;
+    }
+    const c = this.c;
+    c.save();
+    // Starfire shares the blue model’s joints. Add twin vanes and a glowing shoulder star that also work on mini-game canvas.
+    this.tile(1, x, y, size, true);
+    c.translate(x, y);
+    c.scale(size / 100, size / 100);
+    for (const side of [-1, 1]) {
+      c.save();
+      c.translate(49, 0);
+      c.scale(side, 1);
+      c.beginPath();
+      c.moveTo(12, 24);
+      c.lineTo(25, 9);
+      c.lineTo(22, 30);
+      c.lineTo(14, 33);
+      c.closePath();
+      c.fillStyle = '#ff6eaa';
+      c.fill();
+      c.strokeStyle = '#371d44';
+      c.lineWidth = 2;
+      c.stroke();
+      c.restore();
+    }
+
+    this.dot(37, 52, 7, '#c44174', '#401337', 2);
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 ? 2 : 6,
+        angle = (i * Math.PI) / 4;
+      c.lineTo(37 + Math.cos(angle) * r, 52 + Math.sin(angle) * r);
+    }
+    c.fillStyle = '#fff0be';
+    c.fill();
+    c.restore();
   }
   tile(id: number, x: number, y: number, size: number, avatar = false, radius = 8) {
     const img = images[avatar ? 'team' : 'cards'];

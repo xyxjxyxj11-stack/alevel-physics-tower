@@ -20,6 +20,7 @@ export interface ActiveQuizUiState {
   selectedUnit: string | null;
   onSubmit: (sub: QuizSubmission) => void;
   relay?: Tap;
+  targets?: () => { label: string; go?: Tap }[];
   watched?: boolean;
   english?: boolean;
   onLanguage?: (english: boolean) => void;
@@ -121,7 +122,7 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
     true,
   );
   p.bar(27, top + 70, 376, 5, s.remainingSec, s.totalSec, urgent ? C.red : C.teal);
-  const end = p.h - (s.relay || s.watched ? 84 : 35);
+  const end = p.h - (s.relay || s.targets || s.watched ? 84 : 35);
   const numeric = q.kind === 'numeric';
   const bodyH = end - top - 123;
   const promptH = numeric
@@ -241,7 +242,13 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
       );
     });
   }
-  if (s.relay || s.watched)
+  if (s.targets && !s.watched) {
+    const targets = s.targets();
+    const w = 390 / targets.length;
+    targets.forEach((t, i) =>
+      p.button(t.label, 24 + w * i, p.h - 70, w - 8, 41, t.go, C.violet, 14),
+    );
+  } else if (s.relay || s.watched)
     p.button(s.watched ? '队友作答中' : '交给队友', 24, p.h - 70, 382, 41, s.relay, C.violet, 14);
 }
 

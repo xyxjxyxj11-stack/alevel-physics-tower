@@ -1,12 +1,13 @@
 // Dependency-free importer shared with 北港纪元 and 鹅鸭学院. Teacher CSVs can put the answer in any column.
 import { existsSync, realpathSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-export const unitIds = ['math', 'physics', 'chem', 'bio', 'econ', 'acc'].flatMap((subject, i) =>
+const sharedIds = ['math', 'physics', 'chem', 'bio', 'econ', 'acc'].flatMap((subject, i) =>
   (i === 0
     ? 'P1 P2 P3 P4 M1 M2 S1 S2 D1'.split(' ')
     : Array.from({ length: [0, 6, 6, 6, 4, 2][i] }, (_, n) => 'U' + (n + 1))
   ).map((u) => subject + '-' + u),
 );
+export const unitIds = [...sharedIds, 'fm-FP1', 'fm-FP2', 'fm-FP3', 'fm-M3', 'fm-S3'];
 const header = ['id', 'unit', 'en', 'zh', 'A', 'B', 'C', 'D', 'answer', 'why'];
 const clean = (x) => x.replace(/^\uFEFF/, '').trim();
 export function parseCSV(text) {
@@ -99,7 +100,7 @@ export function validate(rows, requireAll = false) {
     }
     counts.set(unit, (counts.get(unit) || 0) + 1);
   }
-  if (requireAll) for (const u of unitIds) if (!counts.has(u)) throw Error('缺少单元 ' + u);
+  if (requireAll) for (const u of sharedIds) if (!counts.has(u)) throw Error('缺少单元 ' + u);
   return counts;
 }
 if (
@@ -118,13 +119,16 @@ if (
       const body = clean(readFileSync(file, 'utf8'));
       const add = /\.csv$/i.test(file) ? parseCSV(body) : JSON.parse(body);
       validate(add);
+      if (add.some((q) => q.id.startsWith('further-')))
+        throw Error('further- 编号由进阶数学题库提供');
       if (add.some((q) => q.id.startsWith('lab-')))
         throw Error('lab- 编号由爬塔的变式模板提供，请勿重复回传');
       const snapshot = JSON.parse(
         readFileSync(fileURLToPath(new URL('../src/data/academy.json', import.meta.url)), 'utf8'),
       );
       const { generateDrills } = await import('../src/core/data-drills.ts');
-      const keys = new Set([...snapshot, ...generateDrills()].flatMap(stemKeys));
+      const { furtherMaths } = await import('../src/core/further-maths.ts');
+      const keys = new Set([...snapshot, ...generateDrills(), ...furtherMaths()].flatMap(stemKeys));
       const conflict = add.find((q) => stemKeys(q).some((key) => keys.has(key)));
       if (conflict) throw Error('与原生题库重复 ' + conflict.id);
       rows = original.concat(add);

@@ -625,6 +625,8 @@ export interface PendingQuiz {
 
 export interface BattleState {
   cooperative?: boolean;
+  partySize?: number;
+  partyTactic?: NonNullable<BattleState['circuit']>['partner'];
   turn: number;
   energy: number;
   maxEnergy: number;

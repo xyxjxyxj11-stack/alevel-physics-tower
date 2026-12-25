@@ -221,7 +221,7 @@ async function verifyChoices(browser) {
   assert.equal((await read(p)).phase, 'battle');
   await tap(p, '存档并返回主页');
   await s.check(3);
-  await tap(p, /双人组队/);
+  await tap(p, /组队挑战|双人组队/);
   await ready('lobby');
   s.publish(4);
   await tap(p, /同屏组队/);
@@ -250,7 +250,7 @@ async function verifyChoices(browser) {
   await tap(p, '存档并返回主页');
   await s.check(5);
   await ready('home');
-  await tap(p, /双人组队/);
+  await tap(p, /组队挑战|双人组队/);
   await ready('lobby');
   s.publish(6);
   await tap(p, /同屏续玩/);
@@ -341,7 +341,7 @@ async function verifyGuard(browser) {
   assert.equal(await p.evaluate(() => document.documentElement.dataset.towerCheck), 'deferred');
   s.mode('ok');
   await tap(p, /返回/);
-  await tap(p, /双人组队/);
+  await tap(p, /组队挑战|双人组队/);
   await s.check(1);
   await p.waitForFunction(() => window.__WPH11_APP__.screen === 'lobby');
   s.publish(2);
@@ -369,7 +369,7 @@ async function verifyClassicMigration(browser) {
   const previous = JSON.parse(readFileSync(join(legacy, 'versions/history.json'), 'utf8')).at(
     -1,
   )?.version;
-  if (!['v2.3.1', 'v3.0.0'].includes(previous)) return;
+  if (!['v2.3.1', 'v3.0.0', 'v4.0.0'].includes(previous)) return;
   const s = await session(browser, legacy);
   const p = s.p;
   s.mode('previous');
@@ -387,11 +387,16 @@ async function verifyClassicMigration(browser) {
   const snapshot = () => p.evaluate(() => JSON.stringify(window.__WPH11_APP__.run));
   const before = await snapshot();
   assert.equal(JSON.parse(before).battle.turn, 2);
-  assert.equal(JSON.parse(before).itinerary?.length, previous === 'v2.3.1' ? undefined : 6);
+  assert.equal(
+    JSON.parse(before).itinerary?.length,
+    previous === 'v2.3.1' ? undefined : previous === 'v4.0.0' ? 3 : 6,
+  );
   const oldSave = () =>
     p.evaluate(
       (suffix) =>
-        Object.entries(localStorage).find(([k]) => k.endsWith('_active_run_' + suffix))?.[1],
+        Object.entries(localStorage).find(([k]) =>
+          suffix === 'v4' ? k.startsWith('ial_tower_run_v4_') : k.endsWith('_active_run_' + suffix),
+        )?.[1],
       previous.slice(0, 2),
     );
   const old = await oldSave();
@@ -432,6 +437,18 @@ async function verifyClassicMigration(browser) {
 
 async function verifyExistingInstaller(browser) {
   if (!legacy) return;
+  const deepLink = await session(browser, legacy);
+  await deepLink.open('?courses=fm&players=4');
+  await deepLink.check(0);
+  assert.equal((await read(deepLink.p)).screen, 'lobby');
+  assert.deepEqual(
+    await deepLink.p.evaluate(() => {
+      const app = window.__WPH11_APP__;
+      return [app.teamSize, ...app.selectedCourses];
+    }),
+    [4, 'fm-FP1', 'fm-FP2', 'fm-FP3', 'fm-M3', 'fm-S3'],
+  );
+  await deepLink.finish();
   const s = await session(browser, legacy);
   await s.open('?unit=U4-U5');
   await s.check(0);
@@ -486,7 +503,7 @@ async function verifyExistingInstaller(browser) {
   });
   s.mode('ok');
   s.publish(2);
-  await tap(s.p, /双人组队/);
+  await tap(s.p, /组队挑战|双人组队/);
   await s.check(2);
   await s.p.waitForFunction(() => window.__WPH11_APP__?.screen === 'lobby', null, {
     timeout: 3000,

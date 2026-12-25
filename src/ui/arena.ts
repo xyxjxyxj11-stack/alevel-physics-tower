@@ -9,7 +9,7 @@ import {
 } from '../core/battle-engine.js';
 import { getCatalogForUnit } from '../core/catalog.js';
 import { bossTactic, forecast } from '../core/difficulty.js';
-import { ROLES, partner, type TeamSession } from '../core/team.js';
+import { ROLES, nextSeat, type Seat, type TeamSession } from '../core/team.js';
 import type { Mechanic } from './mechanics.js';
 import {
   inferBaseUnitFromTopic,
@@ -26,7 +26,9 @@ export interface Arena {
   team?: TeamSession | null;
   vfx: VfxManager;
   canAct: boolean;
-  canAid: boolean;
+  helper?: Seat;
+  recipient?: Seat;
+  canPass: boolean;
   selectedHandCardUid: string | null;
   selectedEnemyUid: string | null;
   handPage: number;
@@ -35,7 +37,7 @@ export interface Arena {
   cast: (uid: string, charge: boolean) => void;
   shield: (uid: string) => void;
   pass: Tap;
-  aid: (resource: 'energy' | 'guard') => void;
+  aid: (resource: 'energy' | 'guard', to?: Seat) => void;
   details: Tap;
   explain: (enemy: EnemyInstance, topic?: Mechanic) => void;
   next: Tap;
@@ -74,7 +76,11 @@ export function drawArena(p: Paint, a: Arena) {
   drawDuel(p, a.vfx.clip, units, t, visual, buffer, region, sceneTop, sceneH);
   p.rect(10, sceneTop + 7, 116, 52, '#071327da', '#6e91b066', 10);
   p.label(
-    t ? ROLES[t.active] + '行动' : '第 ' + b.turn + ' 回合',
+    t?.live
+      ? '准备 ' + t.live.ready.filter(Boolean).length + ' / ' + t.players.length
+      : t
+        ? ROLES[t.active] + '行动'
+        : '第 ' + b.turn + ' 回合',
     20,
     sceneTop + 23,
     13,
@@ -151,10 +157,32 @@ export function drawArena(p: Paint, a: Arena) {
       const lag = trace.lost * Math.min(1, (0.32 - age) / 0.215);
       p.bar(X - w / 2 + 7, base + 16, w - 14, 5, e.hp + lag, e.maxHp, '#ffdf96');
       if (e.hp > 0)
-        p.rect(X - w / 2 + 7, base + 16, Math.max(5, ((w - 14) * e.hp) / e.maxHp), 5, C.red, '', 2.5);
+        p.rect(
+          X - w / 2 + 7,
+          base + 16,
+          Math.max(5, ((w - 14) * e.hp) / e.maxHp),
+          5,
+          C.red,
+          '',
+          2.5,
+        );
     } else p.bar(X - w / 2 + 7, base + 16, w - 14, 5, e.hp, e.maxHp, C.red);
     if (a.canAct && active.some((v) => v.uid === e.uid))
       p.zone('目标 ' + name, bx, sceneTop, bw, sceneH, () => a.target(e.uid));
+  }
+  if (t?.live) {
+    const l = t.live;
+    const step = 232 / t.players.length,
+      y = base + 2;
+    t.players.forEach((player, i) => {
+      const ready = l.ready[i],
+        busy = l.pending[i] || l.feedback[i] || l.responders.includes(i as Seat);
+      const text = ROLES[i] + (busy ? ' ?' : ready ? ' ✓' : ' ' + (player.battle?.energy ?? 0));
+      const x = 10 + i * step,
+        tone = busy ? C.gold : ready ? C.teal : i === t.active ? C.paper : C.soft;
+      p.rect(x, y, step - 3, 22, '#071931f2', i === t.active ? C.blue : '#375273', 6);
+      p.label(text, x + (step - 3) / 2, y + 11, 12, tone, 700, 'center', step - 8);
+    });
   }
   const total = active.reduce((n, e) => n + forecast(r, b, e).total, 0);
   const tactic = bossTactic(foe, b);
@@ -180,7 +208,10 @@ export function drawArena(p: Paint, a: Arena) {
   p.zone('战况详情', 12, stateY + 31, width + 7, 28, a.details);
   let tx = 14;
   for (const [id, label] of tags.slice(0, limit)) {
-    const w = Math.min(label.length > 5 ? 84 : 65, Math.floor(width / Math.min(tags.length, limit)) - 3);
+    const w = Math.min(
+      label.length > 5 ? 84 : 65,
+      Math.floor(width / Math.min(tags.length, limit)) - 3,
+    );
     p.tag(label, tx, stateY + 2, w, id === '衰变' || id === '湍流' ? C.violet : C.teal, 26);
     p.zone('查看' + id, tx, stateY, w, 31, () => a.explain(foe, id));
     tx += w + 4;
@@ -196,7 +227,7 @@ export function drawArena(p: Paint, a: Arena) {
     width,
   );
   if (targetShield) {
-    const cool = targetShield.cooldownThisTurn;
+    const cool = t?.live ? t.live.attempted[t.active] : targetShield.cooldownThisTurn;
     p.button(
       (cool ? '已尝试' : '破盾答题') + ' · ' + targetShield.chargesRemaining,
       286,
@@ -209,10 +240,21 @@ export function drawArena(p: Paint, a: Arena) {
     );
   }
   if (t) {
-    const assist = a.canAid && !t.assisted[partner(t.active)];
+    const assist = a.helper !== undefined;
     p.rect(12, aidY, 406, 44, '#122843', C.line, 10);
     p.label('协作 ' + t.synergy + '/3', 23, aidY + 14, 13, C.gold, 700);
-    p.label(ROLES[partner(t.active)] + '支援', 23, aidY + 31, 11, C.soft, 500);
+    p.label(
+      t.live
+        ? t.assisted[t.active]
+          ? '已支援'
+          : '全队共享'
+        : ROLES[a.helper ?? nextSeat(t)] + '支援',
+      23,
+      aidY + 31,
+      11,
+      C.soft,
+      500,
+    );
     p.button(
       '送 5 盾 · 1 点',
       123,
@@ -224,12 +266,18 @@ export function drawArena(p: Paint, a: Arena) {
       13,
     );
     p.button(
-      '送能量 · 2 点',
+      t.live
+        ? a.recipient === undefined
+          ? '队友已准备'
+          : ROLES[a.recipient] + ' +1 能 · 2 点'
+        : '送能量 · 2 点',
       269,
       aidY + 3,
       145,
       36,
-      assist && t.synergy >= 2 ? () => a.aid('energy') : undefined,
+      assist && t.synergy >= 2 && (!t.live || a.recipient !== undefined)
+        ? () => a.aid('energy', a.recipient)
+        : undefined,
       'plain',
       13,
     );
@@ -393,13 +441,21 @@ export function drawArena(p: Paint, a: Arena) {
     p.zone('手牌 ' + d.name + ' · ' + status, X, Y, 76, sum, () => a.select(card.uid));
   }
   p.button(
-    t ? (t.active === t.leader ? '交给队友' : '全队结束') : '结束回合',
+    t?.live
+      ? t.live.ready[t.active]
+        ? '取消准备'
+        : '我准备好了'
+      : t
+        ? nextSeat(t) !== t.leader
+          ? '交给队友'
+          : '全队结束'
+        : '结束回合',
     290,
     buttonY,
     127,
     48,
-    a.canAct ? a.pass : undefined,
-    'plain',
+    a.canPass ? a.pass : undefined,
+    t?.live ? (t.live.ready[t.active] ? 'dark' : C.teal) : 'plain',
     15,
   );
 }

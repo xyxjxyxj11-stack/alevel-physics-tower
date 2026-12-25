@@ -1,6 +1,6 @@
 import type { PhysicsBaseUnitId, EnemyInstance } from '../core/types.js';
 import type { TeamSession } from '../core/team.js';
-import { Paint, unitIndex } from './paint.js';
+import { Paint } from './paint.js';
 import type { Beat, Clip } from './vfx.js';
 import { robot, monster, fistPoint } from './fighters.js';
 import {
@@ -27,7 +27,14 @@ function latest<T>(list: T[], matches: (item: T) => boolean): T | undefined {
 
 // A single move has a pull-back, acceleration, held contact, and a longer return.
 // Pause the pose for a few frames at contact without stopping input or the quiz.
-function motion(start: number, at: number, end: number, age: number, heavy: boolean, reduced: boolean) {
+function motion(
+  start: number,
+  at: number,
+  end: number,
+  age: number,
+  heavy: boolean,
+  reduced: boolean,
+) {
   const t = age - at,
     span = at - start;
   const wind = ease((age - start) / (span * 0.55)) * (1 - ease((t + span * 0.45) / (span * 0.45)));
@@ -110,15 +117,16 @@ export function drawDuel(
   const reduced = clip?.reduced ?? false;
   const base = top + height * 0.84,
     size = Math.min(134, height * 0.55);
-  const heroX = team ? 100 : 82;
+  const heroX = team ? (team.players.length > 2 ? 134 : 104) : 82;
   const ally = clip?.team?.active ?? team?.active;
-  const id = team ? unitIndex(units[ally ? units.length - 1 : 0]!) : region;
-  const mateId = unitIndex(units[ally ? 0 : units.length - 1]!);
+  const id = team ? (ally ?? 0) : region;
   const unit = clip?.unit ?? id,
     pal = palettes[unit]!;
   const charged = !!clip?.charged;
   const inbound = beats.filter((b) => b.kind === 'retaliation');
-  const outgoing = beats.filter((b) => b.kind === 'strike' || b.kind === 'break' || b.kind === 'crack');
+  const outgoing = beats.filter(
+    (b) => b.kind === 'strike' || b.kind === 'break' || b.kind === 'crack',
+  );
   const primary = outgoing[0],
     last = outgoing[outgoing.length - 1];
   const targets = enemies.map((enemy, i) => {
@@ -137,7 +145,11 @@ export function drawDuel(
   const multi = outgoing.length > 1;
   const rear = !!aim && targets.length === 2 && aim === targets[1];
   const ranged =
-    rear || multi || (charged && unit !== 0) || primary?.kind === 'break' || primary?.kind === 'crack';
+    rear ||
+    multi ||
+    (charged && unit !== 0) ||
+    primary?.kind === 'break' ||
+    primary?.kind === 'crack';
   const hand = fistPoint(id, size, wind, jab, ranged);
   const reach = fistPoint(id, size, 0, 1, ranged);
   const targetX = aim ? aim.tx - reach.x - heroX : 0;
@@ -168,10 +180,26 @@ export function drawDuel(
   }
   if (team) {
     const aid = clip?.aid && !reduced ? Math.sin(Math.PI * clamp(age / 0.34)) : 0;
-    shadow(p, 42, base - 4, size * 0.22);
-    renderActor(p, 42, base - 2 - aid * 5, 0.1 * aid, 1, 1, 1, 0, () =>
-      robot(p, mateId === id ? (id + 1) % 3 : mateId, size * 0.63, 0, aid, 0, 0),
-    );
+    const rest = team.players.map((_, i) => i).filter((i) => i !== ally);
+    const scale = rest.length === 1 ? 0.63 : rest.length === 2 ? 0.52 : 0.42;
+    rest.forEach((i, k) => {
+      const x = rest.length === 1 ? 42 : 20 + k * (rest.length === 2 ? 45 : 35);
+      const y = base - 4 - (rest.length - 1 - k) * size * 0.105;
+      const ready = team.live?.ready[i];
+      shadow(p, x, y, size * 0.16);
+      renderActor(p, x, y - aid * 5, 0.1 * aid, 1, 1, ready ? 0.58 : 1, 0, () =>
+        robot(p, i, size * scale, 0, aid, 0, 0),
+      );
+      if (team.live)
+        p.dot(
+          x,
+          y + 2,
+          3.6,
+          ready ? '#60edbd' : team.live.pending[i] ? '#fac677' : '#83b1ed',
+          '#0a1026',
+          1,
+        );
+    });
     if (aid) beam(p, 60, base - 30, heroX, base - 51, 1, age, aid * 0.7);
   }
 
@@ -187,8 +215,16 @@ export function drawDuel(
         wake(p, hx + 20, hy - size * 0.365, dx + 50, trail, pal);
         if (trail > 0.03)
           for (let k = 2; k >= 1; k--)
-            renderActor(p, hx - dx * 0.21 * k, hy + k * 3, 0, 1, 1, trail * (0.29 - 0.073 * k), 0, () =>
-              robot(p, id, size, 0, jab, 0, 0),
+            renderActor(
+              p,
+              hx - dx * 0.21 * k,
+              hy + k * 3,
+              0,
+              1,
+              1,
+              trail * (0.29 - 0.073 * k),
+              0,
+              () => robot(p, id, size, 0, jab, 0, 0),
             );
       }
     }
@@ -228,7 +264,8 @@ export function drawDuel(
       const first = attacks[0],
         end = attacks[attacks.length - 1];
       const brace = own.find((h) => h.kind === 'brace');
-      const buff = brace && !reduced ? Math.sin(clamp((age - brace.at + 0.13) / 0.375) * Math.PI) : 0;
+      const buff =
+        brace && !reduced ? Math.sin(clamp((age - brace.at + 0.13) / 0.375) * Math.PI) : 0;
       const hit = latest(own, (h) => h.at <= age && h.kind !== 'retaliation' && h.kind !== 'brace');
       const hurt = reaction(hit, age, reduced);
       const move = motion(
@@ -239,11 +276,15 @@ export function drawDuel(
         boss || elite,
         reduced || !first,
       );
-      const cast = region !== 0 && (boss || elite || /spark|heat_leak|phantom|wisp|rad$/.test(e.defId));
+      const cast =
+        region !== 0 && (boss || elite || /spark|heat_leak|phantom|wisp|rad$/.test(e.defId));
       const guard = buffer || body?.blocked;
       const target = heroX + size * (guard ? 0.51 : 0.285);
       const close = target + s * (boss ? 0.59 : 0.32);
-      const pulse = attacks.reduce((v, h) => Math.max(v, 1 - clamp(Math.abs(age - h.at) / 0.081)), 0);
+      const pulse = attacks.reduce(
+        (v, h) => Math.max(v, 1 - clamp(Math.abs(age - h.at) / 0.081)),
+        0,
+      );
       const shift = (cast ? 20 : Math.max(0, x - close)) * move.travel;
       const ox =
         x -
@@ -297,7 +338,9 @@ export function drawDuel(
           base - size * 0.411,
           region,
           age,
-          ease((a + 0.069) / 0.06) * (1 - ease((age - end!.at - 0.052) / 0.13)) * (0.7 + 0.3 * pulse),
+          ease((a + 0.069) / 0.06) *
+            (1 - ease((age - end!.at - 0.052) / 0.13)) *
+            (0.7 + 0.3 * pulse),
         );
       }
     }
@@ -358,8 +401,26 @@ export function drawDuel(
     const y = Math.max(top + 101, base - (heroHit ? size * 0.8 : mark.s * 0.88) - 9);
     const ink = h.kind === 'ongoing' ? '#a0ffc9' : heroHit ? '#ff8970' : '#ffe385';
     if (h.lost)
-      amount(p, x, y, '−' + h.lost, ink, h.count > 1 ? 20 : charged || h.lethal ? 28 : 24, t, reduced);
+      amount(
+        p,
+        x,
+        y,
+        '−' + h.lost,
+        ink,
+        h.count > 1 ? 20 : charged || h.lethal ? 28 : 24,
+        t,
+        reduced,
+      );
     if (h.blocked)
-      amount(p, x, y + (h.lost ? 25 : 0), '盾' + h.blocked, '#98edff', h.lost ? 14 : 17, t, reduced);
+      amount(
+        p,
+        x,
+        y + (h.lost ? 25 : 0),
+        '盾' + h.blocked,
+        '#98edff',
+        h.lost ? 14 : 17,
+        t,
+        reduced,
+      );
   }
 }

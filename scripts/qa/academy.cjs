@@ -1,8 +1,8 @@
 const { assert, launch, refresh, page, tap, read, shot, errs, base } = require('./common.cjs');
 const chosen = (p) => p.evaluate(() => window.__WPH11_APP__.selectedCourses);
-const ids = ['math', 'physics', 'chem', 'bio', 'econ', 'acc'];
-const units = ['P4', 'U6', 'U4', 'U5', 'U3', 'U2'];
-const labels = ['数学', '物理', '化学', '生物', '经济', '会计'];
+const ids = ['math', 'physics', 'chem', 'bio', 'econ', 'acc', 'fm'];
+const units = ['P4', 'U6', 'U4', 'U5', 'U3', 'U2', 'FP3'];
+const labels = ['数学', '物理', '化学', '生物', '经济', '会计', '进阶数学'];
 const system = process.env.WEBKIT ? 'webkit' : 'chromium';
 const capture = (p, what) => shot(p, 'ial-' + system + '-' + what);
 async function check(b, width, height) {
@@ -88,7 +88,7 @@ async function check(b, width, height) {
   await tap(p, '全科');
   await capture(p, width + '-all');
   await tap(p, /确认选科/);
-  assert.equal((await chosen(p)).length, 33);
+  assert.equal((await chosen(p)).length, 38);
   await tap(p, '每日挑战');
   assert(await p.evaluate(() => window.__WPH11_APP__.run.isDailyChallenge));
   await tap(p, '存档并返回主页');
@@ -98,7 +98,7 @@ async function check(b, width, height) {
   await tap(p, '经济');
   await tap(p, '单元 econ-U4');
   await tap(p, /确认选科/);
-  await tap(p, /双人组队/);
+  await tap(p, /组队挑战|双人组队/);
   await capture(p, width + '-lobby');
   await tap(p, /同屏组队/);
   assert.deepEqual(await p.evaluate(() => window.__WPH11_APP__.team.session.save.config.study), [
@@ -117,7 +117,7 @@ async function check(b, width, height) {
   console.log(
     system,
     width,
-    '6 subjects, scroll, language, correction, isolated saves, daily, mixed team relay passed',
+    '7 subjects, scroll, language, correction, isolated saves, daily, mixed team relay passed',
   );
 }
 (async () => {

@@ -12,13 +12,17 @@ const path = process.argv[2];
 if (!path?.endsWith('.html')) throw Error('请提供一个新的 .html 输出路径');
 const shared = academy.map((q) => ({
   ...q,
-  source: q.id.startsWith('np-')
-    ? '北港纪元'
-    : q.id.startsWith('gk-')
-      ? '鹅鸭学院'
-      : q.id.startsWith('ial-')
-        ? '三款共用'
-        : '全科塔变式',
+  source: q.id.startsWith('further-')
+    ? '全科塔 · 进阶数学'
+    : q.unit.startsWith('fm-')
+      ? '进阶数学 · 教师补充'
+      : q.id.startsWith('np-')
+        ? '北港纪元'
+        : q.id.startsWith('gk-')
+          ? '鹅鸭学院'
+          : q.id.startsWith('ial-')
+            ? '三款共用'
+            : '全科塔变式',
   answer: q.options[0],
 }));
 const native = getCatalogForUnit('U1+U4+U5').questions.map((q) => ({

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'">
+<title>星轨全科塔 · 132 张试牌室</title>
+<style>
+:root{--bg:#080f20;--card:#111e33;--over:#192c46;--soft:#a5bbd4;--ink:#edf5ff;--accent:#79e5cc;--gold:#ffd182;--line:#293a55;--tone:#77e6ff}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 15% 0%,#122743 0,transparent 57%) no-repeat,var(--bg);font:15px/1.5 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:var(--ink);margin:0;min-height:100vh;-webkit-text-size-adjust:100%}
+main{margin:0 auto;width:min(1080px,94vw);padding:20px 0}
+h1,h2,p{margin:0}
+button,a,input,select{font:inherit;color:inherit;touch-action:manipulation}
+button,select,input{padding:0;border:none;background:none;min-width:0}button,a,select{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.38;cursor:default}
+input{font-size:16px}
+a{text-decoration:none;color:var(--accent)}
+a:hover{text-decoration:underline}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header,header h1,header .buttons,.stagehd,.actions,.find,.counts,.segments,.row,.body,.quick{display:flex;align-items:center}
+header,.stagehd,.counts{justify-content:space-between}
+header{gap:12px;padding-bottom:19px}
+header h1{font-size:21px;gap:12px}h1 span{font-weight:530;font-size:14px;letter-spacing:.08em;color:var(--soft)}
+.buttons{gap:16px;font-size:14px}
+#sound{display:flex;gap:6px;align-items:center;color:var(--soft);padding:8px 0;min-height:40px}
+#sound[aria-pressed=true]{color:var(--accent)}
+#sound svg{width:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.body{gap:22px;align-items:stretch}
+.left{width:min(55%,540px)}
+.scene{border-radius:19px;background:#0a1528;box-shadow:0 19px 45px #0002;overflow:hidden;border:1px solid var(--line)}
+.stagehd{padding:14px 20px 12px;background:linear-gradient(115deg,#162741,#0e1e35);gap:10px}
+.stagehd h2{font-size:21px;line-height:1.4}#meta{font-size:13px;color:var(--tone);text-align:right;flex-shrink:0}
+canvas{display:block;width:100%;height:auto;aspect-ratio:430/391;background:#09162c;cursor:pointer}
+#stats{min-height:49px;display:flex;align-items:center;justify-content:center;background:#101f35;color:#d9e5f0;font-size:14px;text-align:center;border-top:1px solid #203554;padding:8px 12px}
+.actions{gap:9px;padding-top:12px}
+.actions button{flex:1;font-weight:650;min-height:49px;border-radius:13px;background:#1b2e4a}
+.actions button:hover:not(:disabled),.segments button:not([aria-pressed=true]):hover,.quick button:hover{background:#274161}
+#cast{background:var(--gold);color:#202336;flex:1.85;font-size:17px}
+#cast:hover:not(:disabled){background:#ffe2ac}
+.segments{align-items:stretch;gap:8px;margin-top:11px;flex-wrap:wrap}
+.segments div,.segments>button{display:flex;align-items:stretch;flex:1;padding:3px;border-radius:11px;background:#111e33}
+.segments div:nth-child(2){flex:1.23}
+.segments button{border-radius:9px;font-size:14px;color:var(--soft);flex:1;min-height:36px}
+.segments [aria-pressed=true]{color:#c5fff0;background:#1d4e54;font-weight:650}
+.segments>button{flex:0 0 67px;align-items:center;justify-content:center}
+.right{flex:1;position:relative;min-width:0;border:1px solid var(--line);border-radius:19px;overflow:hidden;background:#0e192d}
+.inside{display:flex;flex-direction:column;position:absolute;inset:0}
+.filters{padding:17px 16px 11px}
+.find{gap:9px}
+.find>*{padding:10px 12px;background:#172941;color:#e9f1fe;min-height:44px;border-radius:10px;border:1px solid #2d415c}
+.find input{width:10%;flex:1}
+input::placeholder{color:#a5b7cd}
+select{font-size:14px;min-width:78px}
+.quick{gap:7px;margin-top:11px}
+.quick button{color:#cbdaeb;background:#20344d;border-radius:8px;flex:1;min-height:36px;font-size:14px}
+.quick [aria-pressed=true]{background:#26485e;color:var(--accent)}
+.counts{padding:2px 19px 11px;color:var(--soft);font-size:13px;border-bottom:1px solid var(--line)}
+.counts button{color:var(--accent)}
+#rows{min-height:0;overflow:auto;padding:0 7px 8px;flex:1;scrollbar-color:#38506d transparent;scrollbar-width:thin;overscroll-behavior:contain}
+.row{width:100%;min-height:55px;border-radius:11px;text-align:left;gap:11px;padding:7px 10px;margin-top:3px}
+.row:hover{background:#182944}
+.row[aria-pressed=true]{background:#1b3550;box-shadow:inset 3px 0 var(--tone)}
+.row b{flex:1;font-weight:590;font-size:15px}
+.row .sym{display:grid;place-items:center;background:#0b1a2d;width:35px;height:35px;flex:none;color:var(--tone);border-radius:10px}
+.sym svg{stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;width:23px;height:23px}
+.row small{font-size:12px;color:var(--soft);text-align:right}
+.row .unit{font-size:12px;color:var(--soft);width:22px;flex:none}
+.row .info{display:flex;flex-direction:column;gap:1px}
+.row .info small:last-child{color:#ffbc92;font-size:11px}
+footer{text-align:center;color:var(--soft);padding:16px 0 2px;font-size:13px;letter-spacing:.01em}
+#empty{padding:22px 12px;text-align:center;color:var(--soft)}
+#empty[hidden]{display:none}
+@media(min-width:801px) and (max-height:830px){main{width:min(1000px,93vw);padding:10px 0}.left{width:min(54%,max(410px,calc(105vh - 320px)))}header{padding-bottom:11px}footer{padding:11px 0}.stagehd{padding:10px 17px 9px}#stats{min-height:42px}.actions button{min-height:43px}.segments{margin-top:9px}}
+@media(max-width:800px){main{width:min(520px,calc(100% - 24px));padding:10px 0 16px}.body{display:block}.left{width:100%}header{padding-bottom:9px}header h1{font-size:17px;gap:7px}h1 span{font-size:12px}header .buttons{gap:10px}header a,#sound{font-size:13px}.stagehd{padding:11px 13px 10px}.stagehd h2{font-size:18px}#meta{font-size:12px}#stats{font-size:13px;min-height:41px}.actions{padding-top:9px}.actions button,#cast{min-height:44px;font-size:15px}.right{margin-top:13px}.inside{position:relative}#rows{height:clamp(270px,51vh,560px);flex:auto;overscroll-behavior:auto}.filters{padding:12px}.segments{margin-top:9px;gap:5px}.segments button{font-size:13px}.segments>button{flex-basis:54px}.counts{padding:0 15px 9px}.row{min-height:51px;gap:9px}footer{font-size:12px;line-height:1.8}}
+@media(max-width:395px){.find{gap:5px}.find>*{padding:8px 7px}select{font-size:13px;min-width:64px}.find input{font-size:16px}header .buttons{gap:9px}#sound svg{display:none}.row{gap:6px}.row b{font-size:14px}.row small{font-size:11px}.stagehd h2{font-size:17px}.stagehd{gap:4px;padding:10px}.quick button{font-size:13px}#meta{font-size:11px}}
+@media(max-width:345px){main{width:calc(100% - 16px)}header h1{font-size:15px}.buttons a{font-size:12px}.segments button,.quick button{font-size:12px}.segments>button{flex-basis:45px}.stagehd h2{font-size:15px}.filters{padding:8px}.row{padding:6px}.row .sym{width:29px;height:29px}}
+</style>
+<body>
+<main>
+<header><h1>星轨全科塔 <span>试牌室</span></h1><div class="buttons"><button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 010 8m3-11a10.5 10.5 0 010 14"/></svg><span>音效开</span></button><a href="https://xyxjxyxj11-stack.github.io/wph11-physics-tower/" target="_blank" rel="noopener">正式版 ↗</a></div></header>
+<div class="body">
+<section class="left">
+<div class="scene">
+<div class="stagehd"><h2 id="name">准备牌组…</h2><div id="meta"></div></div>
+<canvas width="860" height="782" id="stage" aria-label="出牌效果"></canvas>
+<p id="stats" role="status"></p>
+</div>
+<div class="actions"><button id="prev">上一张</button><button id="cast" disabled>打出此牌</button><button id="next">下一张</button></div>
+<div class="segments">
+<div role="group" aria-label="卡牌等级"><button id="base" aria-pressed="true">基础</button><button id="upgrade" aria-pressed="false">升级</button></div>
+<div role="group" aria-label="出牌方式"><button id="direct" aria-pressed="true">直接</button><button id="power" aria-pressed="false">蓄力成功</button></div>
+<button id="speed" title="切换慢速播放" aria-label="切换慢速播放">1×</button>
+</div>
+</section>
+<section class="right" aria-label="全部卡牌">
+<div class="inside">
+<div class="filters">
+<div class="find"><input id="find" type="search" aria-label="搜索牌名" placeholder="搜索牌名"><select id="unit" aria-label="章节"><option value="">全章节</option><option>U1</option><option>U4</option><option>U5</option></select><select id="style" aria-label="动作"><option value="">全动作</option></select></div>
+<div class="quick" aria-label="推荐试牌"><button data-card="u4_card_cap_discharge">放电</button><button data-card="card_impulse_strike">冲击</button><button data-card="mx_trim">烧牌</button><button data-card="card_elastic_limit_break">拔刃</button></div>
+</div>
+<div class="counts"><span id="count"></span><button id="clear">清除筛选</button></div>
+<div id="rows"></div><p id="empty" hidden>没有符合条件的卡牌</p>
+</div>
+</section>
+</div>
+<footer>星轨全科塔 v5.1.0　·　独立预设战斗，蓄力按答对演示。保留初始遗物，不计入存档。</footer>
+</main>
+<!-- SCRIPT -->
+</body>
+</html>

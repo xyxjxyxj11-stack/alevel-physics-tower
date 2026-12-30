@@ -1,5 +1,7 @@
 import type { SpellStyle } from '../ui/spell-profile.js';
 
+const VOICE_LIMIT = 24;
+
 class SoundEngine {
   private ctx?: AudioContext;
   private noise?: AudioBuffer;
@@ -39,7 +41,7 @@ class SoundEngine {
     window.document?.removeEventListener?.('visibilitychange', this.silence);
   }
 
-  private cue(name: string, play: (ctx: AudioContext, interval: number) => void) {
+  private cue(name: string, play: (ctx: AudioContext, interval: number) => void, minGap = 0.012) {
     if (
       this.muted ||
       typeof window === 'undefined' ||
@@ -72,7 +74,7 @@ class SoundEngine {
       const interval = now - (this.last.get(name) ?? -Infinity);
       // Frames can span several targets. Fold simultaneous copies into one
       // sound, retaining even the 26 ms spacing in reduced motion.
-      if (interval < 0.012 || this.active.size >= 24) return;
+      if (interval < minGap || this.active.size >= VOICE_LIMIT) return;
       this.last.set(name, now);
       play(ctx, interval);
     } catch {
@@ -81,7 +83,7 @@ class SoundEngine {
   }
 
   private start(source: AudioScheduledSourceNode, at: number, duration: number) {
-    if (this.active.size >= 24) return;
+    if (this.active.size >= VOICE_LIMIT) return;
     source.start(at);
     source.stop(at + duration);
     if (!this.active.size) {
@@ -164,8 +166,9 @@ class SoundEngine {
     peak: number,
     type: OscillatorType,
     attack = 0.009,
+    delay = 0,
   ) {
-    const at = ctx.currentTime;
+    const at = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
@@ -219,6 +222,104 @@ class SoundEngine {
       this.tone(ctx, 240, 0.14, 'sawtooth', 0.05);
       this.tone(ctx, 190, 0.18, 'sawtooth', 0.05, 0.1);
     });
+  }
+
+  playFusionLock() {
+    this.cue(
+      'fusion-lock',
+      (ctx) => {
+        // Two catches close, then the motor winds up under the quiz.
+        this.sweep(ctx, 263, 87, 0.12, 0.123, 'triangle', 0.003);
+        this.sweep(ctx, 169, 56, 0.32, 0.18, 'triangle', 0.005, 0.092);
+        this.sweep(ctx, 128, 335, 0.359, 0.055, 'triangle', 0.254, 0.074);
+        this.rush(ctx, 4700, 1320, 0.052, 0.21, 0.002, 0, 0.008);
+        this.rush(ctx, 3200, 475, 0.116, 0.252, 0.002, 0.092, 0.024);
+        this.tone(ctx, 1350, 0.11, 'sine', 0.049, 0.09);
+        this.rush(ctx, 2840, 783, 0.074, 0.249, 0.002, 0.347, 0.015);
+      },
+      0.45,
+    );
+  }
+
+  playFusionBurst(multiplier: 6 | 12) {
+    this.cue(
+      'fusion-burst',
+      (ctx) => {
+        // The four pilots meet 280 ms into the transformation. Queue the
+        // impact first so the wind-up can be dropped on a busy audio graph.
+        const hit = 0.28;
+        const perfect = multiplier === 12;
+        this.sweep(ctx, 129, 40, 0.43, 0.168, 'sine', 0.006, hit);
+        this.sweep(ctx, perfect ? 694 : 416, 87, 0.215, 0.071, 'triangle', 0.002, hit);
+        this.rush(ctx, perfect ? 5480 : 2850, 168, 0.195, 0.244, 0.003, hit, 0.078);
+        this.sweep(ctx, 116, perfect ? 493 : 319, 0.266, 0.047, 'triangle', 0.216);
+        this.rush(ctx, 620, 3650, 0.18, 0.139, 0.142, 0.08);
+        if (perfect) {
+          // A second, brighter discharge reads even on a small speaker.
+          this.sweep(ctx, 213, 42, 0.39, 0.134, 'triangle', 0.004, hit + 0.1);
+          this.sweep(ctx, 1471, 1220, 0.355, 0.041, 'sine', 0.015, hit + 0.1);
+          this.rush(ctx, 6770, 434, 0.18, 0.229, 0.002, hit + 0.1, 0.046);
+        } else {
+          this.rush(ctx, 1340, 158, 0.196, 0.195, 0.032, hit + 0.075, 0.048);
+        }
+      },
+      0.77,
+    );
+  }
+
+  playFusionImpact(seat: number, power: 6 | 12, boss: boolean) {
+    if (!Number.isInteger(seat) || seat < 0 || seat > 3) return;
+    this.cue(
+      'fusion-hit-' + seat,
+      (ctx) => {
+        // One strike per pilot, even on a group. Other pilots can hit on
+        // the same frame, so lower overlapping hits and omit extra layers.
+        const slots = VOICE_LIMIT - this.active.size;
+        if (slots < 3) return;
+        const crowded = ctx.currentTime - (this.last.get('fusion-hit') ?? -Infinity) < 0.1;
+        this.last.set('fusion-hit', ctx.currentTime);
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        const detail = !reduced && !crowded && slots >= 5;
+        const gain = (crowded ? 0.38 : 1) * (reduced || this.active.size >= 5 ? 0.75 : 1);
+        const echo = power === 12 && slots >= 4 ? (reduced ? 0.072 : 0.143) : 0;
+        const heavy = seat === 1;
+        this.sweep(
+          ctx,
+          (heavy ? 121 : 175) * (boss ? 0.78 : 1),
+          boss ? 39 : 54,
+          boss ? 0.58 : 0.435,
+          (heavy ? 0.245 : 0.21) * gain,
+          heavy ? 'sine' : 'triangle',
+          0.004,
+        );
+        switch (seat) {
+          case 0: // A broad cut and the metallic bite of the halberd.
+            this.sweep(ctx, 837, 801, 0.338, 0.087 * gain, 'triangle', 0.003);
+            this.rush(ctx, 5070, 337, 0.182, 0.267 * gain, 0.002, 0, 0.046);
+            if (detail) this.tone(ctx, 2310, 0.257, 'sine', 0.056 * gain);
+            if (echo) this.sweep(ctx, 826, 799, 0.282, 0.059 * gain, 'triangle', 0.003, echo);
+            break;
+          case 1: // A massive staff lands, then the shaft flexes.
+            this.sweep(ctx, 385, 57, 0.236, 0.139 * gain, 'triangle', 0.002);
+            this.rush(ctx, 1140, 105, 0.197, 0.327 * gain, 0.006, 0, 0.104);
+            if (detail) this.rush(ctx, 1650, 279, 0.185, 0.191 * gain, 0.026, 0.062, 0.038);
+            if (echo) this.sweep(ctx, 184, 68, 0.359, 0.148 * gain, 'triangle', 0.005, echo);
+            break;
+          case 2: // The sword array rings in staggered, overlapping partials.
+            this.sweep(ctx, 1525, 1494, 0.49, 0.091 * gain, 'sine', 0.004);
+            this.rush(ctx, 7350, 1960, 0.174, 0.209 * gain, 0.002, 0, 0.035);
+            if (detail) this.tone(ctx, 2289, 0.357, 'sine', 0.071 * gain, 0.051);
+            if (echo) this.tone(ctx, 1511, 0.415, 'sine', 0.062 * gain, echo);
+            break;
+          case 3: // Spear point, whirling tassel, then the lotus flame opens.
+            this.sweep(ctx, 1385, 934, 0.154, 0.079 * gain, 'sine', 0.005);
+            this.rush(ctx, 2440, 212, 0.198, 0.342 * gain, 0.028, 0.062, 0.113);
+            if (detail) this.rush(ctx, 620, 5070, 0.153, 0.226 * gain, 0.053, 0, 0.028);
+            if (echo) this.rush(ctx, 3010, 161, 0.19, 0.219 * gain, 0.014, echo + 0.061, 0.064);
+        }
+      },
+      0.22,
+    );
   }
 
   playBurn() {

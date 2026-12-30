@@ -4,6 +4,16 @@ import { canReceive } from '../core/simultaneous.js';
 import { Paint } from './paint.js';
 import { CARRY_LIFE, type Beat, type Clip } from './vfx.js';
 import { robot, monster, fistPoint, bladePoints } from './fighters.js';
+import {
+  fusionImpact,
+  fusionJoints,
+  fusionPose,
+  fusionRobot,
+  fusionScene,
+  mergePilots,
+} from './fusion-robot.js';
+import { fusionWeaponFrame, weaponMotion, weaponStep } from './fusion-weapons.js';
+import { drawFusionTrails } from './fusion-trails.js';
 import { lightning, nova, ring, shock } from './spell-art.js';
 import { blade, bladePose, reactor, cut } from './spell-blade.js';
 import { support } from './spell-support.js';
@@ -118,10 +128,22 @@ export function drawDuel(
   const { c, time } = p,
     age = clip?.age ?? 0,
     beats = clip?.beats ?? [];
-  const reduced = clip?.reduced ?? false;
+  const fusion = fusionScene(p, team, clip);
+  const reduced = clip?.reduced ?? fusion?.reduced ?? false;
   const base = top + height * 0.84,
-    size = Math.min(134, height * 0.55);
-  const heroX = team ? (team.players.length > 2 ? 134 : 104) : 82;
+    normalSize = Math.min(134, height * 0.55),
+    size = fusion
+      ? Math.min(enemies.length > 1 ? 145 : 181, Math.max(36, base - top - 63))
+      : normalSize;
+  const heroX = fusion
+    ? enemies.length > 1
+      ? 85
+      : 104
+    : team
+      ? team.players.length > 2
+        ? 134
+        : 104
+      : 82;
   const ally = clip?.team?.active ?? team?.active;
   const id = team ? (ally ?? 0) : region;
   const unit = clip?.unit ?? id,
@@ -129,13 +151,16 @@ export function drawDuel(
   const charged = !!clip?.charged;
   const spell = clip?.spell,
     style = spell?.style;
-  const hold = reduced ? 0 : (spell?.hold ?? 0);
+  const powered = !!(fusion && clip?.fusion);
+  const hold = reduced || powered ? 0 : (spell?.hold ?? 0);
   // Only the hit pose stops. The app clock, input, HP and every individual
   // sound cue continue to follow the recorded timeline.
   const poseTime = (beat?: Beat) => (beat ? age - Math.min(hold, Math.max(0, age - beat.at)) : age);
   const inbound = beats.filter((b) => b.kind === 'retaliation');
+  // A shield event may precede the damage. The weapon, screen shake and
+  // contact sound all lock to the first actual strike.
   const outgoing = beats.filter(
-    (b) => b.kind === 'strike' || b.kind === 'break' || b.kind === 'crack',
+    (b) => b.kind === 'strike' || (!powered && (b.kind === 'break' || b.kind === 'crack')),
   );
   const primary = outgoing[0],
     last = outgoing[outgoing.length - 1];
@@ -152,7 +177,7 @@ export function drawDuel(
   const parry = body?.blocked ? recoil.bump : 0;
   const stamp = poseTime(last);
   const sword =
-    style === 'blade' && !reduced && primary && last
+    style === 'blade' && !powered && !reduced && primary && last
       ? bladePose(stamp, primary.at, last.at)
       : undefined;
   const swing = motion(
@@ -160,17 +185,23 @@ export function drawDuel(
     primary?.at ?? 1,
     last?.at ?? 1,
     stamp,
-    charged || !!sword,
+    powered || charged || !!sword,
     reduced || !primary,
   );
   const gesture =
     spell && !reduced && !beats.length
       ? ease(age / spell.at) * (1 - ease((age - spell.at - 0.08) / 0.26))
       : 0;
-  const { wind, travel, lift } = swing;
-  const jab = sword
-    ? swing.jab * 0.26
-    : swing.jab + gesture * (style === 'field' ? 0.86 : style === 'draw' ? 0.53 : 0);
+  const charge =
+    powered && primary && last ? weaponMotion(age, primary.at, last.at, reduced) : undefined;
+  const wind = charge?.wind ?? swing.wind;
+  const travel = charge?.swing ?? swing.travel;
+  const lift = charge ? Math.sin(charge.swing * Math.PI) : swing.lift;
+  const jab = charge
+    ? charge.swing
+    : sword
+      ? swing.jab * 0.26
+      : swing.jab + gesture * (style === 'field' ? 0.86 : style === 'draw' ? 0.53 : 0);
   const multi = outgoing.length > 1;
   const rear = !!aim && targets.length === 2 && aim === targets[1];
   const ranged =
@@ -182,13 +213,32 @@ export function drawDuel(
     style === 'field' ||
     primary?.kind === 'break' ||
     primary?.kind === 'crack';
-  const hand = fistPoint(id, size, wind, jab, ranged);
-  const reach = fistPoint(id, size, 0, 1, ranged);
+  const block = clip?.guard && !reduced ? ease(age / 0.09) * (1 - ease((age - 0.12) / 0.24)) : 0;
+  const brace = sword ? 0 : clamp(block + parry + (style === 'charge' ? gesture * 0.75 : 0));
+  const armed = !!fusion && (!primary || powered);
+  const pose =
+    fusion && fusionPose(wind, jab, recoil.kick, brace, ranged, sword, armed ? id : undefined);
+  const sockets = pose && fusionJoints(pose, size);
+  const hand = sockets?.fist ?? fistPoint(id, size, wind, jab, ranged);
+  const reach = fusion
+    ? fusionJoints(fusionPose(0, 1, 0, 0, ranged), size).fist
+    : fistPoint(id, size, 0, 1, ranged);
   const targetX = aim ? Math.max(0, aim.tx - (sword ? size * 0.94 : reach.x) - heroX) : 0;
-  const dx = (ranged && (!sword || rear || multi) ? Math.min(targetX, 30) : targetX) * travel;
-  const dy = !ranged && aim ? (aim.ty - base - reach.y) * travel : 0;
-  const hx = heroX + dx - 14 * wind - 19 * recoil.kick - 6 * parry;
-  const rise = spell?.drop ? Math.min(62, height * 0.22) : charged ? 18 : 11;
+  const dx =
+    (powered && aim
+      ? weaponStep(id, aim.x - heroX, size)
+      : ranged && (!sword || rear || multi)
+        ? Math.min(targetX, 30)
+        : targetX) * travel;
+  const dy = !ranged && aim && !fusion ? (aim.ty - base - reach.y) * travel : 0;
+  const hx = heroX + dx - (fusion ? 0 : 14) * wind - 19 * recoil.kick - 6 * parry;
+  const rise = powered
+    ? Math.min(15, Math.max(0, base - top - size - 64))
+    : spell?.drop
+      ? Math.min(62, height * 0.22)
+      : charged
+        ? 18
+        : 11;
   const hy =
     base +
     dy -
@@ -196,8 +246,14 @@ export function drawDuel(
     8 * recoil.kick +
     recoil.fall ** 2 * 23 -
     (style === 'charge' ? gesture * 9 : 0);
+  // Keep the heavy suit's feet grounded. Its arm compensates for small foes.
+  if (pose && !powered && !ranged && aim) {
+    const drop = (aim.ty - base - reach.y) * jab;
+    pose.wristY += (drop * 160) / size;
+    hand.y += drop;
+  }
   const fists = { x: hx + hand.x, y: hy + hand.y };
-  const joints = sword && bladePoints(id, size, wind, jab, sword);
+  const joints = sword && (sockets ?? bladePoints(id, size, wind, jab, sword));
   const hilt = joints ? { x: hx + joints.hilt.x, y: hy + joints.hilt.y } : fists;
   const recent = latest(beats, (b) => b.at <= age);
   const elapsed = recent ? poseTime(recent) - recent.at : 1;
@@ -220,7 +276,7 @@ export function drawDuel(
       c.fillRect(-6, top, 442, height);
     }
   }
-  if (team) {
+  if (team && !fusion) {
     const aid = clip?.aid && !reduced ? Math.sin(Math.PI * clamp(age / 0.34)) : 0;
     const rest = team.players.map((_, i) => i).filter((i) => i !== ally);
     const scale = rest.length === 1 ? 0.63 : rest.length === 2 ? 0.52 : 0.42;
@@ -240,20 +296,39 @@ export function drawDuel(
   }
 
   const hero = () => {
-    const block = clip?.guard && !reduced ? ease(age / 0.09) * (1 - ease((age - 0.12) / 0.24)) : 0;
-    const brace = sword ? 0 : clamp(block + parry + (style === 'charge' ? gesture * 0.75 : 0));
+    if (fusion && fusion.join < 1)
+      mergePilots(p, heroX, base, normalSize, size, team?.active ?? id, fusion.join);
     const bob =
-      sword || reduced
+      sword || powered || reduced
         ? 0
         : (1 - clamp(travel + wind + recoil.bump)) * Math.sin(time * 2.8 + id) * 1.4;
+    const mark = aim ?? targets[0];
+    const weapon =
+      armed && fusion && sockets && mark
+        ? fusionWeaponFrame({
+            owner: id,
+            power: fusion.power,
+            top,
+            base,
+            size,
+            reduced,
+            grip: { x: hx + sockets.grip.x, y: hy + bob + sockets.grip.y },
+            chest: { x: hx + sockets.socket.x, y: hy + bob + sockets.socket.y },
+            target: { x: mark.x, y: mark.ty },
+            age: powered ? age : 0,
+            at: primary?.at ?? 0,
+            end: last?.at ?? 0,
+          })
+        : undefined;
+    if (weapon && powered) drawFusionTrails(p, weapon, 'behind');
     shadow(p, hx + 5, base - 2, size * 0.36);
     if (primary && !reduced) {
       dust(p, heroX + 4, base - 6, -1, stamp - primary.at * 0.55);
-      if ((!ranged || sword || style === 'impact') && dx > 4) {
+      if (!powered && (!ranged || sword || style === 'impact') && dx > 4) {
         const trail =
           clamp((stamp - primary.at * 0.56) * 18) * clamp((primary.at + 0.151 - stamp) * 7);
         wake(p, hx + 20, hy - size * 0.365, dx + 50, trail, pal);
-        if (trail > 0.03)
+        if (!fusion && trail > 0.03)
           for (let k = 2; k >= 1; k--)
             renderActor(
               p,
@@ -268,21 +343,37 @@ export function drawDuel(
             );
       }
     }
-    const draw = () => robot(p, id, size, wind, jab, recoil.kick, brace, ranged, sword);
+    const draw = () =>
+      fusion && pose
+        ? fusionRobot(p, fusion, pose, size, id, powered, weapon)
+        : robot(p, id, size, wind, jab, recoil.kick, brace, ranged, sword);
     renderActor(
       p,
       hx,
       hy + bob,
       -recoil.fall * 0.67,
-      sword ? 1 : 1 + 0.07 * wind - 0.07 * recoil.bump,
-      sword ? 1 : 1 - 0.09 * wind + 0.035 * recoil.bump,
-      recoil.alpha,
+      sword || powered ? 1 : 1 + (fusion ? 0 : 0.07) * wind - 0.07 * recoil.bump,
+      sword || powered ? 1 : 1 - 0.09 * wind + 0.035 * recoil.bump,
+      recoil.alpha * (fusion?.unfold ?? 1),
       reduced ? 0 : recoil.flash,
       draw,
     );
-    const middle = hy - size * 0.409;
+    const middle = hy - size * (fusion ? 0.49 : 0.409);
+    if (fusion?.pulse) {
+      const r = size * (0.43 + 0.22 * fusion.unfold);
+      const light = fusion.power === 12 ? '#ffce49' : '#63f9ff';
+      glow(p, hx, middle, r, light, fusion.pulse * 0.8);
+      ring(p, hx, middle, r, r, 0, light + '70', fusion.pulse * 4);
+    }
     if (buffer > 0 || parry || block > 0)
-      shield(p, hx + 5, middle, size * 0.51 + brace * 4, '#77e7ff', brace);
+      shield(
+        p,
+        hx + 5,
+        middle,
+        size * 0.51 + brace * 4,
+        fusion?.power === 12 ? '#ffe184' : '#77e7ff',
+        brace,
+      );
     if (clip && !beats.length && spell) {
       support(p, clip, { x: hx + 5, y: middle }, fists, size, aim && { x: aim.x, y: aim.ty });
     } else if (clip && !beats.length && !clip.incoming) {
@@ -296,7 +387,8 @@ export function drawDuel(
         c.restore();
       }
     }
-    if (spell && sword && joints && aim && last) {
+    if (weapon && powered) drawFusionTrails(p, weapon, 'front');
+    else if (spell && sword && joints && aim && last) {
       reactor(
         p,
         { x: hx + joints.socket.x, y: hy + joints.socket.y },
@@ -419,6 +511,15 @@ export function drawDuel(
       const ink = h.kind === 'ongoing' ? LIME : h.blocked && !h.lost ? BLUE : heroHit ? RED : pal;
       const arch = targets[1] === mark ? Math.min(65, height * 0.18) : 0;
       const point = { x, y };
+      if (powered && h.kind === 'strike' && h === primary) {
+        // Keep the cast's subject colour as a small secondary contact.
+        // Its ordinary sword or projectile would cover the signature weapon.
+        c.save();
+        c.globalAlpha *= 0.1;
+        burst(p, x, y, h, t, ink, 1, true, spell?.variant);
+        c.restore();
+        continue;
+      }
       if (spell && h.kind === 'strike') {
         if (spell.arc)
           lightning(
@@ -463,6 +564,7 @@ export function drawDuel(
       if (!h || age < h.at) continue;
       const r = mark.s * 0.38,
         a = spell.variant * 0.72;
+      if (powered && h === primary) continue;
       c.save();
       c.globalAlpha *= 0.87 * (1 - ease((age - h.at - 0.12) / 0.16));
       for (const turn of [a, a + Math.PI])
@@ -487,6 +589,8 @@ export function drawDuel(
       const u = clamp(hit.age / CARRY_LIFE);
       c.save();
       c.globalAlpha *= 1 - ease((u - 0.53) / 0.47);
+      if (hit.fusion && hit.owner !== undefined)
+        fusionImpact(p, x, y, hit.owner, hit.fusion, hit.age, reduced);
       let stack = 0;
       for (let j = 0; j < i; j++) {
         const other = clip.carry[j]!;

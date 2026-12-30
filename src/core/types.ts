@@ -616,7 +616,7 @@ export interface EnemyInstance {
 }
 
 export interface PendingQuiz {
-  purpose: 'charge_card' | 'topic_shield' | 'rest_upgrade' | 'event_quiz';
+  purpose: 'charge_card' | 'topic_shield' | 'rest_upgrade' | 'event_quiz' | 'fusion';
   question: Question;
   timeLimitSec: number;
   cardUid?: string;

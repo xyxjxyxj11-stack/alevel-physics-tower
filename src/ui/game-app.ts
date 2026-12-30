@@ -112,6 +112,8 @@ import type { OpenRoom } from '../platform/peer.js';
 import {
   type ActiveQuizUiState,
   appendNumericKey,
+  chooseOption,
+  submitFusion,
   type QuizFeedbackUiState,
   renderQuiz,
   renderFeedback,
@@ -121,6 +123,7 @@ import { relicIllustration } from './instruments.js';
 import { MAP_NODE_SPRITES } from './sprite-map.js';
 import { drawEventDiagram } from './theme.js';
 import { VfxManager } from './vfx.js';
+import { battleRays, bossCamera, moveBattleTargets } from './fusion-camera.js';
 import { CardFlames } from './card-flames.js';
 import { PartyMotion } from './party-motion.js';
 import {
@@ -529,7 +532,8 @@ export class PhysicsTowerGameApp {
     if (q.question.kind === 'mcq') {
       const idx = '1234'.indexOf(key),
         i = idx >= 0 ? idx : 'abcd'.indexOf(key.toLowerCase());
-      if (i >= 0) q.onSubmit({ kind: 'mcq', selectedIndex: i });
+      if (i >= 0) chooseOption(q, i);
+      else if (key === 'Enter' && q.fusion) submitFusion(q);
     } else if (key === 'Enter') submitNumber(q);
     else appendNumericKey(q, key);
   }
@@ -560,7 +564,9 @@ export class PhysicsTowerGameApp {
       if (finishing && !this.vfx.finishing && this.team.session?.phase === 'victory')
         sound.playVictory();
       this.team.tick();
-      if (this.activeQuiz) this.activeQuiz.remainingSec = this.team.remaining() / 1000;
+      if (this.activeQuiz)
+        this.activeQuiz.remainingSec =
+          (this.activeQuiz.fusion ? this.team.trialRemaining() : this.team.remaining()) / 1000;
       return;
     }
     if (this.activeQuiz && !this.quizFeedback) {
@@ -639,9 +645,24 @@ export class PhysicsTowerGameApp {
     c.clip();
     this.hitZones = [];
     const p = new Paint(c, this.logicalH, this.safeTop, time, this.hitZones);
-    p.sky();
-    c.save();
     const clip = this.vfx.clip;
+    const hit = this.vfx.bossImpact;
+    const camera =
+      hit &&
+      this.screen === 'team' &&
+      !this.activeQuiz &&
+      !this.quizFeedback &&
+      !this.popup &&
+      !this.deckModal &&
+      (clip?.finishing || this.team.session?.phase === 'battle')
+        ? bossCamera(hit, p.h)
+        : undefined;
+    c.save();
+    if (camera) {
+      c.translate(camera.x, camera.y);
+      c.scale(camera.zoom, camera.zoom);
+    }
+    p.sky();
     if (
       clip?.finishing &&
       (this.screen === 'team' || this.screen === 'run') &&
@@ -658,6 +679,10 @@ export class PhysicsTowerGameApp {
     else if (this.screen === 'wrong_book') this.notebook(p);
     else if (this.screen === 'leaderboard') this.records(p);
     c.restore();
+    if (camera && hit) {
+      moveBattleTargets(p.targets, camera);
+      battleRays(c, p.h, hit, camera.edge);
+    }
     if (this.deckModal) {
       p.targets.length = 0;
       this.deck(p, this.deckModal);
@@ -1466,7 +1491,9 @@ export class PhysicsTowerGameApp {
     const b = r.battle!;
     this.handPage = Math.max(0, Math.min(this.handPage, Math.ceil(b.hand.length / 5) - 1));
     if (!b.hand.some((c) => c.uid === this.selectedHandCardUid)) this.selectedHandCardUid = null;
-    const can = !b.victory && !b.defeat && !b.pendingQuiz && (!t || this.team.canAct(t.active));
+    const linking = t?.fusion?.phase === 'trial' || t?.fusion?.phase === 'armed';
+    const can =
+      !linking && !b.victory && !b.defeat && !b.pendingQuiz && (!t || this.team.canAct(t.active));
     drawArena(p, {
       run: r,
       team: t,
@@ -1475,7 +1502,8 @@ export class PhysicsTowerGameApp {
       waiting: !!t && this.team.waiting,
       canAct: can && !t?.live?.ready[t.active],
       canPass: can,
-      helper: this.team.supportSeat,
+      helper: linking ? undefined : this.team.supportSeat,
+      trialRemainingMs: linking ? this.team.trialRemaining() : undefined,
       recipient: t?.live ? energyTarget(t, t.active) : undefined,
       selectedHandCardUid: this.selectedHandCardUid,
       selectedEnemyUid: this.selectedEnemyUid,
@@ -1634,7 +1662,8 @@ export class PhysicsTowerGameApp {
       selectedUnit: null,
       onSubmit: (sub) => {
         if (this.activeQuiz?.question !== question) return;
-        this.activeQuiz = null;
+        // Guests keep seeing the shared question while their lock is in flight.
+        if (!this.activeQuiz.fusion) this.activeQuiz = null;
         this.hitZones = [];
         onSubmit(sub);
       },
@@ -2244,6 +2273,24 @@ export class PhysicsTowerGameApp {
     });
   }
   private lastPartyFocus = '';
+  private fusionCue = '';
+  private syncFusionSound(t: TeamSession, fresh: boolean) {
+    const f = t.fusion;
+    // Resolving the shared question opens feedback on each client. Delay
+    // the armour impact until this player's battlefield becomes visible.
+    const cue = t.feedback?.fusion ? 'feedback' : (f?.phase ?? '');
+    if (!fresh && !this.team.disconnected && cue !== this.fusionCue) {
+      if (cue === 'trial') sound.playFusionLock();
+      if (
+        cue === 'active' &&
+        f &&
+        f.multiplier !== 1 &&
+        (this.fusionCue === 'feedback' || this.fusionCue === 'trial' || this.fusionCue === 'armed')
+      )
+        sound.playFusionBurst(f.multiplier);
+    }
+    this.fusionCue = cue;
+  }
   private onTeam(fresh: boolean, action?: TeamAction) {
     const ctrl = this.team,
       t = ctrl.view;
@@ -2252,6 +2299,7 @@ export class PhysicsTowerGameApp {
     const r = t.players[t.active]!,
       b = r.battle,
       pend = teamPending(t);
+    this.syncFusionSound(t, fresh);
     if (t.live) {
       const moved = t.save.moves.at(-1)?.seat;
       const focus =
@@ -2318,19 +2366,22 @@ export class PhysicsTowerGameApp {
       const { question, result, answer, seat } = t.feedback;
       const enemy = b?.enemies[0],
         shield = enemy?.topicShield;
-      const title = t.feedback.charged
-        ? result.correct
-          ? '蓄力成功 · 已答对 ' + t.stats[seat]!.correct + ' 题'
-          : '已打出基础效果'
-        : result.correct
-          ? shield && shield.chargesRemaining > 0
-            ? '答对 · 剩 ' + shield.chargesRemaining + ' 层护盾'
-            : '护盾击碎 · 共振'
-          : '本轮未破盾';
+      const title = t.feedback.fusion
+        ? '合体试炼'
+        : t.feedback.charged
+          ? result.correct
+            ? '蓄力成功 · 已答对 ' + t.stats[seat]!.correct + ' 题'
+            : '已打出基础效果'
+          : result.correct
+            ? shield && shield.chargesRemaining > 0
+              ? '答对 · 剩 ' + shield.chargesRemaining + ' 层护盾'
+              : '护盾击碎 · 共振'
+            : '本轮未破盾';
       this.activeQuiz = null;
       this.feedbackDelay = performance.now() + 240;
       this.quizFeedback = {
         title: ROLES[seat] + ' ' + title,
+        fusion: t.feedback.fusion ? t.fusion : undefined,
         question,
         result,
         submitted: formatSubmissionSummary(question, answer),
@@ -2347,16 +2398,27 @@ export class PhysicsTowerGameApp {
         q = pend.question;
       this.quiz(
         q,
-        ROLES[actor] +
-          (actor !== t.active ? '接力' : '') +
-          ' · ' +
-          (pend.purpose === 'topic_shield' ? '破盾' : '蓄力'),
+        pend.purpose === 'fusion'
+          ? '四人合体 · 同步试炼'
+          : ROLES[actor] +
+              (actor !== t.active ? '接力' : '') +
+              ' · ' +
+              (pend.purpose === 'topic_shield' ? '破盾' : '蓄力'),
         '',
         pend.timeLimitSec,
         (sub) => ctrl.act({ type: 'answer', answer: sub }),
       );
       this.activeQuiz!.watched = !me;
-      if (!t.relayed && me && t.phase === 'battle') {
+      if (pend.purpose === 'fusion' && t.fusion) {
+        const quiz = this.activeQuiz!,
+          seat = ctrl.seat ?? t.active;
+        quiz.mySeat = seat;
+        quiz.fusion = t.fusion;
+        quiz.choice = ctrl.fusionChoices()[seat] ?? undefined;
+        quiz.onPick = (index) => ctrl.pickFusion(index);
+        quiz.choices = () => ctrl.fusionChoices();
+        quiz.watched = !me || !!t.fusion.locked[seat];
+      } else if (!t.relayed && me && t.phase === 'battle') {
         if (t.players.length === 2 && !t.live)
           this.activeQuiz!.relay = () => ctrl.act({ type: 'relay' });
         else
@@ -2371,7 +2433,8 @@ export class PhysicsTowerGameApp {
                     : undefined,
               }));
       }
-      this.activeQuiz!.remainingSec = ctrl.remaining() / 1000;
+      this.activeQuiz!.remainingSec =
+        (pend.purpose === 'fusion' ? ctrl.trialRemaining() : ctrl.remaining()) / 1000;
     } else {
       this.activeQuiz = null;
     }

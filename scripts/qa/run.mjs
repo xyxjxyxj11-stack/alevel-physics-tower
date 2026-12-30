@@ -27,7 +27,9 @@ async function check(name, args = [], full = false) {
 }
 const selection = process.argv[2] || 'all';
 if (
-  !['all', 'smoke', 'academy', 'room', 'play', 'rules', 'combat', 'expedition'].includes(selection)
+  !['all', 'smoke', 'academy', 'room', 'play', 'rules', 'combat', 'expedition', 'fusion'].includes(
+    selection,
+  )
 )
   throw Error('Invalid QA group');
 if (['all', 'smoke'].includes(selection)) {
@@ -46,6 +48,7 @@ if (['all', 'room'].includes(selection)) {
   await check('desk');
   await check('desk', [], true);
 }
+if (['all', 'fusion'].includes(selection)) await check('party', ['fusion']);
 if (['all', 'play'].includes(selection)) {
   await check('play', ['solo']);
   await check('play', ['duo']);

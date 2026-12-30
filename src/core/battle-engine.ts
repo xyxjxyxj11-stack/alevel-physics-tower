@@ -325,17 +325,51 @@ function findTargetEnemy(battle: BattleState, targetEnemyUid?: string): EnemyIns
   return battle.enemies.find((e) => e.hp > 0);
 }
 
+// A seat owns its board even when enemies are shared. Keep this synchronous
+// action's multiplier off the board so saves and replay snapshots stay clean.
+type FusionStrike = { factor: 6 | 12; spent: boolean };
+const fusionStrikes = new WeakMap<BattleState, FusionStrike>();
+
+export function withFusionStrike<T>(
+  battle: BattleState,
+  factor: 1 | 6 | 12,
+  callback: () => T,
+): { result: T; spent: boolean } {
+  // Only the outer call owns the charge if the same action is wrapped twice.
+  if ((factor !== 6 && factor !== 12) || fusionStrikes.has(battle))
+    return { result: callback(), spent: false };
+  const strike: FusionStrike = { factor, spent: false };
+  fusionStrikes.set(battle, strike);
+  try {
+    const result = callback();
+    return { result, spent: strike.spent };
+  } finally {
+    fusionStrikes.delete(battle);
+  }
+}
+
+// Capture once per card, including both parts of a charge. Secondary hits
+// still get fusion even when they skip normal attack bonuses such as momentum.
+function cardStrike(run: RunState, battle: BattleState, def: CardDef, catalog: GameCatalog) {
+  const attack = def.category === 'attack';
+  const active = attack ? fusionStrikes.get(battle) : undefined;
+  const fusion = active?.spent ? undefined : active;
+  return (target: EnemyInstance, damage: number, useAttackBonuses = attack) =>
+    applyDamageToEnemy(run, battle, target, damage, useAttackBonuses, catalog, fusion);
+}
+
 function applyDamageToEnemy(
   run: RunState,
   battle: BattleState,
   enemy: EnemyInstance,
   rawDamage: number,
-  isAttackCard: boolean,
+  useAttackBonuses: boolean,
   catalog: GameCatalog,
+  fusion?: FusionStrike,
 ): number {
   let dmg = rawDamage;
 
-  if (isAttackCard) {
+  if (useAttackBonuses) {
     dmg += battle.playerStatuses.momentum;
     if (battle.playerStatuses.elasticStore > 0) {
       dmg += battle.playerStatuses.elasticStore;
@@ -360,11 +394,14 @@ function applyDamageToEnemy(
     }
   }
 
+  if (fusion) dmg *= fusion.factor;
   if (enemy.topicShield && !enemy.topicShield.shattered) {
     dmg *= 1 - enemy.topicShield.damageReductionRatio;
   }
 
   const finalDmg = Math.max(0, Math.round(dmg));
+  // A positive hit spends the charge even if ordinary block absorbs all of it.
+  if (fusion && finalDmg > 0) fusion.spent = true;
   const absorbed = Math.min(enemy.buffer, finalDmg);
   enemy.buffer -= absorbed;
   const hpLoss = finalDmg - absorbed;
@@ -389,7 +426,7 @@ function executeCardEffects(
   effects: readonly CardEffect[],
   targetEnemyUid: string | undefined,
   rng: SeededRng,
-  isAttackCategory: boolean,
+  strike: ReturnType<typeof cardStrike>,
   catalog: GameCatalog,
 ): void {
   for (const ef of effects) {
@@ -402,7 +439,7 @@ function executeCardEffects(
       case 'per_exhaust': {
         const target = findTargetEnemy(battle, targetEnemyUid);
         const n = ef.type === 'combo_hit' ? battle.playsThisTurn : battle.exhaustPile.length;
-        if (target && n) applyDamageToEnemy(run, battle, target, n * ef.value, false, catalog);
+        if (target && n) strike(target, n * ef.value, false);
         break;
       }
       case 'rebound':
@@ -434,7 +471,7 @@ function executeCardEffects(
               ? 6
               : 3
             : 0;
-        if (target) applyDamageToEnemy(run, battle, target, ef.value + extra, true, catalog);
+        if (target) strike(target, ef.value + extra, true);
         if (release && ps.voltage) {
           ps.voltage = hasRelicEffect(run, catalog, 'recapture') ? 1 : 0;
           discharge(battle);
@@ -450,8 +487,7 @@ function executeCardEffects(
       }
       case 'spend_momentum': {
         const target = findTargetEnemy(battle, targetEnemyUid);
-        if (target && ps.momentum)
-          applyDamageToEnemy(run, battle, target, ps.momentum * ef.value, false, catalog);
+        if (target && ps.momentum) strike(target, ps.momentum * ef.value, false);
         ps.momentum = 0;
         break;
       }
@@ -463,14 +499,7 @@ function executeCardEffects(
       case 'damage': {
         const target = findTargetEnemy(battle, targetEnemyUid);
         if (target) {
-          const dealt = applyDamageToEnemy(
-            run,
-            battle,
-            target,
-            ef.value,
-            isAttackCategory,
-            catalog,
-          );
+          const dealt = strike(target, ef.value);
           logBattle(battle, `对 ${target.name} 造成 ${dealt} 点伤害。`);
         }
         break;
@@ -478,7 +507,7 @@ function executeCardEffects(
       case 'damage_all': {
         for (const enemy of battle.enemies) {
           if (enemy.hp > 0) {
-            applyDamageToEnemy(run, battle, enemy, ef.value, isAttackCategory, catalog);
+            strike(enemy, ef.value);
           }
         }
         logBattle(battle, `全场冲击造成基准 ${ef.value} 点伤害。`);
@@ -488,7 +517,7 @@ function executeCardEffects(
         const target = findTargetEnemy(battle, targetEnemyUid);
         if (target) {
           const raw = battle.playerBuffer * ef.value;
-          const dealt = applyDamageToEnemy(run, battle, target, raw, true, catalog);
+          const dealt = strike(target, raw, true);
           logBattle(battle, `借缓冲势能对 ${target.name} 倾泻 ${dealt} 点伤害！`);
         }
         break;
@@ -653,7 +682,7 @@ export function playCard(
     stats.baseEffects,
     targetEnemyUid,
     rng,
-    def.category === 'attack',
+    cardStrike(run, battle, def, catalog),
     catalog,
   );
 
@@ -798,13 +827,14 @@ export function resolveBattleQuiz(
       }
 
       // Base effects always resolve even if wrong (§3.2)
+      const strike = cardStrike(run, battle, def, catalog);
       executeCardEffects(
         run,
         battle,
         stats.baseEffects,
         pending.targetEnemyUid,
         rng,
-        def.category === 'attack',
+        strike,
         catalog,
       );
 
@@ -823,7 +853,7 @@ export function resolveBattleQuiz(
             bonusEffects,
             pending.targetEnemyUid,
             rng,
-            def.category === 'attack',
+            strike,
             catalog,
           );
         }

@@ -1,6 +1,7 @@
 import { beginImpacts, endImpacts, type Impact } from '../core/impacts.js';
 import type { RunState, BattleState, EnemyInstance } from '../core/types.js';
 import type { TeamSession } from '../core/team.js';
+import { FUSION_CONTACT, IMPACT_LIFE, type BossImpact } from './fusion-camera.js';
 import { sound } from '../platform/sound.js';
 import { spellProfile, type SpellProfile, type SpellStyle } from './spell-profile.js';
 
@@ -12,6 +13,7 @@ type Watch = {
   run: RunState;
   live: RunState;
   team?: TeamSession;
+  liveFusion?: TeamSession['fusion'];
   battle: BattleState;
   events: Impact[];
 };
@@ -26,6 +28,7 @@ export const CARRY_LIFE = 0.18;
 type Contact = Impact & {
   age: number;
   unit: number;
+  fusion?: 6 | 12;
   style?: SpellStyle;
   palette?: SpellProfile['palette'];
   owner?: number;
@@ -38,6 +41,9 @@ export type Clip = {
   reduced: boolean;
   run: RunState;
   team?: TeamSession;
+  fusion?: 6 | 12;
+  // Only the cast animation pauses. Network and answer clocks keep running.
+  stop?: number;
   beats: Beat[];
   carry: Contact[];
   charged: boolean;
@@ -110,7 +116,20 @@ function arrange(w: Watch, charged: boolean, reduced: boolean, spell?: SpellProf
   return beats;
 }
 
+function bossHit(clip: Clip, beat: Beat) {
+  return clip.run.battle!.enemies.some((e) => e.uid === beat.enemy && e.tier === 'boss');
+}
+
 function contactSound(clip: Clip, beat: Beat) {
+  if (clip.fusion && beat.kind === 'strike' && clip.team) {
+    if (beat === clip.beats.find((h) => h.kind === 'strike'))
+      sound.playFusionImpact(
+        clip.team.active,
+        clip.fusion,
+        clip.beats.some((h) => h.kind === 'strike' && bossHit(clip, h)),
+      );
+    return;
+  }
   if (beat.kind === 'brace') sound.playCard();
   else if (beat.kind === 'break') sound.playShieldBreak();
   else
@@ -126,19 +145,20 @@ function contactSound(clip: Clip, beat: Beat) {
 // The engine has already applied the old card. If a new action wins the
 // screen before contact, settle its sound now. Only short, target-local
 // traces survive, never replay a hand or count damage in the new beats.
-function finishContacts(previous: Clip): Contact[] {
+function finishContacts(previous: Clip, land: (clip: Clip, beat: Beat) => void): Contact[] {
   const traces = previous.carry.slice();
   const owner = previous.team?.active;
   const enemies = previous.run.battle!.enemies.filter((e) => e.hp > 0);
   for (const beat of previous.beats) {
     const age = previous.age - beat.at;
     if (beat.kind === 'brace' || age >= CARRY_LIFE) continue;
-    if (age < 0) contactSound(previous, beat);
+    if (age < 0) land(previous, beat);
     const i = enemies.findIndex((e) => e.uid === beat.enemy);
     traces.push({
       kind: beat.kind,
       enemy: beat.enemy,
       unit: previous.unit,
+      fusion: beat.kind === 'strike' ? previous.fusion : undefined,
       owner,
       style: previous.spell?.style,
       palette: previous.spell?.palette,
@@ -157,6 +177,19 @@ export class VfxManager {
   // repeat in another room or a new fight, so never use them as scene IDs.
   private scene?: EnemyInstance[];
   clip?: Clip;
+  bossImpact?: BossImpact;
+  private land(clip: Clip, beat: Beat) {
+    contactSound(clip, beat);
+    if (
+      clip.fusion &&
+      clip.team &&
+      !clip.reduced &&
+      beat.kind === 'strike' &&
+      (beat.lost > 0 || beat.blocked > 0) &&
+      bossHit(clip, beat)
+    )
+      this.bossImpact = { age: 0, seat: clip.team.active, multiplier: clip.fusion };
+  }
   get finishing() {
     return !!this.clip?.finishing;
   }
@@ -182,8 +215,19 @@ export class VfxManager {
     if (team) {
       team.players = [...team.players];
       team.players[team.active] = run;
+      // The fourth cast spends the last core before its first frame. Retain
+      // the four lights visible at launch, even across a quiz explanation.
+      if (team.fusion?.phase === 'active')
+        team.fusion = { ...team.fusion, used: team.fusion.used.slice() };
     }
-    this.observing = { run, live: r, team, battle: b, events: beginImpacts(b) };
+    this.observing = {
+      run,
+      live: r,
+      team,
+      liveFusion: t?.fusion,
+      battle: b,
+      events: beginImpacts(b),
+    };
   }
   // A teammate may add guard or finish the fight while an answer is still
   // open. Seal this cast's deltas without discarding its pre-action scene.
@@ -208,7 +252,7 @@ export class VfxManager {
       w && previous && this.scene === w.battle.enemies && previous.team?.save === w.team?.save;
     this.scene = undefined;
     if (!w) return;
-    const carry = sameScene ? finishContacts(previous) : [];
+    const carry = sameScene ? finishContacts(previous, (clip, beat) => this.land(clip, beat)) : [];
     const b = w.run.battle!;
     const incoming = action.type === 'pass';
     const charged = action.type === 'answer' && action.correct;
@@ -219,7 +263,7 @@ export class VfxManager {
           ? b.pendingQuiz.cardUid
           : undefined;
     const card = b.hand.find((c) => c.uid === uid);
-    const spell = card && spellProfile(card.defId, charged, card.upgraded);
+    let spell = card && spellProfile(card.defId, charged, card.upgraded);
     const selected = action.type === 'play' ? action.target : b.pendingQuiz?.targetEnemyUid;
     const target = (
       b.enemies.find((e) => e.hp > 0 && e.uid === selected) ?? b.enemies.find((e) => e.hp > 0)
@@ -227,8 +271,27 @@ export class VfxManager {
     const def = b.enemies.find((e) => e.uid === w.events[0]?.enemy)?.defId ?? '';
     const unit = spell?.unit ?? (def.startsWith('u4_') ? 1 : def.startsWith('u5_') ? 2 : 0);
     const guard = incoming ? 0 : Math.max(0, w.battle.playerBuffer - b.playerBuffer);
+    const f = w.team?.fusion;
+    const fusion =
+      w.team &&
+      f?.phase === 'active' &&
+      f.multiplier !== 1 &&
+      !f.used[w.team.active] &&
+      w.liveFusion?.used[w.team.active] &&
+      w.events.some((h) => h.kind === 'strike')
+        ? f.multiplier
+        : undefined;
     const reduced = reducedMotion();
     const beats = arrange(w, charged, reduced, spell);
+    if (fusion && w.team && !reduced) {
+      const contact = beats.find((b) => b.kind === 'strike')!;
+      const at = FUSION_CONTACT[w.team.active];
+      const delta = at - contact.at;
+      // Retain every individual hit and its order. A blade card's usual
+      // local pose hold is replaced by the common weapon impact stop.
+      for (const beat of beats) beat.at = Math.max(0.01, beat.at + delta);
+      if (spell) spell = { ...spell, at, hold: 0 };
+    }
     const last = beats[beats.length - 1];
     const quiet = !last && !guard && (incoming || b.pendingQuiz?.purpose === 'topic_shield');
     if (quiet && !carry.length) return;
@@ -251,6 +314,7 @@ export class VfxManager {
     this.clip = {
       run: w.run,
       team: w.team,
+      fusion,
       age: 0,
       charged,
       guard,
@@ -273,10 +337,27 @@ export class VfxManager {
     if (!last && !quiet) sound.playCard(spell?.style);
   }
   update(dt: number) {
+    if (this.bossImpact) {
+      this.bossImpact.age += dt;
+      if (this.bossImpact.age >= IMPACT_LIFE) this.bossImpact = undefined;
+    }
     const clip = this.clip;
     if (!clip) return;
     const start = clip.age;
-    clip.age += dt;
+    const stopped = Math.min(clip.stop ?? 0, dt);
+    if (stopped) clip.stop = clip.stop! - stopped;
+    clip.age += dt - stopped;
+    if (clip.fusion && !clip.reduced) {
+      const at = clip.beats.find((h) => h.kind === 'strike')!.at;
+      if (start < at && clip.age >= at) {
+        // Account for the fractional frame that has already elapsed since
+        // contact. A long background frame must not replay an entire stop.
+        const hold = clip.fusion === 12 ? 0.096 : 0.075;
+        const over = clip.age - at;
+        clip.stop = Math.max(0, hold - over);
+        clip.age = at + Math.max(0, over - hold);
+      }
+    }
     for (let i = clip.carry.length - 1; i >= 0; i--) {
       const trace = clip.carry[i]!;
       trace.age += dt;
@@ -296,7 +377,7 @@ export class VfxManager {
       )
         sound.playSwing(clip.charged, clip.spell?.style);
       if (start >= beat.at || clip.age < beat.at) continue;
-      contactSound(clip, beat);
+      this.land(clip, beat);
     }
     if (clip.age >= clip.life) {
       this.clip = undefined;
@@ -351,6 +432,7 @@ export class VfxManager {
       });
   }
   clearAll() {
+    this.bossImpact = undefined;
     this.unwatch();
     this.clip = undefined;
     this.scene = undefined;

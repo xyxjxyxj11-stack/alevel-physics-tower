@@ -1,4 +1,5 @@
 import { canReceive, viewOf, teamPending, energyTarget } from '../src/core/simultaneous.js';
+import { questionsFor } from '../src/core/academy.js';
 import { forecast, RANKS, type Rank } from '../src/core/difficulty.js';
 import { canChargeCard, getCardDef, getCardStats } from '../src/core/battle-engine.js';
 import { getCatalogForUnit } from '../src/core/catalog.js';
@@ -15,7 +16,21 @@ import {
 } from '../src/core/team.js';
 import type { PhysicsUnitId, Question, QuizSubmission } from '../src/core/types.js';
 
-function answer(q: Question, right: boolean): QuizSubmission {
+// Only the balance runner needs a key for a sealed trial. Production
+// clients work from the displayed choices and never import this script.
+export function simulationAnswer(q: Question, right: boolean): QuizSubmission {
+  if (q.kind === 'mcq' && !Number.isInteger(q.correctIndex)) {
+    const item = q.course && questionsFor(q.course).find((v) => v.id === q.id);
+    const fallback = !item && getCatalogForUnit('U1+U4+U5').questions.find((v) => v.id === q.id);
+    const expected = item
+      ? item.options[0]
+      : fallback
+        ? fallback.options[fallback.correctIndex]
+        : undefined;
+    const position = expected === undefined ? -1 : q.options.indexOf(expected);
+    if (position < 0) throw Error('Unknown trial question ' + q.id);
+    return { kind: 'mcq', selectedIndex: right ? position : (position + 1) % 4 };
+  }
   return q.kind === 'mcq'
     ? { kind: 'mcq', selectedIndex: right ? q.correctIndex : (q.correctIndex + 1) % 4 }
     : {
@@ -26,6 +41,26 @@ function answer(q: Question, right: boolean): QuizSubmission {
 }
 export function duoBot(game: TeamSession, accuracy: number, rng: SeededRng, elite = false) {
   const s = game.live;
+  // While teammates finish their explanations or vote together, only
+  // choose seats that still have an action, including already-ready seats.
+  if (s && game.fusion?.phase === 'trial') {
+    const seat = seats(game).find((i) => !game.fusion!.locked[i])!;
+    const question = s.pending[seat]!.question;
+    if (
+      !teamStep(game, seat, {
+        type: 'answer',
+        answer: simulationAnswer(question, rng.next() < accuracy),
+      })
+    )
+      throw Error('Invalid trial submission');
+    return;
+  }
+  if (s && game.fusion?.phase === 'armed' && game.phase === 'battle') {
+    const fb = s.feedback.find(Boolean);
+    if (!fb || !teamStep(game, fb.seat, { type: 'continue' }))
+      throw Error('No available trial opener');
+    return;
+  }
   const candidates = seats(game).filter(
     (i) =>
       !s ||
@@ -48,7 +83,11 @@ export function duoBot(game: TeamSession, accuracy: number, rng: SeededRng, elit
     const targets = seats(t).filter((i) => i !== t.active && canReceive(t, i));
     if (!t.relayed && targets.length && rng.next() < 0.3 && t.phase === 'battle')
       go(s ? { type: 'relay', to: rng.pick(targets) } : { type: 'relay' });
-    else go({ type: 'answer', answer: answer(teamPending(t)!.question, rng.next() < accuracy) });
+    else
+      go({
+        type: 'answer',
+        answer: simulationAnswer(teamPending(t)!.question, rng.next() < accuracy),
+      });
   } else if (t.phase === 'route')
     go({ type: 'route', index: elite && routeOptions(t)[1]?.tier === 'elite' ? 1 : 0 });
   else if (t.phase === 'rewards') go({ type: 'reward', index: t.players[0].hp < 55 ? 3 : 0 });

@@ -1,4 +1,8 @@
+import { ROLES } from '../core/team.js';
 import { courseInfo } from '../core/courses.js';
+import type { FusionState } from '../core/fusion.js';
+import { FUSION_WINDOW_MS } from '../core/fusion.js';
+import { drawFusionPreview } from './fusion-robot.js';
 import {
   getUnitModeMeta,
   inferBaseUnitFromTopic,
@@ -22,6 +26,11 @@ export interface ActiveQuizUiState {
   relay?: Tap;
   targets?: () => { label: string; go?: Tap }[];
   watched?: boolean;
+  fusion?: FusionState;
+  choice?: number;
+  mySeat?: number;
+  onPick?: (index: number) => void;
+  choices?: () => (number | null)[];
   english?: boolean;
   onLanguage?: (english: boolean) => void;
 }
@@ -31,6 +40,36 @@ export interface QuizFeedbackUiState {
   result: QuizValidationResult;
   onContinue?: Tap;
   submitted?: string;
+  fusion?: FusionState;
+}
+// The first actual submission starts the common window. A, B, C and D
+// only select a candidate during a trial, for touch and keyboard alike.
+export function chooseOption(q: ActiveQuizUiState, index: number) {
+  if (q.watched || q.question.kind !== 'mcq' || !Number.isInteger(index) || index < 0 || index > 3)
+    return;
+  if (q.fusion) {
+    if (
+      q.fusion.phase !== 'trial' ||
+      q.fusion.locked[q.mySeat ?? 0] ||
+      q.remainingSec <= 0 ||
+      q.choice === index
+    )
+      return;
+    q.choice = index;
+    q.onPick?.(index);
+  } else q.onSubmit({ kind: 'mcq', selectedIndex: index });
+}
+export function submitFusion(q: ActiveQuizUiState) {
+  if (
+    !q.watched &&
+    q.fusion?.phase === 'trial' &&
+    !q.fusion.locked[q.mySeat ?? 0] &&
+    q.choice !== undefined &&
+    q.remainingSec > 0
+  ) {
+    q.watched = true;
+    q.onSubmit({ kind: 'mcq', selectedIndex: q.choice });
+  }
 }
 export function appendNumericKey(quiz: ActiveQuizUiState, key: string) {
   if (key === '⌫' || key === 'Backspace') quiz.numericText = quiz.numericText.slice(0, -1);
@@ -57,14 +96,20 @@ export function submitNumber(q: ActiveQuizUiState) {
   )
     q.onSubmit({ kind: 'numeric', numericInput: q.numericText, selectedUnit: q.selectedUnit });
 }
-function quizBase(p: Paint, q: Question, title: string, subtitle: string) {
+function quizBase(p: Paint, q: Question, title: string, subtitle: string, fusion?: FusionState) {
   const top = Math.max(14, p.top);
   p.c.fillStyle = '#010815da';
   p.c.fillRect(0, 0, 430, p.h);
-  p.rect(10, top, 410, p.h - top - 13, C.bg, '#547596', 18);
-  p.label(title, 27, top + 30, 19, C.ink, 700, 'left', 287);
-  if (subtitle) p.label(subtitle, 27, top + 57, 13, C.soft, 500, 'left', 370);
-  const contentTop = subtitle ? top : top - 24;
+  p.rect(10, top, 410, p.h - top - 13, C.bg, fusion ? C.gold : '#547596', 18);
+  if (fusion) {
+    drawFusionPreview(p, 51, top + 35, 51);
+    p.label(title, 84, top + 24, 18, C.gold, 800, 'left', 230);
+    p.label(subtitle, 84, top + 50, 13.7, C.ink, 600, 'left', 319);
+  } else {
+    p.label(title, 27, top + 30, 19, C.ink, 700, 'left', 287);
+    if (subtitle) p.label(subtitle, 27, top + 57, 13, C.soft, 500, 'left', 370);
+  }
+  const contentTop = subtitle || fusion ? top : top - 24;
   const code = q.course
     ? (courseInfo.get(q.course)?.label ?? q.course)
     : getUnitModeMeta(inferBaseUnitFromTopic(q.topic)).code;
@@ -91,10 +136,56 @@ function quizBase(p: Paint, q: Question, title: string, subtitle: string) {
   );
   return { top, contentTop };
 }
+// A closed padlock means the player has submitted. Correctness is strictly
+// hidden until the host resolves the whole question.
+function partyChoices(
+  p: Paint,
+  y: number,
+  f: FusionState,
+  selected: (number | null)[],
+  me?: number,
+) {
+  const tints = [C.gold, C.blue, C.teal, '#ff9ac9'];
+  const reveal = f.phase !== 'trial';
+  for (let i = 0; i < 4; i++) {
+    const x = 24 + i * 97,
+      locked = f.locked[i],
+      val = locked ? f.picks[i] : selected[i];
+    const tint = reveal ? (f.answers[i] ? C.teal : C.red) : tints[i]!;
+    const letter = val == null ? '–' : 'ABCD'[val]!;
+    p.rect(
+      x,
+      y,
+      91,
+      38,
+      i === me ? '#203957' : C.panel,
+      i === me ? tint : C.line,
+      9,
+      i === me ? 1.7 : 1,
+    );
+    p.label(ROLES[i]!, x + 9, y + 19, 14, tint, 700, 'left', 32);
+    p.label(letter, x + 55, y + 19, 18, val == null ? C.muted : C.ink, 800, 'center', 19, true);
+    if (reveal) {
+      p.label(f.answers[i] ? '✓' : '×', x + 75, y + 19, 16, tint, 800, 'center', 16);
+    } else if (locked) {
+      p.rect(x + 71, y + 12, 8, 10, C.panel, tint, 4, 1.5);
+      p.rect(x + 69, y + 17, 12, 10, tint, '', 2);
+    } else p.dot(x + 75, y + 19, 3, val == null ? C.line : tint);
+  }
+}
 export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
   const q = s.question;
-  const { top: titleTop, contentTop: top } = quizBase(p, q, s.title, s.subtitle);
-  if (q.english && !s.watched)
+  const fusion = s.fusion;
+  const submitted = fusion?.locked.filter(Boolean).length ?? 0;
+  const myLock = !!fusion?.locked[s.mySeat ?? 0];
+  const sync = !!fusion && submitted > 0;
+  const subtitle = !fusion
+    ? s.subtitle
+    : sync
+      ? '同步倒计时 · 全员答对，攻击升至 ×12' + (myLock ? ' · 已锁定' : '')
+      : '已合体 ×6 · 首人交卷后 ' + FUSION_WINDOW_MS / 1000 + ' 秒内全员答对升至 ×12';
+  const { top: titleTop, contentTop: top } = quizBase(p, q, s.title, subtitle, fusion);
+  if (q.english && (!s.watched || fusion))
     p.button(
       s.english ? '中文' : 'EN',
       268,
@@ -121,8 +212,16 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
     83,
     true,
   );
-  p.bar(27, top + 70, 376, 5, s.remainingSec, s.totalSec, urgent ? C.red : C.teal);
-  const end = p.h - (s.relay || s.targets || s.watched ? 84 : 35);
+  p.bar(
+    27,
+    top + 70,
+    376,
+    5,
+    s.remainingSec,
+    sync ? FUSION_WINDOW_MS / 1000 : s.totalSec,
+    urgent ? C.red : C.teal,
+  );
+  const end = p.h - (fusion ? 135 : s.relay || s.targets || s.watched ? 84 : 35);
   const numeric = q.kind === 'numeric';
   const bodyH = end - top - 123;
   const promptH = numeric
@@ -152,9 +251,19 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
     const h = (space - 27) / 4;
     for (let i = 0; i < 4; i++) {
       const Y = y + i * (h + 9);
-      p.rect(24, Y, 382, h, C.panel, C.line, 12);
-      p.dot(50, Y + h / 2, 15, C.raised, '#3e6290');
-      p.label('ABCD'[i]!, 50, Y + h / 2, 15, C.teal, 800, 'center', 20, true);
+      const picked = !!fusion && s.choice === i;
+      p.rect(
+        24,
+        Y,
+        382,
+        h,
+        picked ? '#254449' : C.panel,
+        picked ? C.gold : C.line,
+        12,
+        picked ? 2 : 1,
+      );
+      p.dot(50, Y + h / 2, 15, picked ? C.gold : C.raised, picked ? C.gold : '#3e6290');
+      p.label('ABCD'[i]!, 50, Y + h / 2, 15, picked ? C.dark : C.teal, 800, 'center', 20, true);
       const opt = q.options[i]!;
       let sz = 16;
       const count = () => {
@@ -163,10 +272,8 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
       };
       while (sz > 12 && count() * (sz + 4) > h - 8) sz -= 0.5;
       p.para(opt, 76, Y + h / 2 - ((count() - 1) * (sz + 4)) / 2, 313, sz, C.ink, sz + 4, 4);
-      if (!s.watched)
-        p.zone('选项 ' + 'ABCD'[i], 24, Y, 382, h, () =>
-          s.onSubmit({ kind: 'mcq', selectedIndex: i }),
-        );
+      if (!s.watched && !myLock)
+        p.zone('选项 ' + 'ABCD'[i], 24, Y, 382, h, () => chooseOption(s, i));
     }
   } else {
     const rowH = Math.min(64, (space - 5 * 7) / 6);
@@ -242,7 +349,31 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
       );
     });
   }
-  if (s.targets && !s.watched) {
+  if (fusion) {
+    const y = p.h - 77;
+    const choices = s.choices?.() ?? fusion.picks.slice();
+    if (!myLock && s.choice !== undefined) choices[s.mySeat ?? 0] = s.choice;
+    partyChoices(p, y - 48, fusion, choices, s.mySeat);
+    p.label('已提交  ' + submitted + ' / 4', 28, y + 24, 16, C.ink, 700, 'left', 119);
+    const selected = s.choice !== undefined;
+    const label = myLock
+      ? '已锁定 · 等待队友'
+      : s.watched
+        ? '提交中…'
+        : selected
+          ? '同步提交 · ' + 'ABCD'[s.choice!]!
+          : '先选一个答案';
+    p.button(
+      label,
+      151,
+      y,
+      255,
+      48,
+      selected && !myLock && !s.watched && s.remainingSec > 0 ? () => submitFusion(s) : undefined,
+      sync ? C.gold : C.teal,
+      16,
+    );
+  } else if (s.targets && !s.watched) {
     const targets = s.targets();
     const w = 390 / targets.length;
     targets.forEach((t, i) =>
@@ -255,11 +386,15 @@ export function renderQuiz(p: Paint, s: ActiveQuizUiState) {
 export function renderFeedback(p: Paint, fb: QuizFeedbackUiState) {
   const q = fb.question;
   const col = fb.result.correct ? C.teal : C.red;
+  const f = fb.fusion;
+  const title = !f ? fb.title : f.multiplier === 12 ? '四人同步成功 · ×12' : '已合体 · ×6';
+  const detail = !f ? '' : '  ·  每人下一张攻击牌生效';
   const { top: titleTop, contentTop: top } = quizBase(
     p,
     q,
-    fb.title,
-    fb.submitted ? '你的答案　' + fb.submitted : '',
+    title,
+    (fb.submitted ? '你的答案　' + fb.submitted : '') + detail,
+    f,
   );
   p.tag(fb.result.correct ? '正确' : '待复习', 327, titleTop + 16, 73, col, 28);
   const promptLines = p.para(q.prompt, 29, top + 132, 371, 15.5, C.ink, 22, 5, 600);
@@ -267,7 +402,8 @@ export function renderFeedback(p: Paint, fb: QuizFeedbackUiState) {
   p.rect(24, y, 382, 94, C.panel, C.line);
   p.label('正确答案', 38, y + 21, 13, C.teal, 700);
   p.para(fb.result.expectedSummary, 38, y + 48, 350, 16, C.ink, 21, 2, 700);
-  const gap = p.h - y - 195;
+  const gap = p.h - y - (f ? 243 : 195);
+  if (f) partyChoices(p, p.h - 121, f, f.picks);
   p.rect(24, y + 108, 382, gap, C.paper);
   p.label(q.course ? '答案解析' : '物理解析', 39, y + 134, 15, '#175672', 800);
   const explanation = fb.result.explanation.replace(/^超时未作答。正确答案：.*?。/, '');

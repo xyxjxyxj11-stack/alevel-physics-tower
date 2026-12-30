@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#0b1120" />
+    <title>星轨全科塔 · 四席专武试演</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #f6f7ff;
+        --dim: #adbbd2;
+        --rule: #34405a;
+        --bed: #101b31;
+        --accent: #ffcb75;
+        --pulse: #f589aa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(ellipse at 15% 8%, #182949 0%, transparent 58%), #090f1c;
+        color: var(--paper);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        letter-spacing: 0.015em;
+      }
+      #demo {
+        max-width: 1180px;
+        padding: 24px 30px;
+        margin: auto;
+      }
+      #demo[data-power='6'] {
+        --accent: #75e9f0;
+      }
+      #demo[data-seat='0'] {
+        --pulse: #ffaa72;
+      }
+      #demo[data-seat='1'] {
+        --pulse: #72eced;
+      }
+      #demo[data-seat='2'] {
+        --pulse: #cfa8ff;
+      }
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button {
+        border: 1px solid var(--rule);
+        background: #132038;
+        border-radius: 9px;
+        min-height: 42px;
+        font-weight: 640;
+        padding: 6px 13px;
+        transition:
+          color 0.12s,
+          border-color 0.12s,
+          background 0.12s;
+      }
+      button:hover {
+        background: #213451;
+        border-color: #91aaca;
+      }
+      :focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      .mono,
+      time,
+      big {
+        font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      nav,
+      .line,
+      .options,
+      .mode,
+      .model,
+      .summary,
+      .controls,
+      .mark,
+      footer,
+      .top,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      nav,
+      .line,
+      .options,
+      .model,
+      .summary,
+      footer,
+      .top,
+      .legend {
+        justify-content: space-between;
+      }
+      header {
+        padding: 0 0 17px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .mark {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.09em;
+      }
+      .mark svg {
+        width: 32px;
+        height: 32px;
+      }
+      .badge {
+        color: #96aecf;
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        border-left: 1px solid #42506b;
+        padding-left: 16px;
+      }
+      nav {
+        font-size: 13px;
+        color: var(--dim);
+      }
+      nav a {
+        color: #ffdc9f;
+        font-weight: 650;
+        padding: 8px 0 8px 12px;
+      }
+      nav button {
+        color: var(--dim);
+        padding: 5px 12px;
+        min-height: 34px;
+        font-weight: 550;
+        background: transparent;
+      }
+      .top {
+        margin: 26px 0 20px;
+        align-items: end;
+      }
+      h1 {
+        font-size: 34px;
+        line-height: 1.15;
+        font-weight: 860;
+        letter-spacing: 0.05em;
+      }
+      .subtitle {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .subtitle span {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.98fr) minmax(324px, 1fr);
+        gap: 24px;
+      }
+      .screen,
+      .panel {
+        background: var(--bed);
+        border-radius: 19px;
+        border: 1px solid var(--rule);
+        overflow: hidden;
+        box-shadow: 0 24px 65px #02061048;
+      }
+      .screen {
+        align-self: start;
+      }
+      #cast {
+        display: block;
+        position: relative;
+        padding: 0;
+        border: 0;
+        background: #0b1325;
+        border-radius: 0;
+        width: 100%;
+        min-height: 0;
+        overflow: hidden;
+        text-align: left;
+      }
+      #cast:focus-visible {
+        outline-offset: -4px;
+      }
+      #cast:active {
+        transform: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 430/268;
+        height: auto;
+      }
+      .name,
+      .boss {
+        position: absolute;
+        top: 5%;
+        text-shadow: 0 2px 6px #000;
+      }
+      .name {
+        left: 5%;
+        font-weight: 750;
+        color: var(--pulse);
+        font-size: clamp(14px, 1.4vw, 18px);
+        letter-spacing: 0.05em;
+      }
+      .boss {
+        right: 5%;
+        text-align: right;
+        font-size: clamp(13px, 1.3vw, 17px);
+        letter-spacing: 0.04em;
+        width: 36%;
+      }
+      .boss span {
+        display: inline-block;
+        margin-left: 8px;
+      }
+      .boss #hp {
+        color: #ffbd92;
+      }
+      .boss i {
+        margin-top: 5px;
+        display: block;
+        width: 100%;
+        height: 5px;
+        background: #331d2e;
+        border-radius: 2px;
+      }
+      #bar {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #f95f68, #ffbd92);
+        border-radius: 2px;
+      }
+      .castnote {
+        position: absolute;
+        bottom: 3.3%;
+        left: 5%;
+        font-size: 13px;
+        letter-spacing: 0.05em;
+        color: #ced6ea;
+      }
+      .castnote strong {
+        font-weight: 800;
+        color: var(--accent);
+        margin-right: 7px;
+      }
+      .toolbar {
+        padding: 15px 23px 16px;
+        display: grid;
+        gap: 11px;
+      }
+      .line time {
+        font-size: 12px;
+        min-width: 54px;
+        color: #dce6ff;
+        text-align: right;
+      }
+      #rail {
+        flex: 1;
+        position: relative;
+        height: 22px;
+        --impact: 45%;
+        --pos: 45%;
+        display: flex;
+        align-items: center;
+      }
+      #rail:before {
+        content: '';
+        height: 4px;
+        width: 100%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--accent) var(--pos), #3e4f69 var(--pos));
+      }
+      #rail:after {
+        content: '';
+        position: absolute;
+        left: var(--impact);
+        top: 4px;
+        height: 14px;
+        width: 2px;
+        background: #fff8dc;
+        opacity: 0.8;
+        pointer-events: none;
+      }
+      #scrub {
+        position: absolute;
+        appearance: none;
+        -webkit-appearance: none;
+        height: 35px;
+        margin: 0;
+        inset: auto 0;
+        width: 100%;
+        background: transparent;
+        border: 0;
+        z-index: 1;
+        touch-action: pan-y;
+      }
+      #scrub::-webkit-slider-thumb {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 4px #ffffff1a;
+      }
+      #scrub::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--accent);
+      }
+      .controls {
+        gap: 8px;
+      }
+      .controls button {
+        font-size: 13px;
+        background: transparent;
+        color: var(--dim);
+        min-height: 36px;
+        border-color: transparent;
+        padding: 5px 10px;
+      }
+      .controls button[aria-pressed='true'],
+      .mode button[aria-pressed='true'] {
+        color: var(--accent);
+        background: #ffffff0d;
+        border-color: #ffffff33;
+      }
+      .mode {
+        gap: 2px;
+        display: flex;
+        background: #0c162a;
+        border-radius: 10px;
+        padding: 3px;
+      }
+      .mode button {
+        color: var(--dim);
+        min-height: 33px;
+        border-color: transparent;
+        background: transparent;
+        font-size: 13px;
+      }
+      .panel {
+        padding: 21px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .legend {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      #current {
+        color: var(--accent);
+      }
+      .weapons {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+      .weapons button {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 7px;
+        background: #0c172a;
+        min-height: 78px;
+        padding: 8px 7px;
+        border-radius: 12px;
+      }
+      .weapons button:hover {
+        border-color: var(--c);
+      }
+      .weapons button[aria-pressed='true'] {
+        background: linear-gradient(110deg, var(--bg), #172036);
+        border-color: var(--c);
+        box-shadow: inset 0 0 0 1px var(--c);
+      }
+      .weapons span {
+        display: grid;
+        font-size: 14px;
+        line-height: 1.45;
+        white-space: nowrap;
+      }
+      .weapons small {
+        color: var(--c);
+        font-size: 12px;
+        letter-spacing: 0.15em;
+        margin-bottom: 3px;
+      }
+      .weapons svg {
+        width: 37px;
+        height: 53px;
+        color: var(--c);
+        flex-shrink: 0;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .weapons button[data-seat='0'] {
+        --c: #ffae77;
+        --bg: #552b24;
+      }
+      .weapons button[data-seat='1'] {
+        --c: #73eced;
+        --bg: #123d46;
+      }
+      .weapons button[data-seat='2'] {
+        --c: #d2acff;
+        --bg: #3c2a63;
+      }
+      .weapons button[data-seat='3'] {
+        --c: #ff97ad;
+        --bg: #542642;
+      }
+      .model {
+        border-top: 1px solid #2e405d;
+        padding-top: 16px;
+      }
+      h2 {
+        font-size: 25px;
+        letter-spacing: 0.045em;
+      }
+      #code {
+        color: var(--pulse);
+        font-size: 13px;
+      }
+      #skill {
+        color: #c0cbe1;
+        font-size: 14px;
+        line-height: 1.6;
+        min-height: 37px;
+        margin-top: -10px;
+      }
+      .summary {
+        background: #0a1425;
+        padding: 12px 16px;
+        border-radius: 11px;
+      }
+      .summary small {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .summary .mono {
+        display: block;
+        margin-top: 3px;
+        color: #e8f0ff;
+        font-size: 14px;
+      }
+      big {
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--accent);
+      }
+      .action {
+        display: grid;
+        grid-template-columns: 1fr 0.92fr;
+        gap: 10px;
+        margin-top: auto;
+      }
+      .action button {
+        min-height: 50px;
+      }
+      #replay {
+        background: var(--accent);
+        border: 0;
+        color: #192130;
+        font-weight: 800;
+      }
+      #replay:hover {
+        filter: brightness(1.08);
+      }
+      .tips {
+        margin: 21px 0 16px;
+        color: var(--dim);
+        font-size: 14px;
+        line-height: 1.85;
+      }
+      .tips strong {
+        color: var(--paper);
+        margin-right: 10px;
+      }
+      footer {
+        color: #8596b2;
+        font-size: 12px;
+        padding: 14px 0;
+        border-top: 1px solid #273248;
+      }
+      footer a:hover,
+      nav a:hover {
+        text-decoration: underline;
+      }
+      @media (max-width: 1120px) and (min-width: 880px) {
+        #demo {
+          padding: 21px;
+        }
+        main {
+          gap: 16px;
+          grid-template-columns: minmax(0, 1fr) 322px;
+        }
+        .panel {
+          gap: 11px;
+          padding: 15px;
+        }
+        .weapons button {
+          min-height: 66px;
+        }
+        .weapons svg {
+          width: 34px;
+        }
+        .model {
+          padding-top: 9px;
+        }
+        #skill {
+          min-height: 27px;
+        }
+        .toolbar {
+          padding: 10px 15px;
+        }
+        .controls {
+          gap: 0;
+        }
+        .controls button {
+          padding-inline: 7px;
+        }
+      }
+      @media (max-width: 879px) {
+        #demo {
+          padding: 14px 16px;
+          max-width: 720px;
+        }
+        main {
+          grid-template-columns: 1fr;
+          gap: 13px;
+        }
+        .top {
+          margin: 17px 0 15px;
+        }
+        .panel {
+          padding: 15px;
+          gap: 13px;
+        }
+        .weapons button {
+          padding: 6px 11px;
+          gap: 9px;
+          min-height: 64px;
+        }
+        .weapons svg {
+          height: 47px;
+        }
+        .model {
+          padding-top: 12px;
+        }
+        #skill {
+          min-height: 0;
+        }
+        .action button {
+          min-height: 46px;
+        }
+        .toolbar {
+          padding: 8px 15px;
+          gap: 3px;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+        .screen,
+        .panel {
+          border-radius: 15px;
+        }
+        .controls {
+          gap: 0;
+        }
+      }
+      @media (max-width: 600px) {
+        #demo {
+          padding: 10px 11px;
+        }
+        .badge {
+          display: none;
+        }
+        .mark {
+          font-size: 15px;
+          gap: 6px;
+        }
+        .mark svg {
+          width: 25px;
+          height: 25px;
+        }
+        header {
+          padding-bottom: 9px;
+        }
+        nav {
+          gap: 7px;
+          font-size: 12px;
+        }
+        nav button {
+          padding: 4px 8px;
+        }
+        nav a {
+          padding-left: 4px;
+        }
+        .top {
+          margin: 15px 1px 12px;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        .subtitle {
+          font-size: 12px;
+          gap: 6px;
+        }
+        .subtitle .course {
+          display: none;
+        }
+        .options {
+          gap: 3px;
+        }
+        .controls {
+          flex: 1;
+          justify-content: space-between;
+        }
+        .controls button {
+          font-size: 12px;
+          padding: 6px;
+          min-height: 36px;
+        }
+        .toolbar {
+          padding: 6px 11px 9px;
+        }
+        .mode button {
+          padding: 4px 8px;
+          font-size: 12px;
+          min-height: 32px;
+        }
+        .mode {
+          padding: 2px;
+        }
+        .panel {
+          gap: 10px;
+          padding: 11px;
+        }
+        .weapons button {
+          padding: 5px 6px;
+          gap: 6px;
+          min-height: 58px;
+        }
+        .weapons svg {
+          height: 43px;
+          width: 33px;
+        }
+        .weapons span {
+          font-size: 14px;
+        }
+        .weapons small {
+          font-size: 11px;
+        }
+        .model {
+          display: none;
+        }
+        .summary {
+          padding: 7px 11px;
+        }
+        .summary .mono {
+          margin-top: 1px;
+          font-size: 13px;
+        }
+        big {
+          font-size: 29px;
+        }
+        .action button {
+          min-height: 44px;
+        }
+        #skill {
+          font-size: 13px;
+          margin: 0 1px;
+        }
+        .tips {
+          font-size: 13px;
+          margin: 16px 5px;
+        }
+        .castnote,
+        .boss,
+        .name {
+          font-size: 11px;
+        }
+        .name {
+          font-size: 13px;
+        }
+        .boss {
+          width: 42%;
+        }
+        footer {
+          font-size: 11px;
+          gap: 7px;
+        }
+        #all,
+        #replay {
+          padding-inline: 5px;
+        }
+      }
+      @media (max-width: 370px) {
+        #demo {
+          padding-inline: 8px;
+        }
+        .weapons button {
+          gap: 4px;
+          padding-inline: 4px;
+        }
+        .weapons span {
+          font-size: 12px;
+        }
+        .weapons svg {
+          width: 27px;
+        }
+        .top h1 {
+          font-size: 19px;
+        }
+        .options .mode button {
+          padding-inline: 5px;
+        }
+        .controls button {
+          padding-inline: 4px;
+        }
+        .castnote {
+          font-size: 10px;
+        }
+        .boss span {
+          margin-left: 4px;
+        }
+        .mark {
+          font-size: 14px;
+        }
+      }
+      @media (min-width: 550px) and (max-width: 960px) and (max-height: 525px) {
+        #demo {
+          max-width: 930px;
+          padding: 7px 10px;
+        }
+        header {
+          padding: 0;
+          border: 0;
+        }
+        .mark {
+          font-size: 14px;
+        }
+        .mark svg {
+          width: 21px;
+          height: 21px;
+        }
+        .badge {
+          display: none;
+        }
+        nav a {
+          padding: 4px 0;
+        }
+        nav button {
+          min-height: 28px;
+          font-size: 12px;
+          padding: 3px 9px;
+        }
+        .top {
+          margin: 0;
+          position: absolute;
+          top: 13px;
+          left: 45%;
+          transform: translateX(-50%);
+        }
+        .top h1,
+        .subtitle .course {
+          display: none;
+        }
+        .subtitle {
+          font-size: 12px;
+        }
+        .screen,
+        .panel {
+          border-radius: 11px;
+        }
+        main {
+          margin: 8px auto 0;
+          gap: 10px;
+          grid-template-columns: minmax(0, 1fr) minmax(259px, 38%);
+          max-width: min(890px, 150vh + 240px);
+        }
+        .panel {
+          padding: 9px;
+          gap: 8px;
+        }
+        .legend {
+          font-size: 12px;
+        }
+        .mode button {
+          min-height: 29px;
+          font-size: 12px;
+          padding: 4px 9px;
+        }
+        .weapons button {
+          min-height: 46px;
+          padding: 3px 4px;
+          gap: 5px;
+        }
+        .weapons svg {
+          height: 37px;
+          width: 27px;
+        }
+        .weapons span {
+          font-size: 12px;
+        }
+        .weapons small {
+          font-size: 10px;
+          margin: 0;
+        }
+        .model {
+          display: none;
+        }
+        #skill {
+          font-size: 12px;
+          margin: 0;
+          line-height: 1.4;
+        }
+        .summary {
+          padding: 5px 11px;
+        }
+        .summary small {
+          font-size: 11px;
+        }
+        .summary .mono {
+          font-size: 12px;
+          margin: 0;
+        }
+        .action button {
+          min-height: 36px;
+          font-size: 13px;
+          padding: 4px;
+        }
+        big {
+          font-size: 26px;
+        }
+        .toolbar {
+          gap: 2px;
+          padding: 5px 10px 8px;
+        }
+        .controls button {
+          font-size: 12px;
+          min-height: 30px;
+          padding: 4px 6px;
+        }
+        .boss,
+        .castnote,
+        .name {
+          font-size: 12px;
+        }
+        .tips {
+          font-size: 13px;
+        }
+      }
+      @media (min-width: 550px) and (max-width: 960px) and (max-height: 420px) {
+        main {
+          max-width: min(880px, 157vh + 100px);
+          grid-template-columns: minmax(0, 1fr) minmax(257px, 40%);
+        }
+        .toolbar {
+          padding-top: 2px;
+        }
+        .line time {
+          display: none;
+        }
+        .line {
+          margin: 0;
+          height: 20px;
+        }
+        #skill {
+          display: none;
+        }
+        .options {
+          gap: 3px;
+        }
+        .panel {
+          gap: 7px;
+        }
+        .controls button,
+        .options .mode button {
+          padding-inline: 4px;
+          font-size: 11px;
+        }
+      }
+      @media (min-width: 550px) and (max-width: 640px) and (max-height: 420px) {
+        .top {
+          display: none;
+        }
+        .toolbar {
+          padding-inline: 5px;
+        }
+        .panel {
+          padding: 7px;
+        }
+        .weapons {
+          gap: 6px;
+        }
+        .boss,
+        .castnote,
+        .name {
+          font-size: 10px;
+        }
+        .controls {
+          justify-content: space-between;
+          flex: 1;
+        }
+        .line {
+          margin: 2px 5px;
+        }
+        .mode {
+          padding: 1px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="demo" data-seat="3" data-power="12">
+      <header>
+        <div class="mark">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle stroke="#ffa85c" stroke-width="1.4" fill="none" cx="16" cy="16" r="12" />
+            <path d="M16 0 20 12 32 16 20 20 16 32 12 20 0 16 12 12Z" fill="#ffcc75" />
+            <path d="M16 9 20 16 16 23 12 16Z" fill="#441d28" /></svg
+          >星轨全科塔<span class="badge">招式试演</span>
+        </div>
+        <nav>
+          <button id="sound" aria-pressed="true">音效开</button
+          ><a
+            href="https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?players=4"
+            target="_blank"
+            rel="noopener noreferrer"
+            >四人开局 ↗</a
+          >
+        </nav>
+      </header>
+      <div class="top">
+        <h1>四席专武</h1>
+        <div class="subtitle">
+          <span class="course">物理 U1　/　A★</span>第 20 层<span>反冲钻机</span>
+        </div>
+      </div>
+      <main>
+        <section class="screen" aria-label="招式回放">
+          <button type="button" id="cast" aria-label="点击重播">
+            <canvas width="860" height="536" id="stage"></canvas>
+            <span class="name" id="title">火尖枪</span
+            ><span class="boss"
+              >反冲钻机<span class="mono"><b id="hp">120</b> / 790</span><i><b id="bar"></b></i
+            ></span>
+            <span class="castnote"><strong>矢量点刺</strong>破盾后易伤 ×1.5</span>
+          </button>
+          <div class="toolbar">
+            <div class="line">
+              <div id="rail">
+                <input
+                  type="range"
+                  id="scrub"
+                  min="0"
+                  step="1"
+                  max="1046"
+                  value="518"
+                  aria-label="拖动查看招式"
+                />
+              </div>
+              <time id="time">518 ms</time>
+            </div>
+            <div class="options">
+              <div class="controls" role="group" aria-label="定格动作">
+                <button data-phase="0">前摇</button><button data-phase="1">拖尾</button
+                ><button data-phase="2">命中</button><button data-phase="3">余震</button>
+              </div>
+              <div class="mode" role="group" aria-label="动作速度">
+                <button data-speed=".5">半速</button
+                ><button data-speed="1" aria-pressed="true">原速</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="panel" aria-label="选择专武与合体倍率">
+          <div class="legend">
+            <span>试炼结果　<b id="current">四人全对</b></span>
+            <div class="mode" role="group" aria-label="试炼结果">
+              <button data-power="6" aria-label="一人答错，6 倍">×6</button
+              ><button data-power="12" aria-pressed="true" aria-label="四人全对，12 倍">×12</button>
+            </div>
+          </div>
+          <div class="weapons" role="group" aria-label="点选专武出招">
+            <button data-seat="0">
+              <svg viewBox="0 0 42 55" aria-hidden="true">
+                <g transform="rotate(30 21 27)">
+                  <path stroke="currentColor" stroke-width="4" d="M21 17V54" />
+                  <path
+                    fill="currentColor"
+                    d="M21 -3 26 10 22 19 20 19 16 10ZM8 6 17 18 10 16 18 25 24 25 32 16 25 18 34 6 33 19 25 26H16L9 19Z"
+                  />
+                  <path fill="#fff1d5" d="M21 -2 21 17 17 10Z" />
+                  <path stroke="#fff1d5" stroke-width="3" d="M17 26H25M17 30H25" />
+                </g></svg
+              ><span><small>先锋</small>三尖两刃戟</span>
+            </button>
+            <button data-seat="1">
+              <svg viewBox="0 0 42 55" aria-hidden="true">
+                <g transform="rotate(30 21 27)">
+                  <path stroke="#ffc15e" stroke-width="9" d="M21 2V53" />
+                  <path stroke="#ff5f42" stroke-width="6" d="M21 13V42" />
+                  <path stroke="#fff2c4" stroke-width="1.9" d="M19 1V53M16 11H26M16 44H26" />
+                  <path stroke="currentColor" stroke-width="3" d="M15 6H27M15 49H27" />
+                </g></svg
+              ><span><small>守望</small>定海金箍棒</span>
+            </button>
+            <button data-seat="2">
+              <svg viewBox="0 0 42 55" aria-hidden="true">
+                <g transform="rotate(30 21 27)">
+                  <path fill="currentColor" d="M21 -3 28 11 25 35 21 41 17 35 14 11Z" />
+                  <path fill="#fff4fd" d="M21 -3 21 34 17 29 15 11Z" />
+                  <path stroke="#ddb0ee" d="M21 38V53" stroke-width="5" />
+                  <path fill="#ffcc75" d="M7 29 21 35 35 29 31 37 21 42 11 37Z" />
+                  <path fill="#e6f8ff" d="m21 32 4 5-4 5-4-5Z" />
+                  <circle fill="currentColor" cx="21" cy="54" r="3" />
+                </g></svg
+              ><span><small>领航</small>如意神剑</span>
+            </button>
+            <button data-seat="3" aria-pressed="true">
+              <svg viewBox="0 0 42 55" aria-hidden="true">
+                <g transform="rotate(30 21 27)">
+                  <path stroke="#ffca84" stroke-width="4" d="M21 12V56" />
+                  <path
+                    fill="#fa3f60"
+                    d="M22 17 Q19 27 5 29 L9 25Q1 26 0 34Q-2 21 22 17M21 20Q20 34 6 37L13 28Z"
+                  />
+                  <path fill="#ffe49a" d="M21 -5 28 10 21 20 14 10Z" />
+                  <path fill="currentColor" d="M21 -4 21 19 15 10Z" />
+                  <path stroke="currentColor" stroke-width="3" d="M16 20H26" />
+                </g></svg
+              ><span><small>星火</small>火尖枪</span>
+            </button>
+          </div>
+          <div class="model">
+            <h2>合体技</h2>
+            <b id="code">04 / 星火</b>
+          </div>
+          <p id="skill">红缨旋起，一枪前刺，枪尖绽开红莲。</p>
+          <div class="summary">
+            <div>
+              <small>基础伤害 × 合体 × 易伤</small><b class="mono" id="detail">9 × 12 × 1.5</b>
+            </div>
+            <big id="strike">−162</big>
+          </div>
+          <div class="action">
+            <button id="replay">重放这一击</button><button id="all">四人连击</button>
+          </div>
+        </section>
+      </main>
+      <p class="tips">
+        <strong>如何合体</strong
+        >四人新联机局，最近三场战斗内每人独立连对五道不同题，并在同一回合各答对一道新题。试炼时四人同答，首人交卷后最多还剩
+        5 秒。全对 ×12，否则 ×6。每人各强化下一次攻击，每局一次。
+      </p>
+      <footer>
+        <span>v5.2.0　·　固定战局试演，不读写进度</span
+        ><a
+          href="https://xyxjxyxj11-stack.github.io/wph11-physics-tower/cards/v5.1.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >去试牌室看 132 张卡的动作 ↗</a
+        >
+      </footer>
+    </div>
+    <!-- SCRIPT -->
+  </body>
+</html>

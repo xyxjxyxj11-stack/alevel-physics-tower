@@ -2,6 +2,13 @@ import type { TeamAction, TeamSession, Seat } from './team.js';
 import type { CardCategory, PendingQuiz, Question, QuizSubmission, BattleState } from './types.js';
 import { validateQuizSubmission } from './generators.js';
 import {
+  answerFusion,
+  beginFusionRound,
+  relayFusionQuestion,
+  countFusionAnswer,
+  resolveFusionCard,
+} from './fusion.js';
+import {
   finishHand,
   getCardDef,
   playCard,
@@ -44,6 +51,8 @@ export function ownerOf(t: TeamSession, seat: Seat): Seat {
 }
 export function canReceive(t: TeamSession, seat: Seat) {
   const live = t.live;
+  if (t.phase === 'battle' && (t.fusion?.phase === 'trial' || t.fusion?.phase === 'armed'))
+    return false;
   return !live || (!live.pending[seat] && !live.feedback[seat] && !live.responders.includes(seat));
 }
 // When the boss falls, let all outstanding questions count towards the
@@ -90,6 +99,20 @@ export function validSubmission(q: Question, answer: QuizSubmission) {
         String(answer.numericInput).length <= 32 &&
         q.kind === 'numeric' &&
         q.unitChoices.includes(answer.selectedUnit ?? '');
+}
+
+// Reject fabricated identity/score fields and non-serializable numeric
+// values before an answer can enter a new four-seat room's replay.
+function plainAnswer(a: Extract<TeamAction, { type: 'answer' }>) {
+  const sub = a.answer;
+  if (!sub || typeof sub !== 'object' || Object.keys(a).length !== 2) return false;
+  if (typeof sub.numericInput === 'number' && !Number.isFinite(sub.numericInput)) return false;
+  const fields = sub.timedOut
+    ? ['kind', 'timedOut']
+    : sub.kind === 'mcq'
+      ? ['kind', 'selectedIndex', 'timedOut']
+      : ['kind', 'numericInput', 'selectedUnit', 'timedOut'];
+  return Object.keys(sub).every((key) => fields.includes(key));
 }
 
 // A single ordered history drives the boss's team-wide checks. Draw/energy
@@ -159,6 +182,7 @@ function retaliate(t: TeamSession) {
     board.playerBuffer += b.playerBuffer;
   }
   t.live = newRound(t);
+  beginFusionRound(t);
   t.assisted.fill(false);
   t.message = '第 ' + board.turn + ' 轮 · 同时行动';
   shareBoard(t, t.leader);
@@ -180,12 +204,26 @@ export function liveBattleStep(t: TeamSession, seat: Seat, a: TeamAction): Seat 
   const pending = l.pending[owner],
     stats = t.stats[seat]!;
   const cat = getCatalogForUnit(p.unitId);
+  if (t.fusion && a.type === 'answer' && !plainAnswer(a)) return false;
   if (l.feedback[owner]) {
     if (a.type !== 'continue' || l.responders[owner] !== seat) return false;
     l.feedback[owner] = null;
     l.responders[owner] = null;
     return -1;
   }
+  if (t.fusion?.phase === 'trial') {
+    if (
+      a.type !== 'answer' ||
+      owner !== seat ||
+      !pending ||
+      !validSubmission(pending.question, a.answer)
+    )
+      return false;
+    return answerFusion(t, seat, a.answer) ? -1 : false;
+  }
+  // Stop a fast seat opening another question while the rest of the
+  // party is finishing the explanations that earned the trial.
+  if (t.fusion?.phase === 'armed' && t.phase === 'battle') return false;
   if (pending) {
     if (l.responders[owner] !== seat) return false;
     if (a.type === 'relay' && t.phase === 'battle' && seat === owner && !l.relayed[owner]) {
@@ -202,6 +240,8 @@ export function liveBattleStep(t: TeamSession, seat: Seat, a: TeamAction): Seat 
         return false;
       l.relayed[owner] = true;
       l.responders[owner] = to;
+      if (!p.practice && !b.enemies[0]?.practiceTarget)
+        relayFusionQuestion(t, owner, pending.question);
       stats.assists++;
       return -1;
     }
@@ -213,12 +253,20 @@ export function liveBattleStep(t: TeamSession, seat: Seat, a: TeamAction): Seat 
     // If another player landed the final hit, keep the exercise and score.
     // Never hit a dead enemy or award a second copy of the victory loot.
     const liveTarget = t.phase === 'battle' && b && before > 0;
+    let attack = false;
     if (liveTarget && charged) {
       const c = b.hand.find((x) => x.uid === pending.cardUid);
-      if (c) noteCard(l, getCardDef(cat, c.defId).category);
+      if (c) {
+        const category = getCardDef(cat, c.defId).category;
+        attack = category === 'attack';
+        noteCard(l, category);
+      }
     }
+    const resolve = () => withRunRng(p, (rng) => resolveBattleQuiz(p, answer, cat, rng));
     const result = liveTarget
-      ? withRunRng(p, (rng) => resolveBattleQuiz(p, answer, cat, rng))
+      ? attack
+        ? resolveFusionCard(t, owner, resolve)
+        : resolve()
       : validateQuizSubmission(question, answer);
     if (!liveTarget && b) b.pendingQuiz = null;
     stats.attempts++;
@@ -229,6 +277,12 @@ export function liveBattleStep(t: TeamSession, seat: Seat, a: TeamAction): Seat 
     l.pending[owner] = null;
     l.feedback[owner] = { seat, question, result, charged, answer };
     if (!liveTarget) return -1;
+    if (
+      !p.practice &&
+      !b.enemies[0]!.practiceTarget &&
+      (charged || pending.purpose === 'topic_shield')
+    )
+      countFusionAnswer(t, owner, seat, question, result.correct);
     stats.hits += Math.max(0, before - b.enemies[0]!.hp);
   } else {
     if (t.phase !== 'battle' || !b || owner !== seat) return false;
@@ -269,11 +323,16 @@ export function liveBattleStep(t: TeamSession, seat: Seat, a: TeamAction): Seat 
       const enemy = b.enemies[0]!,
         before = enemy.hp;
       const card = a.type === 'play' ? b.hand.find((x) => x.uid === a.uid) : null;
-      const result = withRunRng(p, (rng) =>
-        a.type === 'play'
-          ? playCard(p, a.uid, a.charge, enemy.uid, cat, rng)
-          : startTopicShieldQuiz(p, enemy.uid, cat, rng),
-      );
+      const play = () =>
+        withRunRng(p, (rng) =>
+          a.type === 'play'
+            ? playCard(p, a.uid, a.charge, enemy.uid, cat, rng)
+            : startTopicShieldQuiz(p, enemy.uid, cat, rng),
+        );
+      const result =
+        card && a.type === 'play' && !a.charge && getCardDef(cat, card.defId).category === 'attack'
+          ? resolveFusionCard(t, owner, play)
+          : play();
       if (result.error) return false;
       if (card) {
         stats.cards++;

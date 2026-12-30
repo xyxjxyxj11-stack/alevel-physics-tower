@@ -1,7 +1,8 @@
 const { assert, launch, refresh, page, tap, read, shot, errs, base } = require('./common.cjs');
 const online = !!process.env.QA_WEBRTC;
 const system = process.env.WEBKIT ? 'webkit' : 'chromium';
-const sizes = process.env.QA_SIZE ? [Number(process.env.QA_SIZE)] : [3, 4];
+const fusion = process.argv[2] === 'fusion';
+const sizes = fusion ? [4] : process.env.QA_SIZE ? [Number(process.env.QA_SIZE)] : [3, 4];
 const inRoom = (p) =>
   p.waitForFunction(() => window.__WPH11_APP__?.screen === 'team', null, { timeout: 32000 });
 async function test(b, count) {
@@ -13,7 +14,9 @@ async function test(b, count) {
     390,
     844,
     '',
-    base + '?courses=fm-FP1&seed=FOUR-0&rank=standard' + (count === 3 ? '&players=3' : ''),
+    fusion
+      ? base + '?courses=physics-U1&rank=standard&seed=FUSION-201&players=4'
+      : base + '?courses=fm-FP1&seed=FOUR-0&rank=standard' + (count === 3 ? '&players=3' : ''),
   );
   players.push(host);
   const all = (fn) => Promise.all(players.map(fn));
@@ -38,7 +41,7 @@ async function test(b, count) {
     );
   };
   try {
-    if (count === 3) assert.equal((await read(host)).screen, 'lobby');
+    if (count === 3 || fusion) assert.equal((await read(host)).screen, 'lobby');
     else {
       await capture(host, 'home');
       await tap(host, /组队挑战/);
@@ -90,6 +93,10 @@ async function test(b, count) {
       }, code);
       assert.equal(extra, 404);
     }
+    if (fusion) {
+      await require('./fusion.cjs')(players, sync, capture);
+      return;
+    }
     await capture(host, 'route');
     await tap(host, /路线/);
     await sync(1);
@@ -97,6 +104,7 @@ async function test(b, count) {
     for (const p of players)
       assert.deepEqual(await get(p), {
         size: count,
+        ...(count === 4 ? { fusion: true } : {}),
         study: ['fm-FP1'],
         rank: 'standard',
         unitId: 'U1+U4+U5',
@@ -195,7 +203,17 @@ async function test(b, count) {
     if ((await read(host)).screen !== 'lobby') await tap(host, /组队挑战/);
     await capture(host, 'save');
     await tap(host, /同屏续玩/);
-    assert.equal((await read(host)).revision, 4 * count + 3);
+    // A new four-player run records the switch to one screen so its
+    // answers can never be replayed as four independent online streaks.
+    assert.equal((await read(host)).revision, 4 * count + 3 + Number(count === 4));
+    if (count === 4)
+      assert.deepEqual(
+        await host.evaluate(() => {
+          const t = window.__WPH11_APP__.team.session;
+          return [t.save.moves.at(-1).action.type, !!t.fusion];
+        }),
+        ['offline', false],
+      );
     assert.equal((await get(host)).size, count);
     assert.deepEqual(errs, []);
   } catch (e) {

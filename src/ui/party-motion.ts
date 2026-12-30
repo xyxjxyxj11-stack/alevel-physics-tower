@@ -55,12 +55,16 @@ export class PartyMotion {
     const announce = (ok: boolean) => {
       if (ok && !pass) this.light[owner] = reducedMotion() ? 0.55 : 1;
     };
+    // The synchronization trial has its own reveal and never casts a card.
+    if (a.type === 'answer' && t.live?.pending[owner]?.purpose === 'fusion') return announce;
     // Do not interrupt another local action. In a quiet arena a teammate's
     // spell still uses the correct pilot, but never removes a local hand card.
-    if (
-      this.delayed ||
-      (!visible && !pass && (this.fx.clip || (local !== null && !canReceive(t, local))))
-    )
+    if (this.delayed || (!visible && !pass && local !== null && !canReceive(t, local)))
+      return announce;
+    // A near-simultaneous fusion strike may replace the pose but the previous
+    // contact is still drawn and sounded by VfxManager. Ordinary casts wait.
+    const busy = !visible && !pass && !!this.fx.clip;
+    if (busy && (t.fusion?.phase !== 'active' || t.fusion.used[owner] || a.type === 'aid'))
       return announce;
     // Relay responders share the animation, but their own hand is already
     // back on screen by the time they dismiss the caster's explanation.
@@ -75,6 +79,10 @@ export class PartyMotion {
         return;
       }
       announce(true);
+      if (busy && !t.fusion?.used[owner]) {
+        this.fx.unwatch();
+        return;
+      }
       if (a.type === 'answer') {
         const result = t.live ? t.live.feedback[owner] : t.feedback;
         const correct = !!result?.result.correct;

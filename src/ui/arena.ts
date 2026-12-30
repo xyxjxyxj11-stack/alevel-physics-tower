@@ -1,5 +1,6 @@
 import { circuitHint } from '../core/practice.js';
 import { drawDuel } from './duel.js';
+import { drawFusionSeat, fusionReadout, visibleFusion } from './fusion-hud.js';
 import { canChargeCard, getCardDef, getCardStats, hasRelicEffect } from '../core/battle-engine.js';
 import { getCatalogForUnit } from '../core/catalog.js';
 import { bossTactic, forecast } from '../core/difficulty.js';
@@ -29,6 +30,7 @@ export interface Arena {
   canPass: boolean;
   pulse?: (seat: number) => number;
   waiting?: boolean;
+  trialRemainingMs?: number;
   selectedHandCardUid: string | null;
   selectedEnemyUid: string | null;
   handPage: number;
@@ -47,6 +49,18 @@ export interface Arena {
 export function handCardRect(p: Pick<Paint, 'h' | 'top'>, i: number, selected = false): Rect {
   const h = Math.min(145, Math.max(88, Math.round((p.h - p.top - 600) * 0.2) + 88));
   return { x: 13 + i * 82, y: p.h - 76 - h - (selected ? 5 : 0), w: 76, h };
+}
+
+// The first of two target zones begins at x=149.5 and its HP plate at
+// x=162. Stack four names above their status to keep both targets clear.
+export function partySeatLayout(count: number, both: boolean, base: number) {
+  const stacked = both && count === 4;
+  return {
+    step: (both ? 140 : 232) / count,
+    y: base + (stacked ? -5 : 2),
+    height: stacked ? 31 : 22,
+    stacked,
+  };
 }
 
 export function drawHandFace(
@@ -173,6 +187,14 @@ export function drawArena(p: Paint, a: Arena) {
   const units = parseUnitMode(r.unitId);
   const visual = a.vfx.enemies(active.length ? active : [foe]);
   const buffer = a.vfx.buffer(b.playerBuffer);
+  const fusion = !clip?.finishing ? visibleFusion(t) : undefined;
+  const readout = fusion && t && fusionReadout(fusion, t.active, a.trialRemainingMs);
+  const chain = b.circuit;
+  const combo = chain && (r.practice || chain.energyGained || b.playsThisTurn >= 3);
+  const both = visual.length > 1;
+  // Keep the combo's full tap area. When both displays are in use, only
+  // the preparation and shield text share a row in the left panel.
+  const compact = readout && (combo || both);
   drawDuel(p, a.vfx.clip, units, t, visual, buffer, region, sceneTop, sceneH);
   p.rect(10, sceneTop + 7, 116, 52, '#071327da', '#6e91b066', 10);
   p.label(
@@ -183,27 +205,32 @@ export function drawArena(p: Paint, a: Arena) {
         : t
           ? ROLES[t.active] + '行动'
           : '第 ' + b.turn + ' 回合',
-    20,
+    compact ? 17 : 20,
     sceneTop + 23,
-    13,
+    compact ? 12 : 13,
     C.ink,
     700,
     'left',
-    96,
+    compact ? 48 : 96,
   );
-  const chain = b.circuit;
-  const combo = chain && (r.practice || chain.energyGained || b.playsThisTurn >= 3);
-  const both = visual.length > 1;
   p.label(
     '护盾 ' + buffer + (both && chain?.energyGained ? '　⚡+' + chain.energyGained : ''),
-    20,
-    sceneTop + 44,
-    15,
+    compact ? 119 : 20,
+    sceneTop + (compact ? 23 : 44),
+    compact ? 12 : 15,
     C.blue,
     800,
-    'left',
-    96,
+    compact ? 'right' : 'left',
+    compact ? 48 : 96,
   );
+  if (readout) {
+    if (compact) p.label(readout.compact, 68, sceneTop + 44, 13, readout.tone, 750, 'center', 104);
+    else {
+      p.rect(133, sceneTop + 7, 97, 52, '#0b1930ee', readout.tone + '77', 10);
+      p.label(readout.title, 181, sceneTop + 23, 15, readout.tone, 800, 'center', 86);
+      p.label(readout.status, 181, sceneTop + 44, 12.5, C.ink, 650, 'center', 86);
+    }
+  }
   if (combo && !both && chain) {
     p.rect(133, sceneTop + 7, 97, 52, '#0d1a2dee', '#eabb5866', 10);
     p.label('连出 ' + b.playsThisTurn + ' 张', 181, sceneTop + 23, 13, C.ink, 700, 'center', 86);
@@ -294,24 +321,36 @@ export function drawArena(p: Paint, a: Arena) {
   }
   if (t?.live) {
     const l = t.live;
-    const step = 232 / t.players.length,
-      y = base + 2;
+    const { step, y, height, stacked } = partySeatLayout(t.players.length, both, base);
     t.players.forEach((player, i) => {
       const ready = l.ready[i],
-        busy = !canReceive(t, i as Seat);
-      const text = ROLES[i] + (busy ? ' ?' : ready ? ' ✓' : ' ' + (player.battle?.energy ?? 0));
+        busy = fusion?.phase === 'armed' ? !!l.feedback[i] : !canReceive(t, i as Seat);
+      const status = busy ? '?' : ready ? '✓' : String(player.battle?.energy ?? 0);
+      const text = stacked ? status : ROLES[i] + ' ' + status;
       const x = 10 + i * step,
         tone = busy ? C.gold : ready ? C.teal : i === t.active ? C.paper : C.soft;
-      p.rect(x, y, step - 3, 22, '#071931f2', i === t.active ? C.blue : '#375273', 6);
+      p.rect(x, y, step - 3, height, '#071931f2', i === t.active ? C.blue : '#375273', 6);
       const pulse = a.pulse?.(i) ?? 0;
       if (pulse > 0) {
         p.c.save();
         p.c.globalAlpha *= Math.min(1, pulse);
-        p.rect(x, y, step - 3, 22, '#70e2ce20', C.teal, 6, 2);
+        p.rect(x, y, step - 3, height, '#70e2ce20', C.teal, 6, 2);
         p.line(x + 6, y, x + step - 9, y, C.paper, 2);
         p.c.restore();
       }
-      p.label(text, x + (step - 3) / 2, y + 11, 12, tone, 700, 'center', step - 8);
+      if (stacked) p.label(ROLES[i]!, x + 16, y + 8.5, 12, tone, 700, 'center', 28);
+      if (fusion) drawFusionSeat(p, fusion, i, x, y, text, tone, stacked);
+      else
+        p.label(
+          text,
+          x + (step - 3) / 2,
+          y + (stacked ? 22 : 11),
+          12,
+          tone,
+          700,
+          'center',
+          step - 8,
+        );
     });
   }
   const hand = b.hand.slice(a.handPage * 5, a.handPage * 5 + 5);
@@ -493,8 +532,34 @@ export function drawArena(p: Paint, a: Arena) {
     p.cardArt(d, 24, y + 6, 27);
     const title =
       d.name.replace(/（.*?）/g, '') + (chosen.upgraded ? '+' : '') + (showResult ? ' ›' : '');
-    p.label(title, 57, y + 20, title.length > 10 ? 15 : 16.5, tone, 750, 'left', 163);
-    p.label(kind[d.category] + ' · ' + s.cost + ' 能量', 303, y + 20, 13, C.soft, 600, 'right', 86);
+    // The name belongs to this seat's pending strike, never to a teammate's
+    // animation or to a selected guard. Leave the action rows untouched.
+    const weapon = d.category === 'attack' ? readout?.weapon : undefined;
+    p.label(
+      title,
+      57,
+      y + 20,
+      title.length > 10 ? 15 : 16.5,
+      tone,
+      750,
+      'left',
+      weapon ? 130 : 163,
+    );
+    if (weapon && fusion && readout) {
+      p.label(weapon, 228, y + 20, 13.5, C.ink, 700, 'center', 68);
+      const cost = '攻击×' + fusion.multiplier + ' · ' + s.cost + '能量';
+      p.label(cost, 351, y + 20, 13, readout.tone, 750, 'right', 82);
+    } else
+      p.label(
+        kind[d.category] + ' · ' + s.cost + ' 能量',
+        303,
+        y + 20,
+        13,
+        C.soft,
+        600,
+        'right',
+        86,
+      );
     if (showResult) p.label('若随后结束回合', 362, y + 20, 12, C.soft, 600, 'center', 87);
     else p.label('详情  ›', 402, y + 20, 13, C.teal, 600, 'right', 80);
     p.line(25, y + 38, 405, y + 38, C.line);
@@ -534,12 +599,20 @@ export function drawArena(p: Paint, a: Arena) {
     p.rect(13, detailY, 404, detailH, C.panel, C.line, 14);
     let title = t ? '全队战况' : '若现在结束回合';
     if (b.victory || b.defeat) title = b.victory ? '战斗胜利' : '战斗结束';
+    else if (fusion?.phase === 'trial') title = '合体试炼 · 等待队友交卷';
     else if (!a.canAct && t && !a.waiting) title = '等待队友';
     else if (chain?.lastPulse && a.canAct)
       title =
         chain.lastPulse + ' +' + chain.pulseAmount + ' 能量　·　洗牌 ' + chain.shuffles + ' 次';
     else if (!b.hand.length) title = '手牌已用完';
-    p.label(title, 29, detailY + 21, 15, chain?.lastPulse ? C.gold : C.ink, 700, 'left', 260);
+    else if (readout?.hint) title = readout.hint;
+    if (readout?.weapon && title === readout.hint) {
+      const w = readout.weapon.length * 15;
+      p.rect(23, detailY + 9, w + 12, 24, readout.tone + '1c', '', 6);
+      p.label(readout.weapon, 29, detailY + 21, 15, readout.tone, 750, 'left', w);
+      p.label(title, 29 + w + 16, detailY + 21, 15, C.ink, 700, 'left', 244 - w);
+    } else
+      p.label(title, 29, detailY + 21, 15, chain?.lastPulse ? C.gold : C.ink, 700, 'left', 260);
     p.label('战况详情  ›', 400, detailY + 21, 13, C.teal, 600, 'right', 100);
     const deficit = Math.max(0, total - b.playerBuffer);
     const loss = t ? deficit : Math.min(r.hp, deficit);
@@ -575,21 +648,18 @@ export function drawArena(p: Paint, a: Arena) {
       a.select(card.uid),
     );
   }
+  const waitLabel =
+    fusion?.phase === 'trial' ? '等待交卷' : fusion?.phase === 'armed' ? '等待合体' : undefined;
+  let passLabel = '结束回合';
+  if (t?.live) passLabel = t.live.ready[t.active] ? '取消准备' : '我准备好了';
+  else if (t) passLabel = nextSeat(t) !== t.leader ? '交给队友' : '全队结束';
   p.button(
-    t?.live
-      ? t.live.ready[t.active]
-        ? '取消准备'
-        : '我准备好了'
-      : t
-        ? nextSeat(t) !== t.leader
-          ? '交给队友'
-          : '全队结束'
-        : '结束回合',
+    waitLabel ?? passLabel,
     290,
     buttonY,
     127,
     48,
-    a.canPass ? a.pass : undefined,
+    a.canPass && !waitLabel ? a.pass : undefined,
     t?.live ? (t.live.ready[t.active] ? 'dark' : C.teal) : 'plain',
     15,
   );

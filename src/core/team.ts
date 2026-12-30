@@ -10,6 +10,14 @@ import {
 } from './simultaneous.js';
 import { linkCounters } from './circuits.js';
 import {
+  beginFusionRound,
+  closeOnlineFusion,
+  newFusion,
+  replaceFusionSeat,
+  tryStartFusion,
+  type FusionState,
+} from './fusion.js';
+import {
   itinerary,
   tourItinerary,
   tourUnit,
@@ -69,6 +77,8 @@ export const STAGES = ['观测平台', '分岔轨道', '精英哨站', '星际�
 const FLOORS = [3, 6, 9, 12, 15];
 export type TeamConfig = {
   simultaneous?: boolean;
+  // Explicit opt-in only for newly hosted four-seat network rooms.
+  fusion?: boolean;
   size?: PartySize;
   study?: string[];
   seed: string;
@@ -82,6 +92,8 @@ export type TeamAction =
   | { type: 'aid'; to?: Seat; resource: 'energy' | 'guard' }
   | { type: 'reward'; index: number }
   | { type: 'relay'; to?: Seat }
+  | { type: 'replace'; seat: Seat }
+  | { type: 'offline' }
   | { type: 'shield' | 'pass' | 'continue' };
 export type TeamMove = { seat: Seat; action: TeamAction };
 export type TeamSave = {
@@ -98,6 +110,7 @@ export type TeamSave = {
 export type TeamSession = {
   save: TeamSave;
   live?: LiveRound;
+  fusion?: FusionState;
   players: Roster<RunState>;
   stats: Roster<TeamStats>;
   stage: number;
@@ -111,6 +124,7 @@ export type TeamSession = {
   feedback: {
     seat: Seat;
     charged: boolean;
+    fusion?: boolean;
     question: Question;
     result: QuizValidationResult;
     answer: QuizSubmission;
@@ -157,11 +171,20 @@ export const teamBoss = (t: TeamSession) =>
       ? t.stage === 4
       : t.stage % 3 === 2;
 export function makeTeam(
-  { unitId, seed, rank, study: requested, size = 2, simultaneous = false }: TeamConfig,
+  {
+    unitId,
+    seed,
+    rank,
+    study: requested,
+    size = 2,
+    simultaneous = false,
+    fusion = false,
+  }: TeamConfig,
   version: TeamSave['version'] = 5,
 ): TeamSession {
   if (
     typeof simultaneous !== 'boolean' ||
+    typeof fusion !== 'boolean' ||
     (simultaneous && version < 5) ||
     !PARTY_SIZES.includes(size) ||
     (version < 5 && size !== 2) ||
@@ -239,7 +262,13 @@ export function makeTeam(
         ? size + ' 人接力 · 共用生命与护盾，各自构筑牌组'
         : '双人接力 · 共用生命与护盾，各自构筑牌组',
   };
-  if (simultaneous) t.live = newRound(t);
+  if (simultaneous) {
+    t.live = newRound(t);
+    if (fusion && size === 4) {
+      t.save.config.fusion = true;
+      t.fusion = newFusion();
+    }
+  }
   return t;
 }
 
@@ -328,6 +357,8 @@ function enter(t: TeamSession, def: EnemyDef) {
     t.live = newRound(t);
     shareBoard(t, t.leader);
     t.message = '同时行动 · 全员准备后反击';
+    beginFusionRound(t, true);
+    tryStartFusion(t, MAX_MOVES - t.save.moves.length - 1);
     return;
   }
   t.message =
@@ -516,10 +547,21 @@ export function teamStep(t: TeamSession, seat: Seat, action: TeamAction): boolea
     t.phase === 'defeat'
   )
     return false;
+  // The controller logs the switch to local play. Replaying that log online
+  // must never turn a single device's subsequent answers into four streaks.
+  if (action.type === 'offline' || action.type === 'replace') {
+    if (seat !== 0) return false;
+    if (action.type === 'offline') {
+      if (!closeOnlineFusion(t)) return false;
+    } else if (!isSeat(t, action.seat) || !replaceFusionSeat(t, action.seat)) return false;
+    t.save.moves.push({ seat, action });
+    return true;
+  }
   if (t.live && t.phase !== 'route' && !(t.phase === 'rewards' && action.type === 'reward')) {
     const result = liveBattleStep(t, seat, action);
     if (result === false) return false;
     if (result !== -1) finishFight(t, result);
+    tryStartFusion(t, MAX_MOVES - t.save.moves.length - 1);
     t.active = localTurn(t);
     t.save.moves.push({ seat, action });
     awardEliteRelic(t);

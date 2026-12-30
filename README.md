@@ -6,6 +6,15 @@
 
 联网打开、切回菜单和开局前会检查正式版。进行中的对局保持原版本，回首页后再更新。回看某一版时请从历史版本单独进入。
 
+## 四人合体 · v5.2.0
+
+[开启四人局](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?players=4)　[规则和课堂示例](docs/四人合体-v5.2.0.md)　[四席专武试演](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/fusion/v5.2.0/)　[试演复现](tools/fusion-lab/README.md)
+
+- 四人联机新局中，最近三场战斗内，每人独立连对五道不同的战斗题，并在同一个团队回合各答对一道。第五道可以算在本回合。四星同时点亮，结算手里的题后自动合体，每局一次。
+- 试炼时四端同时打开同一道题，角色名旁实时显示每个人的选项。可以讨论、改选，再按「同步提交」锁定。总时限 30 秒，首人提交后只剩最多 5 秒。全员锁定或到时才揭晓答案。
+- 先锋挥三尖两刃戟，守望抡定海金箍棒，领航引出如意神剑，星火用火尖枪突刺。武器随出牌者变化。击中首领会短暂停顿、全屏震颤。开启系统的减少动态效果可关闭震颤。
+- 每人下一张有效攻击牌伤害 ×6。四人按时全部答对，同一击升级为 ×12。每人只能用一次，防御不会消耗。整组没达标时保持普通战斗。
+
 ## 战斗与出牌 · v5.1.0
 
 [独立试牌室 · 132 张牌](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/cards/v5.1.0/)　[重建与复测](tools/card-lab/README.md)
@@ -43,7 +52,7 @@
 
 ## 版本、进度和使用边界
 
-[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v5.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v5.0.0/) 仍可单独打开。
+[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v5.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v5.1.0/) 仍可单独打开。
 
 v5 在对应单元组合下读取可识别的 v2、v3、v4 旧存档。旧局沿用原地图和轮流行动规则，继续时使用新版存档位。想体验同时行动，请开联机新局。各组单人选科独立保存，新开局启用 60 层。请在原设备、同一站点和浏览器继续。清理网站数据会丢失本地进度。独立域名、局域网和离线文件各自保存。
 
@@ -101,7 +110,7 @@ npm run export:questions
 
 单独验证回能练习、首领图鉴与正式存档隔离时，运行 `node scripts/qa/run.mjs expedition`。
 
-浏览器测试自动启动并关闭回环地址的临时服务。指定 `QA_OUTPUT` 可保存截图。单独验证三人、四人同时答题和断线续玩时，运行 `node scripts/qa/run.mjs room`。在命令前添加 `QA_PARTY_FULL=1` 可以跑完四人 60 层并逐步核对四端状态。课堂用局域网服务需要手动运行 `npm run classroom` 或双击 `启动组队教室.command`。
+浏览器测试自动启动并关闭回环地址的临时服务。指定 `QA_OUTPUT` 可保存截图。用 `node scripts/qa/run.mjs fusion` 验证四个独立页面的 20 道连续答题、同题试炼、实时改选、锁定及统一判分。单独验证三人、四人同时答题和断线续玩时，运行 `node scripts/qa/run.mjs room`。在命令前添加 `QA_PARTY_FULL=1` 可以跑完四人 60 层并逐步核对四端状态。课堂用局域网服务需要手动运行 `npm run classroom` 或双击 `启动组队教室.command`。
 
 ## 使用免费像素编辑器
 

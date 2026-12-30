@@ -6,6 +6,13 @@
 
 联网打开、切回菜单和开局前会检查正式版。进行中的对局保持原版本，回首页后再更新。回看某一版时请从历史版本单独进入。
 
+## 战斗与出牌 · v5.1.0
+
+- 首页一排切换七科，题库和卡牌数量可在「玩法」查看。单人战斗选牌，可比较直接打出和蓄力答对后立刻结束回合的预计失血。多人战场的护盾会被队友实时改变，保留当前局面提示。
+- 放电有电弧，冲击有突进，强力攻击有核心拔刃。抽牌、蓄能、护盾和干扰各有表现。卡牌进消耗堆时才会烧掉，普通弃牌不会点燃。
+- 点「回能练习」可试消耗与回能。开启系统的减少动态效果可降低动效幅度。音效可在「设置」关闭。
+- 四人可同时行动，等服务器或房主确认后才播出牌效果。代答只让出牌人的手牌离场。队友准备、回答和查看解析时的指示灯与名牌同步。
+
 ## 四人远征 · v5.0.0
 
 **[四人进阶数学](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?courses=fm&players=4)　[四人 FP1 → FP2 → FP3](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?courses=fm-FP1,fm-FP2,fm-FP3&players=4)　[单人进阶数学](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?courses=fm)　[新规则与题库说明](docs/四人远征-v5.0.0.md)**
@@ -32,7 +39,7 @@
 
 ## 版本、进度和使用边界
 
-[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v4.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v4.0.0/) 仍可单独打开。
+[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v5.0.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v5.0.0/) 仍可单独打开。
 
 v5 在对应单元组合下读取可识别的 v2、v3、v4 旧存档。旧局沿用原地图和轮流行动规则，继续时使用新版存档位。想体验同时行动，请开联机新局。各组单人选科独立保存，新开局启用 60 层。请在原设备、同一站点和浏览器继续。清理网站数据会丢失本地进度。独立域名、局域网和离线文件各自保存。
 

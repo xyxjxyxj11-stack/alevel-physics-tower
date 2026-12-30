@@ -68,57 +68,47 @@ function symbol(p: Paint, id: string, cx: number, cy: number, color: string) {
   }
   c.restore();
 }
+const shelf = ['math', 'fm', 'physics', 'chem', 'bio', 'econ', 'acc'].map(
+  (id) => SUBJECTS.find((item) => item.id === id)!,
+);
+
 export function subjectShelf(
   p: Paint,
   y: number,
   selected: string[],
   open: (tab?: Subject) => void,
 ) {
-  p.label(studyLabel(selected, true), 18, y - 18, 17, C.ink, 750, 'left', 250);
-  p.button('选单元 / 混选  ›', 272, y - 36, 141, 34, () => open(), 'plain', 13);
-  const order = ['math', 'fm', 'physics', 'chem', 'bio', 'econ', 'acc'];
-  order.forEach((id, i) => {
-    const s = SUBJECTS.find((v) => v.id === id)!;
-    const tight = i > 2,
-      step = tight ? 101 : 134,
-      width = step - 7;
-    const x = 17 + step * (tight ? i - 3 : i),
-      top = y + 5 + (tight ? 46 : 0);
-    const picked = s.units.filter((u) => selected.includes(u.id)),
-      active = picked.length > 0,
-      ink = active ? s.color : C.soft;
-    p.rect(
-      x,
-      top,
-      width,
-      40,
-      active ? '#203653' : '#101f38',
-      active ? s.color : '#2c4362',
-      10,
-      active ? 1.6 : 1,
-    );
-    symbol(p, s.id, x + (tight ? 17 : 20), top + 20, s.color);
+  const title = studyLabel(selected, true);
+  p.label(title, 19, y - 26, 20, C.paper, 750, 'left', 249);
+  p.label('选单元 / 混选', 387, y - 26, 14, C.teal, 650, 'right', 116);
+  p.line(398, y - 31, 403, y - 26, C.teal, 1.8);
+  p.line(403, y - 26, 398, y - 21, C.teal, 1.8);
+  p.zone('选单元 / 混选', 17, y - 48, 396, 44, () => open());
+
+  // Keep all seven subjects one tap away. The full set of chosen unit
+  // codes belongs in the picker, leaving each icon a generous touch area.
+  const step = 399 / shelf.length;
+  for (const [i, s] of shelf.entries()) {
+    const x = 15.5 + i * step,
+      cx = x + step / 2;
+    const active = s.units.some((u) => selected.includes(u.id));
+    if (active) {
+      p.rect(x + 1, y, step - 2, 66, s.color + '1d', s.color + '5c', 12);
+      p.rect(cx - 9, y + 63, 18, 2.5, s.color, '', 1.25);
+    }
+    symbol(p, s.id, cx, y + 20, s.color);
     p.label(
       s.name,
-      x + (tight ? 33 : 36),
-      top + 20,
-      id === 'fm' ? 14 : 15,
-      active ? C.ink : ink,
-      700,
+      cx,
+      y + 47,
+      s.id === 'fm' ? 12.5 : 14.5,
+      active ? C.paper : C.soft,
+      active ? 750 : 600,
+      'center',
+      step - 6,
     );
-    const suffix = !active ? '›' : picked.length === 1 ? picked[0]!.code : '×' + picked.length;
-    p.label(
-      suffix,
-      x + width - (tight || id === 'fm' ? 6 : 11),
-      top + 20,
-      active ? (id === 'fm' || tight ? 11.5 : 13) : 17,
-      ink,
-      700,
-      'right',
-      id === 'fm' ? 25 : tight ? 21 : 34,
-    );
-    p.zone('选科 ' + s.name, x, top, width, 40, () => open(s));
-  });
+    p.zone('选科 ' + s.name, x, y, step, 66, () => open(s));
+  }
 }
 export function pickerState(ids: string[], tab?: Subject): CourseChoice {
   const start =

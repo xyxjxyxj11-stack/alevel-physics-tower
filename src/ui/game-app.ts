@@ -121,6 +121,8 @@ import { relicIllustration } from './instruments.js';
 import { MAP_NODE_SPRITES } from './sprite-map.js';
 import { drawEventDiagram } from './theme.js';
 import { VfxManager } from './vfx.js';
+import { CardFlames } from './card-flames.js';
+import { PartyMotion } from './party-motion.js';
 import {
   C,
   Paint,
@@ -204,6 +206,7 @@ export class PhysicsTowerGameApp {
   private offsetX = 0;
   private offsetY = 0;
   private dpr = 1;
+  private stageOnly = false;
   private safeTop = 12;
   private screen: RootScreen = 'home';
   private profile = loadProfile();
@@ -230,8 +233,11 @@ export class PhysicsTowerGameApp {
   private toastText = '';
   private toastUntilMs = 0;
   private hitZones: Hotspot[] = [];
-  private vfx = new VfxManager();
+  private readonly vfx = new VfxManager();
+  private readonly cardFlames = new CardFlames();
+  private readonly partyMotion = new PartyMotion(this.vfx, this.cardFlames);
   private lastFrameMs = 0;
+  private lastHomeDraw = -Infinity;
   private paused = false;
   private rafId: number | null = null;
   private dragStartY: number | null = null;
@@ -274,6 +280,8 @@ export class PhysicsTowerGameApp {
     this.run = loadActiveRun(this.selectedUnit, this.selectedCourses);
     this.wrongList = loadWrongBook(this.selectedUnit, this.selectedCourses);
     this.team.report = (msg) => this.toast(msg);
+    this.team.observeMove = (t, seat, action) =>
+      this.partyMotion.observe(t, seat, action, this.team.seat, this.handPage);
     this.team.onChange = (fresh, action) => this.onTeam(fresh, action);
   }
   // Web can verify a release before a menu action. Offline and WeChat builds
@@ -414,17 +422,27 @@ export class PhysicsTowerGameApp {
     }
   }
   public resize(w: number, h: number, dpr: number) {
-    this.dpr = Math.min(3, Math.max(1, dpr || 1));
-    this.canvas.width = Math.round(w * this.dpr);
-    this.canvas.height = Math.round(h * this.dpr);
-    if (this.canvas.style) {
-      this.canvas.style.width = w + 'px';
-      this.canvas.style.height = h + 'px';
-    }
     this.logicalH = w > h * 0.72 ? 840 : Math.max(722, Math.min(934, Math.round((430 * h) / w)));
     this.scale = Math.min(w / 430, h / this.logicalH);
     this.offsetX = (w - 430 * this.scale) / 2;
     this.offsetY = (h - this.logicalH * this.scale) / 2;
+    // On the web the centered stage can supply the margins itself. Leave
+    // pointer coordinates in viewport space and allocate only the playfield.
+    // Embedded and WeChat canvases still paint and position their own margins.
+    this.stageOnly =
+      this.canvas.parentElement?.id === 'stage-root' && (this.offsetX > 1 || this.offsetY > 1);
+    const width = this.stageOnly ? 430 * this.scale : w;
+    const height = this.stageOnly ? this.logicalH * this.scale : h;
+    const budget = Math.sqrt(4_190_000 / Math.max(1, width * height));
+    this.dpr = Math.min(3, Math.max(1, dpr || 1), budget);
+    const pixelsX = Math.max(1, Math.round(width * this.dpr));
+    const pixelsY = Math.max(1, Math.round(height * this.dpr));
+    if (this.canvas.width !== pixelsX) this.canvas.width = pixelsX;
+    if (this.canvas.height !== pixelsY) this.canvas.height = pixelsY;
+    if (this.canvas.style) {
+      this.canvas.style.width = width + 'px';
+      this.canvas.style.height = height + 'px';
+    }
     this.safeTop = Math.min(94, Math.round(getSafeTopInsetPx(h) / this.scale) + 4);
     this.hitZones = [];
   }
@@ -524,13 +542,21 @@ export class PhysicsTowerGameApp {
     const dt = Math.min(0.1, Math.max(0, (now - this.lastFrameMs) / 1000));
     this.lastFrameMs = now;
     this.update(dt);
-    this.render(now / 1000);
+    // Only the distant stars move on the cover. Input and resize invalidate
+    // hitZones, so they always redraw on the next frame, even at 120 Hz.
+    const resting = this.screen === 'home' && !this.popup && this.hitZones.length > 0;
+    if (!resting || now - this.lastHomeDraw >= 1000 / 24 - 0.6) {
+      this.render(now / 1000);
+      this.lastHomeDraw = now;
+    }
     if (typeof requestAnimationFrame === 'function') this.rafId = requestAnimationFrame(this.loop);
   };
   private update(dt: number) {
     const finishing = this.vfx.finishing;
     this.vfx.update(dt);
+    if (this.cardFlames.active) this.cardFlames.update(dt);
     if (this.screen === 'team') {
+      this.partyMotion.update(dt);
       if (finishing && !this.vfx.finishing && this.team.session?.phase === 'victory')
         sound.playVictory();
       this.team.tick();
@@ -606,7 +632,7 @@ export class PhysicsTowerGameApp {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = '#040b18';
     c.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    c.translate(this.offsetX * this.dpr, this.offsetY * this.dpr);
+    if (!this.stageOnly) c.translate(this.offsetX * this.dpr, this.offsetY * this.dpr);
     c.scale(this.scale * this.dpr, this.scale * this.dpr);
     c.beginPath();
     c.rect(0, 0, 430, this.logicalH);
@@ -706,7 +732,11 @@ export class PhysicsTowerGameApp {
     this.deckModal = null;
     this.popup = null;
     this.pendingVictory = 0;
-    if (!preserveMotion) this.vfx.clearAll();
+    if (!preserveMotion) {
+      this.vfx.clearAll();
+      this.cardFlames.clearAll();
+      this.partyMotion.clear();
+    }
     this.hitZones = [];
   }
   private back() {
@@ -738,18 +768,23 @@ export class PhysicsTowerGameApp {
     storageSet(rankKey, rank);
   }
   private rankSelector(p: Paint, y: number) {
-    RANKS.forEach((id, i) =>
-      p.button(
+    p.rect(17, y - 2, 396, 46, '#102338', '#2b445e', 12);
+    RANKS.forEach((id, i) => {
+      const x = 17 + i * 99,
+        selected = id === this.rank;
+      if (selected) p.rect(x + 3, y + 1, 93, 40, '#234c58', '#70e2ce97', 10);
+      p.label(
         RULES[id].name,
-        17 + i * 100,
-        y,
-        95,
-        40,
-        () => this.changeRank(id),
-        id === this.rank ? C.teal : 'dark',
-        15,
-      ),
-    );
+        x + 49.5,
+        y + 21,
+        15.5,
+        selected ? C.teal : C.soft,
+        selected ? 800 : 550,
+        'center',
+        88,
+      );
+      p.zone(RULES[id].name, x, y - 2, 99, 46, () => this.changeRank(id));
+    });
   }
   private startNewGame(daily = false, explicit?: string) {
     const unitId = this.selectedUnit,
@@ -792,71 +827,51 @@ export class PhysicsTowerGameApp {
   }
 
   private home(p: Paint) {
-    const id = this.selectedUnit,
-      cat = getCatalogForUnit(id);
-    const gen = GENERATOR_METAS.filter((m) =>
-      this.selectedCourses.includes('physics-' + m.unitId),
-    ).length;
-    const count = this.selectedCourses.reduce(
-      (sum, key) =>
-        sum +
-        questionsFor(key).length +
-        (physicsOnly([key]) ? getCatalogForUnit(themeFor([key])).questions.length : 0),
-      0,
-    );
-    const h = p.h,
-      top = p.top;
-    const tools = h - 63,
-      secondary = tools - 63,
-      primary = secondary - 70;
-    const rankY = primary - 83,
-      unitsY = rankY - 145;
-    const coverHeight = unitsY - 22;
+    const tools = p.h - 63,
+      secondary = tools - 64,
+      primary = secondary - 69;
+    const rankY = primary - 68,
+      unitsY = rankY - 136;
+    const coverHeight = unitsY - 28;
+    const heroSpace = coverHeight - p.top;
+    const titleY = p.top + Math.max(76, heroSpace * 0.32);
     p.cover(0, coverHeight);
-    const heroSpace = coverHeight - top;
-    const mainSize = heroSpace > 267 ? 44 : 36;
-    const y = top + Math.max(22, heroSpace * 0.14);
-    p.label('A–LEVEL   /   IAL', 21, y, 12.5, C.teal, 800, 'left', 193, true);
-    p.label('星轨全科塔', 18, y + mainSize, mainSize, C.paper, 850, 'left', 215);
-    p.label('卡牌构筑   ·   七科远征', 22, y + mainSize + 36, 15, C.ink, 600, 'left', 194);
-    p.line(23, y + mainSize + 58, 74, y + mainSize + 58, C.gold, 2);
-    p.label('3  ACTS  /  60  FLOORS', 84, y + mainSize + 58, 11.5, C.gold, 650, 'left', 134, true);
-    p.button('回能练习', 185, top + 3, 82, 34, () => this.beforePlay('practice'), 'dark', 14);
-    p.button('机制', 275, top + 3, 65, 34, () => this.explain(), 'dark', 14);
-    p.button('玩法', 348, top + 3, 65, 34, () => this.guide(), 'dark', 14);
-    subjectShelf(p, unitsY, this.selectedCourses, (tab) => {
-      this.pickStudy(tab);
-    });
-    p.label('难度', 18, rankY - 24, 17, C.ink, 700);
+    const bar = p.top + 21;
+    p.label('A–LEVEL   /   IAL', 20, bar, 12.5, C.teal, 800, 'left', 165, true);
+    p.rect(196, bar - 18, 217, 36, '#06142adc', '#819eca44', 18);
+    const shortcuts: [string, number, number, Tap][] = [
+      ['回能练习', 196, 89, () => this.beforePlay('practice')],
+      ['机制', 285, 62, () => this.explain()],
+      ['玩法', 347, 66, () => this.guide()],
+    ];
+    for (const [name, x, w, tap] of shortcuts) {
+      if (x > 196) p.line(x, bar - 7, x, bar + 7, '#516986');
+      p.label(name, x + w / 2, bar, 14, C.ink, 600, 'center', w - 7);
+      p.zone(name, x, bar - 21, w, 42, tap);
+    }
+    const title = heroSpace > 276 ? 43 : 38;
+    p.label('星轨全科塔', 16, titleY + 2, title, '#0a183b', 850, 'left', 219);
+    p.label('星轨全科塔', 16, titleY, title, C.paper, 850, 'left', 219);
+    p.line(21, titleY + 42, 49, titleY + 42, C.gold, 2);
+    p.dot(53, titleY + 42, 2, C.gold);
+    p.label('3 关  ·  60 层', 65, titleY + 42, 15, C.gold, 650, 'left', 150);
+    subjectShelf(p, unitsY, this.selectedCourses, (tab) => this.pickStudy(tab));
+
+    p.label('难度', 19, rankY - 26, 16, C.ink, 650);
     p.label(
-      cat.cards.length +
-        ' 张牌   /   ' +
-        count +
-        ' 道题' +
-        (gen ? '   /   ' + gen + ' 种计算模板' : ''),
-      412,
-      rankY - 24,
-      12.5,
+      ['答题时间更充裕', '攻防均衡', '精英与首领强化', '首领护盾加厚'][RANKS.indexOf(this.rank)]!,
+      409,
+      rankY - 26,
+      14,
       C.soft,
       500,
       'right',
-      326,
+      309,
     );
     this.rankSelector(p, rankY);
-    p.center(
-      physicsOnly(this.selectedCourses) && this.rank !== 'standard' && this.rank !== 'study'
-        ? RULES[this.rank].hint
-        : ['熟悉卡组，宽裕答题', '攻防均衡，长题加时', '敌人强化，考验构筑', '首领护盾加厚'][
-            RANKS.indexOf(this.rank)
-          ]!,
-      rankY + 61,
-      13,
-      C.soft,
-      500,
-    );
     const existing = alive(this.run);
     const challenge = this.urlChallengeSeed;
-    const text = challenge ? '同题挑战 · ' + challenge : '单人爬塔　·　3 关 60 层';
+    const text = challenge ? '同题挑战' : '单人爬塔';
     const start = () => this.beforePlay('solo');
     if (existing) {
       const r = this.run!;
@@ -871,7 +886,20 @@ export class PhysicsTowerGameApp {
         17,
       );
       p.button(challenge ? '应战同局' : '开始新局', 268, primary, 145, 55, start, 'plain', 16);
-    } else p.button(text + '　 ›', 17, primary, 396, 55, start, C.gold, 18);
+    } else {
+      p.rect(17, primary + 3, 396, 56, '#b4793f', '', 14);
+      p.rect(17, primary, 396, 56, C.gold, '#ffe9b2', 14);
+      // Put a long challenge seed on its own line so it cannot squeeze
+      // the action label to a few pixels on smaller screens.
+      p.center(text, primary + (challenge ? 18 : 28), 20, C.dark, 800);
+      if (challenge) {
+        const seed = challenge.length > 30 ? challenge.slice(0, 25) + '…' : challenge;
+        p.center(seed, primary + 39, 13, '#664121', 600, 300);
+      }
+      p.line(383, primary + 21, 390, primary + 28, '#563819', 2.3);
+      p.line(390, primary + 28, 383, primary + 35, '#563819', 2.3);
+      p.zone(challenge ? text + ' · ' + challenge : text, 17, primary, 396, 56, start);
+    }
     p.button(
       '组队挑战 · 2–4 人',
       17,
@@ -879,7 +907,7 @@ export class PhysicsTowerGameApp {
       195,
       49,
       () => this.beforePlay('lobby'),
-      C.teal,
+      'plain',
       16,
     );
     p.button('每日挑战', 222, secondary, 191, 49, () => this.beforePlay('daily'), 'plain', 16);
@@ -925,11 +953,26 @@ export class PhysicsTowerGameApp {
     };
   }
   private guide() {
+    const gen = GENERATOR_METAS.filter((m) =>
+      this.selectedCourses.includes('physics-' + m.unitId),
+    ).length;
+    const count = this.selectedCourses.reduce(
+      (sum, key) =>
+        sum +
+        questionsFor(key).length +
+        (physicsOnly([key]) ? getCatalogForUnit(themeFor([key])).questions.length : 0),
+      0,
+    );
     this.popup = {
       title: '登塔玩法',
       rules: {},
       content: [
-        '三关各 20 层，带着牌组和遗物继续。',
+        getCatalogForUnit(this.selectedUnit).cards.length +
+          ' 张牌 · ' +
+          count +
+          ' 道题' +
+          (gen ? ' · ' + gen + ' 种计算模板' : ''),
+        '三关各 20 层，保留牌组和遗物。',
         '闪电牌答对有加成，答错保留基础效果。',
         '计算题需选单位，误差 ±2%。',
         '科学计数法　3e5 = 3 × 10⁵。',
@@ -1428,6 +1471,8 @@ export class PhysicsTowerGameApp {
       run: r,
       team: t,
       vfx: this.vfx,
+      pulse: this.partyMotion.pulse,
+      waiting: !!t && this.team.waiting,
       canAct: can && !t?.live?.ready[t.active],
       canPass: can,
       helper: this.team.supportSeat,
@@ -1474,6 +1519,7 @@ export class PhysicsTowerGameApp {
         saveActiveRun(r);
       },
     });
+    if (this.cardFlames.active) this.cardFlames.draw(p);
     if (!can && b.victory) p.targets.length = 0;
   }
   private battleDetails(r: RunState) {
@@ -1544,13 +1590,17 @@ export class PhysicsTowerGameApp {
   }
   private cast(r: RunState, uid: string, charge: boolean, shield = false) {
     const cat = getCatalogForUnit(r.unitId);
-    this.vfx.watch(r);
+    if (!charge && !shield) {
+      this.vfx.watch(r);
+      this.cardFlames.watch(r, this.handPage, uid);
+    }
     const result = withRunRng(r, (rng) =>
       shield
         ? startTopicShieldQuiz(r, uid, cat, rng)
         : playCard(r, uid, charge, this.selectedEnemyUid ?? undefined, cat, rng),
     );
     if (result.error) {
+      this.vfx.unwatch();
       this.toast(result.error);
       return;
     }
@@ -1558,7 +1608,8 @@ export class PhysicsTowerGameApp {
     if (result.startedQuiz) this.showPending(r);
     else {
       this.selectedHandCardUid = null;
-      this.vfx.play({ type: 'play', uid });
+      this.vfx.play({ type: 'play', uid, target: this.selectedEnemyUid ?? undefined });
+      if (this.cardFlames.play(uid) > 0) sound.playBurn();
     }
   }
   private quiz(
@@ -1595,6 +1646,7 @@ export class PhysicsTowerGameApp {
       cat = getCatalogForUnit(r.unitId);
     const shield = pending.purpose === 'topic_shield',
       q = pending.question;
+    if (!shield) this.cardFlames.watch(r, this.handPage, pending.cardUid);
     this.quiz(q, shield ? '破解考点护盾' : '答题蓄力', '', pending.timeLimitSec, (sub) => {
       const result = withRunRng(r, (rng) =>
         resolveBattleQuiz(r, sub, cat, rng, (question, summary) => {
@@ -1616,9 +1668,10 @@ export class PhysicsTowerGameApp {
           : '已打出基础效果';
       this.selectedHandCardUid = null;
       saveActiveRun(r);
-      this.feedback(q, sub, title, () =>
-        this.vfx.play({ type: 'answer', correct: result.correct }),
-      );
+      this.feedback(q, sub, title, () => {
+        this.vfx.play({ type: 'answer', correct: result.correct });
+        if (!shield && this.cardFlames.play() > 0) sound.playBurn();
+      });
     });
   }
   private feedback(q: Question, sub: QuizSubmission, title: string, after?: Tap) {
@@ -2217,23 +2270,19 @@ export class PhysicsTowerGameApp {
         same &&
         !ctrl.disconnected
       ) {
-        if (b && !pend && !t.feedback) this.vfx.watch(r, t);
         return;
       }
     }
-    // The same committed move runs here on both peers. A quiz resolves under
-    // its overlay, but its attack starts only after the answer is dismissed.
-    if (!fresh && !pend && !t.feedback && action) {
-      if (action.type === 'continue')
-        this.vfx.play({ type: 'answer', correct: !!this.quizFeedback?.result.correct });
-      else if (action.type === 'play' || action.type === 'aid') this.vfx.play(action);
-      else if (action.type === 'pass') this.vfx.play({ type: 'pass' });
-    }
-    if (fresh || action?.type === 'route' || action?.type === 'pass' || t.phase !== 'battle')
-      this.clearAction(
-        !fresh && (action?.type === 'pass' || (this.vfx.finishing && action?.type !== 'reward')),
-      );
-    if (b && t.phase === 'battle' && !t.feedback) this.vfx.watch(r, t);
+    // The commit listener has already captured the acting seat's effects.
+    // Keep the last impact until the result screen can be shown. A lethal
+    // charged card can change phase while its explanation is still open.
+    if (
+      fresh ||
+      action?.type === 'route' ||
+      action?.type === 'pass' ||
+      (t.phase !== 'battle' && !pend && !t.feedback)
+    )
+      this.clearAction(!fresh && (action?.type === 'pass' || this.vfx.finishing));
     this.hitZones = [];
     if (ctrl.disconnected && settled(t)) {
       // A teammate may leave as soon as everyone's last response is scored.

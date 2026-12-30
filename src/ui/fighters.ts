@@ -85,6 +85,48 @@ export function fistPoint(id: number, size: number, wind: number, punch: number,
     y: ((219 - 282 + 12 * stance + x * Math.sin(lean) + y * Math.cos(lean)) * size) / 320,
   };
 }
+
+export type BladePose = { grip: number; draw: number; sweep: number };
+
+// The visible glove and the hilt are driven by the same coordinates in the
+// pilot atlas. Fingers close on the chest socket, pull up, then sweep through.
+function bladeJoints(id: number, { grip, draw, sweep }: BladePose) {
+  const sx = id === 0 ? 222 : 210,
+    sy = 184;
+  return {
+    sx,
+    sy,
+    gx: 158 + grip * (sx - 158 + draw * (40 + 24 * sweep)),
+    gy: 219 + grip * (sy - 219 + draw * (-50 + 49 * sweep)),
+  };
+}
+export function bladePoints(
+  id: number,
+  size: number,
+  wind: number,
+  punch: number,
+  blade: BladePose,
+) {
+  const { ankle, lean, stance } = pose(id, wind, punch, 0, 0, true);
+  const { sx, sy, gx, gy } = bladeJoints(id, blade);
+  const point = (x: number, y: number) => ({
+    x:
+      ((ankle -
+        160 -
+        6 * wind +
+        6 * punch +
+        (x - ankle) * Math.cos(lean) -
+        (y - 219) * Math.sin(lean)) *
+        size) /
+      320,
+    y:
+      ((219 - 282 + 12 * stance + (x - ankle) * Math.sin(lean) + (y - 219) * Math.cos(lean)) *
+        size) /
+      320,
+  });
+  return { socket: point(sx, sy), hilt: point(gx, gy) };
+}
+
 export function robot(
   p: Paint,
   id: number,
@@ -94,13 +136,14 @@ export function robot(
   hurt: number,
   brace: number,
   ranged = false,
+  blade?: BladePose,
 ) {
   const c = p.c,
     tile = () => p.pilot(id, 0, 0, 320);
   c.save();
   c.scale(size / 320, size / 320);
   c.translate(-160, -282);
-  if (wind + punch + hurt + brace < 0.002) {
+  if (wind + punch + hurt + brace + (blade?.grip ?? 0) < 0.002) {
     tile();
     c.restore();
     return;
@@ -143,7 +186,7 @@ export function robot(
     });
     const chin = red ? 137 : 146;
     const near = [127, 196, 147, 178, 172, 178, 187, 215, 185, 233, 160, 247, 131, 232];
-    const raised = brace * 0.94 + punch * 0.42;
+    const raised = blade ? blade.grip : brace * 0.94 + punch * 0.42;
     if (raised > 0.02) piston(c, 148, 190, 171, 223, 42, '#686782');
     part(
       c,
@@ -190,7 +233,16 @@ export function robot(
       part(c, [cut - 1, 0, 295, 0, 295, 146, 237, 147, 179, 131, chin, 130, cut - 1, 128], tile);
     });
     // The near glove guards the visor when a shield takes the blow.
-    if (raised > 0.02) pivot(c, 163, 170, -raised, () => part(c, near, tile));
+    if (raised > 0.02 && blade) {
+      const { gx, gy } = bladeJoints(id, blade);
+      piston(c, 155, 185, gx, gy, 34, accent);
+      c.save();
+      c.translate(gx, gy);
+      c.rotate(-raised * (1.48 + 0.54 * blade.draw - 0.62 * blade.sweep));
+      c.translate(-158, -219);
+      part(c, [126, 203, 143, 192, 175, 191, 187, 216, 185, 233, 160, 247, 131, 232], tile);
+      c.restore();
+    } else if (raised > 0.02) pivot(c, 163, 170, -raised, () => part(c, near, tile));
   });
   c.restore();
 }

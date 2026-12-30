@@ -14,7 +14,7 @@ export const palettes = [
   ['#278cff', '#87edff'],
   ['#24ae92', '#acffb8'],
 ] as const;
-export type Palette = (typeof palettes)[number];
+export type Palette = readonly [string, string];
 
 export function glow(p: Paint, x: number, y: number, r: number, ink: string, a: number) {
   if (r <= 0 || a <= 0) return;
@@ -31,7 +31,15 @@ export function glow(p: Paint, x: number, y: number, r: number, ink: string, a: 
   c.restore();
 }
 
-function ray(p: Paint, x: number, y: number, angle: number, length: number, width: number, ink: string) {
+export function ray(
+  p: Paint,
+  x: number,
+  y: number,
+  angle: number,
+  length: number,
+  width: number,
+  ink: string,
+) {
   const c = p.c;
   c.save();
   c.translate(x, y);
@@ -58,13 +66,28 @@ export function focus(p: Paint, x: number, y: number, t: number, pal: Palette) {
   for (let i = 0; i < 11; i++) {
     const angle = i * 2.4 + t * 0.55,
       d = (1 - t) * (34 + 9 * (i % 4)) + 6;
-    ray(p, Math.cos(angle) * d, Math.sin(angle) * d, angle, 15 * t, 1.6, i % 2 ? pal[1] : '#ffffff');
+    ray(
+      p,
+      Math.cos(angle) * d,
+      Math.sin(angle) * d,
+      angle,
+      15 * t,
+      1.6,
+      i % 2 ? pal[1] : '#ffffff',
+    );
   }
   p.dot(0, 0, 3 + t * 6, '#ffffff', pal[1], 2);
   c.restore();
 }
 
-export function wake(p: Paint, x: number, y: number, distance: number, progress: number, pal: Palette) {
+export function wake(
+  p: Paint,
+  x: number,
+  y: number,
+  distance: number,
+  progress: number,
+  pal: Palette,
+) {
   const c = p.c;
   c.save();
   c.translate(x, y);
@@ -152,7 +175,17 @@ export function dust(p: Paint, x: number, y: number, direction: number, t: numbe
   c.restore();
 }
 
-export function burst(p: Paint, x: number, y: number, h: Beat, t: number, pal: Palette, dir: number) {
+export function burst(
+  p: Paint,
+  x: number,
+  y: number,
+  h: Beat,
+  t: number,
+  pal: Palette,
+  dir: number,
+  compact = false,
+  variant = 0,
+) {
   if (t < 0 || t > 0.46) return;
   const c = p.c;
   const power = h.power,
@@ -165,8 +198,9 @@ export function burst(p: Paint, x: number, y: number, h: Beat, t: number, pal: P
   glow(p, 0, 0, 73 * power, pal[0], impact);
   if (impact > 0) {
     c.save();
-    c.scale(power * impact, power * impact);
-    c.rotate(-0.31 + h.index * 0.31);
+    const radius = power * impact * (compact ? 0.72 : 1);
+    c.scale(radius, radius);
+    c.rotate(-0.31 + h.index * 0.31 + variant * 0.45);
     // Broad rim with a compact white star. Keep the target silhouette visible.
     c.beginPath();
     for (let i = 0; i < 20; i++) {
@@ -209,7 +243,7 @@ export function burst(p: Paint, x: number, y: number, h: Beat, t: number, pal: P
   for (let i = 0; i < count; i++) {
     const life = 0.2 + 0.035 * (i % 7);
     if (t >= life) continue;
-    const a = i * 2.4 + h.index + 0.1,
+    const a = i * 2.4 + h.index + 0.1 + variant * 2.4,
       d = 58 + ((i * 37) % 97);
     const v = 1 - (1 - t / life) ** 2;
     const dx = Math.cos(a) * d * power * 0.76 + 16,

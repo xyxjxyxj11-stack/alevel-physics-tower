@@ -1,8 +1,12 @@
 import type { PhysicsBaseUnitId, EnemyInstance } from '../core/types.js';
-import type { TeamSession } from '../core/team.js';
+import type { Seat, TeamSession } from '../core/team.js';
+import { canReceive } from '../core/simultaneous.js';
 import { Paint } from './paint.js';
-import type { Beat, Clip } from './vfx.js';
-import { robot, monster, fistPoint } from './fighters.js';
+import { CARRY_LIFE, type Beat, type Clip } from './vfx.js';
+import { robot, monster, fistPoint, bladePoints } from './fighters.js';
+import { lightning, nova, ring, shock } from './spell-art.js';
+import { blade, bladePose, reactor, cut } from './spell-blade.js';
+import { support } from './spell-support.js';
 import {
   amount,
   beam,
@@ -121,8 +125,14 @@ export function drawDuel(
   const ally = clip?.team?.active ?? team?.active;
   const id = team ? (ally ?? 0) : region;
   const unit = clip?.unit ?? id,
-    pal = palettes[unit]!;
+    pal = clip?.spell?.palette ?? palettes[unit]!;
   const charged = !!clip?.charged;
+  const spell = clip?.spell,
+    style = spell?.style;
+  const hold = reduced ? 0 : (spell?.hold ?? 0);
+  // Only the hit pose stops. The app clock, input, HP and every individual
+  // sound cue continue to follow the recorded timeline.
+  const poseTime = (beat?: Beat) => (beat ? age - Math.min(hold, Math.max(0, age - beat.at)) : age);
   const inbound = beats.filter((b) => b.kind === 'retaliation');
   const outgoing = beats.filter(
     (b) => b.kind === 'strike' || b.kind === 'break' || b.kind === 'crack',
@@ -136,30 +146,61 @@ export function drawDuel(
     const s = Math.min(height * 0.57, boss ? 162 : elite ? 116 : 86);
     return { enemy, x, s, boss, elite, tx: x - s * 0.21, ty: base - s * 0.48 };
   });
-  const aim = targets.find((t) => t.enemy.uid === primary?.enemy);
+  const aim = targets.find((t) => t.enemy.uid === (primary?.enemy ?? clip?.target));
   const body = latest(inbound, (h) => h.at <= age);
   const recoil = reaction(body, age, reduced);
   const parry = body?.blocked ? recoil.bump : 0;
-  const swing = motion(0, primary?.at ?? 1, last?.at ?? 1, age, charged, reduced || !primary);
-  const { wind, travel, jab, lift } = swing;
+  const stamp = poseTime(last);
+  const sword =
+    style === 'blade' && !reduced && primary && last
+      ? bladePose(stamp, primary.at, last.at)
+      : undefined;
+  const swing = motion(
+    0,
+    primary?.at ?? 1,
+    last?.at ?? 1,
+    stamp,
+    charged || !!sword,
+    reduced || !primary,
+  );
+  const gesture =
+    spell && !reduced && !beats.length
+      ? ease(age / spell.at) * (1 - ease((age - spell.at - 0.08) / 0.26))
+      : 0;
+  const { wind, travel, lift } = swing;
+  const jab = sword
+    ? swing.jab * 0.26
+    : swing.jab + gesture * (style === 'field' ? 0.86 : style === 'draw' ? 0.53 : 0);
   const multi = outgoing.length > 1;
   const rear = !!aim && targets.length === 2 && aim === targets[1];
   const ranged =
     rear ||
     multi ||
-    (charged && unit !== 0) ||
+    !!sword ||
+    style === 'arc' ||
+    style === 'nova' ||
+    style === 'field' ||
     primary?.kind === 'break' ||
     primary?.kind === 'crack';
   const hand = fistPoint(id, size, wind, jab, ranged);
   const reach = fistPoint(id, size, 0, 1, ranged);
-  const targetX = aim ? aim.tx - reach.x - heroX : 0;
-  const dx = (ranged ? Math.min(targetX, 30) : targetX) * travel;
+  const targetX = aim ? Math.max(0, aim.tx - (sword ? size * 0.94 : reach.x) - heroX) : 0;
+  const dx = (ranged && (!sword || rear || multi) ? Math.min(targetX, 30) : targetX) * travel;
   const dy = !ranged && aim ? (aim.ty - base - reach.y) * travel : 0;
   const hx = heroX + dx - 14 * wind - 19 * recoil.kick - 6 * parry;
-  const hy = base + dy - (charged ? 18 : 11) * lift - 8 * recoil.kick + recoil.fall ** 2 * 23;
+  const rise = spell?.drop ? Math.min(62, height * 0.22) : charged ? 18 : 11;
+  const hy =
+    base +
+    dy -
+    rise * lift -
+    8 * recoil.kick +
+    recoil.fall ** 2 * 23 -
+    (style === 'charge' ? gesture * 9 : 0);
   const fists = { x: hx + hand.x, y: hy + hand.y };
+  const joints = sword && bladePoints(id, size, wind, jab, sword);
+  const hilt = joints ? { x: hx + joints.hilt.x, y: hy + joints.hilt.y } : fists;
   const recent = latest(beats, (b) => b.at <= age);
-  const elapsed = recent ? age - recent.at : 1;
+  const elapsed = recent ? poseTime(recent) - recent.at : 1;
   const weight = recent && recent.kind !== 'brace' && recent.kind !== 'ongoing' ? recent.power : 0;
   const shake = reduced ? 0 : weight * 3.7 * (1 - clamp(elapsed / 0.156)) ** 2;
   const side = recent?.kind === 'retaliation' ? -1 : 1;
@@ -171,7 +212,8 @@ export function drawDuel(
   p.stage(region, top, height);
   if (!reduced && clip) {
     const shade = clamp(
-      (charged ? 0.28 : 0.14) * wind + weight * 0.21 * (1 - ease((elapsed - 0.035) / 0.186)),
+      (sword ? sword.grip * 0.39 : (charged ? 0.28 : 0.14) * wind) +
+        weight * 0.21 * (1 - ease((elapsed - 0.035) / 0.186)),
     );
     if (shade > 0) {
       c.fillStyle = 'rgba(5,5,27,' + shade + ')';
@@ -186,56 +228,54 @@ export function drawDuel(
       const x = rest.length === 1 ? 42 : 20 + k * (rest.length === 2 ? 45 : 35);
       const y = base - 4 - (rest.length - 1 - k) * size * 0.105;
       const ready = team.live?.ready[i];
+      const busy = !canReceive(team, i as Seat);
       shadow(p, x, y, size * 0.16);
       renderActor(p, x, y - aid * 5, 0.1 * aid, 1, 1, ready ? 0.58 : 1, 0, () =>
         robot(p, i, size * scale, 0, aid, 0, 0),
       );
       if (team.live)
-        p.dot(
-          x,
-          y + 2,
-          3.6,
-          ready ? '#60edbd' : team.live.pending[i] ? '#fac677' : '#83b1ed',
-          '#0a1026',
-          1,
-        );
+        p.dot(x, y + 2, 3.6, busy ? '#fac677' : ready ? '#60edbd' : '#83b1ed', '#0a1026', 1);
     });
     if (aid) beam(p, 60, base - 30, heroX, base - 51, 1, age, aid * 0.7);
   }
 
   const hero = () => {
     const block = clip?.guard && !reduced ? ease(age / 0.09) * (1 - ease((age - 0.12) / 0.24)) : 0;
-    const brace = clamp(block + parry);
-    const bob = (1 - clamp(travel + wind + recoil.bump)) * Math.sin(time * 2.8 + id) * 1.4;
+    const brace = sword ? 0 : clamp(block + parry + (style === 'charge' ? gesture * 0.75 : 0));
+    const bob =
+      sword || reduced
+        ? 0
+        : (1 - clamp(travel + wind + recoil.bump)) * Math.sin(time * 2.8 + id) * 1.4;
     shadow(p, hx + 5, base - 2, size * 0.36);
     if (primary && !reduced) {
-      dust(p, heroX + 4, base - 6, -1, age - primary.at * 0.55);
-      if (!ranged && dx > 4) {
-        const trail = clamp((age - primary.at * 0.56) * 18) * clamp((primary.at + 0.151 - age) * 7);
+      dust(p, heroX + 4, base - 6, -1, stamp - primary.at * 0.55);
+      if ((!ranged || sword || style === 'impact') && dx > 4) {
+        const trail =
+          clamp((stamp - primary.at * 0.56) * 18) * clamp((primary.at + 0.151 - stamp) * 7);
         wake(p, hx + 20, hy - size * 0.365, dx + 50, trail, pal);
         if (trail > 0.03)
           for (let k = 2; k >= 1; k--)
             renderActor(
               p,
-              hx - dx * 0.21 * k,
+              hx - dx * 0.265 * k,
               hy + k * 3,
               0,
               1,
               1,
-              trail * (0.29 - 0.073 * k),
+              trail * (0.46 - 0.105 * k),
               0,
-              () => robot(p, id, size, 0, jab, 0, 0),
+              () => robot(p, id, size, 0, jab, 0, 0, ranged, sword),
             );
       }
     }
-    const draw = () => robot(p, id, size, wind, jab, recoil.kick, brace, ranged);
+    const draw = () => robot(p, id, size, wind, jab, recoil.kick, brace, ranged, sword);
     renderActor(
       p,
       hx,
       hy + bob,
       -recoil.fall * 0.67,
-      1 + 0.07 * wind - 0.07 * recoil.bump,
-      1 - 0.09 * wind + 0.035 * recoil.bump,
+      sword ? 1 : 1 + 0.07 * wind - 0.07 * recoil.bump,
+      sword ? 1 : 1 - 0.09 * wind + 0.035 * recoil.bump,
       recoil.alpha,
       reduced ? 0 : recoil.flash,
       draw,
@@ -243,7 +283,9 @@ export function drawDuel(
     const middle = hy - size * 0.409;
     if (buffer > 0 || parry || block > 0)
       shield(p, hx + 5, middle, size * 0.51 + brace * 4, '#77e7ff', brace);
-    if (clip && !beats.length) {
+    if (clip && !beats.length && spell) {
+      support(p, clip, { x: hx + 5, y: middle }, fists, size, aim && { x: aim.x, y: aim.ty });
+    } else if (clip && !beats.length && !clip.incoming) {
       const u = clamp(age / 0.36);
       if (!reduced) {
         const ink = clip.guard ? BLUE : LIME;
@@ -254,7 +296,19 @@ export function drawDuel(
         c.restore();
       }
     }
-    if (primary && wind > 0.02) focus(p, fists.x + 3, fists.y, wind * (charged ? 1 : 0.6), pal);
+    if (spell && sword && joints && aim && last) {
+      reactor(
+        p,
+        { x: hx + joints.socket.x, y: hy + joints.socket.y },
+        hilt,
+        sword,
+        stamp,
+        pal,
+        size,
+      );
+      blade(p, hilt, { x: aim.tx, y: aim.ty }, sword, stamp - last.at, size, pal, spell.variant);
+    } else if (primary && wind > 0.02)
+      focus(p, fists.x + 3, fists.y, wind * (charged ? 1 : 0.6), pal);
   };
 
   const foes = () => {
@@ -267,7 +321,7 @@ export function drawDuel(
       const buff =
         brace && !reduced ? Math.sin(clamp((age - brace.at + 0.13) / 0.375) * Math.PI) : 0;
       const hit = latest(own, (h) => h.at <= age && h.kind !== 'retaliation' && h.kind !== 'brace');
-      const hurt = reaction(hit, age, reduced);
+      const hurt = reaction(hit, poseTime(hit), reduced);
       const move = motion(
         Math.max(0, (first?.at ?? 0) - 0.245),
         first?.at ?? 1,
@@ -293,7 +347,9 @@ export function drawDuel(
         hurt.kick * (boss ? 11 : 18) +
         (reduced ? 0 : move.jab * (1 - pulse) * 10);
       const jump = move.lift * (boss ? 12 : elite ? 25 : 21);
-      const offset = Math.sin(time * 2.3 + i) * 1.7 * (1 - clamp(move.travel + hurt.kick));
+      const offset = reduced
+        ? 0
+        : Math.sin(time * 2.3 + i) * 1.7 * (1 - clamp(move.travel + hurt.kick));
       const oy =
         base + offset - jump - 6 * move.travel - 11 * hurt.kick + 32 * hurt.fall ** 2 - 10 * buff;
       const angle =
@@ -357,39 +413,152 @@ export function drawDuel(
       const heroHit = h.kind === 'retaliation';
       const mark = targets.find((t) => t.enemy.uid === h.enemy);
       if (!mark || h.kind === 'brace') continue;
-      const t = age - h.at;
+      const t = poseTime(h) - h.at;
       const x = heroHit ? heroX + size * (h.blocked ? 0.5 : 0.285) : mark.tx;
       const y = heroHit ? base - size * 0.405 : mark.ty;
       const ink = h.kind === 'ongoing' ? LIME : h.blocked && !h.lost ? BLUE : heroHit ? RED : pal;
-      if (!heroHit && h.kind !== 'ongoing' && ranged && t > -0.09 && t < 0.16) {
+      const arch = targets[1] === mark ? Math.min(65, height * 0.18) : 0;
+      const point = { x, y };
+      if (spell && h.kind === 'strike') {
+        if (spell.arc)
+          lightning(
+            p,
+            hilt,
+            point,
+            t,
+            clip.run.battle!.playerStatuses.voltage,
+            arch,
+            spell.defId === 'u4_card_cap_discharge' ? 0 : spell.variant,
+          );
+        if (sword) cut(p, hilt, point, t, pal, h !== primary);
+        else if (style === 'nova') nova(p, fists, point, t, h.power, pal, arch, spell);
+        else if (style === 'impact')
+          shock(p, !ranged && t < 0 ? fists : point, t, h.power, pal, spell.variant);
+      }
+      if (
+        (!spell || style === 'impact') &&
+        !heroHit &&
+        h.kind !== 'ongoing' &&
+        ranged &&
+        t > -0.09 &&
+        t < 0.16
+      ) {
         const power = ease((t + 0.09) / 0.08) * (1 - ease((t - 0.055) / 0.105));
         const endX = fists.x + (x - fists.x) * ease((t + 0.084) / 0.084);
-        if (unit > 0)
-          beam(
-            p,
-            fists.x,
-            fists.y,
-            endX,
-            y,
-            unit,
-            t,
-            power,
-            targets[1] === mark ? Math.min(65, height * 0.18) : 0,
-          );
+        if (unit > 0 && !spell) beam(p, fists.x, fists.y, endX, y, unit, t, power, arch);
         else {
           wake(p, endX, y, endX - fists.x, power, pal);
           glow(p, endX, y, 24, pal[0], power);
           p.dot(endX, y, 6 * power, '#ffffde', pal[1], 1.8);
         }
       }
-      burst(p, x, y, h, t, ink, heroHit ? -1 : 1);
+      burst(p, x, y, h, t, ink, heroHit ? -1 : 1, !!spell && style !== 'impact', spell?.variant);
     }
   }
+  if (reduced && spell && primary) {
+    // A fixed pair of aiming brackets keeps the topic colour on a hit even
+    // when dashes, flashes and trails are disabled.
+    for (const mark of targets) {
+      const h = outgoing.find((b) => b.enemy === mark.enemy.uid);
+      if (!h || age < h.at) continue;
+      const r = mark.s * 0.38,
+        a = spell.variant * 0.72;
+      c.save();
+      c.globalAlpha *= 0.87 * (1 - ease((age - h.at - 0.12) / 0.16));
+      for (const turn of [a, a + Math.PI])
+        ring(p, mark.x, mark.ty, r, r, 0, pal[1], 2.3, turn - 0.46, turn + 0.46);
+      c.restore();
+    }
+  }
+  // A fast second card can replace the pilot's pose, never the first hit.
+  // Finish at the original mark, even if one enemy of a pair has disappeared.
+  if (clip)
+    for (let i = 0; i < clip.carry.length; i++) {
+      const hit = clip.carry[i]!,
+        heroHit = hit.kind === 'retaliation';
+      const mark = targets.find((m) => m.enemy.uid === hit.enemy);
+      const x = heroHit ? heroX + 10 : (mark?.x ?? hit.x);
+      const y = heroHit ? base - size * 0.43 : (mark?.ty ?? base - 44);
+      const pal = heroHit
+        ? RED
+        : hit.blocked && !hit.lost
+          ? BLUE
+          : (hit.palette ?? palettes[hit.unit]!);
+      const u = clamp(hit.age / CARRY_LIFE);
+      c.save();
+      c.globalAlpha *= 1 - ease((u - 0.53) / 0.47);
+      let stack = 0;
+      for (let j = 0; j < i; j++) {
+        const other = clip.carry[j]!;
+        if (
+          heroHit
+            ? other.kind === 'retaliation'
+            : other.kind !== 'retaliation' && other.enemy === hit.enemy
+        )
+          stack++;
+      }
+      if (!reduced && !stack) {
+        const r = 20 + 37 * ease(u);
+        glow(p, x, y, r * 1.26, pal[0], 0.65 * (1 - u));
+        ring(p, x, y, r * 0.75, r, -0.28, pal[1], 2.6 - 1.6 * u, -1.75, 1.8);
+        if (hit.style === 'blade') {
+          p.line(x - r, y + r * 0.62, x + r, y - r * 0.62, pal[0], 5);
+          p.line(x - r, y + r * 0.62, x + r, y - r * 0.62, '#fff8d6', 2);
+        }
+      }
+      const dx =
+        (clip.beats.some((b) => b.enemy === hit.enemy && b.kind === hit.kind) ? -33 : 0) +
+        (stack % 2) * (x > 346 ? -55 : 55);
+      const ty = Math.max(top + 87, y - 37 - Math.floor(stack / 2) * 24 - (stack % 2) * 14);
+      if (hit.lost)
+        amount(
+          p,
+          x + dx,
+          ty,
+          '−' + hit.lost,
+          heroHit ? '#ff8970' : '#ffe385',
+          20,
+          hit.age,
+          reduced,
+        );
+      if (hit.blocked)
+        amount(
+          p,
+          x + dx,
+          ty + (hit.lost ? 21 : 0),
+          '盾' + hit.blocked,
+          '#98edff',
+          16,
+          hit.age,
+          reduced,
+        );
+      c.restore();
+    }
   c.restore();
   // Keep combat text and input targets outside the camera transform.
   if (!clip) return;
   if (clip.guard)
-    amount(p, heroX + 6, base - size * 0.79, '+' + clip.guard, '#9ffaff', 20, age - 0.08, reduced);
+    amount(
+      p,
+      heroX + (clip.healed ? -20 : 6),
+      base - size * 0.79,
+      '+' + clip.guard,
+      '#9ffaff',
+      20,
+      age - 0.08,
+      reduced,
+    );
+  if (clip.healed)
+    amount(
+      p,
+      heroX + (clip.guard ? 46 : 6),
+      base - size * 0.79,
+      '♥+' + clip.healed,
+      '#88ffbc',
+      17,
+      age - 0.08,
+      reduced,
+    );
   for (const h of beats) {
     const t = age - h.at,
       heroHit = h.kind === 'retaliation',

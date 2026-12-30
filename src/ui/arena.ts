@@ -1,24 +1,22 @@
 import { circuitHint } from '../core/practice.js';
 import { drawDuel } from './duel.js';
-import {
-  canChargeCard,
-  getCardDef,
-  getCardStats,
-  hasFixedCharge,
-  hasRelicEffect,
-} from '../core/battle-engine.js';
+import { canChargeCard, getCardDef, getCardStats, hasRelicEffect } from '../core/battle-engine.js';
 import { getCatalogForUnit } from '../core/catalog.js';
 import { bossTactic, forecast } from '../core/difficulty.js';
+import { canReceive } from '../core/simultaneous.js';
 import { ROLES, nextSeat, type Seat, type TeamSession } from '../core/team.js';
 import type { Mechanic } from './mechanics.js';
 import {
   inferBaseUnitFromTopic,
   parseUnitMode,
+  type CardDef,
   type EnemyInstance,
   type RunState,
 } from '../core/types.js';
 import { shortCardText, shortBonusText } from './card-text.js';
 import { C, Paint, color, kind, unitIndex, type Tap } from './paint.js';
+import { previewCard, type CardOutcome } from './preview.js';
+import { FONT_SANS, type Rect } from './theme.js';
 import type { VfxManager } from './vfx.js';
 
 export interface Arena {
@@ -29,6 +27,8 @@ export interface Arena {
   helper?: Seat;
   recipient?: Seat;
   canPass: boolean;
+  pulse?: (seat: number) => number;
+  waiting?: boolean;
   selectedHandCardUid: string | null;
   selectedEnemyUid: string | null;
   handPage: number;
@@ -42,6 +42,107 @@ export interface Arena {
   explain: (enemy: EnemyInstance, topic?: Mechanic) => void;
   next: Tap;
 }
+
+// Both hit testing and the departing card animation use this page-local slot.
+export function handCardRect(p: Pick<Paint, 'h' | 'top'>, i: number, selected = false): Rect {
+  const h = Math.min(145, Math.max(88, Math.round((p.h - p.top - 600) * 0.2) + 88));
+  return { x: 13 + i * 82, y: p.h - 76 - h - (selected ? 5 : 0), w: 76, h };
+}
+
+export function drawHandFace(
+  p: Paint,
+  rect: Rect,
+  d: CardDef,
+  upgraded: boolean,
+  selected: boolean,
+  lit: boolean,
+  affordable: boolean,
+) {
+  const { x: X, y: Y, h: sum } = rect;
+  const stats = getCardStats(d, upgraded);
+  const tone = color[d.category];
+  const caption = sum >= 104;
+  const side = Math.min(58, sum - (caption ? 61 : 49));
+  p.rect(
+    X,
+    Y,
+    76,
+    sum,
+    selected ? '#263e59' : '#101f35',
+    selected ? C.gold : tone + '99',
+    10,
+    selected ? 2.5 : 1.2,
+  );
+  if (!affordable) {
+    p.c.save();
+    p.c.globalAlpha *= 0.5;
+  }
+  p.cardArt(d, X + (76 - side) / 2, Y + 7, side);
+  if (!affordable) p.c.restore();
+  p.dot(X + 10, Y + 11, 11, affordable ? tone : '#7e8b9a', C.deep, 1.5);
+  p.label(String(stats.cost), X + 10, Y + 12, 13, C.dark, 800, 'center', 18, true);
+  if (lit) p.lightning(X + 66, Y + 11);
+  if (upgraded) {
+    p.dot(X + 66, Y + 31, 8, C.deep, C.gold, 1.2);
+    p.label('+', X + 66, Y + 31, 15, C.gold, 800, 'center', 14, true);
+  }
+  const name = d.name.replace(/（.*?）/g, '');
+  const first = Math.ceil(name.length / 2);
+  const cy = Y + side + 16 + Math.max(0, sum - 119) * 0.35;
+  if (name.length > 5) {
+    p.label(name.slice(0, first), X + 38, cy, 12.5, C.ink, 650, 'center', 68);
+    p.label(name.slice(first), X + 38, cy + 16, 12.5, C.ink, 650, 'center', 68);
+  } else p.label(name, X + 38, cy + 7, 13, C.ink, 650, 'center', 68);
+  if (caption) {
+    const firstEffect = stats.baseEffects[0];
+    let label = kind[d.category];
+    if (firstEffect?.type === 'damage') label = '基础攻 ' + firstEffect.value;
+    if (firstEffect?.type === 'damage_all') label = '群攻 ' + firstEffect.value;
+    if (firstEffect?.type === 'buffer' && d.category === 'defense')
+      label = '护盾 +' + firstEffect.value;
+    if (firstEffect?.type === 'discharge') label = '放电';
+    if (firstEffect?.type === 'phase_strike') label = '相位攻击';
+    p.label(label, X + 38, Y + sum - 12, 12, affordable ? tone : C.muted, 650, 'center', 66);
+  }
+}
+
+// Keep a modifier and its value on the same line when a card has several effects.
+function drawEffects(p: Paint, text: string, y: number, width: number) {
+  p.c.font = '550 13.5px ' + FONT_SANS;
+  if (p.c.measureText(text).width <= width) {
+    p.label(text, 100, y, 13.5, C.ink, 550, 'left', width);
+    return;
+  }
+  const parts = text.split(' · ');
+  for (let i = 1; i < parts.length; i++) {
+    const line = parts.slice(0, i).join(' · '),
+      rest = parts.slice(i).join(' · ');
+    // A small horizontal fit is preferable to splitting a number from its unit.
+    if (
+      p.c.measureText(line).width <= width * 1.06 &&
+      p.c.measureText(rest).width <= width * 1.06
+    ) {
+      p.label(line, 100, y - 7, 13.5, C.ink, 550, 'left', width);
+      p.label(rest, 100, y + 9, 13.5, C.ink, 550, 'left', width);
+      return;
+    }
+  }
+  p.para(text, 100, y - 7, width, 13.5, C.ink, 16, 2, 550);
+}
+
+function drawOutcome(p: Paint, y: number, result: CardOutcome) {
+  const text = result.defeat
+    ? '将战败'
+    : result.loss
+      ? '失血 ' + result.loss
+      : result.victory
+        ? '获胜'
+        : '不失血';
+  const tone = result.loss || result.defeat ? C.red : C.teal;
+  p.rect(319, y - 12, 86, 24, tone + '17', '', 7);
+  p.label(text, 362, y, 15, tone, 750, 'center', 78);
+}
+
 export function drawArena(p: Paint, a: Arena) {
   const r = a.run,
     b = r.battle!,
@@ -60,8 +161,7 @@ export function drawArena(p: Paint, a: Arena) {
   const targetShield = foe.topicShield && !foe.topicShield.shattered ? foe.topicShield : null;
   const phaseBonus = hasRelicEffect(r, cat, 'tuning') ? 6 : 3;
   const buttonY = h - 65;
-  const tileH = Math.min(145, Math.max(88, Math.round((h - top - 600) * 0.2) + 88));
-  const cardsY = buttonY - tileH - 11;
+  const cardsY = handCardRect(p, 0).y;
   const detailH = 109;
   const detailY = cardsY - detailH - 9;
   const energyY = detailY - 45;
@@ -76,11 +176,13 @@ export function drawArena(p: Paint, a: Arena) {
   drawDuel(p, a.vfx.clip, units, t, visual, buffer, region, sceneTop, sceneH);
   p.rect(10, sceneTop + 7, 116, 52, '#071327da', '#6e91b066', 10);
   p.label(
-    t?.live
-      ? '准备 ' + t.live.ready.filter(Boolean).length + ' / ' + t.players.length
-      : t
-        ? ROLES[t.active] + '行动'
-        : '第 ' + b.turn + ' 回合',
+    a.waiting
+      ? '同步中'
+      : t?.live
+        ? '准备 ' + t.live.ready.filter(Boolean).length + ' / ' + t.players.length
+        : t
+          ? ROLES[t.active] + '行动'
+          : '第 ' + b.turn + ' 回合',
     20,
     sceneTop + 23,
     13,
@@ -112,32 +214,52 @@ export function drawArena(p: Paint, a: Arena) {
     const e = visual[i]!,
       n = visual.length;
     const X = n === 2 ? 215 + i * 142 : 324;
-    // Forecast the same move as the hand panel, even during a counterattack.
-    const next = active.find((v) => v.uid === e.uid) ?? e;
-    const intent = forecast(r, b, next);
     const selected = n > 1 && e.uid === foe.uid;
     const bw = n === 2 ? 131 : 174;
     const bx = X - bw / 2,
       by = sceneTop + 7;
-    p.rect(bx, by, bw, 52, '#061327e6', selected ? C.gold : '#829ac766', 11, selected ? 2 : 1);
+    p.rect(
+      bx,
+      by,
+      bw,
+      clip?.finishing ? 34 : 52,
+      '#061327e6',
+      selected ? C.gold : '#829ac766',
+      11,
+      selected ? 2 : 1,
+    );
     const name = e.name.replace('终幕Boss·', '').replace('精英·', '');
-    p.label(name, bx + 9, by + 14, 13.5, selected ? C.gold : C.ink, 700, 'left', bw - 18);
-    const value = intent.hits > 1 ? intent.damage + '×' + intent.hits : String(intent.total);
-    const effect = intent.hits ? '攻 ' + value : '强化';
     p.label(
-      effect +
-        (next.nextMove.buffer ? '  盾+' + next.nextMove.buffer : '') +
-        (next.nextMove.gainStrength ? '  力+' + next.nextMove.gainStrength : '') +
-        (intent.backlash ? '  ' + intent.backlash.label : '') +
-        (intent.enraged ? '  强化' : ''),
+      name,
       bx + 9,
-      by + 35,
-      14,
-      intent.countered ? C.teal : intent.total ? C.red : C.blue,
+      by + (clip?.finishing ? 17 : 14),
+      13.5,
+      selected ? C.gold : C.ink,
       700,
       'left',
       bw - 18,
     );
+    if (!clip?.finishing) {
+      // Forecast the same move as the hand panel, even during a counterattack.
+      const next = active.find((v) => v.uid === e.uid) ?? e;
+      const intent = forecast(r, b, next);
+      const value = intent.hits > 1 ? intent.damage + '×' + intent.hits : String(intent.total);
+      const effect = intent.hits ? '攻 ' + value : '强化';
+      p.label(
+        effect +
+          (next.nextMove.buffer ? '  盾+' + next.nextMove.buffer : '') +
+          (next.nextMove.gainStrength ? '  力+' + next.nextMove.gainStrength : '') +
+          (intent.backlash ? '  ' + intent.backlash.label : '') +
+          (intent.enraged ? '  强化' : ''),
+        bx + 9,
+        by + 35,
+        14,
+        intent.countered ? C.teal : intent.total ? C.red : C.blue,
+        700,
+        'left',
+        bw - 18,
+      );
+    }
     const w = n === 2 ? 106 : 144;
     p.rect(X - w / 2, base - 5, w, 31, '#061027e6', '', 8);
     p.label(
@@ -176,22 +298,65 @@ export function drawArena(p: Paint, a: Arena) {
       y = base + 2;
     t.players.forEach((player, i) => {
       const ready = l.ready[i],
-        busy = l.pending[i] || l.feedback[i] || l.responders.includes(i as Seat);
+        busy = !canReceive(t, i as Seat);
       const text = ROLES[i] + (busy ? ' ?' : ready ? ' ✓' : ' ' + (player.battle?.energy ?? 0));
       const x = 10 + i * step,
         tone = busy ? C.gold : ready ? C.teal : i === t.active ? C.paper : C.soft;
       p.rect(x, y, step - 3, 22, '#071931f2', i === t.active ? C.blue : '#375273', 6);
+      const pulse = a.pulse?.(i) ?? 0;
+      if (pulse > 0) {
+        p.c.save();
+        p.c.globalAlpha *= Math.min(1, pulse);
+        p.rect(x, y, step - 3, 22, '#70e2ce20', C.teal, 6, 2);
+        p.line(x + 6, y, x + step - 9, y, C.paper, 2);
+        p.c.restore();
+      }
       p.label(text, x + (step - 3) / 2, y + 11, 12, tone, 700, 'center', step - 8);
     });
   }
+  const hand = b.hand.slice(a.handPage * 5, a.handPage * 5 + 5);
+  if (clip?.finishing) {
+    // The finisher replays the pre-hit board. Wait for the visible impact,
+    // including enemy damage over time, before announcing a result.
+    const fallen = a.vfx.heroHp(r.hp) <= 0;
+    const settled = fallen || visual.every((e) => e.hp <= 0);
+    if (settled) {
+      const tone = fallen ? C.red : C.gold;
+      const y = detailY + 24;
+      p.line(58, y, 147, y, tone + '77', 1.5);
+      p.line(283, y, 372, y, tone + '77', 1.5);
+      p.center(fallen ? '战斗失利' : '战斗胜利', y, 24, tone, 800, 128);
+    }
+    p.c.save();
+    p.c.globalAlpha *= settled ? 0.38 : 0.7;
+    hand.forEach((card, i) => {
+      const d = getCardDef(cat, card.defId);
+      drawHandFace(
+        p,
+        handCardRect(p, i),
+        d,
+        card.upgraded,
+        false,
+        canChargeCard(b, card, d),
+        getCardStats(d, card.upgraded).cost <= b.energy,
+      );
+    });
+    p.c.restore();
+    return;
+  }
   const total = active.reduce((n, e) => n + forecast(r, b, e).total, 0);
+  const chosen = hand.find((i) => i.uid === a.selectedHandCardUid);
+  const preview = !t && a.canAct && chosen ? previewCard(r, chosen.uid, foe.uid) : undefined;
   const tactic = bossTactic(foe, b);
   const hint = r.practice
     ? circuitHint(r)
     : tactic
       ? (tactic.met ? '✓ 已化解 · ' : '') + tactic.hint
-      : foe.nextMove.name +
-        (a.selectedHandCardUid ? '　预计失血 ' + Math.max(0, total - b.playerBuffer) : '');
+      : preview && (preview.direct.dealt || preview.charged?.dealt)
+        ? '敌方失血　直接打出 ' +
+          preview.direct.dealt +
+          (preview.charged ? '　蓄力答对 ' + preview.charged.dealt : '')
+        : foe.nextMove.name;
   const tags: [Mechanic, string][] = [];
   if (units.includes('U1') || ps.momentum) tags.push(['动量', '动量 ' + ps.momentum]);
   if (foe.statuses.decay) tags.push(['衰变', '衰变 ' + foe.statuses.decay]);
@@ -316,8 +481,6 @@ export function drawArena(p: Paint, a: Arena) {
       'right',
       136,
     );
-  const hand = b.hand.slice(a.handPage * 5, a.handPage * 5 + 5);
-  const chosen = hand.find((i) => i.uid === a.selectedHandCardUid);
   if (chosen) {
     const d = getCardDef(cat, chosen.defId),
       s = getCardStats(d, chosen.upgraded);
@@ -325,33 +488,28 @@ export function drawArena(p: Paint, a: Arena) {
     const ok = a.canAct && s.cost <= b.energy;
     p.rect(13, detailY, 404, detailH, C.panel, tone + '88', 14);
     const lit = canChargeCard(b, chosen, d);
-    const dy = detailY + (lit ? 0 : 11);
-    p.cardArt(d, 24, dy + 12, 49);
-    p.label(
-      d.name.replace(/（.*?）/g, '') + (chosen.upgraded ? ' +' : ''),
-      85,
-      dy + 22,
-      17,
-      tone,
-      750,
-      'left',
-      246,
-    );
-    p.tag(kind[d.category] + ' ' + s.cost, 342, dy + 10, 63, tone);
-    const description = shortCardText(d, s, phaseBonus, ps.voltage);
-    p.para(description, 85, dy + 48, 313, 14, C.ink, 18, 2, 550);
+    const showResult = preview && (!lit || !!preview.charged);
+    const y = detailY;
+    p.cardArt(d, 24, y + 6, 27);
+    const title =
+      d.name.replace(/（.*?）/g, '') + (chosen.upgraded ? '+' : '') + (showResult ? ' ›' : '');
+    p.label(title, 57, y + 20, title.length > 10 ? 15 : 16.5, tone, 750, 'left', 163);
+    p.label(kind[d.category] + ' · ' + s.cost + ' 能量', 303, y + 20, 13, C.soft, 600, 'right', 86);
+    if (showResult) p.label('若随后结束回合', 362, y + 20, 12, C.soft, 600, 'center', 87);
+    else p.label('详情  ›', 402, y + 20, 13, C.teal, 600, 'right', 80);
+    p.line(25, y + 38, 405, y + 38, C.line);
+    const rowY = y + (lit ? 56 : 73);
+    const width = showResult ? 207 : 297;
+    p.label('直接打出', 26, rowY, 14, C.teal, 700);
+    const text = shortCardText(d, s, phaseBonus, ps.voltage);
+    drawEffects(p, text, rowY, width);
     if (lit) {
-      p.tag(hasFixedCharge(chosen, d) ? '固定蓄力' : '随机点亮', 24, detailY + 77, 70, C.gold, 22);
-      p.label(
-        '追加　' + shortBonusText(s, phaseBonus),
-        102,
-        detailY + 88,
-        13.5,
-        C.teal,
-        600,
-        'left',
-        302,
-      );
+      p.label('答对追加', 26, y + 89, 14, C.gold, 700);
+      drawEffects(p, shortBonusText(s, phaseBonus), y + 89, width);
+    }
+    if (showResult) {
+      drawOutcome(p, rowY, preview.direct);
+      if (preview.charged) drawOutcome(p, y + 89, preview.charged);
     }
     p.zone('查看卡牌与状态', 13, detailY, 404, detailH, a.details);
     p.button(
@@ -374,21 +532,25 @@ export function drawArena(p: Paint, a: Arena) {
     );
   } else {
     p.rect(13, detailY, 404, detailH, C.panel, C.line, 14);
-    const title =
-      chain?.lastPulse && a.canAct
-        ? chain.lastPulse + ' +' + chain.pulseAmount + ' 能量　·　洗牌 ' + chain.shuffles + ' 次'
-        : !a.canAct
-          ? '等待队友'
-          : !b.hand.length
-            ? '手牌已用完'
-            : '本轮预估';
+    let title = t ? '全队战况' : '若现在结束回合';
+    if (b.victory || b.defeat) title = b.victory ? '战斗胜利' : '战斗结束';
+    else if (!a.canAct && t && !a.waiting) title = '等待队友';
+    else if (chain?.lastPulse && a.canAct)
+      title =
+        chain.lastPulse + ' +' + chain.pulseAmount + ' 能量　·　洗牌 ' + chain.shuffles + ' 次';
+    else if (!b.hand.length) title = '手牌已用完';
     p.label(title, 29, detailY + 21, 15, chain?.lastPulse ? C.gold : C.ink, 700, 'left', 260);
     p.label('战况详情  ›', 400, detailY + 21, 13, C.teal, 600, 'right', 100);
-    const loss = Math.max(0, total - b.playerBuffer);
+    const deficit = Math.max(0, total - b.playerBuffer);
+    const loss = t ? deficit : Math.min(r.hp, deficit);
     const forecastRows = [
       ['敌方攻击', total, C.red],
       ['我方护盾', b.playerBuffer, C.blue],
-      ['预计失血', loss, loss ? C.red : C.teal],
+      [
+        t ? '当前缺盾' : loss && loss >= r.hp ? '致命失血' : '预计失血',
+        loss,
+        loss ? C.red : C.teal,
+      ],
     ] as const;
     forecastRows.forEach(([label, value, ink], i) => {
       const x = 82 + 133 * i;
@@ -404,41 +566,14 @@ export function drawArena(p: Paint, a: Arena) {
     const card = hand[i]!,
       d = getCardDef(cat, card.defId),
       stats = getCardStats(d, card.upgraded);
-    const tone = color[d.category],
-      selected = chosen === card;
-    const X = 13 + i * 82,
-      Y = cardsY - (selected ? 5 : 0);
-    const sum = tileH,
-      side = Math.min(58, sum - 49);
-    p.rect(
-      X,
-      Y,
-      76,
-      sum,
-      selected ? '#263e59' : '#101f35',
-      selected ? C.gold : tone + '99',
-      10,
-      selected ? 2.5 : 1.2,
-    );
-    p.cardArt(d, X + (76 - side) / 2, Y + 7, side);
-    p.dot(X + 10, Y + 11, 11, stats.cost > b.energy ? '#7e8b9a' : tone, C.deep, 1.5);
-    p.label(String(stats.cost), X + 10, Y + 12, 13, C.dark, 800, 'center', 18, true);
+    const selected = chosen === card;
     const lit = canChargeCard(b, card, d);
-    if (lit) p.lightning(X + 66, Y + 11);
-    if (card.upgraded) {
-      p.dot(X + 66, Y + 31, 8, C.deep, C.gold, 1.2);
-      p.label('+', X + 66, Y + 31, 15, C.gold, 800, 'center', 14, true);
-    }
-    const name = d.name.replace(/（.*?）/g, '');
-    const first = Math.ceil(name.length / 2);
-    const cy = Y + side + 14;
-    if (name.length > 5) {
-      p.label(name.slice(0, first), X + 38, cy, 12.5, C.ink, 650, 'center', 68);
-      p.label(name.slice(first), X + 38, cy + 16, 12.5, C.ink, 650, 'center', 68);
-    } else p.label(name, X + 38, cy + 7, 13, C.ink, 650, 'center', 68);
-    if (sum >= 117) p.label(kind[d.category], X + 38, Y + sum - 13, 11.5, tone, 650, 'center', 60);
+    const rect = handCardRect(p, i, selected);
+    drawHandFace(p, rect, d, card.upgraded, selected, lit, stats.cost <= b.energy);
     const status = stats.cost > b.energy ? '能量不足' : lit ? '可蓄力' : '直接打出';
-    p.zone('手牌 ' + d.name + ' · ' + status, X, Y, 76, sum, () => a.select(card.uid));
+    p.zone('手牌 ' + d.name + ' · ' + status, rect.x, rect.y, rect.w, rect.h, () =>
+      a.select(card.uid),
+    );
   }
   p.button(
     t?.live

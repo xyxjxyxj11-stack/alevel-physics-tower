@@ -32,6 +32,13 @@ export class TeamController {
   public disconnected = false;
   public onChange: (newGame: boolean, last?: TeamAction) => void = () => {};
   public report: (msg: string) => void = () => {};
+  // Runs at the actual commit boundary on every device. Never animate a request
+  // which might still be rejected by the host, or a move replayed on reconnect.
+  public observeMove?: (
+    team: TeamSession,
+    seat: Seat,
+    action: TeamAction,
+  ) => ((accepted: boolean) => void) | undefined;
   public saved = storageGet<TeamSave | null>(
     KEY,
     storageGet(
@@ -273,7 +280,7 @@ export class TeamController {
             return;
           }
           if (msg.type !== 'commit') return;
-          if (msg.at !== this.revision || !teamStep(this.session, msg.seat, msg.action)) {
+          if (msg.at !== this.revision || !this.step(msg.seat, msg.action)) {
             fail();
             return;
           }
@@ -342,8 +349,16 @@ export class TeamController {
     }
     if (!this.commit(seat, action)) this.report('当前行动不可用');
   }
+  private step(seat: Seat, action: TeamAction) {
+    const t = this.session;
+    if (!t || !isSeat(t, seat) || !action || typeof action !== 'object') return false;
+    const finish = this.observeMove?.(t, seat, action);
+    const ok = teamStep(t, seat, action);
+    finish?.(ok);
+    return ok;
+  }
   private commit(seat: Seat, action: TeamAction) {
-    if (!this.session || !teamStep(this.session, seat, action)) return false;
+    if (!this.step(seat, action)) return false;
     this.update(false, action);
     this.wire?.send({
       type: 'commit',

@@ -169,7 +169,8 @@ export class TeamController {
         this.leave();
         this.wire = wire;
         this.seat = host ? 0 : 1;
-        const fail = () => {
+        const fail = (event?: Event) => {
+          if ((event as PageTransitionEvent | undefined)?.persisted) return;
           if (this.wire !== wire) return;
           clearTimeout(this.handshake);
           this.closeWire();
@@ -483,6 +484,7 @@ export class TeamController {
     return true;
   }
   pickFusion(index: number) {
+    if (this.wire?.recovering) return;
     const seat = this.seat;
     if (!this.trial || seat === null || !this.canAct(seat)) return;
     this.tick();
@@ -522,6 +524,7 @@ export class TeamController {
     return this.seat !== null && this.seat !== 0;
   }
   act(action: TeamAction) {
+    if (this.wire?.recovering) return;
     const t = this.session;
     if (!t || action.type === 'offline' || action.type === 'replace') return;
     const receivedAt = this.now();

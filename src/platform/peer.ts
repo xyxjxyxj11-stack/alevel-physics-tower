@@ -2,6 +2,7 @@
 // account, analytics, STUN or TURN. Only a data channel is negotiated.
 export interface PeerWire {
   host: boolean;
+  recovering?: boolean;
   send(payload: unknown, to?: number): void;
   close(): void;
   receive: (message: any, from?: number) => void;

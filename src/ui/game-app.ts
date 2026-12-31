@@ -475,6 +475,8 @@ export class PhysicsTowerGameApp {
     return this.screen + '-' + (this.run?.phase ?? '') + '-' + this.team.revision;
   }
   public handlePointerDown(_x: number, y: number) {
+    // Keep the question and its controls intact while the transport retries.
+    if (this.screen === 'team' && this.team.wire?.recovering) return this.cancelPointer();
     this.dragStartY = (y - this.offsetY) / this.scale;
     this.dragMoved = false;
     this.dragInitialScroll = this.mapScrollY;
@@ -505,6 +507,7 @@ export class PhysicsTowerGameApp {
   public handlePointerUp(x: number, y: number) {
     if (this.dragStartY === null) return;
     this.dragStartY = null;
+    if (this.screen === 'team' && this.team.wire?.recovering) return;
     if (this.dragMoved || this.startedOn !== this.modalId()) return;
     const zone = this.currentZone((x - this.offsetX) / this.scale, (y - this.offsetY) / this.scale);
     if (!zone) return;
@@ -518,6 +521,7 @@ export class PhysicsTowerGameApp {
       this.mapScrollY = Math.max(0, Math.min(this.mapLimit, this.mapScrollY + delta * 0.66));
   }
   public handleKeyDown(key: string) {
+    if (this.screen === 'team' && this.team.wire?.recovering) return;
     if (this.popup || this.deckModal) return;
     if (this.quizFeedback) {
       if ((key === 'Enter' || key === ' ') && performance.now() > this.feedbackDelay) {

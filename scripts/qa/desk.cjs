@@ -130,6 +130,8 @@ const { assert, launch, page, read, tap, shot, refresh, errs, base } = require('
     await tap(guest, '存档并返回主页');
     await tap(guest, '存档并离开');
     assert.equal((await read(guest)).screen, 'home');
+    // Normal navigation releases the seat immediately, unlike a dropped network.
+    await guest.goto('about:blank');
     await guest.close();
     await host.waitForFunction(() => window.__WPH11_APP__.team.disconnected, null, {
       timeout: 11000,

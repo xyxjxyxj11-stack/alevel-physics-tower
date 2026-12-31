@@ -6,6 +6,10 @@
 
 联网打开、切回菜单和开局前会检查正式版。进行中的对局保持原版本，回首页后再更新。回看某一版时请从历史版本单独进入。
 
+## 局域网联机 · v5.3.0
+
+[三款游戏共用的教师入口](https://github.com/xyxjxyxj11-stack/northport-demo/tree/v3.6.0/classroom) 可用一张二维码选游戏，也可只投屏某一组。单独开塔仍可双击「启动组队教室.command」。同一页面短暂掉线时保留原席位，重连后按顺序补齐战局。答题时间、四人连对条件和已结算的奖励不重置。主动退房后可由房主用存档重新邀请。
+
 ## 四人合体 · v5.2.0
 
 [开启四人局](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/?players=4)　[规则和课堂示例](docs/四人合体-v5.2.0.md)　[四席专武试演](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/fusion/v5.2.0/)　[试演复现](tools/fusion-lab/README.md)
@@ -52,7 +56,7 @@
 
 ## 版本、进度和使用边界
 
-[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v5.1.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v5.1.0/) 仍可单独打开。
+[历史版本](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/) 单独保留每次上线的可玩页面，两个仓库都有对应的 Git 标签。[上一个正式版 v5.2.0](https://xyxjxyxj11-stack.github.io/wph11-physics-tower/versions/v5.2.0/) 仍可单独打开。
 
 v5 在对应单元组合下读取可识别的 v2、v3、v4 旧存档。旧局沿用原地图和轮流行动规则，继续时使用新版存档位。想体验同时行动，请开联机新局。各组单人选科独立保存，新开局启用 60 层。请在原设备、同一站点和浏览器继续。清理网站数据会丢失本地进度。独立域名、局域网和离线文件各自保存。
 

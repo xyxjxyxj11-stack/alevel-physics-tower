@@ -84,7 +84,7 @@ async function test(b, count) {
     );
     if (!online && count === 4) {
       const extra = await host.evaluate(async (code) => {
-        const res = await fetch('/desk/join', {
+        const res = await fetch('./desk/join', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code }),
@@ -192,9 +192,10 @@ async function test(b, count) {
         'restored room in reverse order with seats, full history and hands intact',
       );
     }
+    // Abrupt termination bypasses pagehide. Allow one transport grace period.
     await players.at(-1).close();
     await host.waitForFunction(() => window.__WPH11_APP__.team.disconnected, null, {
-      timeout: 15000,
+      timeout: online ? 15000 : 46000,
     });
     await tap(host, '转为同屏');
     await tap(host, '存档并返回主页');

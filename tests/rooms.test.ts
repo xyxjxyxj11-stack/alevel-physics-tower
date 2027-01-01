@@ -1,12 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import { inviteGrid } from '../src/platform/invite-qr.js';
 import { readRoomCode } from '../src/platform/room-ui.js';
+import { roomCode } from '../src/platform/room-link.cjs';
 import { gameDescription } from '../src/platform/online.js';
 import type { PeerWire } from '../src/platform/peer.js';
 import { TeamController } from '../src/ui/team-controller.js';
 import { makeTeam } from '../src/core/team.js';
 
 describe('邀请和联机', () => {
+  it('识别小程序网页的邀请参数，教室码不串房', () => {
+    const link = 'https://school.example/games/tower/?alRoom=284289&src=share';
+    expect(readRoomCode(link, false)).toBe('284289');
+    expect(readRoomCode(link, true)).toBe('');
+    expect(readRoomCode('?alRoom=2842891', false)).toBe('');
+    for(let i=0;i<64;i++){
+      expect(roomCode()).toMatch(/^[1-8]\d{5}$/);
+      expect(roomCode(true)).toMatch(/^9\d{5}$/);
+    }
+  });
   it('允许输入、粘贴和全角数字，隔离教室邀请', () => {
     expect(readRoomCode(' １２３ ４５６ ', false)).toBe('123456');
     expect(readRoomCode('123-456', false)).toBe('123456');

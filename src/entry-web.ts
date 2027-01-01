@@ -1,3 +1,4 @@
+import { invitation, consume } from './platform/room-link.cjs';
 import { deadline } from './platform/release-feed.js';
 import { openClassroom } from './platform/classroom.js';
 import { openQuickRoom } from './platform/online.js';
@@ -25,7 +26,8 @@ function bootstrapWeb(initial: WebBuild): void {
   const classroom = !!document.querySelector('meta[name=physics-classroom]');
   const invite = classroom
     ? /^#desk=(\d{6})$/.exec(location.hash)?.[1]
-    : /^#duo=(\d{6}|PT2O[ZR][a-zA-Z0-9_-]{1,10000})$/.exec(location.hash)?.[1];
+    : invitation() || /^#duo=(\d{6}|PT2O[ZR][a-zA-Z0-9_-]{1,10000})$/.exec(location.hash)?.[1];
+  if (!classroom) consume();
   if (invite)
     try {
       history.replaceState(null, '', location.pathname + location.search);

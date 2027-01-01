@@ -1,3 +1,4 @@
+import { wechat } from './room-link.cjs';
 import { paintInvite } from './invite-qr.js';
 import type { PeerWire, OpenRoom } from './peer.js';
 
@@ -14,6 +15,10 @@ export function readRoomCode(text: string, classroom: boolean) {
   const clean = text
     .trim()
     .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  if (!classroom) {
+    const shared = /[?&]alRoom=([1-9]\d{5})(?:[&#]|$)/.exec(clean);
+    if (shared) return shared[1]!;
+  }
   const fragment = classroom ? '#desk=' : '#duo=';
   if (clean.includes(fragment)) {
     const code = clean.slice(clean.lastIndexOf(fragment) + fragment.length);
@@ -89,7 +94,7 @@ export function roomPanel(
 ` +
     (classroom
       ? '<p class="privacy">同一教室网络 · 仅连接教师电脑</p>'
-      : '<details><summary>仅邀请认识的队友 · 联机说明</summary><p>PeerJS 协助配对，STUN 探测网络地址。队友可看到连接地址和本局操作。不会发送姓名、错题本或单人存档。只在同屏或教室模式玩可免用公共配对服务。</p></details>');
+      : '<details><summary>仅邀请认识的队友 · 联机说明</summary><p>同一 Wi-Fi 或不同网络都能组队。房间服务临时转发加密消息，能直连时自动提速。备用直连用 PeerJS 配对，队友可能看到网络地址。请保留游戏在前台。</p></details>');
   const find = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!;
   const input = find<HTMLInputElement>('.entry input'),
     link = find<HTMLInputElement>('.share-link');
@@ -110,7 +115,10 @@ export function roomPanel(
   confirm.hidden = host;
   confirm.disabled = true;
   manualButton.hidden = !manual;
-  share.hidden = typeof navigator.share !== 'function';
+  const mini = !classroom && wechat();
+  const copy = find<HTMLButtonElement>('.copy');
+  if (mini) copy.textContent = '复制房间码';
+  share.hidden = mini || typeof navigator.share !== 'function';
   status.textContent = host ? '正在建房…' : '输入六位数字或粘贴邀请链接';
   function detach() {
     active = false;
@@ -206,16 +214,18 @@ export function roomPanel(
     manual?.(host, ready);
   };
   find('.copy').onclick = async () => {
+    const value = mini ? find<HTMLOutputElement>('output').value : link.value;
     try {
-      await navigator.clipboard.writeText(link.value);
-      if (!buttons.hidden) status.textContent = '邀请链接已复制';
+      await navigator.clipboard.writeText(value);
+      if (!buttons.hidden) status.textContent = mini ? '房间码已复制' : '邀请链接已复制';
     } catch {
       if (buttons.hidden) return;
+      link.value = value;
       link.hidden = false;
       link.focus();
       link.select();
       link.setSelectionRange(0, link.value.length);
-      status.textContent = '已选中链接，长按复制';
+      status.textContent = '已选中，长按复制';
     }
   };
   share.onclick = async () => {
